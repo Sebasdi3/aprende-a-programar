@@ -4,7 +4,11 @@ Documento de referencia para el contenido de la app. Cualquier lección nueva de
 
 ## Reglas generales
 
-- Cada lección tiene teoría corta y de 3 a 5 ejercicios distintos.
+- Cada lección tiene teoría corta y de 3 a 5 ejercicios distintos, repartidos así:
+  - **3 ejercicios** en las lecciones de teoría.
+  - **4 ejercicios** en las lecciones de práctica.
+  - **5 ejercicios** en las lecciones que cierran un bloque o un proyecto.
+  - Las lecciones marcadas con ★ (ver "Temas de énfasis") siempre llevan 5 ejercicios.
 - Los ejercicios son **acumulativos**: combinan la lección actual con las anteriores. Lo importante es que el código funcione, incluso en interfaces gráficas.
 - La dificultad sube de forma gradual. Cada curso sigue la ruta estándar del lenguaje, desde "hola mundo" hasta proyectos grandes.
 - Cada curso cierra con un mini-proyecto y trae una **referencia rápida** que se puede consultar sin internet.
@@ -99,57 +103,89 @@ Documento de referencia para el contenido de la app. Cualquier lección nueva de
 
 ## 3. Python
 
+Las lecciones marcadas con ★ son **temas de énfasis**: llevan explicaciones más detalladas y ejercicios más difíciles y prácticos (ver más abajo).
+
 **Bloque A: fundamentos**
 1. Hola mundo e intérprete
 2. Variables y tipos
 3. Entrada y salida: `input`, `print`
 4. Operadores
 5. Cadenas y f-strings
-6. Condicionales
-7. Ciclos `while` y `for`, `range`
-8. Listas
-9. Tuplas
-10. Diccionarios
-11. Conjuntos
-12. Funciones: parámetros, retorno y valores por defecto
-13. Alcance de variables
-14. Comprensiones de listas
+6. ★ Métodos de cadenas en profundidad (`split`, `join`, `replace`, `strip`, `find`, cortes, `format`...)
+7. Condicionales
+8. Ciclos `while` y `for`, `range`
+9. Listas
+10. Tuplas
+11. Diccionarios
+12. Conjuntos
+13. ★ Funciones: parámetros, retorno y valores por defecto
+14. ★ Funciones avanzadas: `*args`, `**kwargs`, `lambda`, recursión y funciones como valores
+15. Alcance de variables
+16. Comprensiones de listas
 
 **Bloque B: programas más sólidos**
-15. Manejo de errores: `try` / `except`
-16. Archivos: leer y escribir
-17. JSON y CSV
-18. **Modularización:** módulos, `import`, carpetas, paquetes, `__init__.py`, `if __name__ == "__main__"`
-19. Entornos virtuales y `pip`
-20. Biblioteca estándar: `datetime`, `random`, `os`, `pathlib`
-21. Pruebas con `unittest` / `pytest`
+17. Manejo de errores: `try` / `except`
+18. ★ Archivos: leer y escribir
+19. ★ Archivos externos: rutas con `pathlib`, `with`, codificación y archivos de texto vs. binarios
+20. ★ Serialización: JSON, CSV y `pickle`
+21. ★ **Modularización:** módulos e `import`
+22. ★ Paquetes: carpetas, `__init__.py` y `if __name__ == "__main__"`
+23. Entornos virtuales y `pip`
+24. Biblioteca estándar: `datetime`, `random`, `os`
+25. Pruebas con `unittest` / `pytest`
 
 **Bloque C: programación orientada a objetos**
-22. Clases y objetos
-23. Herencia
-24. Polimorfismo y encapsulamiento
-25. Métodos especiales y propiedades
+26. Clases y objetos
+27. ★ Herencia
+28. ★ Herencia múltiple, `super()` y orden de resolución (MRO)
+29. ★ Polimorfismo
+30. Encapsulamiento
+31. Métodos especiales y propiedades
 
 **Bloque D: aplicaciones**
-26. Interfaces gráficas con Tkinter
-27. Bases de datos con SQLite
-28. Consumir APIs con `requests`
+32. Interfaces gráficas con Tkinter
+33. Bases de datos con SQLite
+34. Consumir APIs con `requests`
 
 **Bloque E: proyectos grandes**
-29. Calculadora con interfaz gráfica
-30. Lista de tareas
-31. Sistema de contaduría
-32. Caja registradora de supermercado
-33. Inventario de almacén mayorista
+35. Calculadora con interfaz gráfica
+36. Lista de tareas
+37. Sistema de contaduría
+38. Caja registradora de supermercado
+39. Inventario de almacén mayorista
 
 **Bloque F: avanzado, crear un LLM**
-34. NumPy básico
-35. Probabilidad y modelos de lenguaje simples (n-gramas)
-36. Tokenización
-37. Una red neuronal simple desde cero
-38. Embeddings
-39. Atención y mini Transformer
-40. Entrenar un modelo pequeño y generar texto
+40. NumPy básico
+41. Probabilidad y modelos de lenguaje simples (n-gramas)
+42. Tokenización
+43. Una red neuronal simple desde cero
+44. Embeddings
+45. Atención y mini Transformer
+46. Entrenar un modelo pequeño y generar texto
+
+### Temas de énfasis en Python (★)
+
+Herencia, polimorfismo, métodos de cadenas, módulos, paquetes, archivos externos, serialización y funciones son los temas donde más se traba la gente, así que reciben un trato especial.
+
+**Cómo se explican**
+- Primero una analogía de la vida real y un ejemplo mínimo.
+- Luego un ejemplo real, con **traza paso a paso**: qué hace Python línea por línea y qué valor tiene cada variable.
+- Una sección de "errores comunes" con el mensaje de error que aparece y por qué.
+- Un resumen final con la idea clave en una o dos frases.
+
+**Cómo se practican (5 ejercicios, dificultad creciente)**
+1. **Predecir la salida:** ¿qué imprime este código y por qué?
+2. **Completar el código:** faltan líneas o partes clave.
+3. **Corregir el error:** el código falla y hay que arreglarlo.
+4. **Escribir desde cero:** a partir de un enunciado, con pruebas automáticas que verifican que funcione.
+5. **Mini-reto integrador:** combina el tema con lecciones anteriores (por ejemplo, herencia + archivos + funciones).
+
+Ejemplos de ejercicios prácticos:
+- *Cadenas:* limpiar y normalizar una lista de nombres sucios; contar palabras de un texto.
+- *Funciones:* una calculadora con funciones y valores por defecto; una función que recibe cualquier cantidad de números.
+- *Archivos y serialización:* guardar y cargar una agenda en JSON; leer un CSV de ventas y totalizarlo.
+- *Módulos y paquetes:* separar un programa en carpetas (`modelos/`, `utilidades/`) con su `__init__.py`.
+- *Herencia y polimorfismo:* una jerarquía de empleados (gerente, vendedor) que calculan su sueldo de forma distinta, usados desde un mismo ciclo.
 
 ---
 

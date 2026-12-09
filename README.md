@@ -35,4 +35,4 @@ docs/           decisiones y arquitectura
 .github/        workflow que compila el APK
 ```
 
-Ver [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md).
+Ver [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md) y el [temario completo](docs/TEMARIO.md).

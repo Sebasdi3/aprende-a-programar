@@ -1,0 +1,22 @@
+# Flutter / Dart
+.dart_tool/
+.packages
+.pub-cache/
+.pub/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+pubspec.lock
+
+# Android (se genera en CI con `flutter create`; quítalo de aquí si lo versionas)
+# android/
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# Secretos
+.env
+*.jks
+key.properties

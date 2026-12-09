@@ -1,0 +1,17 @@
+{
+  "id": "logica-01",
+  "title": "Qué es un algoritmo",
+  "theory": "Un algoritmo es una lista de pasos ordenados para resolver un problema. Por ejemplo, para preparar café: hervir agua, poner café en la taza, verter el agua y esperar.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué es un algoritmo?",
+      "options": [
+        "Un lenguaje de programación",
+        "Una lista ordenada de pasos para resolver un problema",
+        "Un tipo de computadora"
+      ],
+      "answer": 1
+    }
+  ]
+}

@@ -79,6 +79,48 @@ const List<Course> courses = [
     ],
   ),
   Course(
+    id: 'git-github',
+    name: 'Git, GitHub y consola',
+    lessons: [
+      Lesson(
+        title: 'Qué es Git y qué es GitHub',
+        theory:
+            'Git es un programa que guarda el historial de cambios de tu '
+            'código, para que puedas volver atrás si algo sale mal.\n\n'
+            'GitHub es un sitio web donde se guardan repositorios de Git en '
+            'internet, para respaldarlos y compartirlos.\n\n'
+            'Git Bash es una consola donde escribes comandos de Git, y '
+            'GitHub Desktop es una app con botones que hace lo mismo sin '
+            'escribir comandos.',
+        exercises: [
+          Exercise(
+            question: '¿Para qué sirve Git?',
+            options: [
+              'Para guardar el historial de cambios del código',
+              'Para diseñar imágenes',
+              'Para navegar por internet',
+            ],
+            answer: 0,
+          ),
+          Exercise(
+            question: '¿Qué es GitHub?',
+            options: [
+              'Un lenguaje de programación',
+              'Un sitio web para guardar y compartir repositorios Git',
+              'Un editor de texto',
+            ],
+            answer: 1,
+          ),
+          Exercise(
+            question: '¿Cuál herramienta te deja usar Git con botones?',
+            options: ['Git Bash', 'GitHub Desktop', 'Notepad'],
+            answer: 1,
+          ),
+        ],
+      ),
+    ],
+  ),
+  Course(
     id: 'python',
     name: 'Python',
     lessons: [

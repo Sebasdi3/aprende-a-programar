@@ -20,6 +20,7 @@
 
 - Cada lección = teoría + ejercicios. Formato propuesto en `content/*/leccion-XX.json`.
 - Debe seguir la ruta estándar de cada lenguaje (hola mundo, variables, ciclos, interfaces...) hasta proyectos grandes (contaduría, caja registradora, inventario).
+- Curso "Git, GitHub y consola": Git, GitHub, la consola Git Bash y GitHub Desktop.
 - Incluir una lección de modularización (carpetas, `__init__.py`).
 
 ## Próximos pasos

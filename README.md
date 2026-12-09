@@ -8,7 +8,7 @@ Prototipo inicial (v0.1): 3 pantallas (Mi ruta, Lección, Ejercicio) con conteni
 
 ## Ruta de cursos
 
-Lógica y estructuras de datos → Python → PHP → SQL → HTML y CSS → JavaScript → Laravel → Java → Fortran.
+Lógica y estructuras de datos → Git, GitHub y consola (Git Bash y GitHub Desktop) → Python → PHP → SQL → HTML y CSS → JavaScript → Laravel → Java → Fortran.
 
 ## Cómo obtener el APK
 

@@ -16,19 +16,17 @@ Future<void> pumpUntilFound(WidgetTester tester, Finder finder) async {
 }
 
 void main() {
-  testWidgets('Muestra Mi ruta con los cursos del JSON', (tester) async {
+  // Un solo test: el cargador de assets guarda en caché entre tests y los
+  // mezcla con el reloj simulado, así que el flujo completo va junto.
+  testWidgets('Mi ruta carga los cursos y abre sus lecciones', (tester) async {
     SharedPreferences.setMockInitialValues({});
     await tester.pumpWidget(const ProgramApp());
     await pumpUntilFound(tester, find.text('Python'));
+
     expect(find.text('Mi ruta'), findsOneWidget);
     expect(find.text('Lógica y estructuras de datos'), findsOneWidget);
     expect(find.text('Git, GitHub y consola'), findsOneWidget);
-  });
 
-  testWidgets('Abre un curso y muestra sus lecciones', (tester) async {
-    SharedPreferences.setMockInitialValues({});
-    await tester.pumpWidget(const ProgramApp());
-    await pumpUntilFound(tester, find.text('Python'));
     await tester.tap(find.text('Python'));
     await pumpUntilFound(tester, find.text('Hola mundo'));
     expect(find.text('Hola mundo'), findsOneWidget);

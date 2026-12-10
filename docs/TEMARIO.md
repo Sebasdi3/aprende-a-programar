@@ -163,6 +163,24 @@ Las lecciones marcadas con ★ son **temas de énfasis**: llevan explicaciones m
 45. Atención y mini Transformer
 46. Entrenar un modelo pequeño y generar texto
 
+**Bloque G: proyecto OCR, convertir imágenes y archivos a texto**
+
+Un asistente que "lee" imágenes y archivos, guarda todo lo que ve como texto y permite hacerle preguntas. Funciona sin internet.
+
+47. Qué es el OCR y cómo funciona (de píxeles a letras)
+48. Leer texto de una imagen con Tesseract y `pytesseract`
+49. Mejorar la lectura: preprocesar imágenes (escala de grises, contraste, binarización, rotación) con Pillow y OpenCV
+50. Extraer texto de PDF, Word y archivos de texto (`PyMuPDF`, `python-docx`) y OCR para PDF escaneados
+51. Guardar el resultado: archivos `.txt`, JSON y SQLite, con el nombre del archivo original, la fecha y la página
+52. Procesar carpetas completas por lotes, con barra de progreso y manejo de errores
+53. Buscar en el texto guardado (búsqueda de palabras y búsqueda por similitud con embeddings)
+54. Preguntarle a un LLM sobre los documentos guardados (recuperar los fragmentos relevantes y responder con ellos)
+55. Interfaz gráfica final: arrastrar archivos, ver el texto extraído, buscar y preguntar
+
+**Proyecto final:** una aplicación que recibe imágenes, PDF y documentos, guarda su texto en una base de datos local y responde preguntas sobre ellos.
+
+> **Nota técnica:** el OCR (reconocer letras en una imagen) y el LLM (entender y responder con texto) son dos piezas distintas. Para el OCR se usa un motor ya entrenado (Tesseract), porque entrenar uno propio exige miles de imágenes etiquetadas. El LLM se usa para hacer preguntas sobre el texto ya extraído, y puede ser uno pequeño que corra en el equipo (el del Bloque F u otro).
+
 ### Temas de énfasis en Python (★)
 
 Herencia, polimorfismo, métodos de cadenas, módulos, paquetes, archivos externos, serialización y funciones son los temas donde más se traba la gente, así que reciben un trato especial.

@@ -52,6 +52,11 @@
       "lessons": []
     },
     {
+      "id": "cobol",
+      "name": "COBOL",
+      "lessons": []
+    },
+    {
       "id": "fortran",
       "name": "Fortran",
       "lessons": []

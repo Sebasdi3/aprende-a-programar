@@ -13,7 +13,7 @@ Documento de referencia para el contenido de la app. Cualquier lección nueva de
 - La dificultad sube de forma gradual. Cada curso sigue la ruta estándar del lenguaje, desde "hola mundo" hasta proyectos grandes.
 - Cada curso cierra con un mini-proyecto y trae una **referencia rápida** que se puede consultar sin internet.
 - La teoría puede incluir videos descargados para uso personal.
-- Orden de cursos: Lógica y estructuras de datos → Git, GitHub y consola → Python → PHP → SQL → HTML y CSS → JavaScript → Laravel → Java → Fortran.
+- Orden de cursos: Lógica y estructuras de datos → Git, GitHub y consola → Python → PHP → SQL → HTML y CSS → JavaScript → Laravel → Java → COBOL → Fortran.
 
 ---
 
@@ -369,7 +369,43 @@ Ejemplos de ejercicios prácticos:
 
 ---
 
-## 10. Fortran
+## 10. COBOL
+
+El lenguaje de bancos, seguros y gobierno: sigue moviendo millones de transacciones al día. Se practica con GnuCOBOL, que es gratuito y corre en cualquier equipo.
+
+**Bloque A: fundamentos**
+1. Qué es COBOL y dónde se usa (bancos, seguros, gobierno, mainframes)
+2. Instalar GnuCOBOL y hola mundo
+3. Estructura de un programa: las cuatro divisiones (`IDENTIFICATION`, `ENVIRONMENT`, `DATA`, `PROCEDURE`)
+4. Reglas de escritura: columnas, punto final y formato libre
+5. Datos: `WORKING-STORAGE`, niveles y la cláusula `PICTURE` (`9`, `X`, `A`, `V`, `S`)
+6. Variables numéricas y alfanuméricas, `VALUE` y constantes
+7. Pantalla y teclado: `DISPLAY` y `ACCEPT`
+8. Aritmética: `ADD`, `SUBTRACT`, `MULTIPLY`, `DIVIDE`, `COMPUTE`, `ROUNDED` y `ON SIZE ERROR`
+
+**Bloque B: control y datos**
+9. Condicionales: `IF`, `EVALUATE` y nombres de condición (nivel 88)
+10. Ciclos y párrafos: `PERFORM` (`UNTIL`, `VARYING`, `TIMES`)
+11. Cadenas: `STRING`, `UNSTRING`, `INSPECT` y referencias de modificación
+12. Tablas (`OCCURS`) e índices
+13. Registros y grupos: `MOVE CORRESPONDING` y `REDEFINES`
+14. Formato de salida: `PICTURE` editado (`Z`, `$`, comas y puntos)
+
+**Bloque C: programas reales**
+15. Subprogramas: `CALL`, `LINKAGE SECTION` y `COPY` (copybooks)
+16. Archivos secuenciales: `SELECT`, `FD`, `OPEN`, `READ`, `WRITE`, `CLOSE`
+17. Archivos indexados y relativos
+18. Control de errores de archivo con `FILE STATUS`
+19. Ordenar y combinar: `SORT` y `MERGE`
+20. Informes con encabezados, totales y cortes de control
+21. Fechas y funciones intrínsecas
+22. SQL embebido (introducción)
+
+**Mini-proyecto:** inventario de almacén con archivo indexado y un reporte de ventas por lotes con cortes de control y totales.
+
+---
+
+## 11. Fortran
 
 1. Qué es Fortran y para qué se usa (cálculo científico)
 2. Instalar `gfortran` y hola mundo

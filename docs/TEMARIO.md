@@ -163,23 +163,43 @@ Las lecciones marcadas con ★ son **temas de énfasis**: llevan explicaciones m
 45. Atención y mini Transformer
 46. Entrenar un modelo pequeño y generar texto
 
-**Bloque G: proyecto OCR, convertir imágenes y archivos a texto**
+**Bloque G: OCR, convertir imágenes y archivos a texto**
 
-Un asistente que "lee" imágenes y archivos, guarda todo lo que ve como texto y permite hacerle preguntas. Funciona sin internet.
+Primero se usa un OCR ya hecho para entender cómo funciona; después se construye uno propio desde cero. Todo corre sin internet y con los archivos solo en el equipo.
 
+*Etapa 1: usar un OCR ya hecho*
 47. Qué es el OCR y cómo funciona (de píxeles a letras)
 48. Leer texto de una imagen con Tesseract y `pytesseract`
-49. Mejorar la lectura: preprocesar imágenes (escala de grises, contraste, binarización, rotación) con Pillow y OpenCV
-50. Extraer texto de PDF, Word y archivos de texto (`PyMuPDF`, `python-docx`) y OCR para PDF escaneados
-51. Guardar el resultado: archivos `.txt`, JSON y SQLite, con el nombre del archivo original, la fecha y la página
-52. Procesar carpetas completas por lotes, con barra de progreso y manejo de errores
-53. Buscar en el texto guardado (búsqueda de palabras y búsqueda por similitud con embeddings)
-54. Preguntarle a un LLM sobre los documentos guardados (recuperar los fragmentos relevantes y responder con ellos)
-55. Interfaz gráfica final: arrastrar archivos, ver el texto extraído, buscar y preguntar
+49. Probar PaddleOCR y comparar resultados
+50. Mejorar la lectura: preprocesar imágenes (escala de grises, contraste, binarización, rotación) con Pillow y OpenCV
+51. Medir la calidad: tasa de error de caracteres y de palabras
+52. Extraer texto de PDF, Word y archivos de texto (`PyMuPDF`, `python-docx`) y OCR para PDF escaneados
+53. Guardar el resultado: `.txt`, JSON y SQLite, con el nombre del archivo original, la fecha y la página
+54. Procesar carpetas completas por lotes, con barra de progreso y manejo de errores
 
-**Proyecto final:** una aplicación que recibe imágenes, PDF y documentos, guarda su texto en una base de datos local y responde preguntas sobre ellos.
+*Etapa 2: crear tu propio OCR desde cero*
+55. Un OCR "a mano" sin inteligencia artificial: binarizar, separar líneas y separar caracteres
+56. Reconocer caracteres comparando con plantillas
+57. Preparar los datos: generar texto sintético (tipografías, ruido, rotaciones) y recortar campos de documentos reales
+58. Etiquetar tus propios recortes con una herramienta local
+59. Una red neuronal para caracteres sueltos (primero dígitos, luego letras y acentos)
+60. Entrenar, evaluar y mejorar: sobreajuste y aumento de datos
+61. Leer una línea completa de una vez: CRNN y CTC
+62. Entrenar tu modelo de líneas con datos sintéticos y afinarlo con recortes reales
+63. Detectar y leer los campos de un documento de formato fijo (cédula, RIF)
+64. Comparar tu OCR con Tesseract y PaddleOCR y decidir cuál usar en cada caso
 
-> **Nota técnica:** el OCR (reconocer letras en una imagen) y el LLM (entender y responder con texto) son dos piezas distintas. Para el OCR se usa un motor ya entrenado (Tesseract), porque entrenar uno propio exige miles de imágenes etiquetadas. El LLM se usa para hacer preguntas sobre el texto ya extraído, y puede ser uno pequeño que corra en el equipo (el del Bloque F u otro).
+*Etapa 3: el asistente completo*
+65. Buscar en el texto guardado (búsqueda de palabras y búsqueda por similitud con embeddings)
+66. Preguntarle a un LLM sobre los documentos guardados (recuperar los fragmentos relevantes y responder con ellos)
+67. Interfaz gráfica final: arrastrar archivos, ver el texto extraído, buscar y preguntar
+
+**Proyecto final:** una aplicación que recibe imágenes, PDF y documentos, extrae su texto con un OCR propio (para documentos de formato fijo como la cédula y el RIF) o con uno ya hecho (para cartas y evidencias), lo guarda en una base de datos local y responde preguntas sobre él.
+
+> **Notas técnicas:**
+> - El OCR (reconocer letras en una imagen) y el LLM (entender y responder con texto) son dos piezas distintas. El LLM se usa sobre el texto ya extraído.
+> - Un OCR propio funciona mejor en documentos de formato fijo y con pocos caracteres posibles (cédula, RIF). En documentos libres (cartas, evidencias) es normal que uno ya hecho lo supere.
+> - Los documentos de personas reales (cédulas, RIF) se procesan solo en el equipo: no se suben a internet, a servicios en línea ni al repositorio.
 
 ### Temas de énfasis en Python (★)
 

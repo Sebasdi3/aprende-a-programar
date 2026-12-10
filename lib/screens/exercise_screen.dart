@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../data/courses.dart';
+import '../data/models.dart';
+import '../data/progress_store.dart';
 
 /// Pantalla 3: ejercicios de la lección (por ahora, opción múltiple).
 class ExerciseScreen extends StatefulWidget {
@@ -34,6 +35,9 @@ class _ExerciseScreenState extends State<ExerciseScreen> {
       _selected = null;
       _checked = false;
     });
+    if (_index >= _exercises.length) {
+      ProgressStore().markCompleted(widget.lesson.id);
+    }
   }
 
   @override

@@ -1,0 +1,37 @@
+{
+  "id": "python-01",
+  "title": "Hola mundo",
+  "theory": "En Python mostramos texto en pantalla con print().\n\nprint(\"Hola mundo\")\n\nEl texto va entre comillas.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué función muestra texto en pantalla en Python?",
+      "options": [
+        "echo()",
+        "print()",
+        "console.log()"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué muestra print(\"Hola\")?",
+      "options": [
+        "Hola",
+        "print Hola",
+        "Nada"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Cómo se escribe el texto dentro de print()?",
+      "options": [
+        "Entre comillas",
+        "Entre llaves",
+        "Sin nada"
+      ],
+      "answer": 0
+    }
+  ]
+}

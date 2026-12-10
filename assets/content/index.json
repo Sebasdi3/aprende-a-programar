@@ -1,0 +1,60 @@
+{
+  "courses": [
+    {
+      "id": "logica",
+      "name": "Lógica y estructuras de datos",
+      "lessons": [
+        "logica/leccion-01.json"
+      ]
+    },
+    {
+      "id": "git-github",
+      "name": "Git, GitHub y consola",
+      "lessons": [
+        "git-github/leccion-01.json"
+      ]
+    },
+    {
+      "id": "python",
+      "name": "Python",
+      "lessons": [
+        "python/leccion-01.json"
+      ]
+    },
+    {
+      "id": "php",
+      "name": "PHP",
+      "lessons": []
+    },
+    {
+      "id": "sql",
+      "name": "SQL",
+      "lessons": []
+    },
+    {
+      "id": "html-css",
+      "name": "HTML y CSS",
+      "lessons": []
+    },
+    {
+      "id": "javascript",
+      "name": "JavaScript",
+      "lessons": []
+    },
+    {
+      "id": "laravel",
+      "name": "Laravel",
+      "lessons": []
+    },
+    {
+      "id": "java",
+      "name": "Java",
+      "lessons": []
+    },
+    {
+      "id": "fortran",
+      "name": "Fortran",
+      "lessons": []
+    }
+  ]
+}

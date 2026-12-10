@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../data/courses.dart';
+import '../data/models.dart';
 import 'exercise_screen.dart';
 
 /// Pantalla 2: teoría de la lección.

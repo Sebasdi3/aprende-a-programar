@@ -4,7 +4,7 @@ App para aprender a programar con lecciones y ejercicios de dificultad creciente
 
 ## Estado
 
-Prototipo inicial (v0.1): 3 pantallas (Mi ruta, Lección, Ejercicio) con contenido de ejemplo en `lib/data/courses.dart`.
+Prototipo (v0.2): pantallas Mi ruta, Curso, Lección y Ejercicio. Las lecciones se leen de `assets/content/` (JSON) y el progreso se guarda en el teléfono.
 
 ## Ruta de cursos
 
@@ -30,7 +30,7 @@ flutter run
 
 ```
 lib/            código de la app (pantallas y datos)
-content/        lecciones en JSON (futuro: se publican en el servidor)
+assets/content/ lecciones en JSON (index.json lista los cursos y sus lecciones)
 docs/           decisiones y arquitectura
 .github/        workflow que compila el APK
 ```

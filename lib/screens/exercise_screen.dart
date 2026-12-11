@@ -3,8 +3,9 @@ import 'package:flutter/material.dart';
 import '../data/models.dart';
 import '../data/progress_store.dart';
 import '../theme.dart';
+import '../widgets/exercise_views.dart';
 
-/// Ejercicios de la lección (por ahora, opción múltiple).
+/// Ejercicios de la lección (opción múltiple, completar, ordenar y escribir).
 /// Los ejercicios fallados vuelven al final de la cola y se repiten hasta
 /// acertarlos; la lección se aprueba cuando la cola queda vacía.
 class ExerciseScreen extends StatefulWidget {
@@ -19,9 +20,8 @@ class ExerciseScreen extends StatefulWidget {
 class _ExerciseScreenState extends State<ExerciseScreen> {
   late final List<int> _queue; // índices de ejercicios pendientes
   final Set<int> _failed = {}; // ejercicios que se fallaron alguna vez
-  int? _selected;
-  bool _checked = false;
-  bool _wasCorrect = false;
+  int _attempt = 0; // cambia en cada intento para crear una vista nueva
+  late ExerciseController _controller;
 
   List<Exercise> get _exercises => widget.lesson.exercises;
   bool get _finished => _queue.isEmpty;
@@ -30,28 +30,26 @@ class _ExerciseScreenState extends State<ExerciseScreen> {
   void initState() {
     super.initState();
     _queue = List.generate(_exercises.length, (i) => i);
+    if (_queue.isNotEmpty) _controller = _newController();
   }
 
-  void _check() {
-    final index = _queue.first;
-    final correct = _selected == _exercises[index].answer;
-    setState(() {
-      _checked = true;
-      _wasCorrect = correct;
-      if (!correct) _failed.add(index);
-    });
-  }
+  ExerciseController _newController() => ExerciseController(
+        canCheck: exerciseStartsReady(_exercises[_queue.first]),
+      );
 
   void _next() {
-    setState(() {
-      final index = _queue.removeAt(0);
-      if (!_wasCorrect) _queue.add(index); // se repite al final
-      _selected = null;
-      _checked = false;
-    });
+    final index = _queue.removeAt(0);
+    if (!_controller.correct) {
+      _failed.add(index);
+      _queue.add(index); // se repite al final
+    }
     if (_queue.isEmpty) {
       ProgressStore().markCompleted(widget.lesson.id);
+    } else {
+      _controller = _newController();
+      _attempt++;
     }
+    setState(() {});
   }
 
   @override
@@ -77,69 +75,53 @@ class _ExerciseScreenState extends State<ExerciseScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Text(
-            ex.question,
-            style: Theme.of(context)
-                .textTheme
-                .titleLarge
-                ?.copyWith(fontWeight: FontWeight.w700),
+          KeyedSubtree(
+            key: ValueKey(_attempt),
+            child: buildExerciseView(ex, _controller),
           ),
-          const SizedBox(height: 16),
-          for (var i = 0; i < ex.options.length; i++) ...[
-            _OptionTile(
-              letter: String.fromCharCode(65 + i),
-              text: ex.options[i],
-              state: _stateOf(i, ex),
-              onTap: _checked ? null : () => setState(() => _selected = i),
-            ),
-            const SizedBox(height: 10),
-          ],
         ],
       ),
       bottomNavigationBar: SafeArea(
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-          decoration: const BoxDecoration(
-            border: Border(top: BorderSide(color: AppColors.border)),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (_checked) ...[
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    _wasCorrect
-                        ? '¡Correcto!'
-                        : 'Incorrecto. Lo repetiremos al final.',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 16,
-                      color: _wasCorrect ? AppColors.accent : AppColors.error,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 10),
-              ],
-              FilledButton(
-                onPressed:
-                    _checked ? _next : (_selected == null ? null : _check),
-                child: Text(_checked ? 'Siguiente' : 'Comprobar'),
-              ),
-            ],
-          ),
+        child: AnimatedBuilder(
+          animation: _controller,
+          builder: (context, _) => _buildBottomBar(),
         ),
       ),
     );
   }
 
-  _OptionState _stateOf(int i, Exercise ex) {
-    if (_checked) {
-      if (i == ex.answer) return _OptionState.correct;
-      if (i == _selected) return _OptionState.wrong;
-      return _OptionState.idle;
-    }
-    return i == _selected ? _OptionState.selected : _OptionState.idle;
+  Widget _buildBottomBar() {
+    final c = _controller;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+      decoration: const BoxDecoration(
+        color: AppColors.background,
+        border: Border(top: BorderSide(color: AppColors.border)),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (c.checked) ...[
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                c.correct ? '¡Correcto!' : 'Incorrecto. Lo repetiremos al final.',
+                style: TextStyle(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 16,
+                  color: c.correct ? AppColors.accent : AppColors.error,
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
+          ],
+          FilledButton(
+            onPressed: c.checked ? _next : (c.canCheck ? c.check : null),
+            child: Text(c.checked ? 'Siguiente' : 'Comprobar'),
+          ),
+        ],
+      ),
+    );
   }
 
   Widget _buildResult(BuildContext context) {
@@ -189,88 +171,6 @@ class _ExerciseScreenState extends State<ExerciseScreen> {
                 child: const Text('Continuar'),
               ),
             ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-enum _OptionState { idle, selected, correct, wrong }
-
-class _OptionTile extends StatelessWidget {
-  final String letter;
-  final String text;
-  final _OptionState state;
-  final VoidCallback? onTap;
-
-  const _OptionTile({
-    required this.letter,
-    required this.text,
-    required this.state,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final Color border;
-    final Color fill;
-    final Color badge;
-    final Color badgeText;
-    switch (state) {
-      case _OptionState.selected:
-      case _OptionState.correct:
-        border = AppColors.accent;
-        fill = AppColors.accentSoft;
-        badge = AppColors.accent;
-        badgeText = AppColors.onAccent;
-      case _OptionState.wrong:
-        border = AppColors.error;
-        fill = AppColors.errorSoft;
-        badge = AppColors.error;
-        badgeText = AppColors.onAccent;
-      case _OptionState.idle:
-        border = AppColors.border;
-        fill = AppColors.panel;
-        badge = AppColors.background;
-        badgeText = AppColors.muted;
-    }
-    return Material(
-      color: fill,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(10),
-        side: BorderSide(
-          color: border,
-          width: state == _OptionState.idle ? 1 : 2,
-        ),
-      ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(10),
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 56),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            child: Row(
-              children: [
-                Container(
-                  width: 28,
-                  height: 28,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: badge,
-                    borderRadius: BorderRadius.circular(6),
-                    border: Border.all(color: AppColors.border),
-                  ),
-                  child: Text(
-                    letter,
-                    style: kMono.copyWith(color: badgeText, fontSize: 13),
-                  ),
-                ),
-                const SizedBox(width: 14),
-                Expanded(child: Text(text, style: const TextStyle(fontSize: 15))),
-              ],
-            ),
           ),
         ),
       ),

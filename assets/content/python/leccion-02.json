@@ -1,0 +1,70 @@
+{
+  "id": "python-02",
+  "title": "Variables y tipos",
+  "theory": "Una variable es un nombre que guarda un valor. Se crea con `=`:\n\n```\nedad = 15\nnombre = \"Ana\"\nprint(nombre, edad)\n```\n\nSalida:\n\n```\nAna 15\n```\n\nLo que está a la derecha del `=` se guarda en el nombre de la izquierda. Puedes cambiar el valor cuando quieras: la variable guarda siempre el último.\n\nCada valor tiene un tipo:\n\n`int` es un número entero: `7`\n`float` es un número con decimales: `9.5`\n`str` es texto, siempre entre comillas: `\"7\"`\n`bool` es verdadero o falso: `True`, `False`\n\nOjo: `7` es un número y `\"7\"` es texto. Con `type()` ves el tipo:\n\n```\nprint(type(7))\nprint(type(\"7\"))\n```\n\nSalida:\n\n```\n<class 'int'>\n<class 'str'>\n```\n\nLos nombres de variables no llevan espacios ni empiezan con número, y Python distingue mayúsculas de minúsculas.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "edad = 15\nedad = 16\nprint(edad)",
+      "options": [
+        "15",
+        "16",
+        "edad"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "fill_blank",
+      "question": "Guarda el precio 9.5 (un número) y el nombre \"Pan\" (un texto), y muéstralos.",
+      "template": "precio = ___\nnombre = ___\nprint(nombre, precio)",
+      "tokens": [
+        "9.5",
+        "\"Pan\"",
+        "Pan",
+        "\"9.5\""
+      ],
+      "answers": [
+        "9.5",
+        "\"Pan\""
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena las líneas para que se imprima 15.",
+      "lines": [
+        "puntos = 10",
+        "puntos = puntos + 5",
+        "print(puntos)"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Guarda tu nombre en una variable llamada nombre con el valor \"Ana\" y muéstrala.",
+      "tests": [
+        {
+          "input": [],
+          "output": "Ana"
+        }
+      ],
+      "solutions": [
+        "nombre = \"Ana\"\nprint(nombre)"
+      ],
+      "hint": "nombre = \"Ana\" y luego print(nombre)."
+    },
+    {
+      "type": "write_code",
+      "question": "Crea la variable ciudad con \"Caracas\" y la variable habitantes con 2. Muestra las dos en una sola línea con un solo print().",
+      "tests": [
+        {
+          "input": [],
+          "output": "Caracas 2"
+        }
+      ],
+      "solutions": [
+        "ciudad = \"Caracas\"\nhabitantes = 2\nprint(ciudad, habitantes)"
+      ],
+      "hint": "print() acepta varios valores separados por coma."
+    }
+  ]
+}

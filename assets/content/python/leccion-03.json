@@ -1,0 +1,88 @@
+{
+  "id": "python-03",
+  "title": "Entrada y salida",
+  "theory": "`input()` pregunta algo y espera la respuesta. Lo que escriba la persona se guarda en una variable, como en la lección anterior:\n\n```\nnombre = input(\"¿Tu nombre? \")\nprint(\"Hola\", nombre)\n```\n\nSi la persona escribe Ana, el programa muestra:\n\n```\n¿Tu nombre? Ana\nHola Ana\n```\n\nEl texto dentro de `input()` es opcional: es el mensaje que se muestra antes de esperar.\n\nOjo: `input()` siempre entrega texto (`str`), aunque la persona escriba un número. Si necesitas un número, conviértelo con `int()`:\n\n```\nedad = int(input())\n```\n\n`print()` puede mostrar varios valores separados por coma; los une con un espacio.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "Si la persona escribe Luis, ¿qué se imprime?",
+      "code": "nombre = input()\nprint(\"Hola\", nombre)",
+      "options": [
+        "Hola nombre",
+        "Hola Luis",
+        "\"Hola\" Luis"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "fill_blank",
+      "question": "Pide una ciudad y muéstrala.",
+      "template": "ciudad = ___()\n___(ciudad)",
+      "tokens": [
+        "input",
+        "print",
+        "ciudad",
+        "\"ciudad\""
+      ],
+      "answers": [
+        "input",
+        "print"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena las líneas para que muestre primero la edad y luego Gracias.",
+      "lines": [
+        "edad = input()",
+        "print(\"Tienes\", edad)",
+        "print(\"Gracias\")"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Pide la edad con input() (sin texto dentro) y muestra: Tienes 20 años, si la persona escribe 20. Usa la variable edad.",
+      "tests": [
+        {
+          "input": [
+            "20"
+          ],
+          "output": "Tienes 20 años"
+        },
+        {
+          "input": [
+            "7"
+          ],
+          "output": "Tienes 7 años"
+        }
+      ],
+      "solutions": [
+        "edad = input()\nprint(\"Tienes\", edad, \"años\")"
+      ],
+      "hint": "print(\"Tienes\", edad, \"años\")"
+    },
+    {
+      "type": "write_code",
+      "question": "Pide el nombre y luego la ciudad (cada uno con input() sin texto, usando las variables nombre y ciudad). Muestra: Ana vive en Caracas, si se escribe Ana y Caracas.",
+      "tests": [
+        {
+          "input": [
+            "Ana",
+            "Caracas"
+          ],
+          "output": "Ana vive en Caracas"
+        },
+        {
+          "input": [
+            "Luis",
+            "Valencia"
+          ],
+          "output": "Luis vive en Valencia"
+        }
+      ],
+      "solutions": [
+        "nombre = input()\nciudad = input()\nprint(nombre, \"vive en\", ciudad)"
+      ],
+      "hint": "Dos input() seguidos y un solo print() con tres valores."
+    }
+  ]
+}

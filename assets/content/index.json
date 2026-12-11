@@ -18,7 +18,11 @@
       "id": "python",
       "name": "Python",
       "lessons": [
-        "python/leccion-01.json"
+        "python/leccion-01.json",
+        "python/leccion-02.json",
+        "python/leccion-03.json",
+        "python/leccion-04.json",
+        "python/leccion-05.json"
       ]
     },
     {

@@ -1,0 +1,86 @@
+# Formato de las lecciones (JSON)
+
+Cada lección es un archivo `assets/content/<curso>/leccion-NN.json`. El archivo `assets/content/index.json` lista los cursos y, en orden, el archivo de cada lección. En el futuro el mismo formato se descargará desde Supabase.
+
+## Lección
+
+```json
+{
+  "id": "python-03",
+  "title": "Entrada y salida",
+  "theory": "Texto de la teoría…",
+  "exercises": [ ... 3 a 5 ejercicios ... ]
+}
+```
+
+- `id`: único en toda la app. Es lo que se guarda como "completada".
+- `title`: se muestra en la ruta del curso. (Ojo: el test `test/widget_test.dart` busca el título "Hola mundo" de Python 1.)
+- `exercises`: de 3 a 5, con **dificultad creciente**, y cada lección debe **reutilizar lo aprendido en la anterior**.
+
+### Formato del texto de `theory`
+
+- Los párrafos se separan con una línea en blanco (`\n\n`).
+- `` `código` `` entre acentos graves se dibuja como código en línea.
+- Un bloque entre tres acentos graves (```` ``` ````) se dibuja como panel de código.
+- No hay negritas ni listas: si hace falta una lista corta, se escribe una línea por elemento dentro del mismo párrafo.
+
+## Tipos de ejercicio
+
+Todos llevan `"type"` y `"question"`. Un tipo desconocido se ignora (así una app vieja no se rompe).
+
+### `multiple_choice` — opción múltiple
+
+```json
+{ "type": "multiple_choice", "question": "¿Qué se imprime?",
+  "code": "edad = 15\nedad = 16\nprint(edad)",
+  "options": ["15", "16", "edad"], "answer": 1 }
+```
+
+`code` es opcional (se muestra en un panel). `answer` es el índice (desde 0) de la opción correcta. Es el tipo de "predecir la salida".
+
+### `fill_blank` — completar el código con fichas
+
+```json
+{ "type": "fill_blank", "question": "Pide una ciudad y muéstrala.",
+  "template": "ciudad = ___()\n___(ciudad)",
+  "tokens": ["input", "print", "ciudad", "\"ciudad\""],
+  "answers": ["input", "print"] }
+```
+
+Cada `___` de `template` es un hueco. `answers` trae la ficha correcta de cada hueco, en orden de aparición. `tokens` son todas las fichas (correctas y distractores). Si el número de `___` no coincide con `answers`, el ejercicio se ignora.
+
+### `order_lines` — ordenar líneas
+
+```json
+{ "type": "order_lines", "question": "Ordena la cuenta regresiva.",
+  "lines": ["print(\"3\")", "print(\"2\")", "print(\"1\")", "print(\"¡Despegue!\")"] }
+```
+
+`lines` va en el **orden correcto**; la app las baraja. **El orden correcto debe ser único**: si dos líneas son independientes (por ejemplo `a = 5` y `b = 3`) la persona podría ordenarlas bien de otra forma y la app la marcaría mal. Se arregla haciendo que cada línea dependa de la anterior.
+
+### `write_code` — escribir el código
+
+```json
+{ "type": "write_code", "question": "Pide la edad y muestra: Tienes 20 años.",
+  "tests": [ { "input": ["20"], "output": "Tienes 20 años" } ],
+  "solutions": ["edad = input()\nprint(\"Tienes\", edad, \"años\")"],
+  "starter": "# opcional: código inicial",
+  "hint": "opcional: una pista" }
+```
+
+- **La app NO ejecuta el código** (ejecutarlo queda para una versión futura). Compara lo que se escribe con las `solutions` válidas (ver `lib/data/code_matcher.dart`).
+- La comparación ignora: líneas en blanco, comentarios, espacios alrededor de operadores y signos, y comillas simples/dobles. **No** ignora la sangría, los nombres de variables ni los espacios dentro de un texto.
+- Por eso el enunciado debe fijar los nombres de variables ("usa la variable `edad`") y decir cómo usar `input()` ("sin texto dentro").
+- Hay que escribir **todas las soluciones razonables** (por ejemplo `n * 2`, `2 * n`, `n + n`).
+- `tests` solo se muestran como ejemplos ("Se escribe: 20 / Muestra: Tienes 20 años"). `input` son las líneas que se escribirían con `input()`.
+- Si falla, se muestra la pista y `solutions[0]`, y el ejercicio se repite al final.
+
+## Cómo se verifican las lecciones
+
+Las lecciones de Python se generan con `tools/python_lessons.py`, que **ejecuta cada solución con cada ejemplo** y comprueba que la salida coincide, que las salidas de los ejercicios de predecir son las de la opción correcta, y que el orden de los ejercicios de ordenar es único. Para regenerar los JSON:
+
+```
+python3 tools/python_lessons.py assets/content/python
+```
+
+Para agregar lecciones se añade otra entrada al script (o se copia el script para otro curso). Regla general: nunca publicar un ejercicio sin comprobarlo con el lenguaje real.

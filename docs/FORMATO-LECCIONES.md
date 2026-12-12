@@ -75,6 +75,11 @@ Cada `___` de `template` es un hueco. `answers` trae la ficha correcta de cada h
 - `tests` solo se muestran como ejemplos ("Se escribe: 20 / Muestra: Tienes 20 años"). `input` son las líneas que se escribirían con `input()`.
 - Si falla, se muestra la pista y `solutions[0]`, y el ejercicio se repite al final.
 
+## Qué tipos usar en cada curso
+
+- **Lenguajes reales (Python, etc.):** los cuatro tipos; el último ejercicio suele ser `write_code`.
+- **Lógica (pseudocódigo):** solo `multiple_choice`, `fill_blank` y `order_lines`. No usar `write_code`: el pseudocódigo no se puede comprobar de forma fiable. Convenciones del pseudocódigo en `docs/BITACORA.md`.
+
 ## Cómo se verifican las lecciones
 
 Las lecciones de Python se generan con `tools/python_lessons.py`, que **ejecuta cada solución con cada ejemplo** y comprueba que la salida coincide, que las salidas de los ejercicios de predecir son las de la opción correcta, y que el orden de los ejercicios de ordenar es único. Para regenerar los JSON:
@@ -83,4 +88,4 @@ Las lecciones de Python se generan con `tools/python_lessons.py`, que **ejecuta 
 python3 tools/python_lessons.py assets/content/python
 ```
 
-Para agregar lecciones se añade otra entrada al script (o se copia el script para otro curso). Regla general: nunca publicar un ejercicio sin comprobarlo con el lenguaje real.
+Las de Lógica con `tools/logica_lessons.py`, que traduce el pseudocódigo a Python para ejecutarlo. Para agregar lecciones se añade otra entrada al script (o se copia el script para otro curso). Regla general: nunca publicar un ejercicio sin comprobarlo con el lenguaje real.

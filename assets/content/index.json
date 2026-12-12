@@ -4,7 +4,11 @@
       "id": "logica",
       "name": "Lógica y estructuras de datos",
       "lessons": [
-        "logica/leccion-01.json"
+        "logica/leccion-01.json",
+        "logica/leccion-02.json",
+        "logica/leccion-03.json",
+        "logica/leccion-04.json",
+        "logica/leccion-05.json"
       ]
     },
     {

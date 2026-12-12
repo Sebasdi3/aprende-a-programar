@@ -1,0 +1,64 @@
+{
+  "id": "logica-02",
+  "title": "Pseudocódigo y diagramas de flujo",
+  "theory": "El pseudocódigo es una forma de escribir un algoritmo con palabras, casi como lo dirías, pero con reglas. No es un lenguaje real: sirve para pensar antes de programar.\n\nEn este curso usamos estas palabras:\n\n`Inicio` y `Fin` marcan dónde empieza y termina el algoritmo.\n`Escribir` muestra un mensaje en pantalla.\n`Leer` pide un dato a la persona.\n\n```\nInicio\n  Escribir \"Hola\"\n  Escribir \"Adiós\"\nFin\n```\n\nMuestra:\n\n```\nHola\nAdiós\n```\n\nLas instrucciones se ejecutan una por una, de arriba hacia abajo. Los textos van entre comillas.\n\nUn diagrama de flujo dibuja el algoritmo con figuras unidas por flechas:\n\nEl óvalo marca el inicio y el fin.\nEl rectángulo es un proceso (una cuenta o una asignación).\nEl paralelogramo es una entrada o salida (Leer o Escribir).\nEl rombo es una decisión con respuesta sí o no.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué muestra este algoritmo?",
+      "code": "Inicio\n  Escribir \"Hola\"\n  Escribir \"Adiós\"\nFin",
+      "options": [
+        "Hola y luego Adiós, cada uno en su línea",
+        "Adiós y luego Hola",
+        "Nada, porque falta algo"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué figura del diagrama de flujo se usa para una decisión de sí o no?",
+      "options": [
+        "El rombo",
+        "El óvalo",
+        "El rectángulo"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "fill_blank",
+      "question": "Completa las palabras que abren y cierran el algoritmo.",
+      "template": "___\n  Escribir \"Bienvenido\"\n  Escribir \"Gracias\"\n___",
+      "tokens": [
+        "Inicio",
+        "Fin",
+        "Si",
+        "Leer"
+      ],
+      "answers": [
+        "Inicio",
+        "Fin"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena las líneas: debe saludar, presentarse y despedirse, en ese orden.",
+      "lines": [
+        "Inicio",
+        "  Escribir \"Hola\"",
+        "  Escribir \"Soy ProgramApp\"",
+        "  Escribir \"Chao\"",
+        "Fin"
+      ]
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Cuál es un algoritmo completo y bien escrito? (recuerda las tres cualidades de un buen algoritmo)",
+      "options": [
+        "Inicio\n  Escribir \"Hola\"\n  Escribir \"Chao\"\nFin",
+        "Inicio\n  Escribir \"Hola\"\n  Escribir \"Chao\"",
+        "Escribir \"Hola\"\n  Escribir \"Chao\"\nFin"
+      ],
+      "answer": 0
+    }
+  ]
+}

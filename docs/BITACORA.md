@@ -68,6 +68,7 @@ docs/
   TEMARIO.md                temario completo de los 11 cursos
 tools/
   python_lessons.py         genera y VERIFICA (ejecutando Python) las lecciones de Python
+  logica_lessons.py         genera y VERIFICA las lecciones de Lógica (traduce el pseudocódigo a Python)
 test/
   widget_test.dart          flujo Cursos → Python → lecciones
   code_matcher_test.dart    pruebas de la comparación de código
@@ -112,22 +113,35 @@ test/
 - Esta bitácora y `docs/FORMATO-LECCIONES.md` creados.
 - **Sin compilar**: igual que arriba, no se pudo ejecutar Flutter aquí; puede haber errores de compilación o de diseño que aparezcan en el primer build.
 
+### Lógica y estructuras de datos, lecciones 1 a 5 (2026-12-12, rama `diseno-coddy`)
+- Redactadas las 5 primeras: 1 Qué es un algoritmo, 2 Pseudocódigo y diagramas de flujo, 3 Variables y tipos de datos, 4 Operadores, 5 Condicionales (`assets/content/logica/leccion-01..05.json`, 5 ejercicios cada una). La lección 1 se rehízo (antes tenía 3 preguntas de opción múltiple).
+- **Pseudocódigo en español, estilo PSeInt**: `Inicio`/`Fin`, `Escribir`, `Leer`, asignación `<-`, `Si … Entonces … Sino … FinSi`, operadores `MOD`, `DIV`, `Y`, `O`, `NO`, `=` compara, `<>` distinto, `Verdadero`/`Falso`. `Escribir a, b` muestra los valores pegados, sin espacios. Cualquier lección futura de Lógica debe respetar estas convenciones.
+- **El curso de Lógica no usa "escribir código"**: el pseudocódigo no se puede comprobar de forma fiable, así que usa opción múltiple (predecir/seguir el algoritmo), completar y ordenar.
+- `tools/logica_lessons.py` traduce el pseudocódigo a Python y lo ejecuta: verifica las salidas de los ejercicios de predecir, de completar y de ordenar, y que cada orden sea único (con la regla de que `Inicio` va primero y `Fin` al final). El ejercicio de ordenar de la lección 1 (cajero) es texto libre y no se puede verificar así.
+- `index.json`: el curso Lógica ahora lista las 5 lecciones.
+
+### Limitación detectada: "escribir código" no ejecuta (2026-12-12)
+- El dueño preguntó si habría problema al escribir el código "a su manera" (otros nombres de variables u otra forma válida). **Sí**: hoy la app solo compara con las `solutions` escritas de antemano, así que una solución válida pero no prevista se marca mal. Los enunciados fijan los nombres de variables como parche.
+- Lo correcto, y lo que pidió el dueño ("saber si el código da el resultado esperado"), es **ejecutar** el código con las entradas de los ejemplos y comparar la salida. Para Python se puede hacer sin internet con Pyodide (Python dentro de un WebView, unos 10 MB). Las lecciones ya traen `tests` con entrada y salida, así que no hay que reescribirlas: solo cambia el comprobador. Para otros lenguajes se evaluará caso por caso (JavaScript en el WebView, SQL con SQLite; PHP, Java y COBOL son más difíciles).
+- Queda como **siguiente prioridad después de las lecciones de Lógica y Git**.
+
 ## 6. Pendiente (en este orden sugerido)
 
 1. Revisar el primer build del APK de la rama `diseno-coddy` y corregir errores de compilación/visuales.
-2. **Más lecciones:** Python 6 en adelante (temario en `docs/TEMARIO.md`; las marcadas ★ llevan explicación más detallada, traza paso a paso y errores comunes); **Lógica y estructuras de datos** y **Git, GitHub y consola**, que hoy tienen solo una lección con ejercicios de opción múltiple y hay que rehacerlas con el formato nuevo. Meta acordada: primero 5 lecciones por cada uno de los 3 cursos.
-3. Cuentas (correo y contraseña) y progreso en **Supabase**.
-4. **Descarga nocturna** (~1:00 a. m., solo Wi-Fi, reintento al abrir, botón de bajar curso) y lecciones guardadas localmente.
-5. **Racha** con congelación (pantalla de perfil/racha de las maquetas Coddy).
-6. Resaltado de sintaxis en los bloques de código.
-7. A futuro: ejecutar el código de verdad para mostrar el resultado.
+2. **Más lecciones:** Python 6 en adelante y Lógica 6 en adelante (temario en `docs/TEMARIO.md`; las marcadas ★ llevan explicación más detallada, traza paso a paso y errores comunes); **Git, GitHub y consola** (hoy tiene solo una lección de opción múltiple y hay que rehacerla con el formato nuevo). Meta acordada: primero 5 lecciones por cada uno de los 3 cursos (Python y Lógica ya las tienen; falta Git).
+3. **Ejecución real del código** en los ejercicios de escribir (ver la limitación detectada arriba).
+4. Cuentas (correo y contraseña) y progreso en **Supabase**.
+5. **Descarga nocturna** (~1:00 a. m., solo Wi-Fi, reintento al abrir, botón de bajar curso) y lecciones guardadas localmente.
+6. **Racha** con congelación (pantalla de perfil/racha de las maquetas Coddy).
+7. Resaltado de sintaxis en los bloques de código.
+8. A futuro: mostrar al usuario el resultado de ejecutar su código (como en Coddy), una vez exista la ejecución real.
 
 ## 7. Cómo trabajar las lecciones nuevas
 
-1. Escribir la lección en el formato de `docs/FORMATO-LECCIONES.md`: 5 ejercicios de menor a mayor dificultad (opción/predecir → completar → ordenar → escribir → escribir integrador que mezcle lo anterior).
-2. **Probar todo con el lenguaje real** antes de publicar (`tools/python_lessons.py` lo hace para Python): soluciones con sus ejemplos, salidas de los ejercicios de predecir, y que el orden de los ejercicios de ordenar sea único.
+8. Escribir la lección en el formato de `docs/FORMATO-LECCIONES.md`: 5 ejercicios de menor a mayor dificultad (opción/predecir → completar → ordenar → escribir → escribir integrador que mezcle lo anterior).
+9. **Probar todo con el lenguaje real** antes de publicar (`tools/python_lessons.py` lo hace para Python): soluciones con sus ejemplos, salidas de los ejercicios de predecir, y que el orden de los ejercicios de ordenar sea único.
 3. Agregar el archivo a `assets/content/index.json` (el orden importa: es el orden estricto de las lecciones).
-4. Anotar la lección en esta bitácora.
+10. Anotar la lección en esta bitácora.
 
 ## 8. Notas
 

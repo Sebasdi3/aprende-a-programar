@@ -134,5 +134,41 @@
  "python-39": [
   "Un sistema con clases, validaciones y reportes.",
   "Clases, excepciones, comprensiones y SQLite."
+ ],
+ "python-40": [
+  "Arreglos de NumPy, `shape`, operaciones y `@`.",
+  "Listas, comprensiones y funciones."
+ ],
+ "python-41": [
+  "Bigramas, probabilidades y generación simple.",
+  "Diccionarios, `zip`, comprensiones y NumPy."
+ ],
+ "python-42": [
+  "Vocabulario, codificar, decodificar y la idea de BPE.",
+  "Diccionarios, conjuntos y n-gramas."
+ ],
+ "python-43": [
+  "Neurona, pérdida, gradiente y ritmo de aprendizaje.",
+  "NumPy (lección 40), ciclos y funciones."
+ ],
+ "python-44": [
+  "Tensores, gradientes automáticos y ciclo de entrenamiento.",
+  "La red desde cero (lección 43)."
+ ],
+ "python-45": [
+  "Comparar gradiente manual y automático.",
+  "NumPy, la red desde cero y PyTorch."
+ ],
+ "python-46": [
+  "Vectores de significado, similitud coseno y `nn.Embedding`.",
+  "Listas, `zip`, tokenización y PyTorch."
+ ],
+ "python-47": [
+  "Consultas, claves, valores, `softmax` y máscara causal.",
+  "Embeddings (lección 46) y producto punto."
+ ],
+ "python-48": [
+  "Entrenar, medir la pérdida, generar y guardar un modelo.",
+  "Tokenización, embeddings, PyTorch y n-gramas."
  ]
 }

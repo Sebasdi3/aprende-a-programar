@@ -1,0 +1,94 @@
+{
+  "id": "python-44",
+  "title": "Introducción a PyTorch",
+  "theory": "PyTorch hace las cuentas de una red neuronal y calcula los gradientes solo. Sus datos se llaman tensores, parecidos a los arreglos de NumPy.\n\n```\nimport torch\n\nw = torch.tensor(0.0, requires_grad=True)\nx, y = torch.tensor(2.0), torch.tensor(10.0)\nopt = torch.optim.SGD([w], lr=0.1)\n\nfor paso in range(20):\n    perdida = (w * x - y) ** 2\n    opt.zero_grad()\n    perdida.backward()\n    opt.step()\n\nprint(round(w.item(), 2))\n```\n\nMuestra `5.0`.\n\nEl ciclo de entrenamiento siempre es: calcular la pérdida, `zero_grad()` para borrar gradientes viejos, `backward()` para calcularlos y `step()` para ajustar.\n\n`requires_grad=True` pide seguir el rastro de un tensor y `item()` saca el número.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "import torch\na = torch.tensor(3.0, requires_grad=True)\nb = a * a\nb.backward()\nprint(a.grad.item())",
+      "options": [
+        "3.0",
+        "6.0",
+        "9.0"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "fill_blank",
+      "question": "Completa el ciclo de entrenamiento.",
+      "template": "import torch\nw = torch.tensor(0.0, requires_grad=True)\nopt = torch.optim.SGD([w], lr=0.5)\nperdida = (w - 4) ** 2\nopt.___()\nperdida.___()\nopt.___()\nprint(w.___())",
+      "tokens": [
+        "forward",
+        "run",
+        "zero_grad",
+        "step",
+        "value",
+        "item",
+        "backward"
+      ],
+      "answers": [
+        "zero_grad",
+        "backward",
+        "step",
+        "item"
+      ]
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Para qué sirve zero_grad()?",
+      "options": [
+        "Poner los pesos en cero",
+        "Detener el entrenamiento",
+        "Borrar los gradientes del paso anterior"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "write_code",
+      "question": "En Python puro: lee x y muestra el gradiente de x al cuadrado (2 por x) y el nuevo x tras un paso con ritmo 0.1, con un decimal, en dos líneas.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "5"
+          ],
+          "output": "10.0\n4.0"
+        },
+        {
+          "input": [
+            "10"
+          ],
+          "output": "20.0\n8.0"
+        }
+      ],
+      "solutions": [
+        "x = float(input())\ng = 2 * x\nprint(f\"{g:.1f}\")\nprint(f\"{x - 0.1 * g:.1f}\")"
+      ],
+      "hint": "nuevo = x - ritmo * gradiente"
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: baja por la función (x - 3) al cuadrado desde el x leído: 20 pasos con ritmo 0.25. Muestra x con 2 decimales.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "0"
+          ],
+          "output": "3.00"
+        },
+        {
+          "input": [
+            "100"
+          ],
+          "output": "3.00"
+        }
+      ],
+      "solutions": [
+        "x = float(input())\nfor i in range(20):\n    x -= 0.25 * 2 * (x - 3)\nprint(f\"{x:.2f}\")"
+      ],
+      "hint": "El gradiente es 2 * (x - 3)."
+    }
+  ]
+}

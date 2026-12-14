@@ -172,7 +172,7 @@ def cargar():
 El menú es un ciclo que lee una orden y llama a la función que toca. Construye y prueba una acción a la vez.
 ''', [
  P("¿Qué se imprime?", 't = [{"x": "a", "hecha": False}, {"x": "b", "hecha": True}]\nprint(len([i for i in t if not i["hecha"]]))', "1", "2", "0"),
- F("Marca la primera tarea como hecha.", 't = [{"texto": "a", "hecha": False}]\nt[[[0]]]["hecha"] = [[True]]\nfor i in t:\n    m = "x" [[if]] i["hecha"] else " "\n    print(f"[{m}] {i[\'texto\']}")', ["1", "False", "while"], "[x] a"),
+ F("Marca la primera tarea como hecha.", 't = [{"texto": "a", "hecha": False}]\nt[0]["hecha"] = [[True]]\nfor i in t:\n    m = "x" [[if]] i["hecha"] else " "\n    print(f"[{m}] {i[\'texto\']}")', ["1", "False", "while"], "[x] a"),
  O("Ordena: convierte a JSON, recupera la lista y agrégale una tarea.", 'import json\ntexto = json.dumps(["leer"])\ncopia = json.loads(texto)\ncopia.append("correr")\nprint(copia)', "['leer', 'correr']"),
  W("Lee órdenes: \"add texto\", \"ver\" y \"fin\". Con ver, muestra las tareas numeradas.",
    'tareas = []\nwhile True:\n    o = input()\n    if o == "fin":\n        break\n    if o.startswith("add "):\n        tareas.append(o[4:])\n    elif o == "ver":\n        for n, t in enumerate(tareas, 1):\n            print(f"{n}. {t}")', [(["add leer", "add correr", "ver", "fin"], "1. leer\n2. correr"), (["add a", "ver", "fin"], "1. a")], "o[4:] quita la palabra add."),

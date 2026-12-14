@@ -1,0 +1,95 @@
+{
+  "id": "python-46",
+  "title": "Embeddings",
+  "theory": "Un embedding es una lista de números que representa el significado de una palabra. Palabras parecidas quedan cerca, como ciudades vecinas en un mapa.\n\n```\nfrom math import sqrt\n\ndef coseno(a, b):\n    p = sum(x * y for x, y in zip(a, b))\n    na = sqrt(sum(x * x for x in a))\n    nb = sqrt(sum(y * y for y in b))\n    return p / (na * nb)\n\ngato = [0.9, 0.8]\nperro = [0.8, 0.9]\ncarro = [0.9, -0.7]\nprint(round(coseno(gato, perro), 2))\nprint(round(coseno(gato, carro), 2))\n```\n\nSalida:\n\n```\n0.99\n0.18\n```\n\nLa similitud coseno va de -1 a 1: cerca de 1 apuntan igual.\n\nEn PyTorch, `torch.nn.Embedding(tamaño_vocabulario, dimensión)` es una tabla que se aprende al entrenar: cada token tiene su fila.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "a = [1, 0]\nb = [0, 1]\nprint(sum(x * y for x, y in zip(a, b)))",
+      "options": [
+        "2",
+        "1",
+        "0"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "fill_blank",
+      "question": "Crea la tabla y pide los vectores de dos tokens.",
+      "template": "import torch\ne = torch.nn.___(10, 4)\nids = torch.___([1, 2])\nprint(e(ids).___)",
+      "tokens": [
+        "Linear",
+        "array",
+        "shape",
+        "tensor",
+        "size_of",
+        "Embedding"
+      ],
+      "answers": [
+        "Embedding",
+        "tensor",
+        "shape"
+      ]
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué indica una similitud coseno cercana a 1?",
+      "options": [
+        "Que no tienen relación",
+        "Que los vectores apuntan casi igual",
+        "Que las palabras tienen igual longitud"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "write_code",
+      "question": "Lee dos vectores (líneas de enteros) y muestra su similitud coseno con 2 decimales.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "1 0",
+            "1 0"
+          ],
+          "output": "1.00"
+        },
+        {
+          "input": [
+            "1 1",
+            "1 0"
+          ],
+          "output": "0.71"
+        }
+      ],
+      "solutions": [
+        "from math import sqrt\na = [int(x) for x in input().split()]\nb = [int(x) for x in input().split()]\np = sum(x * y for x, y in zip(a, b))\nprint(f\"{p / (sqrt(sum(x*x for x in a)) * sqrt(sum(y*y for y in b))):.2f}\")"
+      ],
+      "hint": "Producto punto entre el producto de las normas."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: con los vectores dados, lee una palabra y muestra la más parecida (mayor producto punto) distinta de ella.",
+      "language": "python",
+      "starter": "v = {\"gato\": [9, 8], \"perro\": [8, 9], \"carro\": [9, -7], \"bus\": [8, -8]}\n",
+      "tests": [
+        {
+          "input": [
+            "gato"
+          ],
+          "output": "perro"
+        },
+        {
+          "input": [
+            "bus"
+          ],
+          "output": "carro"
+        }
+      ],
+      "solutions": [
+        "v = {\"gato\": [9, 8], \"perro\": [8, 9], \"carro\": [9, -7], \"bus\": [8, -8]}\nw = input()\notras = [k for k in v if k != w]\nprint(max(otras, key=lambda k: sum(a * b for a, b in zip(v[w], v[k]))))"
+      ],
+      "hint": "max con key=lambda."
+    }
+  ]
+}

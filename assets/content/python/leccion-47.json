@@ -1,0 +1,94 @@
+{
+  "id": "python-47",
+  "title": "Atención y mini Transformer",
+  "theory": "Al leer \"el perro no cruzó la calle porque estaba cansado\", para entender \"cansado\" miras más a \"perro\" que a \"calle\". La atención calcula cuánto mirar a cada palabra.\n\nCada token produce tres vectores: consulta (q), clave (k) y valor (v). El puntaje es q por k; `softmax` convierte los puntajes en pesos que suman 1; el resultado es la mezcla de los valores.\n\n```\nfrom math import exp\n\ndef softmax(xs):\n    total = sum(exp(x) for x in xs)\n    return [exp(x) / total for x in xs]\n\npesos = softmax([2, 0])\nprint([round(p, 2) for p in pesos])\n```\n\nMuestra `[0.88, 0.12]`.\n\nEn un modelo que genera texto, cada token solo puede mirar a los anteriores (máscara causal).\n\nUn Transformer repite bloques de atención seguidos de una red pequeña, con conexiones residuales y normalización. PyTorch trae `torch.nn.MultiheadAttention`.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "from math import exp\nxs = [1, 1]\nt = sum(exp(x) for x in xs)\nprint([exp(x) / t for x in xs])",
+      "options": [
+        "[2.71, 2.71]",
+        "[0.5, 0.5]",
+        "[1, 1]"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "fill_blank",
+      "question": "Calcula pesos con PyTorch.",
+      "template": "import torch\np = torch.___(torch.tensor([0.0, 0.0]), ___=0)\nprint(p.___())",
+      "tokens": [
+        "softmax",
+        "dim",
+        "tolist",
+        "list",
+        "max",
+        "axis"
+      ],
+      "answers": [
+        "softmax",
+        "dim",
+        "tolist"
+      ]
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué impide la máscara causal?",
+      "options": [
+        "Que un token mire palabras futuras",
+        "Que haya más de una capa",
+        "Que el modelo aprenda pesos"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "write_code",
+      "question": "Escribe la mezcla: lee 2 pesos (decimales) y 2 valores, y muestra la suma ponderada con 2 decimales.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "0.5 0.5",
+            "10 20"
+          ],
+          "output": "15.00"
+        },
+        {
+          "input": [
+            "0.9 0.1",
+            "1 11"
+          ],
+          "output": "2.00"
+        }
+      ],
+      "solutions": [
+        "p = [float(x) for x in input().split()]\nv = [float(x) for x in input().split()]\nprint(f\"{sum(a * b for a, b in zip(p, v)):.2f}\")"
+      ],
+      "hint": "zip() y sum()."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: implementa softmax. Lee puntajes y muestra cada peso con 2 decimales, separados por espacio.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "2 0"
+          ],
+          "output": "0.88 0.12"
+        },
+        {
+          "input": [
+            "1 1 1"
+          ],
+          "output": "0.33 0.33 0.33"
+        }
+      ],
+      "solutions": [
+        "from math import exp\nxs = [float(x) for x in input().split()]\nt = sum(exp(x) for x in xs)\nprint(\" \".join(f\"{exp(x) / t:.2f}\" for x in xs))"
+      ],
+      "hint": "exp(x) / suma de todos los exp."
+    }
+  ]
+}

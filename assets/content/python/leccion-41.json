@@ -1,0 +1,97 @@
+{
+  "id": "python-41",
+  "title": "Probabilidad y n-gramas",
+  "theory": "Un modelo de lenguaje adivina qué palabra viene después. El más simple cuenta: después de \"buenos\", ¿qué palabra apareció más veces?\n\nUn bigrama es un par de palabras seguidas.\n\n```\ntexto = \"el sol sale y el sol brilla y el mar canta\".split()\npares = {}\nfor a, b in zip(texto, texto[1:]):\n    pares.setdefault(a, {})\n    pares[a][b] = pares[a].get(b, 0) + 1\n\nprint(pares[\"el\"])\n```\n\nSalida:\n\n```\n{'sol': 2, 'mar': 1}\n```\n\nLa probabilidad es las veces del caso dividido entre el total: después de \"el\", \"sol\" tiene 2 de 3.\n\nPara generar texto se elige la siguiente palabra y se repite, por ejemplo con `random.choices(palabras, weights=conteos)`.\n\nUn n-grama mira las n-1 palabras anteriores: a mayor n, más contexto y más datos necesarios.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "p = \"a b a b\".split()\nprint(list(zip(p, p[1:])))",
+      "options": [
+        "[('a', 'b'), ('b', 'a'), ('a', 'b')]",
+        "['ab', 'ba', 'ab']",
+        "[('a', 'b'), ('a', 'b')]"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "fill_blank",
+      "question": "Cuenta los pares.",
+      "template": "p = \"si no si no\".split()\nc = {}\nfor par in ___(p, p[ ___ ]):\n    c[par] = c.___(par, 0) + 1\nprint(c[(\"si\", \"no\")])",
+      "tokens": [
+        "zip",
+        "map",
+        "get",
+        ":1",
+        "add",
+        "1:"
+      ],
+      "answers": [
+        "zip",
+        "1:",
+        "get"
+      ]
+    },
+    {
+      "type": "multiple_choice",
+      "question": "Después de \"el\" aparece sol 3 veces y mar 1. ¿Qué se imprime?",
+      "code": "d = {\"sol\": 3, \"mar\": 1}\nprint(d[\"sol\"] / sum(d.values()))",
+      "options": [
+        "0.75",
+        "3",
+        "0.3"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "write_code",
+      "question": "Lee un texto y una palabra. Muestra la palabra que más veces la sigue, o Ninguna.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "el sol y el sol y el mar",
+            "el"
+          ],
+          "output": "sol"
+        },
+        {
+          "input": [
+            "hola",
+            "hola"
+          ],
+          "output": "Ninguna"
+        }
+      ],
+      "solutions": [
+        "p = input().split()\nw = input()\nc = {}\nfor a, b in zip(p, p[1:]):\n    if a == w:\n        c[b] = c.get(b, 0) + 1\nprint(max(c, key=c.get) if c else \"Ninguna\")"
+      ],
+      "hint": "max(c, key=c.get)"
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: con el primer texto, genera 4 palabras desde una palabra inicial eligiendo siempre la siguiente más frecuente. Muéstralas en una línea.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "yo como pan y yo como arepa y yo como pan",
+            "yo"
+          ],
+          "output": "yo como pan y"
+        },
+        {
+          "input": [
+            "a b c a b c",
+            "b"
+          ],
+          "output": "b c a b"
+        }
+      ],
+      "solutions": [
+        "p = input().split()\nactual = input()\nsalida = [actual]\nfor i in range(3):\n    c = {}\n    for a, b in zip(p, p[1:]):\n        if a == actual:\n            c[b] = c.get(b, 0) + 1\n    actual = max(c, key=c.get)\n    salida.append(actual)\nprint(\" \".join(salida))"
+      ],
+      "hint": "Repite 3 veces lo del ejercicio anterior."
+    }
+  ]
+}

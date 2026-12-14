@@ -45,7 +45,7 @@ def _correr(codigo, entradas=(), carpeta=None, archivos=None):
                 f.write(texto)
         sys.path.insert(0, os.getcwd())
         sys.dont_write_bytecode = True
-        signal.alarm(5)
+        signal.alarm(30)
         try:
             with contextlib.redirect_stdout(salida):
                 exec(compile(codigo, "<programa>", "exec"), {"__name__": "__main__", "input": _input})

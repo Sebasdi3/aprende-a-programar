@@ -17,17 +17,15 @@
     {
       "type": "fill_blank",
       "question": "Marca la primera tarea como hecha.",
-      "template": "t = [{\"texto\": \"a\", \"hecha\": False}]\nt___][\"hecha\"] = ___\nfor i in t:\n    m = \"x\" ___ i[\"hecha\"] else \" \"\n    print(f\"[{m}] {i['texto']}\")",
+      "template": "t = [{\"texto\": \"a\", \"hecha\": False}]\nt[0][\"hecha\"] = ___\nfor i in t:\n    m = \"x\" ___ i[\"hecha\"] else \" \"\n    print(f\"[{m}] {i['texto']}\")",
       "tokens": [
-        "True",
-        "False",
-        "1",
-        "while",
         "if",
-        "[0"
+        "False",
+        "while",
+        "1",
+        "True"
       ],
       "answers": [
-        "[0",
         "True",
         "if"
       ]

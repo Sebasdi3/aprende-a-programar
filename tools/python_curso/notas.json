@@ -82,5 +82,57 @@
  "python-26": [
   "`class`, `__init__`, `self`, atributos y métodos.",
   "Funciones (lección 13) y diccionarios."
+ ],
+ "python-27": [
+  "Clases hijas, `super().__init__` y redefinir métodos.",
+  "Clases (lección 26) y archivos (lección 18)."
+ ],
+ "python-28": [
+  "Varios padres, MRO y cómo `super()` sigue la fila.",
+  "Herencia (lección 27)."
+ ],
+ "python-29": [
+  "Misma llamada, comportamientos distintos; duck typing.",
+  "Herencia (lecciones 27 y 28)."
+ ],
+ "python-30": [
+  "Atributos con `_` y `__`, y métodos como puerta de acceso.",
+  "Clases (lección 26) y excepciones (lección 17)."
+ ],
+ "python-31": [
+  "`__str__`, `__len__`, `__eq__`, `__add__`, `__lt__` y `@property`.",
+  "Clases, herencia y encapsulamiento (lecciones 26 a 30)."
+ ],
+ "python-32": [
+  "Ventanas, `Label`, `Entry`, `Button`, `pack` y eventos.",
+  "Funciones y clases."
+ ],
+ "python-33": [
+  "`sqlite3`, `execute`, `?`, `commit` y consultas.",
+  "Tuplas, ciclos y archivos."
+ ],
+ "python-34": [
+  "`requests`, códigos de estado, `params`, `timeout` y JSON.",
+  "JSON (lección 20) y excepciones."
+ ],
+ "python-35": [
+  "Separar lógica e interfaz y manejar errores de una calculadora.",
+  "Tkinter (lección 32), funciones, diccionarios y excepciones."
+ ],
+ "python-36": [
+  "Un programa completo: datos, menú y guardado en JSON.",
+  "Listas, diccionarios, JSON y ciclos."
+ ],
+ "python-37": [
+  "Saldo, ingresos, egresos y `Decimal` para dinero.",
+  "CSV (lección 20), comprensiones y ciclos."
+ ],
+ "python-38": [
+  "Catálogo, carrito, impuesto, vuelto y validaciones.",
+  "Diccionarios, tuplas, ciclos y `get`."
+ ],
+ "python-39": [
+  "Un sistema con clases, validaciones y reportes.",
+  "Clases, excepciones, comprensiones y SQLite."
  ]
 }

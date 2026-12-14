@@ -1,0 +1,115 @@
+{
+  "id": "python-37",
+  "title": "Proyecto: sistema de contaduría",
+  "theory": "La contabilidad básica registra ingresos y egresos, y calcula el saldo.\n\nCada movimiento tiene fecha, concepto, tipo y monto:\n\n```\nmovimientos = [\n    (\"2026-12-01\", \"venta\", \"ingreso\", 100),\n    (\"2026-12-02\", \"luz\", \"egreso\", 30),\n]\n\nsaldo = 0\nfor fecha, concepto, tipo, monto in movimientos:\n    saldo += monto if tipo == \"ingreso\" else -monto\nprint(saldo)\n```\n\nMuestra `70`.\n\nPara dinero no uses `float`: `0.1 + 0.2` da `0.30000000000000004`. Usa `Decimal` o guarda céntimos como enteros.\n\n```\nfrom decimal import Decimal\nprint(Decimal(\"0.10\") + Decimal(\"0.20\"))\n```\n\nMuestra `0.30`. Guarda los movimientos en CSV o SQLite para no perderlos.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "from decimal import Decimal\nprint(0.1 + 0.2 == 0.3, Decimal(\"0.1\") + Decimal(\"0.2\") == Decimal(\"0.3\"))",
+      "options": [
+        "True True",
+        "False True",
+        "False False"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "fill_blank",
+      "question": "Calcula los ingresos totales.",
+      "template": "mov = [(\"ingreso\", 50), (\"egreso\", 20), (\"ingreso\", 5)]\ntotal = ___(m for t, m ___ mov ___ t == \"ingreso\")\nprint(total)",
+      "tokens": [
+        "len",
+        "in",
+        "if",
+        "sum",
+        "while",
+        "for"
+      ],
+      "answers": [
+        "sum",
+        "in",
+        "if"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Los montos decimales dan un total raro. Usa Decimal.",
+      "language": "python",
+      "starter": "a = float(input())\nb = float(input())\nprint(a + b)",
+      "tests": [
+        {
+          "input": [
+            "0.10",
+            "0.20"
+          ],
+          "output": "0.30"
+        },
+        {
+          "input": [
+            "1.15",
+            "2.25"
+          ],
+          "output": "3.40"
+        }
+      ],
+      "solutions": [
+        "from decimal import Decimal\na = Decimal(input())\nb = Decimal(input())\nprint(a + b)"
+      ],
+      "hint": "Decimal recibe el texto tal cual."
+    },
+    {
+      "type": "write_code",
+      "question": "Lee movimientos como \"ingreso 100\" o \"egreso 30\" hasta fin, y muestra el saldo.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "ingreso 100",
+            "egreso 30",
+            "fin"
+          ],
+          "output": "70"
+        },
+        {
+          "input": [
+            "egreso 5",
+            "fin"
+          ],
+          "output": "-5"
+        }
+      ],
+      "solutions": [
+        "saldo = 0\nwhile True:\n    t = input()\n    if t == \"fin\":\n        break\n    tipo, monto = t.split()\n    if tipo == \"ingreso\":\n        saldo += int(monto)\n    else:\n        saldo -= int(monto)\nprint(saldo)"
+      ],
+      "hint": "Acumulador con signo según el tipo."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: lee 3 movimientos como \"concepto monto\" (negativo si es gasto). Guárdalos en libro.csv, léelo y muestra ingresos, egresos y saldo en tres líneas.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "venta 100",
+            "luz -30",
+            "venta 50"
+          ],
+          "output": "150\n30\n120"
+        },
+        {
+          "input": [
+            "a -1",
+            "b -2",
+            "c 10"
+          ],
+          "output": "10\n3\n7"
+        }
+      ],
+      "solutions": [
+        "import csv\nwith open(\"libro.csv\", \"w\", newline=\"\") as f:\n    w = csv.writer(f)\n    for i in range(3):\n        w.writerow(input().split())\nin_ = eg = 0\nwith open(\"libro.csv\", newline=\"\") as f:\n    for concepto, monto in csv.reader(f):\n        m = int(monto)\n        if m > 0:\n            in_ += m\n        else:\n            eg -= m\nprint(in_)\nprint(eg)\nprint(in_ - eg)"
+      ],
+      "hint": "Separa positivos y negativos."
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "id": "python-31",
+  "title": "Métodos especiales y propiedades",
+  "theory": "Los métodos con doble guion bajo hacen que tus objetos funcionen como los de Python.\n\n`__str__` decide qué muestra `print`, `__len__` qué responde `len`, `__eq__` cuándo son iguales y `__add__` qué hace `+`.\n\n```\nclass Carrito:\n    def __init__(self, items):\n        self.items = items\n\n    def __len__(self):\n        return len(self.items)\n\n    def __str__(self):\n        return f\"Carrito con {len(self)} cosas\"\n\nprint(Carrito([\"pan\", \"sal\"]))\n```\n\nMuestra `Carrito con 2 cosas`.\n\nUna propiedad es un método que se usa como atributo, sin paréntesis:\n\n```\nclass Cuadrado:\n    def __init__(self, lado):\n        self.lado = lado\n\n    @property\n    def area(self):\n        return self.lado ** 2\n\nprint(Cuadrado(3).area)\n```\n\nCon `@area.setter` puedes validar al asignar.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "class P:\n    def __init__(self, x):\n        self.x = x\n    def __add__(self, o):\n        return P(self.x + o.x)\n    def __str__(self):\n        return f\"P({self.x})\"\n\nprint(P(2) + P(3))",
+      "options": [
+        "P(23)",
+        "5",
+        "P(5)"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "fill_blank",
+      "question": "Haz que total se use sin paréntesis.",
+      "template": "class V:\n    def __init__(self, a):\n        self.a = a\n    ___\n    def total(self):\n        return self.a * 2\n    def ___(self):\n        return self.a\n\nv = V(4)\nprint(v.___, len(v))",
+      "tokens": [
+        "@total",
+        "len",
+        "total",
+        "__len__",
+        "total()",
+        "@property"
+      ],
+      "answers": [
+        "@property",
+        "__len__",
+        "total"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena la clase para que print muestre Libro: Ana.",
+      "lines": [
+        "class Libro:",
+        "    def __str__(self):",
+        "        return \"Libro: Ana\"",
+        "b = Libro()",
+        "print(b)"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Crea Punto(x, y) con __eq__. Lee cuatro enteros (dos puntos) y muestra True o False.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "1",
+            "2",
+            "1",
+            "2"
+          ],
+          "output": "True"
+        },
+        {
+          "input": [
+            "1",
+            "2",
+            "2",
+            "1"
+          ],
+          "output": "False"
+        }
+      ],
+      "solutions": [
+        "class Punto:\n    def __init__(self, x, y):\n        self.x = x\n        self.y = y\n\n    def __eq__(self, o):\n        return self.x == o.x and self.y == o.y\n\na = Punto(int(input()), int(input()))\nb = Punto(int(input()), int(input()))\nprint(a == b)"
+      ],
+      "hint": "__eq__(self, otro) compara x e y."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: crea Producto(nombre, precio) con __str__ (nombre: precio) y __lt__ por precio. Lee 2 productos como \"pan 3\" y muéstralos del más barato al más caro con sorted().",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "queso 8",
+            "pan 3"
+          ],
+          "output": "pan: 3\nqueso: 8"
+        },
+        {
+          "input": [
+            "a 1",
+            "b 2"
+          ],
+          "output": "a: 1\nb: 2"
+        }
+      ],
+      "solutions": [
+        "class Producto:\n    def __init__(self, nombre, precio):\n        self.nombre = nombre\n        self.precio = precio\n\n    def __str__(self):\n        return f\"{self.nombre}: {self.precio}\"\n\n    def __lt__(self, o):\n        return self.precio < o.precio\n\nlista = []\nfor i in range(2):\n    n, p = input().split()\n    lista.append(Producto(n, int(p)))\nfor p in sorted(lista):\n    print(p)"
+      ],
+      "hint": "sorted usa __lt__."
+    }
+  ]
+}

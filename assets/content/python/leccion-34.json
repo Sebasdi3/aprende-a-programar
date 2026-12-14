@@ -1,0 +1,106 @@
+{
+  "id": "python-34",
+  "title": "Consumir APIs con requests",
+  "theory": "Una API es un mostrador de atención: tu programa pide algo a otro por internet y recibe una respuesta, casi siempre en JSON. `requests` se instala con `pip install requests`.\n\n```\nimport requests\n\nr = requests.get(\n    \"https://api.ejemplo.com/clima\",\n    params={\"ciudad\": \"Caracas\"},\n    timeout=10,\n)\nif r.status_code == 200:\n    datos = r.json()\n    print(datos[\"temperatura\"])\n```\n\nCódigos de estado: `200` bien, `404` no existe, `401` falta permiso, `500` falló el servidor.\n\n`params` se añade a la dirección, `post(url, json=...)` envía datos y `raise_for_status()` lanza error si algo salió mal. Pon siempre `timeout`.\n\nNo escribas claves secretas en el código. La app funciona sin internet, así que aquí practicarás cómo tratar la respuesta.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué significa el código 404?",
+      "options": [
+        "El recurso no existe",
+        "Todo salió bien",
+        "El servidor se apagó"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "fill_blank",
+      "question": "Completa la petición (necesita internet).",
+      "template": "import requests\nr = requests.___(\"https://api.ejemplo.com\", timeout=___)\nif r.___ == 200:\n    print(r.___())",
+      "tokens": [
+        "json",
+        "status_code",
+        "text",
+        "code",
+        "10",
+        "get",
+        "send"
+      ],
+      "answers": [
+        "get",
+        "10",
+        "status_code",
+        "json"
+      ]
+    },
+    {
+      "type": "multiple_choice",
+      "question": "La API respondió este texto. ¿Qué se imprime?",
+      "code": "import json\ntexto = '{\"items\": [{\"n\": \"a\"}, {\"n\": \"b\"}]}'\nd = json.loads(texto)\nprint(d[\"items\"][1][\"n\"])",
+      "options": [
+        "items",
+        "a",
+        "b"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "write_code",
+      "question": "Escribe explicar(codigo): 200 es OK, 404 No existe, cualquier 500 o más Error del servidor, otro Desconocido. Lee el código.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "200"
+          ],
+          "output": "OK"
+        },
+        {
+          "input": [
+            "503"
+          ],
+          "output": "Error del servidor"
+        },
+        {
+          "input": [
+            "404"
+          ],
+          "output": "No existe"
+        },
+        {
+          "input": [
+            "302"
+          ],
+          "output": "Desconocido"
+        }
+      ],
+      "solutions": [
+        "def explicar(c):\n    if c == 200:\n        return \"OK\"\n    if c == 404:\n        return \"No existe\"\n    if c >= 500:\n        return \"Error del servidor\"\n    return \"Desconocido\"\n\nprint(explicar(int(input())))"
+      ],
+      "hint": "Varios if con return."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: lee una respuesta JSON como {\"ciudad\": \"Lara\", \"temp\": 27} y muestra: Lara: 27 grados. Si el texto no es JSON, muestra Respuesta inválida.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "{\"ciudad\": \"Lara\", \"temp\": 27}"
+          ],
+          "output": "Lara: 27 grados"
+        },
+        {
+          "input": [
+            "<html>"
+          ],
+          "output": "Respuesta inválida"
+        }
+      ],
+      "solutions": [
+        "import json\ntry:\n    d = json.loads(input())\n    print(f\"{d['ciudad']}: {d['temp']} grados\")\nexcept json.JSONDecodeError:\n    print(\"Respuesta inválida\")"
+      ],
+      "hint": "json.loads dentro de try."
+    }
+  ]
+}

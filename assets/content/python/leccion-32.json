@@ -1,0 +1,95 @@
+{
+  "id": "python-32",
+  "title": "Interfaces gráficas con Tkinter",
+  "theory": "Tkinter viene con Python en la computadora y sirve para crear ventanas con botones y cajas de texto.\n\n```\nimport tkinter as tk\n\ndef saludar():\n    etiqueta.config(text=f\"Hola {caja.get()}\")\n\nventana = tk.Tk()\nventana.title(\"Saludo\")\ncaja = tk.Entry(ventana)\ncaja.pack()\ntk.Button(ventana, text=\"Saludar\", command=saludar).pack()\netiqueta = tk.Label(ventana, text=\"\")\netiqueta.pack()\nventana.mainloop()\n```\n\n`Label` muestra texto, `Entry` pide una línea y `Button` ejecuta una función. `pack()` coloca cada elemento; también existe `grid(row=0, column=0)`.\n\n`command=saludar` va sin paréntesis: se entrega la función para que se llame al pulsar. `mainloop()` mantiene la ventana abierta esperando eventos.\n\nLa app no puede abrir ventanas: copia estos ejemplos en una computadora. Aquí practicarás la lógica que va detrás de los botones.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué widget sirve para que la persona escriba una línea?",
+      "options": [
+        "Label",
+        "Button",
+        "Entry"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "fill_blank",
+      "question": "Completa la ventana (se ejecuta en una computadora).",
+      "template": "import tkinter as tk\nv = tk.___()\ntk.___(v, text=\"Hola\").___()\nv.mainloop()",
+      "tokens": [
+        "Text",
+        "Tk",
+        "Window",
+        "show",
+        "pack",
+        "Label"
+      ],
+      "answers": [
+        "Tk",
+        "Label",
+        "pack"
+      ]
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Por qué se escribe command=sumar y no command=sumar()?",
+      "options": [
+        "Porque sumar no tiene parámetros nunca",
+        "Para pasar la función y llamarla al pulsar",
+        "Porque así se llama dos veces"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "write_code",
+      "question": "Lógica de un botón Saludar: escribe saludar(nombre) que devuelva Hola, nombre; si está vacío devuelve Escribe tu nombre. Lee el nombre y muéstralo.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "Ana"
+          ],
+          "output": "Hola, Ana"
+        },
+        {
+          "input": [
+            ""
+          ],
+          "output": "Escribe tu nombre"
+        }
+      ],
+      "solutions": [
+        "def saludar(nombre):\n    if not nombre.strip():\n        return \"Escribe tu nombre\"\n    return f\"Hola, {nombre}\"\n\nprint(saludar(input()))"
+      ],
+      "hint": "Comprueba nombre.strip()."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: simula un contador con botones. Lee 3 pulsaciones (mas, menos o cero) y muestra el valor después de cada una.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "mas",
+            "mas",
+            "menos"
+          ],
+          "output": "1\n2\n1"
+        },
+        {
+          "input": [
+            "menos",
+            "cero",
+            "mas"
+          ],
+          "output": "-1\n0\n1"
+        }
+      ],
+      "solutions": [
+        "valor = 0\nfor i in range(3):\n    b = input()\n    if b == \"mas\":\n        valor += 1\n    elif b == \"menos\":\n        valor -= 1\n    else:\n        valor = 0\n    print(valor)"
+      ],
+      "hint": "Un ciclo y un if por botón."
+    }
+  ]
+}

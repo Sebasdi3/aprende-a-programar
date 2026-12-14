@@ -1,0 +1,93 @@
+{
+  "id": "python-28",
+  "title": "Herencia múltiple, super() y MRO",
+  "theory": "Una persona puede ser a la vez nadador y ciclista. En Python una clase puede heredar de varias.\n\n```\nclass Nadador:\n    def moverse(self):\n        return \"nada\"\n\nclass Ciclista:\n    def moverse(self):\n        return \"pedalea\"\n\nclass Triatleta(Nadador, Ciclista):\n    pass\n\nprint(Triatleta().moverse())\nprint([c.__name__ for c in Triatleta.__mro__])\n```\n\nSalida:\n\n```\nnada\n['Triatleta', 'Nadador', 'Ciclista', 'object']\n```\n\nEl MRO (orden de resolución de métodos) es la fila en la que Python busca: primero la clase, luego los padres de izquierda a derecha, y al final `object`.\n\n`super()` no significa \"mi padre\", sino \"el siguiente en el MRO\":\n\n```\nclass A:\n    def quien(self):\n        return \"A\"\n\nclass B(A):\n    def quien(self):\n        return \"B\" + super().quien()\n\nclass C(A):\n    def quien(self):\n        return \"C\" + super().quien()\n\nclass D(B, C):\n    pass\n\nprint(D().quien())\n```\n\nMuestra `BCA`. Traza: el MRO es D, B, C, A. `B` llama al siguiente, que es `C` y no `A`; `C` llama a `A`.\n\nErrores comunes:\n`TypeError: Cannot create a consistent method resolution order`: pusiste los padres en un orden imposible.\nCambiar el orden de los padres cambia el resultado.\n\nIdea clave: ante la duda, mira `Clase.__mro__`.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "class A:\n    x = \"a\"\nclass B:\n    x = \"b\"\nclass C(B, A):\n    pass\nprint(C.x)",
+      "options": [
+        "a",
+        "ab",
+        "b"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "class A:\n    def f(self):\n        return \"A\"\nclass B(A):\n    def f(self):\n        return \"B\" + super().f()\nclass C(A):\n    def f(self):\n        return \"C\" + super().f()\nclass D(C, B):\n    pass\nprint(D().f())",
+      "options": [
+        "CA",
+        "CBA",
+        "BCA"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "fill_blank",
+      "question": "La clase debe buscar primero en Volador.",
+      "template": "class Nadador:\n    def m(self):\n        return \"nada\"\nclass Volador:\n    def m(self):\n        return \"vuela\"\nclass Pato(___, ___):\n    pass\nprint(Pato().m())\nprint(Pato.___[1].__name__)",
+      "tokens": [
+        "Volador",
+        "super",
+        "__mro__",
+        "__name__",
+        "Nadador"
+      ],
+      "answers": [
+        "Volador",
+        "Nadador",
+        "__mro__"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Solo se muestra un saludo: falta encadenar con super(). Debe salir Hola desde B y luego desde A.",
+      "language": "python",
+      "starter": "class A:\n    def saluda(self):\n        print(\"A\", input())\n\nclass B(A):\n    def saluda(self):\n        print(\"B\")\n\nB().saluda()",
+      "tests": [
+        {
+          "input": [
+            "hola"
+          ],
+          "output": "B\nA hola"
+        },
+        {
+          "input": [
+            "chao"
+          ],
+          "output": "B\nA chao"
+        }
+      ],
+      "solutions": [
+        "class A:\n    def saluda(self):\n        print(\"A\", input())\n\nclass B(A):\n    def saluda(self):\n        print(\"B\")\n        super().saluda()\n\nB().saluda()"
+      ],
+      "hint": "Agrega super().saluda() después del print."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: crea las clases Camara (foto() devuelve foto) y Telefono (llamar() devuelve llamando), y Celular que herede de ambas. Lee foto o llamar y muestra el resultado.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "foto"
+          ],
+          "output": "foto"
+        },
+        {
+          "input": [
+            "llamar"
+          ],
+          "output": "llamando"
+        }
+      ],
+      "solutions": [
+        "class Camara:\n    def foto(self):\n        return \"foto\"\n\nclass Telefono:\n    def llamar(self):\n        return \"llamando\"\n\nclass Celular(Camara, Telefono):\n    pass\n\nc = Celular()\nif input() == \"foto\":\n    print(c.foto())\nelse:\n    print(c.llamar())"
+      ],
+      "hint": "class Celular(Camara, Telefono): pass"
+    }
+  ]
+}

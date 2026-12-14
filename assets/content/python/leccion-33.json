@@ -1,0 +1,103 @@
+{
+  "id": "python-33",
+  "title": "Bases de datos con SQLite",
+  "theory": "SQLite es una base de datos que vive en un solo archivo, y Python ya la trae.\n\n```\nimport sqlite3\n\ncon = sqlite3.connect(\"tienda.db\")\ncur = con.cursor()\ncur.execute(\"CREATE TABLE IF NOT EXISTS p (nombre TEXT, precio INTEGER)\")\ncur.execute(\"INSERT INTO p VALUES (?, ?)\", (\"pan\", 3))\ncon.commit()\n\nfor fila in cur.execute(\"SELECT nombre, precio FROM p\"):\n    print(fila)\ncon.close()\n```\n\nCada fila llega como una tupla: `('pan', 3)`.\n\n`commit()` guarda los cambios. `fetchone()` entrega una fila y `fetchall()` todas.\n\nUsa siempre `?` para meter datos. Armar la consulta con f-strings permite inyección SQL: alguien podría escribir órdenes dentro de un campo.\n\n`sqlite3.connect(\":memory:\")` crea una base temporal, ideal para practicar.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "import sqlite3\nc = sqlite3.connect(\":memory:\")\nc.execute(\"CREATE TABLE t (n INTEGER)\")\nc.execute(\"INSERT INTO t VALUES (4)\")\nc.execute(\"INSERT INTO t VALUES (6)\")\nprint(c.execute(\"SELECT SUM(n) FROM t\").fetchone())",
+      "options": [
+        "10",
+        "(10,)",
+        "[(4,), (6,)]"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "fill_blank",
+      "question": "Inserta de forma segura y lee todo.",
+      "template": "import sqlite3\nc = sqlite3.connect(\":memory:\")\nc.execute(\"CREATE TABLE a (nom TEXT)\")\nc.___(\"INSERT INTO a VALUES (___)\", (\"Ana\",))\nc.___()\nprint(c.execute(\"SELECT * FROM a\").___())",
+      "tokens": [
+        "read",
+        "execute",
+        "{}",
+        "fetchall",
+        "commit",
+        "?",
+        "save"
+      ],
+      "answers": [
+        "execute",
+        "?",
+        "commit",
+        "fetchall"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena para crear la tabla, insertar y consultar.",
+      "lines": [
+        "import sqlite3",
+        "c = sqlite3.connect(\":memory:\")",
+        "c.execute(\"CREATE TABLE t (x INTEGER)\")",
+        "c.execute(\"INSERT INTO t VALUES (1)\")",
+        "print(c.execute(\"SELECT x FROM t\").fetchall())"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Lee 3 nombres, insértalos en una tabla en memoria y muéstralos ordenados con ORDER BY, uno por línea.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "Luis",
+            "Ana",
+            "Eva"
+          ],
+          "output": "Ana\nEva\nLuis"
+        },
+        {
+          "input": [
+            "c",
+            "a",
+            "b"
+          ],
+          "output": "a\nb\nc"
+        }
+      ],
+      "solutions": [
+        "import sqlite3\nc = sqlite3.connect(\":memory:\")\nc.execute(\"CREATE TABLE a (nom TEXT)\")\nfor i in range(3):\n    c.execute(\"INSERT INTO a VALUES (?)\", (input(),))\nfor (nom,) in c.execute(\"SELECT nom FROM a ORDER BY nom\"):\n    print(nom)"
+      ],
+      "hint": "Usa ? y una tupla de un elemento (x,)."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: lee 3 ventas como \"pan 5\", guárdalas y muestra el total vendido de pan (0 si no hay).",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "pan 5",
+            "sal 2",
+            "pan 3"
+          ],
+          "output": "8"
+        },
+        {
+          "input": [
+            "a 1",
+            "b 2",
+            "c 3"
+          ],
+          "output": "0"
+        }
+      ],
+      "solutions": [
+        "import sqlite3\nc = sqlite3.connect(\":memory:\")\nc.execute(\"CREATE TABLE v (p TEXT, m INTEGER)\")\nfor i in range(3):\n    p, m = input().split()\n    c.execute(\"INSERT INTO v VALUES (?, ?)\", (p, int(m)))\ntotal = c.execute(\"SELECT SUM(m) FROM v WHERE p = ?\", (\"pan\",)).fetchone()[0]\nprint(total or 0)"
+      ],
+      "hint": "SELECT SUM(m) ... WHERE p = ?"
+    }
+  ]
+}

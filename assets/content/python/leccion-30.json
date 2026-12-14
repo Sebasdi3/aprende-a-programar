@@ -1,0 +1,102 @@
+{
+  "id": "python-30",
+  "title": "Encapsulamiento",
+  "theory": "Encapsular es proteger los datos de un objeto y dar puertas controladas para usarlos.\n\nEn Python es una convención: un guion bajo (`_saldo`) significa \"no lo toques desde fuera\". Con dos (`__saldo`) Python le cambia el nombre por dentro para evitar choques.\n\n```\nclass Cuenta:\n    def __init__(self):\n        self.__saldo = 0\n\n    def depositar(self, monto):\n        if monto > 0:\n            self.__saldo += monto\n\n    def saldo(self):\n        return self.__saldo\n\nc = Cuenta()\nc.depositar(50)\nc.depositar(-10)\nprint(c.saldo())\n```\n\nMuestra `50`: el método rechaza montos inválidos.\n\n`c.__saldo` desde fuera da `AttributeError`. La ventaja es que las reglas viven en un solo lugar.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "class A:\n    def __init__(self):\n        self.__x = 1\n\na = A()\ntry:\n    print(a.__x)\nexcept AttributeError:\n    print(\"oculto\")",
+      "options": [
+        "oculto",
+        "1",
+        "None"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "fill_blank",
+      "question": "Guarda la edad como atributo privado.",
+      "template": "class P:\n    def __init__(self, e):\n        self.___ = e\n    def edad(self):\n        ___ self.__edad\n\nprint(P(20).___)",
+      "tokens": [
+        "return",
+        "print",
+        "edad()",
+        "__edad",
+        "__edad()"
+      ],
+      "answers": [
+        "__edad",
+        "return",
+        "edad()"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena la clase con su contador protegido.",
+      "lines": [
+        "class Contador:",
+        "    def __init__(self):",
+        "        self._n = 7",
+        "c = Contador()",
+        "print(c._n)"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Crea Termometro con temperatura privada, poner(t) que solo acepte entre -50 y 60, y ver(). Empieza en 0. Lee un valor y muestra la temperatura.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "25"
+          ],
+          "output": "25"
+        },
+        {
+          "input": [
+            "100"
+          ],
+          "output": "0"
+        },
+        {
+          "input": [
+            "-10"
+          ],
+          "output": "-10"
+        }
+      ],
+      "solutions": [
+        "class Termometro:\n    def __init__(self):\n        self.__t = 0\n\n    def poner(self, t):\n        if -50 <= t <= 60:\n            self.__t = t\n\n    def ver(self):\n        return self.__t\n\nx = Termometro()\nx.poner(int(input()))\nprint(x.ver())"
+      ],
+      "hint": "Python permite -50 <= t <= 60."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: crea Caja con una lista privada, agregar(precio) que rechace precios negativos lanzando ValueError, y total(). Lee 3 precios; por cada inválido muestra Inválido y al final el total.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "5",
+            "-1",
+            "3"
+          ],
+          "output": "Inválido\n8"
+        },
+        {
+          "input": [
+            "1",
+            "2",
+            "3"
+          ],
+          "output": "6"
+        }
+      ],
+      "solutions": [
+        "class Caja:\n    def __init__(self):\n        self.__precios = []\n\n    def agregar(self, p):\n        if p < 0:\n            raise ValueError\n        self.__precios.append(p)\n\n    def total(self):\n        return sum(self.__precios)\n\nc = Caja()\nfor i in range(3):\n    try:\n        c.agregar(int(input()))\n    except ValueError:\n        print(\"Inválido\")\nprint(c.total())"
+      ],
+      "hint": "raise dentro, try fuera."
+    }
+  ]
+}

@@ -1,0 +1,112 @@
+{
+  "id": "python-29",
+  "title": "Polimorfismo",
+  "theory": "El mismo botón \"reproducir\" funciona con una canción, un video o un pódcast: cada uno hace lo suyo. Polimorfismo es usar la misma llamada con objetos distintos.\n\n```\nclass Perro:\n    def voz(self):\n        return \"guau\"\n\nclass Gato:\n    def voz(self):\n        return \"miau\"\n\nfor animal in [Perro(), Gato()]:\n    print(animal.voz())\n```\n\nEl ciclo no pregunta qué animal es; solo llama `voz()`. Para agregar una vaca no hay que tocar el ciclo.\n\nNo hace falta herencia: a Python le basta con que el objeto tenga el método. Se llama \"duck typing\": si grazna como pato, lo tratamos como pato.\n\nCon herencia puedes exigir el método en el padre:\n\n```\nclass Figura:\n    def area(self):\n        raise NotImplementedError\n```\n\nTraza del ciclo: la primera vuelta `animal` es un `Perro`, Python busca `voz` en esa clase; la segunda es un `Gato` y busca en la suya.\n\nYa conoces ejemplos: `len()` sirve para textos, listas y diccionarios.\n\nErrores comunes:\n`AttributeError: object has no attribute 'voz'`: algún objeto no tiene el método.\nLlenar el código de `if isinstance(...)` en lugar de dar a cada clase su método.\n\nIdea clave: pide la acción y deja que cada objeto decida cómo hacerla.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "print(len(\"sol\"), len([1, 2]), len({\"a\": 1}))",
+      "options": [
+        "3 2 2",
+        "3 2 1",
+        "Error"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "fill_blank",
+      "question": "Completa para que cada figura calcule su área.",
+      "template": "class Cuadrado:\n    def __init__(self, l):\n        self.l = l\n    def ___(self):\n        return self.l * self.l\n\nclass Triangulo:\n    def area(self):\n        return 6\n\nfor f in [Cuadrado(3), Triangulo()]:\n    print(___.___)",
+      "tokens": [
+        "l",
+        "f",
+        "area",
+        "Cuadrado",
+        "area()"
+      ],
+      "answers": [
+        "area",
+        "f",
+        "area()"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "El ciclo falla porque una clase nombró distinto su método. Corrígelo.",
+      "language": "python",
+      "starter": "class Pdf:\n    def abrir(self):\n        return \"pdf\"\n\nclass Foto:\n    def mostrar(self):\n        return \"foto\"\n\nfor a in [Pdf(), Foto()]:\n    print(a.abrir(), input())",
+      "tests": [
+        {
+          "input": [
+            "1",
+            "2"
+          ],
+          "output": "pdf 1\nfoto 2"
+        },
+        {
+          "input": [
+            "a",
+            "b"
+          ],
+          "output": "pdf a\nfoto b"
+        }
+      ],
+      "solutions": [
+        "class Pdf:\n    def abrir(self):\n        return \"pdf\"\n\nclass Foto:\n    def abrir(self):\n        return \"foto\"\n\nfor a in [Pdf(), Foto()]:\n    print(a.abrir(), input())"
+      ],
+      "hint": "Las dos clases necesitan abrir()."
+    },
+    {
+      "type": "write_code",
+      "question": "Vendedor cobra base más 5 por cada venta y Gerente base más 300. Escribe ambas clases y muestra los dos sueldos con un mismo ciclo, leyendo base y ventas.",
+      "language": "python",
+      "starter": "class Empleado:\n    def __init__(self, nombre, base):\n        self.nombre = nombre\n        self.base = base\n\n    def sueldo(self):\n        return self.base\n\n",
+      "tests": [
+        {
+          "input": [
+            "100",
+            "4"
+          ],
+          "output": "Vendedor 120\nGerente 400"
+        },
+        {
+          "input": [
+            "200",
+            "0"
+          ],
+          "output": "Vendedor 200\nGerente 500"
+        }
+      ],
+      "solutions": [
+        "class Empleado:\n    def __init__(self, nombre, base):\n        self.nombre = nombre\n        self.base = base\n\n    def sueldo(self):\n        return self.base\n\nclass Vendedor(Empleado):\n    def __init__(self, base, ventas):\n        super().__init__(\"Vendedor\", base)\n        self.ventas = ventas\n\n    def sueldo(self):\n        return self.base + self.ventas * 5\n\nclass Gerente(Empleado):\n    def sueldo(self):\n        return self.base + 300\n\nbase = int(input())\nventas = int(input())\nfor e in [Vendedor(base, ventas), Gerente(\"Gerente\", base)]:\n    print(e.nombre, e.sueldo())"
+      ],
+      "hint": "Cada clase redefine sueldo()."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: crea Circulo(r) (área 3 * r * r) y Rect(a, b). Lee 2 líneas como \"c 2\" o \"r 3 4\", guarda los objetos en una lista y muestra el área total.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "c 2",
+            "r 3 4"
+          ],
+          "output": "24"
+        },
+        {
+          "input": [
+            "r 1 1",
+            "r 2 2"
+          ],
+          "output": "5"
+        }
+      ],
+      "solutions": [
+        "class Circulo:\n    def __init__(self, r):\n        self.r = r\n    def area(self):\n        return 3 * self.r * self.r\n\nclass Rect:\n    def __init__(self, a, b):\n        self.a = a\n        self.b = b\n    def area(self):\n        return self.a * self.b\n\nfiguras = []\nfor i in range(2):\n    p = input().split()\n    if p[0] == \"c\":\n        figuras.append(Circulo(int(p[1])))\n    else:\n        figuras.append(Rect(int(p[1]), int(p[2])))\nprint(sum(f.area() for f in figuras))"
+      ],
+      "hint": "Después de crearlos, todos responden a area()."
+    }
+  ]
+}

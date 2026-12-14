@@ -1,0 +1,97 @@
+{
+  "id": "python-24",
+  "title": "datetime, random y os",
+  "theory": "Python trae una biblioteca estándar muy completa.\n\n`datetime` maneja fechas:\n\n```\nfrom datetime import date, timedelta\n\nhoy = date(2026, 12, 14)\nprint(hoy + timedelta(days=20))\nprint(hoy.strftime(\"%d/%m/%Y\"))\nprint((date(2026, 12, 31) - hoy).days)\n```\n\nSalida:\n\n```\n2027-01-03\n14/12/2026\n17\n```\n\n`date.today()` da la fecha actual.\n\n`random` genera azar: `random.randint(1, 6)`, `random.choice(lista)`, `random.shuffle(lista)`. Con `random.seed(1)` la secuencia se repite, útil para probar.\n\n`os` habla con el sistema: `os.getcwd()`, `os.listdir()`, `os.path.exists(r)`, `os.remove(r)`, `os.makedirs(r, exist_ok=True)`.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "from datetime import date, timedelta\nd = date(2026, 1, 31)\nprint(d + timedelta(days=1))",
+      "options": [
+        "2026-02-01",
+        "2026-01-32",
+        "2026-02-31"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "fill_blank",
+      "question": "Lanza un dado y comprueba que está en rango.",
+      "template": "import ___\nn = random.___(1, 6)\nprint(1 <= n <= 6)\nprint(random.___([\"sol\"]))",
+      "tokens": [
+        "randrange10",
+        "choice",
+        "random",
+        "math",
+        "randint",
+        "pick"
+      ],
+      "answers": [
+        "random",
+        "randint",
+        "choice"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena para crear un archivo, comprobarlo y borrarlo.",
+      "lines": [
+        "import os",
+        "ruta = os.path.basename(\"docs/a.txt\")",
+        "open(ruta, \"w\").close()",
+        "print(os.path.exists(ruta))",
+        "os.remove(ruta)"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Lee año, mes y día (tres enteros) y muestra la fecha como dd/mm/aaaa.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "2026",
+            "3",
+            "5"
+          ],
+          "output": "05/03/2026"
+        },
+        {
+          "input": [
+            "2000",
+            "12",
+            "31"
+          ],
+          "output": "31/12/2000"
+        }
+      ],
+      "solutions": [
+        "from datetime import date\nd = date(int(input()), int(input()), int(input()))\nprint(d.strftime(\"%d/%m/%Y\"))"
+      ],
+      "hint": "strftime(\"%d/%m/%Y\")"
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: lee una fecha como 2026-12-24 y muestra cuántos días faltan desde el 2026-12-14.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "2026-12-24"
+          ],
+          "output": "10"
+        },
+        {
+          "input": [
+            "2027-01-14"
+          ],
+          "output": "31"
+        }
+      ],
+      "solutions": [
+        "from datetime import date\na, m, d = [int(x) for x in input().split(\"-\")]\nprint((date(a, m, d) - date(2026, 12, 14)).days)"
+      ],
+      "hint": "Restar dos date da un timedelta."
+    }
+  ]
+}

@@ -27,3 +27,4 @@ assets/pyodide/pyodide.asm.mjs
 assets/pyodide/pyodide.asm.wasm
 assets/pyodide/python_stdlib.zip
 assets/pyodide/pyodide-lock.json
+__pycache__/

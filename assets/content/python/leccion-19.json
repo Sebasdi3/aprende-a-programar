@@ -1,0 +1,114 @@
+{
+  "id": "python-19",
+  "title": "Rutas, codificación y archivos binarios",
+  "theory": "Una ruta es la dirección de un archivo, como la dirección de una casa. El módulo `pathlib` las maneja igual en Windows, Linux y Android.\n\n```\nfrom pathlib import Path\n\ncarpeta = Path(\"datos\")\ncarpeta.mkdir(exist_ok=True)\narchivo = carpeta / \"nota.txt\"\narchivo.write_text(\"año\", encoding=\"utf-8\")\nprint(archivo.name, archivo.suffix)\nprint(archivo.read_text(encoding=\"utf-8\"))\n```\n\nSalida:\n\n```\nnota.txt .txt\naño\n```\n\n`/` une partes de una ruta. `exists()` pregunta si está, `stem` es el nombre sin extensión y `glob(\"*.txt\")` busca archivos.\n\nLa codificación dice cómo se convierten las letras en bytes. Usa siempre `encoding=\"utf-8\"` para que tildes y ñ no se dañen.\n\nUn archivo de texto entrega `str`. Uno binario (imágenes, PDF) entrega `bytes` y se abre con `\"rb\"` o `\"wb\"`, sin codificación.\n\n```\nb = \"ñ\".encode(\"utf-8\")\nprint(len(\"ñ\"), len(b))\n```\n\nMuestra `1 2`: una letra, dos bytes.\n\nTraza del primer ejemplo:\n`mkdir` crea la carpeta si no existe\n`carpeta / \"nota.txt\"` arma la ruta, todavía no crea nada\n`write_text` crea el archivo y lo llena\n\nErrores comunes:\n`FileNotFoundError` al escribir: la carpeta no existe.\n`UnicodeDecodeError`: leíste con otra codificación o era un binario.\n\nIdea clave: arma rutas con `Path`, di siempre la codificación y distingue texto de bytes.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "from pathlib import Path\np = Path(\"fotos\") / \"playa.final.jpg\"\nprint(p.stem, p.suffix)",
+      "options": [
+        "playa .final.jpg",
+        "playa.final .jpg",
+        "fotos .jpg"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "fill_blank",
+      "question": "Crea la carpeta y el archivo, y comprueba que existe.",
+      "template": "from pathlib import Path\nd = Path(\"docs\")\nd.___(exist_ok=True)\nr = d ___ \"a.txt\"\nr.write_text(\"hola\", encoding=___)\nprint(r.___())",
+      "tokens": [
+        "create",
+        "\"utf-8\"",
+        "exists",
+        "/",
+        "mkdir",
+        "+",
+        "open"
+      ],
+      "answers": [
+        "mkdir",
+        "/",
+        "\"utf-8\"",
+        "exists"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "El archivo es binario (bytes), pero se abre en modo texto. Corrígelo.",
+      "language": "python",
+      "starter": "datos = input().encode(\"utf-8\")\nwith open(\"x.bin\", \"w\") as f:\n    f.write(datos)\nwith open(\"x.bin\") as f:\n    print(len(f.read()))",
+      "tests": [
+        {
+          "input": [
+            "ñu"
+          ],
+          "output": "3"
+        },
+        {
+          "input": [
+            "sol"
+          ],
+          "output": "3"
+        },
+        {
+          "input": [
+            "año"
+          ],
+          "output": "4"
+        }
+      ],
+      "solutions": [
+        "datos = input().encode(\"utf-8\")\nwith open(\"x.bin\", \"wb\") as f:\n    f.write(datos)\nwith open(\"x.bin\", \"rb\") as f:\n    print(len(f.read()))"
+      ],
+      "hint": "Usa los modos wb y rb."
+    },
+    {
+      "type": "write_code",
+      "question": "Lee un nombre de archivo (por ejemplo informe.pdf) y muestra su nombre sin extensión y su extensión, en dos líneas.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "informe.pdf"
+          ],
+          "output": "informe\n.pdf"
+        },
+        {
+          "input": [
+            "a.txt"
+          ],
+          "output": "a\n.txt"
+        }
+      ],
+      "solutions": [
+        "from pathlib import Path\np = Path(input())\nprint(p.stem)\nprint(p.suffix)"
+      ],
+      "hint": "Path(texto).stem y .suffix"
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: lee una frase, guárdala en datos/frase.txt con UTF-8, léela y muestra cuántos caracteres y cuántos bytes tiene, en una línea.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "año"
+          ],
+          "output": "3 4"
+        },
+        {
+          "input": [
+            "hola"
+          ],
+          "output": "4 4"
+        }
+      ],
+      "solutions": [
+        "from pathlib import Path\nd = Path(\"datos\")\nd.mkdir(exist_ok=True)\nr = d / \"frase.txt\"\nr.write_text(input(), encoding=\"utf-8\")\nt = r.read_text(encoding=\"utf-8\")\nprint(len(t), len(r.read_bytes()))"
+      ],
+      "hint": "read_bytes() entrega los bytes."
+    }
+  ]
+}

@@ -1,0 +1,108 @@
+{
+  "id": "python-20",
+  "title": "Serialización: JSON, CSV y pickle",
+  "theory": "Serializar es empacar datos para guardarlos o enviarlos, como desarmar un mueble para mudarlo y luego armarlo.\n\nJSON sirve para listas y diccionarios, y lo entienden todos los lenguajes:\n\n```\nimport json\n\nagenda = [{\"nombre\": \"Ana\", \"edad\": 20}]\nwith open(\"agenda.json\", \"w\", encoding=\"utf-8\") as f:\n    json.dump(agenda, f)\n\nwith open(\"agenda.json\", encoding=\"utf-8\") as f:\n    print(json.load(f))\n```\n\n`dump` y `load` trabajan con archivos; `dumps` y `loads` con textos.\n\nCSV es una tabla en texto, una fila por línea:\n\n```\nimport csv\n\nwith open(\"v.csv\", \"w\", newline=\"\") as f:\n    w = csv.writer(f)\n    w.writerow([\"producto\", \"total\"])\n    w.writerow([\"pan\", 5])\n\nwith open(\"v.csv\", newline=\"\") as f:\n    for fila in csv.DictReader(f):\n        print(fila[\"producto\"], int(fila[\"total\"]))\n```\n\n`pickle` guarda casi cualquier objeto de Python en bytes (`\"wb\"` y `\"rb\"`). Nunca abras un pickle de origen desconocido: puede ejecutar código.\n\nTraza: `dump` convierte la lista en texto y lo escribe; `load` lee el texto y reconstruye la lista.\n\nErrores comunes:\n`json.JSONDecodeError`: el texto no es JSON válido (por ejemplo, comillas simples).\nEn CSV todo se lee como texto: convierte con `int()`.\nJSON convierte las tuplas en listas y las claves numéricas en texto.\n\nIdea clave: JSON para datos generales, CSV para tablas, pickle solo para tus propios archivos.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "import json\nd = json.loads(json.dumps({1: (2, 3)}))\nprint(d)",
+      "options": [
+        "{1: (2, 3)}",
+        "{'1': [2, 3]}",
+        "{'1': (2, 3)}"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "fill_blank",
+      "question": "Guarda y recupera una lista con JSON.",
+      "template": "import json\nwith open(\"a.json\", \"w\") as f:\n    json.___([1, 2], f)\nwith open(\"a.json\") as f:\n    print(json.___(f))",
+      "tokens": [
+        "read",
+        "loads",
+        "load",
+        "dump",
+        "dumps"
+      ],
+      "answers": [
+        "dump",
+        "load"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Las ventas del CSV se concatenan en vez de sumarse. Arréglalo.",
+      "language": "python",
+      "starter": "import csv\nwith open(\"v.csv\", \"w\", newline=\"\") as f:\n    csv.writer(f).writerow(input().split())\nwith open(\"v.csv\", newline=\"\") as f:\n    for fila in csv.reader(f):\n        print(fila[0] + fila[1])",
+      "tests": [
+        {
+          "input": [
+            "2 3"
+          ],
+          "output": "5"
+        },
+        {
+          "input": [
+            "10 20"
+          ],
+          "output": "30"
+        }
+      ],
+      "solutions": [
+        "import csv\nwith open(\"v.csv\", \"w\", newline=\"\") as f:\n    csv.writer(f).writerow(input().split())\nwith open(\"v.csv\", newline=\"\") as f:\n    for fila in csv.reader(f):\n        print(int(fila[0]) + int(fila[1]))"
+      ],
+      "hint": "Lo que lee csv es texto."
+    },
+    {
+      "type": "write_code",
+      "question": "Lee nombre y edad, crea un diccionario, conviértelo a texto JSON y muéstralo. Luego recupéralo y muestra la edad más 1.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "Ana",
+            "20"
+          ],
+          "output": "{\"nombre\": \"Ana\", \"edad\": 20}\n21"
+        },
+        {
+          "input": [
+            "Leo",
+            "7"
+          ],
+          "output": "{\"nombre\": \"Leo\", \"edad\": 7}\n8"
+        }
+      ],
+      "solutions": [
+        "import json\nd = {\"nombre\": input(), \"edad\": int(input())}\ns = json.dumps(d)\nprint(s)\nprint(json.loads(s)[\"edad\"] + 1)"
+      ],
+      "hint": "json.dumps y json.loads."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: lee 2 ventas como producto y monto (\"pan 5\"), guárdalas en ventas.csv, léelas y muestra el total.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "pan 5",
+            "sal 3"
+          ],
+          "output": "8"
+        },
+        {
+          "input": [
+            "a 100",
+            "b 1"
+          ],
+          "output": "101"
+        }
+      ],
+      "solutions": [
+        "import csv\nwith open(\"ventas.csv\", \"w\", newline=\"\") as f:\n    w = csv.writer(f)\n    for i in range(2):\n        w.writerow(input().split())\n\ntotal = 0\nwith open(\"ventas.csv\", newline=\"\") as f:\n    for producto, monto in csv.reader(f):\n        total += int(monto)\nprint(total)"
+      ],
+      "hint": "writerow con la lista de split()."
+    }
+  ]
+}

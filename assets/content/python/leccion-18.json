@@ -1,0 +1,110 @@
+{
+  "id": "python-18",
+  "title": "Archivos: leer y escribir",
+  "theory": "Un archivo es como un cuaderno: lo abres, lees o escribes, y lo cierras. Así los datos siguen existiendo cuando el programa termina.\n\n```\nwith open(\"nota.txt\", \"w\") as f:\n    f.write(\"Hola\\n\")\n    f.write(\"Chao\\n\")\n\nwith open(\"nota.txt\") as f:\n    for linea in f:\n        print(linea.strip())\n```\n\nSalida:\n\n```\nHola\nChao\n```\n\n`with` cierra el archivo solo, incluso si hay un error.\n\nModos:\n`\"r\"` leer (es el normal)\n`\"w\"` escribir desde cero (borra lo que había)\n`\"a\"` agregar al final\n\n`f.read()` entrega todo el texto, `f.readlines()` una lista de líneas y `write()` no pone el salto de línea: lo pones tú con `\\n`.\n\nTraza del ejemplo:\nSe crea `nota.txt` vacío\nSe escriben dos líneas y se cierra\nSe abre para leer; cada vuelta entrega una línea con su `\\n`\n`strip()` quita ese salto antes de mostrar\n\nErrores comunes:\n`FileNotFoundError`: intentaste leer un archivo que no existe.\nAbrir con `\"w\"` un archivo importante lo vacía.\n`TypeError: write() argument must be str`: convierte números con `str()` o una f-string.\n\nIdea clave: `with open(...)`, elige bien el modo y lee lo que escribiste.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "with open(\"a.txt\", \"w\") as f:\n    f.write(\"uno\")\nwith open(\"a.txt\", \"w\") as f:\n    f.write(\"dos\")\nwith open(\"a.txt\") as f:\n    print(f.read())",
+      "options": [
+        "unodos",
+        "uno",
+        "dos"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "fill_blank",
+      "question": "Agrega una línea sin borrar lo anterior.",
+      "template": "with open(\"a.txt\", \"w\") as f:\n    f.write(\"pan\\n\")\n___ open(\"a.txt\", ___) as f:\n    f.write(\"sal\\n\")\nwith open(\"a.txt\") as f:\n    print(f.___())",
+      "tokens": [
+        "\"a\"",
+        "\"r\"",
+        "with",
+        "read",
+        "\"w\"",
+        "load"
+      ],
+      "answers": [
+        "with",
+        "\"a\"",
+        "read"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Quieres guardar el número y leerlo, pero falla. Corrígelo.",
+      "language": "python",
+      "starter": "n = int(input())\nwith open(\"n.txt\", \"w\") as f:\n    f.write(n)\nwith open(\"n.txt\") as f:\n    print(f.read())",
+      "tests": [
+        {
+          "input": [
+            "5"
+          ],
+          "output": "5"
+        },
+        {
+          "input": [
+            "42"
+          ],
+          "output": "42"
+        }
+      ],
+      "solutions": [
+        "n = int(input())\nwith open(\"n.txt\", \"w\") as f:\n    f.write(str(n))\nwith open(\"n.txt\") as f:\n    print(f.read())"
+      ],
+      "hint": "write() solo acepta texto."
+    },
+    {
+      "type": "write_code",
+      "question": "Lee 3 productos, guárdalos en lista.txt (uno por línea) y luego lee el archivo mostrando cada uno numerado: 1. pan",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "pan",
+            "sal",
+            "uva"
+          ],
+          "output": "1. pan\n2. sal\n3. uva"
+        },
+        {
+          "input": [
+            "a",
+            "b",
+            "c"
+          ],
+          "output": "1. a\n2. b\n3. c"
+        }
+      ],
+      "solutions": [
+        "with open(\"lista.txt\", \"w\") as f:\n    for i in range(3):\n        f.write(input() + \"\\n\")\n\nwith open(\"lista.txt\") as f:\n    for n, linea in enumerate(f, 1):\n        print(f\"{n}. {linea.strip()}\")"
+      ],
+      "hint": "Primero escribe todo, después lee con enumerate."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: lee una línea de enteros, guárdalos en datos.txt uno por línea, léelos del archivo y muestra la suma.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "1 2 3"
+          ],
+          "output": "6"
+        },
+        {
+          "input": [
+            "10 -4"
+          ],
+          "output": "6"
+        }
+      ],
+      "solutions": [
+        "with open(\"datos.txt\", \"w\") as f:\n    for x in input().split():\n        f.write(x + \"\\n\")\n\nwith open(\"datos.txt\") as f:\n    print(sum(int(l) for l in f))"
+      ],
+      "hint": "Al leer, convierte cada línea con int()."
+    }
+  ]
+}

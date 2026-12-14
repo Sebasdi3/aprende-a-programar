@@ -1,0 +1,87 @@
+{
+  "id": "python-23",
+  "title": "Entornos virtuales y pip",
+  "theory": "Cada proyecto puede necesitar versiones distintas de las mismas librerías. Un entorno virtual es una carpeta con su propio Python y sus propios paquetes.\n\nSe usa desde la consola:\n\n```\npython -m venv .venv\nsource .venv/Scripts/activate\npip install requests\npip freeze > requirements.txt\ndeactivate\n```\n\nLa segunda línea es para Git Bash en Windows. En Linux o Mac es `source .venv/bin/activate`.\n\n`pip` instala paquetes. `pip freeze` lista lo instalado con su versión, por ejemplo `requests==2.32.3`. Quien descargue tu proyecto hace:\n\n```\npip install -r requirements.txt\n```\n\nNo subas `.venv` a Git: añádelo a `.gitignore`.\n\nEstos comandos necesitan una computadora; dentro de la app practicarás las ideas y el manejo del texto de `requirements.txt`.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Para qué sirve un entorno virtual?",
+      "options": [
+        "Guardar copias del código",
+        "Aislar las librerías de cada proyecto",
+        "Hacer que Python corra más rápido"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué comando instala todo lo que lista requirements.txt?",
+      "options": [
+        "python -m venv requirements.txt",
+        "pip freeze requirements.txt",
+        "pip install -r requirements.txt"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se debe añadir a .gitignore?",
+      "options": [
+        "La carpeta .venv",
+        "El archivo main.py",
+        "El archivo requirements.txt"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "write_code",
+      "question": "Lee una línea de requirements como requests==2.32.3 y muestra el nombre y la versión en dos líneas.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "requests==2.32.3"
+          ],
+          "output": "requests\n2.32.3"
+        },
+        {
+          "input": [
+            "numpy==2.0"
+          ],
+          "output": "numpy\n2.0"
+        }
+      ],
+      "solutions": [
+        "nombre, version = input().split(\"==\")\nprint(nombre)\nprint(version)"
+      ],
+      "hint": "split(\"==\")"
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: lee 3 líneas paquete==versión, guárdalas en requirements.txt, léelo y muestra solo los nombres en orden alfabético, separados por coma.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "torch==2",
+            "numpy==1",
+            "pillow==9"
+          ],
+          "output": "numpy,pillow,torch"
+        },
+        {
+          "input": [
+            "c==1",
+            "a==2",
+            "b==3"
+          ],
+          "output": "a,b,c"
+        }
+      ],
+      "solutions": [
+        "with open(\"requirements.txt\", \"w\") as f:\n    for i in range(3):\n        f.write(input() + \"\\n\")\nwith open(\"requirements.txt\") as f:\n    nombres = [l.split(\"==\")[0] for l in f]\nprint(\",\".join(sorted(nombres)))"
+      ],
+      "hint": "Escribe, lee y usa sorted()."
+    }
+  ]
+}

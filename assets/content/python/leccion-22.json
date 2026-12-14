@@ -1,0 +1,96 @@
+{
+  "id": "python-22",
+  "title": "Paquetes y __name__",
+  "theory": "Si un módulo es un cajón, un paquete es el mueble que agrupa varios cajones: una carpeta con módulos y un archivo `__init__.py`.\n\n```\ntienda/\n    __init__.py\n    precios.py\nmain.py\n```\n\nEn `main.py`:\n\n```\nfrom tienda import precios\nfrom tienda.precios import con_iva\n```\n\n`__init__.py` puede estar vacío; marca la carpeta como paquete y puede preparar cosas al importarlo.\n\nCada módulo tiene una variable `__name__`. Si ejecutas el archivo directamente vale `\"__main__\"`; si lo importas, vale el nombre del módulo.\n\n```\ndef principal():\n    print(\"Programa iniciado\")\n\nif __name__ == \"__main__\":\n    principal()\n```\n\nAsí el archivo se puede importar sin que arranque solo.\n\nTraza de `import utilidades`:\nPython ejecuta el archivo\n`__name__` vale `\"utilidades\"`\nLa condición es falsa y no se llama `principal()`\n\nErrores comunes:\nOlvidar las comillas o los guiones bajos dobles de `\"__main__\"`.\nImportaciones circulares: `a` importa `b` y `b` importa `a`.\nEjecutar desde otra carpeta y que no encuentre el paquete.\n\nIdea clave: paquetes para ordenar proyectos; el `if __name__` para lo que solo debe correr al ejecutar.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "Con saludos.py (tiene un if __name__ que imprime \"directo\"), ¿qué se imprime?",
+      "code": "import saludos\nprint(saludos.__name__)",
+      "options": [
+        "directo y luego __main__",
+        "__main__",
+        "saludos"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "multiple_choice",
+      "question": "En tienda/precios.py, IVA es 16 y con_iva(p) devuelve p + p * IVA // 100. ¿Qué se imprime?",
+      "code": "from tienda.precios import con_iva\nprint(con_iva(100))",
+      "options": [
+        "16",
+        "100",
+        "116"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "fill_blank",
+      "question": "Haz que principal() solo se llame al ejecutar el archivo.",
+      "template": "def principal():\n    print(\"inicio\")\n\n___ ___ == ___:\n    principal()",
+      "tokens": [
+        "while",
+        "__init__",
+        "\"main\"",
+        "\"__main__\"",
+        "if",
+        "__name__"
+      ],
+      "answers": [
+        "if",
+        "__name__",
+        "\"__main__\""
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "La condición está mal y el programa no muestra nada. Corrígela.",
+      "language": "python",
+      "starter": "def principal():\n    print(input())\n\nif __name__ == \"main\":\n    principal()",
+      "tests": [
+        {
+          "input": [
+            "listo"
+          ],
+          "output": "listo"
+        },
+        {
+          "input": [
+            "ok"
+          ],
+          "output": "ok"
+        }
+      ],
+      "solutions": [
+        "def principal():\n    print(input())\n\nif __name__ == \"__main__\":\n    principal()"
+      ],
+      "hint": "El valor lleva dos guiones bajos a cada lado."
+    },
+    {
+      "type": "write_code",
+      "question": "Escribe las funciones subtotal(precio, cantidad) y principal(), que lee ambos enteros y muestra el subtotal. Llama a principal() con el if de __name__.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "5",
+            "3"
+          ],
+          "output": "15"
+        },
+        {
+          "input": [
+            "20",
+            "4"
+          ],
+          "output": "80"
+        }
+      ],
+      "solutions": [
+        "def subtotal(precio, cantidad):\n    return precio * cantidad\n\ndef principal():\n    p = int(input())\n    c = int(input())\n    print(subtotal(p, c))\n\nif __name__ == \"__main__\":\n    principal()"
+      ],
+      "hint": "Define las dos funciones y termina con el if."
+    }
+  ]
+}

@@ -1,0 +1,108 @@
+{
+  "id": "python-21",
+  "title": "Modularización: módulos e import",
+  "theory": "Un módulo es un archivo `.py`. Es como tener las herramientas en cajones: cada cajón guarda cosas de un tema y las sacas cuando las necesitas.\n\nArchivo `calculos.py`:\n\n```\ndef doble(x):\n    return x * 2\n```\n\nArchivo `main.py`, en la misma carpeta:\n\n```\nimport calculos\nfrom calculos import doble\n\nprint(calculos.doble(4))\nprint(doble(5))\n```\n\nSalida:\n\n```\n8\n10\n```\n\nFormas de importar:\n`import math` y usas `math.sqrt(9)`\n`from math import sqrt` y usas `sqrt(9)`\n`import math as m` le pone un apodo\n\nPython trae muchos módulos listos, como `math` y `random`.\n\nTraza: al importar, Python busca el archivo, ejecuta su contenido una sola vez y te deja usar sus nombres.\n\nErrores comunes:\n`ModuleNotFoundError`: el nombre está mal o el archivo no está donde Python busca.\n`ImportError: cannot import name`: ese nombre no existe en el módulo.\nNo llames a tu archivo `random.py` o `math.py`: tapa al módulo de verdad.\n\nIdea clave: separa por temas y usa `import` en lugar de copiar y pegar.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "Con saludos.py definiendo hola(n), ¿qué se imprime?",
+      "code": "from saludos import hola\nprint(hola(\"Eva\"))",
+      "options": [
+        "Error",
+        "directo y luego Hola Eva",
+        "Hola Eva"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "fill_blank",
+      "question": "Usa el módulo math de dos formas.",
+      "template": "___ math\n___ math ___ floor\nprint(math.sqrt(16))\nprint(floor(3.9))",
+      "tokens": [
+        "using",
+        "import",
+        "from",
+        "import",
+        "include",
+        "as"
+      ],
+      "answers": [
+        "import",
+        "from",
+        "import"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "El módulo se importó con un apodo, pero se usa su nombre original. Corrígelo.",
+      "language": "python",
+      "starter": "import math as m\nprint(math.factorial(int(input())))",
+      "tests": [
+        {
+          "input": [
+            "4"
+          ],
+          "output": "24"
+        },
+        {
+          "input": [
+            "5"
+          ],
+          "output": "120"
+        }
+      ],
+      "solutions": [
+        "import math as m\nprint(m.factorial(int(input())))"
+      ],
+      "hint": "Si usas as, el nombre nuevo es el que vale."
+    },
+    {
+      "type": "write_code",
+      "question": "Usando math, lee el radio de un círculo y muestra su área con 2 decimales.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "1"
+          ],
+          "output": "3.14"
+        },
+        {
+          "input": [
+            "2"
+          ],
+          "output": "12.57"
+        }
+      ],
+      "solutions": [
+        "import math\nr = float(input())\nprint(f\"{math.pi * r ** 2:.2f}\")"
+      ],
+      "hint": "math.pi y f\"{x:.2f}\""
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: lee dos enteros y muestra su máximo común divisor y su mínimo común múltiplo (math.gcd y math.lcm), en una línea.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "12",
+            "18"
+          ],
+          "output": "6 36"
+        },
+        {
+          "input": [
+            "5",
+            "7"
+          ],
+          "output": "1 35"
+        }
+      ],
+      "solutions": [
+        "from math import gcd, lcm\na = int(input())\nb = int(input())\nprint(gcd(a, b), lcm(a, b))"
+      ],
+      "hint": "from math import gcd, lcm"
+    }
+  ]
+}

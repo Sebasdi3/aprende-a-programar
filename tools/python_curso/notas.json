@@ -42,5 +42,45 @@
  "python-16": [
   "Comprensiones de listas, diccionarios y conjuntos con filtro.",
   "Ciclos, listas, diccionarios y funciones (lecciones 8 a 14)."
+ ],
+ "python-17": [
+  "`try`, `except`, `else`, `finally` y `raise`.",
+  "Funciones (lección 13), diccionarios e `int(input())`."
+ ],
+ "python-18": [
+  "`open`, `with`, modos `r` `w` `a`, `read` y `write`.",
+  "Ciclos, cadenas y manejo de errores (lección 17)."
+ ],
+ "python-19": [
+  "`pathlib`, `encoding`, texto frente a binario.",
+  "Archivos (lección 18)."
+ ],
+ "python-20": [
+  "`json`, `csv` y `pickle`, con sus precauciones.",
+  "Archivos y rutas (lecciones 18 y 19), diccionarios y listas."
+ ],
+ "python-21": [
+  "Módulos propios y de la biblioteca, `import`, `from` y `as`.",
+  "Funciones (lecciones 13 y 14) y archivos."
+ ],
+ "python-22": [
+  "Paquetes, `__init__.py` y `if __name__ == \"__main__\"`.",
+  "Módulos e `import` (lección 21)."
+ ],
+ "python-23": [
+  "Entornos virtuales, `pip` y `requirements.txt`.",
+  "Consola, módulos (lección 21) y archivos."
+ ],
+ "python-24": [
+  "`datetime`, `random` y `os`.",
+  "Módulos (lección 21), archivos y `split`."
+ ],
+ "python-25": [
+  "`assert`, `unittest`, `pytest` y casos límite.",
+  "Funciones, módulos y excepciones (lecciones 13 a 22)."
+ ],
+ "python-26": [
+  "`class`, `__init__`, `self`, atributos y métodos.",
+  "Funciones (lección 13) y diccionarios."
  ]
 }

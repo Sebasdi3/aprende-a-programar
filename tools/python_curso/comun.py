@@ -25,7 +25,7 @@ def _alarma(*_):
 signal.signal(signal.SIGALRM, _alarma)
 
 
-def _correr(codigo, entradas=(), carpeta=None):
+def _correr(codigo, entradas=(), carpeta=None, archivos=None):
     """Ejecuta como lo hace la app (worker.js). Devuelve (ok, salida)."""
     salida, cola = io.StringIO(), list(entradas)
 
@@ -38,6 +38,13 @@ def _correr(codigo, entradas=(), carpeta=None):
     anterior = os.getcwd()
     with tempfile.TemporaryDirectory() as tmp:
         os.chdir(carpeta or tmp)
+        propios = set(sys.modules)
+        for nombre, texto in (archivos or {}).items():
+            os.makedirs(os.path.dirname(nombre) or ".", exist_ok=True)
+            with open(nombre, "w", encoding="utf-8") as f:
+                f.write(texto)
+        sys.path.insert(0, os.getcwd())
+        sys.dont_write_bytecode = True
         signal.alarm(5)
         try:
             with contextlib.redirect_stdout(salida):
@@ -47,17 +54,22 @@ def _correr(codigo, entradas=(), carpeta=None):
             return False, f"{type(e).__name__}: {e}"
         finally:
             signal.alarm(0)
+            sys.path.remove(os.getcwd())
+            if archivos:
+                for m in set(sys.modules) - propios:
+                    del sys.modules[m]
+                sys.path_importer_cache.clear()
             os.chdir(anterior)
 
 
-def _exigir(codigo, salida, entradas=()):
-    ok, got = _correr(codigo, entradas)
+def _exigir(codigo, salida, entradas=(), archivos=None):
+    ok, got = _correr(codigo, entradas, archivos=archivos)
     assert ok and got == salida.strip(), f"\n--- código:\n{codigo}\n--- esperado: {salida!r}\n--- obtenido: {got!r}"
 
 
-def P(pregunta, codigo, correcta, *otras, salida=None, entradas=(), ejecuta=True):
+def P(pregunta, codigo, correcta, *otras, salida=None, entradas=(), ejecuta=True, archivos=None):
     if ejecuta:
-        _exigir(codigo, correcta if salida is None else salida, entradas)
+        _exigir(codigo, correcta if salida is None else salida, entradas, archivos)
     else:
         compile(codigo, "<p>", "exec")
     return {"type": "multiple_choice", "question": pregunta, "code": codigo, "_op": [correcta, *otras]}

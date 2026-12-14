@@ -42,7 +42,7 @@ def write(q, solutions, tests, hint=None, starter=None):
         for t in tests:
             got = run(s, "\n".join(t["input"]) + ("\n" if t["input"] else ""))
             assert got == t["output"], (s, got, t["output"])
-    e = {"type": "write_code", "question": q}
+    e = {"type": "write_code", "question": q, "language": "python"}
     if starter: e["starter"] = starter
     e["tests"] = tests; e["solutions"] = solutions
     if hint: e["hint"] = hint

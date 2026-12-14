@@ -41,6 +41,7 @@
     {
       "type": "write_code",
       "question": "Pide la edad con input() (sin texto dentro) y muestra: Tienes 20 años, si la persona escribe 20. Usa la variable edad.",
+      "language": "python",
       "tests": [
         {
           "input": [
@@ -63,6 +64,7 @@
     {
       "type": "write_code",
       "question": "Pide el nombre y luego la ciudad (cada uno con input() sin texto, usando las variables nombre y ciudad). Muestra: Ana vive en Caracas, si se escribe Ana y Caracas.",
+      "language": "python",
       "tests": [
         {
           "input": [

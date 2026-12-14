@@ -62,17 +62,19 @@ Cada `___` de `template` es un hueco. `answers` trae la ficha correcta de cada h
 
 ```json
 { "type": "write_code", "question": "Pide la edad y muestra: Tienes 20 años.",
+  "language": "python",
   "tests": [ { "input": ["20"], "output": "Tienes 20 años" } ],
   "solutions": ["edad = input()\nprint(\"Tienes\", edad, \"años\")"],
   "starter": "# opcional: código inicial",
   "hint": "opcional: una pista" }
 ```
 
-- **La app NO ejecuta el código** (ejecutarlo queda para una versión futura). Compara lo que se escribe con las `solutions` válidas (ver `lib/data/code_matcher.dart`).
-- La comparación ignora: líneas en blanco, comentarios, espacios alrededor de operadores y signos, y comillas simples/dobles. **No** ignora la sangría, los nombres de variables ni los espacios dentro de un texto.
-- Por eso el enunciado debe fijar los nombres de variables ("usa la variable `edad`") y decir cómo usar `input()` ("sin texto dentro").
-- Hay que escribir **todas las soluciones razonables** (por ejemplo `n * 2`, `2 * n`, `n + n`).
-- `tests` solo se muestran como ejemplos ("Se escribe: 20 / Muestra: Tienes 20 años"). `input` son las líneas que se escribirían con `input()`.
+- **`language`**: `"python"` (por defecto) o `"shell"`.
+  - `python` con `tests`: la app **EJECUTA** el código de verdad (Pyodide, sin internet), le da las `input` de cada ejemplo y compara la salida con `output` (ignora espacios al final de línea y líneas vacías en los extremos). Pasa si **todos** los ejemplos coinciden. Por tanto cualquier solución válida sirve (otros nombres de variables, otra forma de resolverlo).
+  - `shell` (Git y consola): no se ejecuta; se compara con las `solutions` (ver `lib/data/code_matcher.dart`). La comparación ignora líneas en blanco, comentarios, espacios alrededor de operadores y signos y comillas simples/dobles; **no** ignora la sangría, los nombres ni los espacios dentro de un texto. Hay que escribir **todas las formas razonables**.
+  - Si el ejecutor no está disponible en el dispositivo, Python también se comprueba con `solutions`, así que `solutions` es obligatorio y debe ser correcto en ambos casos.
+- Escribe **al menos 2 ejemplos** distintos en `tests` para que no se pueda pasar imprimiendo la respuesta a mano. `input` son las líneas que se escribirían con `input()` (por eso el enunciado dice "sin texto dentro" si hace falta; el texto de `input("...")` sí se imprime).
+- El enunciado ya no necesita fijar nombres de variables (aunque puede hacerlo si ayuda a enseñar). Los `tests` se muestran como ejemplos y el botón «Probar» los ejecuta.
 - Si falla, se muestra la pista y `solutions[0]`, y el ejercicio se repite al final.
 
 ## Qué tipos usar en cada curso

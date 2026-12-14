@@ -53,6 +53,7 @@
     {
       "type": "write_code",
       "question": "Estás en ~/proyectos. Escribe el comando que borra la carpeta web con todo su contenido.",
+      "language": "shell",
       "tests": [],
       "solutions": [
         "rm -r web",

@@ -41,6 +41,7 @@
     {
       "type": "write_code",
       "question": "Pide el nombre con input() (sin texto, variable nombre) y muestra: Hola, Luis! si se escribe Luis. Usa una f-string.",
+      "language": "python",
       "tests": [
         {
           "input": [
@@ -64,6 +65,7 @@
     {
       "type": "write_code",
       "question": "Pide una palabra con input() (sin texto, variable palabra). Muestra la palabra repetida 3 veces seguidas en una línea y, en la siguiente, su cantidad de letras.",
+      "language": "python",
       "tests": [
         {
           "input": [

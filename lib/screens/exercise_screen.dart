@@ -116,8 +116,12 @@ class _ExerciseScreenState extends State<ExerciseScreen> {
             const SizedBox(height: 10),
           ],
           FilledButton(
-            onPressed: c.checked ? _next : (c.canCheck ? c.check : null),
-            child: Text(c.checked ? 'Siguiente' : 'Comprobar'),
+            onPressed: c.checking
+                ? null
+                : (c.checked ? _next : (c.canCheck ? c.check : null)),
+            child: Text(c.checked
+                ? 'Siguiente'
+                : (c.checking ? 'Comprobando…' : 'Comprobar')),
           ),
         ],
       ),

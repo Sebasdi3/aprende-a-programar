@@ -54,6 +54,7 @@
     {
       "type": "write_code",
       "question": "Estás en ~. Escribe dos comandos: crea la carpeta respaldo y copia dentro el archivo notas.txt, que está en proyectos.",
+      "language": "shell",
       "tests": [],
       "solutions": [
         "mkdir respaldo\ncp proyectos/notas.txt respaldo",

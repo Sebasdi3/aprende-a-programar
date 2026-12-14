@@ -10,6 +10,7 @@ dependencies:
   flutter:
     sdk: flutter
   shared_preferences: ^2.3.0
+  flutter_inappwebview: ^6.1.5
 
 dev_dependencies:
   flutter_test:
@@ -23,3 +24,4 @@ flutter:
     - assets/content/logica/
     - assets/content/git-github/
     - assets/content/python/
+    - assets/pyodide/

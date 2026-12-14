@@ -53,6 +53,7 @@
     {
       "type": "write_code",
       "question": "Escribe el comando que muestra en la consola el texto: Hola Git",
+      "language": "shell",
       "tests": [
         {
           "input": [],

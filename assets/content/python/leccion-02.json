@@ -41,6 +41,7 @@
     {
       "type": "write_code",
       "question": "Guarda tu nombre en una variable llamada nombre con el valor \"Ana\" y muéstrala.",
+      "language": "python",
       "tests": [
         {
           "input": [],
@@ -55,6 +56,7 @@
     {
       "type": "write_code",
       "question": "Crea la variable ciudad con \"Caracas\" y la variable habitantes con 2. Muestra las dos en una sola línea con un solo print().",
+      "language": "python",
       "tests": [
         {
           "input": [],

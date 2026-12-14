@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../data/code_matcher.dart';
 import '../data/models.dart';
+import '../runner/python_runner.dart';
 import '../theme.dart';
 import 'code_block.dart';
 
@@ -16,7 +17,8 @@ class ExerciseController extends ChangeNotifier {
   bool canCheck;
   bool checked = false;
   bool correct = false;
-  bool Function() evaluate = () => false;
+  Future<bool> Function() evaluate = () async => false;
+  bool checking = false; // comprobando (puede tardar si se ejecuta código)
 
   void setCanCheck(bool value) {
     if (canCheck == value) return;
@@ -24,8 +26,16 @@ class ExerciseController extends ChangeNotifier {
     notifyListeners();
   }
 
-  void check() {
-    correct = evaluate();
+  Future<void> check() async {
+    if (checking || checked) return;
+    checking = true;
+    notifyListeners();
+    try {
+      correct = await evaluate();
+    } catch (_) {
+      correct = false;
+    }
+    checking = false;
     checked = true;
     notifyListeners();
   }
@@ -101,7 +111,7 @@ class _MultipleChoiceViewState extends State<MultipleChoiceView>
   void initState() {
     super.initState();
     bindController();
-    controller.evaluate = () => _selected == widget.exercise.answer;
+    controller.evaluate = () async => _selected == widget.exercise.answer;
   }
 
   @override
@@ -265,7 +275,7 @@ class _FillBlankViewState extends State<FillBlankView>
     super.initState();
     _filled = List<int?>.filled(widget.exercise.answers.length, null);
     bindController();
-    controller.evaluate = () {
+    controller.evaluate = () async {
       for (var b = 0; b < _filled.length; b++) {
         final t = _filled[b];
         if (t == null || widget.exercise.tokens[t] != widget.exercise.answers[b]) {
@@ -459,7 +469,7 @@ class _OrderLinesViewState extends State<OrderLinesView>
     } while (_isSolved && widget.exercise.lines.toSet().length > 1);
     // nunca empieza ya resuelto (salvo que todas las líneas sean iguales)
     bindController();
-    controller.evaluate = () => _isSolved;
+    controller.evaluate = () async => _isSolved;
   }
 
   @override
@@ -557,17 +567,62 @@ class WriteCodeView extends StatefulWidget {
 class _WriteCodeViewState extends State<WriteCodeView>
     with _ControllerBinding<WriteCodeView> {
   late final TextEditingController _text;
+  List<_Outcome>? _outcomes; // resultado de cada ejemplo (si se ejecutó)
+  bool _running = false; // ejecutando con "Probar"
+  String? _unavailable; // por qué no se pudo ejecutar (se usa el comparador)
 
   @override
   ExerciseController get controller => widget.controller;
+
+  bool get _executes =>
+      widget.exercise.language == 'python' && widget.exercise.tests.isNotEmpty;
 
   @override
   void initState() {
     super.initState();
     _text = TextEditingController(text: widget.exercise.starter ?? '');
     bindController();
-    controller.evaluate =
-        () => matchesSolution(_text.text, widget.exercise.solutions);
+    controller.evaluate = _evaluate;
+    if (_executes) PythonRunner.instance.warmUp();
+  }
+
+  /// Ejecuta el código con cada ejemplo. Lanza [RunnerUnavailable] si no puede.
+  Future<List<_Outcome>> _runTests() async {
+    final out = <_Outcome>[];
+    for (final t in widget.exercise.tests) {
+      final r = await PythonRunner.instance.run(_text.text, t.inputs);
+      out.add(_Outcome(t, r, !r.timedOut && r.ok && outputsMatch(r.output, t.output)));
+    }
+    return out;
+  }
+
+  Future<bool> _evaluate() async {
+    if (_executes) {
+      try {
+        final res = await _runTests();
+        if (mounted) setState(() => _outcomes = res);
+        return res.every((o) => o.passed);
+      } on RunnerUnavailable catch (e) {
+        if (mounted) setState(() => _unavailable = e.reason);
+        // sin ejecutor: se compara con las soluciones listadas
+      }
+    }
+    return matchesSolution(_text.text, widget.exercise.solutions);
+  }
+
+  Future<void> _probar() async {
+    if (_running || controller.checked || _text.text.trim().isEmpty) return;
+    setState(() {
+      _running = true;
+      _unavailable = null;
+    });
+    try {
+      final res = await _runTests();
+      if (mounted) setState(() => _outcomes = res);
+    } on RunnerUnavailable catch (e) {
+      if (mounted) setState(() => _unavailable = e.reason);
+    }
+    if (mounted) setState(() => _running = false);
   }
 
   @override
@@ -589,6 +644,7 @@ class _WriteCodeViewState extends State<WriteCodeView>
       selection: TextSelection.collapsed(offset: start + s.length - back),
     );
     controller.setCanCheck(text.trim().isNotEmpty);
+    setState(() {});
   }
 
   Widget _symbolKey(String label, String insert, {int back = 0}) {
@@ -649,6 +705,103 @@ class _WriteCodeViewState extends State<WriteCodeView>
     );
   }
 
+  Widget _probarButton() {
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: OutlinedButton.icon(
+        onPressed: (_running || controller.checking || _text.text.trim().isEmpty)
+            ? null
+            : _probar,
+        icon: _running
+            ? const SizedBox(
+                width: 16,
+                height: 16,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              )
+            : const Icon(Icons.play_arrow, size: 20),
+        label: Text(_running ? 'Ejecutando…' : 'Probar'),
+      ),
+    );
+  }
+
+  Widget _console() {
+    final outcomes = _outcomes;
+    if (outcomes == null && _unavailable == null) {
+      return const SizedBox.shrink();
+    }
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(top: 14),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.background,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'CONSOLA',
+            style: TextStyle(
+              color: AppColors.muted,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          if (_unavailable != null) ...[
+            const SizedBox(height: 8),
+            const Text(
+              'No se pudo ejecutar el código en este dispositivo; se '
+              'comparará con las soluciones conocidas.',
+              style: TextStyle(color: AppColors.muted, fontSize: 13),
+            ),
+          ],
+          if (outcomes != null)
+            for (var i = 0; i < outcomes.length; i++)
+              _outcomeView(i, outcomes[i]),
+        ],
+      ),
+    );
+  }
+
+  Widget _outcomeView(int i, _Outcome o) {
+    final r = o.result;
+    final color = o.passed ? AppColors.accent : AppColors.error;
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            '${o.passed ? '✓' : '✗'} Ejemplo ${i + 1}',
+            style: TextStyle(color: color, fontWeight: FontWeight.w700),
+          ),
+          if (r.timedOut)
+            Text('El programa tardó demasiado (¿un bucle infinito?).',
+                style: codeStyle(color: AppColors.error, size: 13))
+          else ...[
+            if (!o.passed || r.output.trim().isNotEmpty)
+              Text(
+                r.output.trim().isEmpty ? '(no mostró nada)' : r.output.trimRight(),
+                style: codeStyle(size: 13),
+              ),
+            if (!r.ok && r.error != null)
+              Text(
+                r.line != null ? '${r.error} (línea ${r.line})' : r.error!,
+                style: codeStyle(color: AppColors.error, size: 13),
+              ),
+            if (!o.passed && r.ok) ...[
+              const SizedBox(height: 2),
+              Text('Se esperaba:', style: codeStyle(color: AppColors.muted, size: 13)),
+              Text(o.test.output, style: codeStyle(size: 13)),
+            ],
+          ],
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final ex = widget.exercise;
@@ -670,7 +823,10 @@ class _WriteCodeViewState extends State<WriteCodeView>
           enableSuggestions: false,
           textCapitalization: TextCapitalization.none,
           style: codeStyle(),
-          onChanged: (v) => controller.setCanCheck(v.trim().isNotEmpty),
+          onChanged: (v) {
+            controller.setCanCheck(v.trim().isNotEmpty);
+            setState(() {});
+          },
           decoration: InputDecoration(
             filled: true,
             fillColor: checked
@@ -702,6 +858,11 @@ class _WriteCodeViewState extends State<WriteCodeView>
             ),
           ),
         ),
+        if (!checked && _executes) ...[
+          const SizedBox(height: 10),
+          _probarButton(),
+        ],
+        _console(),
         if (!checked) ...[
           const SizedBox(height: 10),
           Row(
@@ -737,4 +898,12 @@ class _WriteCodeViewState extends State<WriteCodeView>
       ],
     );
   }
+}
+
+/// Resultado de ejecutar el código con un ejemplo.
+class _Outcome {
+  final CodeTest test;
+  final RunResult result;
+  final bool passed;
+  const _Outcome(this.test, this.result, this.passed);
 }

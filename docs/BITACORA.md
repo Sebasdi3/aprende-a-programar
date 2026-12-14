@@ -29,7 +29,7 @@ Dueño: Sebastiam (estudiante de Informática). Todo el texto de la app y de las
 
 **Ejercicios**
 - Quiere los 4 tipos: opción múltiple (incluye "predecir la salida"), completar el código, ordenar líneas y escribir código.
-- **No hace falta ejecutar el código**: basta saber si el código escrito da el resultado esperado. Ver la ejecución real queda para una actualización futura.
+- **No hace falta mostrar la ejecución**: basta saber si el código escrito da el resultado esperado. Desde la rama `diseno-coddy` el código de Python SÍ se ejecuta de verdad (ver «Ejecución real de Python»); mostrar la consola completa como Coddy queda para el futuro.
 
 **Juego**
 - **Racha diaria**: cuenta mínimo 1 lección aprobada al día. El día que no se hace una lección la racha **se congela** (no se pierde) y **se descongela al hacer una lección**.
@@ -48,7 +48,9 @@ lib/
     models.dart             Exercise (4 tipos), Lesson, Course
     content_repository.dart lee index.json y las lecciones desde assets
     progress_store.dart     guarda las lecciones completadas (shared_preferences)
-    code_matcher.dart       compara el código escrito con las soluciones
+    code_matcher.dart       compara el código escrito con las soluciones (respaldo y comandos de consola)
+  runner/
+    python_runner.dart      ejecuta Python real (Pyodide en un WebView sin interfaz) + outputsMatch
   screens/
     route_screen.dart       "Cursos": lista de cursos
     course_screen.dart      ruta del curso: lecciones con candado
@@ -81,7 +83,7 @@ test/
 - **Pantallas:** Cursos → Ruta del curso → Teoría → Ejercicios → Resultado. La ruta marca cada lección como aprobada, actual (borde verde, botón "Empezar") o bloqueada (candado).
 - **Ejercicios:** `ExerciseScreen` mantiene una cola de índices. Cada ejercicio se dibuja con una vista (`exercise_views.dart`) que se comunica con la barra inferior mediante un `ExerciseController` (`canCheck`, `checked`, `correct`, `evaluate`). Si se falla, el ejercicio pasa al final de la cola. Cuando la cola queda vacía, se guarda la lección como completada.
 - **Completada:** se guarda el `id` de la lección en `shared_preferences` (solo local por ahora).
-- **Escribir código:** no se ejecuta; `matchesSolution` normaliza ambos textos y los compara (ver `FORMATO-LECCIONES.md`).
+- **Escribir código:** si `language` es `python` y hay `tests`, se **ejecuta** con Pyodide (`lib/runner/python_runner.dart`) y se comparan las salidas de cada ejemplo. Si es `shell` (Git y consola) o el ejecutor no está disponible, `matchesSolution` normaliza ambos textos y los compara (ver `FORMATO-LECCIONES.md`).
 
 ## 5. Historial de cambios
 
@@ -139,21 +141,34 @@ test/
 - **Regla pendiente de decidir:** las reglas generales del temario piden 3 ejercicios en lecciones de teoría y 4 en las de práctica, pero las 15 lecciones redactadas llevan 5 cada una. El formato admite de 3 a 5. Si se quiere cumplir la regla al pie de la letra hay que recortar ejercicios.
 - **Al redactar una lección nueva:** añadir su nota «qué enseña / retoma» en el diccionario `NOTAS` de `tools/resumen_lecciones.py`, ejecutarlo (`python3 tools/resumen_lecciones.py`) para actualizar el temario, y marcar la lección con ✅ en la lista del curso.
 
-### Limitación detectada: "escribir código" no ejecuta (2026-12-12)
+### Limitación detectada: "escribir código" no ejecuta (2026-12-12) — RESUELTA para Python el 2026-12-14
 - El dueño preguntó si habría problema al escribir el código "a su manera" (otros nombres de variables u otra forma válida). **Sí**: hoy la app solo compara con las `solutions` escritas de antemano, así que una solución válida pero no prevista se marca mal. Los enunciados fijan los nombres de variables como parche.
 - Lo correcto, y lo que pidió el dueño ("saber si el código da el resultado esperado"), es **ejecutar** el código con las entradas de los ejemplos y comparar la salida. Para Python se puede hacer sin internet con Pyodide (Python dentro de un WebView, unos 10 MB). Las lecciones ya traen `tests` con entrada y salida, así que no hay que reescribirlas: solo cambia el comprobador. Para otros lenguajes se evaluará caso por caso (JavaScript en el WebView, SQL con SQLite; PHP, Java y COBOL son más difíciles).
 - Queda como **siguiente prioridad después de las primeras lecciones de los 3 cursos**.
+
+### Ejecución real de Python (2026-12-14, rama `diseno-coddy`)
+- **Motor:** Pyodide 314.0.8 (Python 3.14 en WebAssembly), 100 % sin conexión. Corre en un *Web Worker* dentro de un WebView sin interfaz (`flutter_inappwebview ^6.1.5`, `HeadlessInAppWebView`).
+- `assets/pyodide/runner.html` (maneja el worker: `warmUp()`, `runPython(codigo, entradas, timeoutMs)`; si el programa se cuelga, mata y reinicia el worker) y `assets/pyodide/worker.js` (módulo; ejecuta con `input()` simulado y `print` capturado, tope de 50 000 caracteres, devuelve `{ok,out,error,line}`; `line` es la línea del código de la persona).
+- **Los archivos de Pyodide (~14 MB) NO están en el repo** (`.gitignore`): `tools/descargar_pyodide.sh` los baja de npm a `assets/pyodide/`; el workflow lo ejecuta antes de compilar. Para probar en local hay que correrlo una vez.
+- `lib/runner/python_runner.dart`: `PythonRunner.instance` (reemplazable en pruebas), `RunResult`, `RunnerUnavailable`, `outputsMatch` (ignora espacios al final de línea y líneas vacías en los extremos) y un mini servidor `HttpServer` en localhost que entrega los assets con el MIME correcto (`.mjs`, `.wasm`).
+- `ExerciseController.evaluate` ahora es asíncrono (`Future<bool>`), con estado `checking` (botón «Comprobando…»).
+- `WriteCodeView`: botón **Probar** (no cuenta como intento) y panel **CONSOLA** con ✓/✗ por ejemplo, salida obtenida, error de Python con línea y «Se esperaba». Al **Comprobar** se ejecutan todos los ejemplos. Si el ejecutor falla (p. ej. WebView no disponible), se avisa y se usa el comparador de soluciones como respaldo.
+- `WriteCodeExercise.language` (`python` por defecto, `shell` para Git y consola); los generadores lo escriben en los JSON. Los comandos de consola **siguen sin ejecutarse**.
+- Workflow: paso «Descargar Pyodide» y paso que añade al `AndroidManifest.xml` el permiso `INTERNET` y `usesCleartextTraffic="true"` (necesarios para el servidor local; la app sigue sin usar internet).
+- **Verificado:** el runner + worker en Chromium real (Playwright): las 30 combinaciones solución × ejemplo de las lecciones de Python pasan; error en tiempo de ejecución con línea, `SyntaxError`, `EOFError` si pide más datos, y `while True` cortado a los 2 s con reinicio correcto. Test unitario de `outputsMatch`.
+- **NO verificado:** la parte Flutter/WebView en un teléfono (aquí no hay Flutter ni Android; solo compila y pasa tests en CI). Riesgos: el primer arranque de Python puede tardar varios segundos (se precarga al abrir un ejercicio de escribir); el APK crece ~14 MB; versión de `flutter_inappwebview` no resuelta localmente (pub.dev no es accesible desde el entorno del agente).
+- Con esto queda **resuelta** la limitación de abajo para Python: variables con otros nombres o soluciones distintas pasan si dan la salida correcta. Ojo: un programa que imprima la salida a mano podría pasar los ejemplos visibles; por eso conviene 2 o más ejemplos por ejercicio (ya hay en varios).
 
 ## 6. Pendiente (en este orden sugerido)
 
 1. Revisar en un teléfono el APK de la rama `diseno-coddy` (ya compila y pasa los tests) y corregir lo visual; después abrir el Pull Request hacia `main`.
 2. **Más lecciones:** Python 6 en adelante, Lógica 6 en adelante y Git 6 en adelante (temario en `docs/TEMARIO.md`; las marcadas ★ llevan explicación más detallada, traza paso a paso y errores comunes); Las lecciones de Git 9 y 21 deben cubrir lo que decía la antigua lección 1. Meta acordada: primero 5 lecciones por cada uno de los 3 cursos (los tres ya las tienen).
-3. **Ejecución real del código** en los ejercicios de escribir (ver la limitación detectada arriba).
+3. ~~Ejecución real del código en Python~~ (hecha, falta probarla en un teléfono). Pendiente: otros lenguajes (JavaScript en el WebView, SQL con SQLite…).
 4. Cuentas (correo y contraseña) y progreso en **Supabase**.
 5. **Descarga nocturna** (~1:00 a. m., solo Wi-Fi, reintento al abrir, botón de bajar curso) y lecciones guardadas localmente.
 6. **Racha** con congelación (pantalla de perfil/racha de las maquetas Coddy).
 7. Resaltado de sintaxis en los bloques de código.
-8. A futuro: mostrar al usuario el resultado de ejecutar su código (como en Coddy), una vez exista la ejecución real.
+8. A futuro: ampliar la consola (ya hay un panel con salida y errores) y el editor al estilo Coddy.
 
 ## 7. Cómo trabajar las lecciones nuevas
 

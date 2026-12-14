@@ -51,6 +51,7 @@
     {
       "type": "write_code",
       "question": "Estás en ~. Escribe un solo comando que te lleve a la carpeta web, que está dentro de proyectos.",
+      "language": "shell",
       "tests": [],
       "solutions": [
         "cd proyectos/web",

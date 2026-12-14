@@ -89,7 +89,7 @@ def write(q, solutions, expect, setup="", tests=None, hint=None):
         assert st == ref, ("soluciones con distinto resultado", s, st, ref)
     for t in tests or []:
         assert sh(solutions[0]) == t["output"], (solutions[0], t)
-    e = {"type": "write_code", "question": q, "tests": tests or [], "solutions": solutions}
+    e = {"type": "write_code", "question": q, "language": "shell", "tests": tests or [], "solutions": solutions}
     if hint: e["hint"] = hint
     return e
 

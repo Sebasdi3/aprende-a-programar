@@ -42,6 +42,7 @@
     {
       "type": "write_code",
       "question": "Escribe un programa que muestre: Hola mundo",
+      "language": "python",
       "tests": [
         {
           "input": [],
@@ -56,6 +57,7 @@
     {
       "type": "write_code",
       "question": "Escribe un programa que muestre tres líneas: Python, es y genial (cada palabra en su línea).",
+      "language": "python",
       "tests": [
         {
           "input": [],

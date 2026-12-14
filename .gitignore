@@ -20,3 +20,10 @@ pubspec.lock
 .env
 *.jks
 key.properties
+
+# Pyodide: se descarga con tools/descargar_pyodide.sh (no se sube al repo)
+assets/pyodide/pyodide.mjs
+assets/pyodide/pyodide.asm.mjs
+assets/pyodide/pyodide.asm.wasm
+assets/pyodide/python_stdlib.zip
+assets/pyodide/pyodide-lock.json

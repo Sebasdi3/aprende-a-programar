@@ -38,6 +38,7 @@ sealed class Exercise {
       case 'write_code':
         return WriteCodeExercise(
           question: question,
+          language: (json['language'] as String?) ?? 'python',
           starter: json['starter'] as String?,
           hint: json['hint'] as String?,
           solutions: (json['solutions'] as List).cast<String>(),
@@ -102,9 +103,12 @@ class CodeTest {
       );
 }
 
-/// Escribir el código completo. La app NO ejecuta el código: lo compara con
-/// las [solutions] válidas (ver lib/data/code_matcher.dart).
+/// Escribir el código completo. Si [language] es 'python' y hay [tests], la app
+/// EJECUTA el código (lib/runner/python_runner.dart) y comprueba cada ejemplo.
+/// En los demás casos (p. ej. 'shell') lo compara con las [solutions] válidas
+/// (lib/data/code_matcher.dart).
 class WriteCodeExercise extends Exercise {
+  final String language; // 'python' | 'shell'
   final String? starter;
   final String? hint;
   final List<String> solutions;
@@ -112,6 +116,7 @@ class WriteCodeExercise extends Exercise {
 
   const WriteCodeExercise({
     required String question,
+    this.language = 'python',
     this.starter,
     this.hint,
     required this.solutions,

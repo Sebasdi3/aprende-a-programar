@@ -51,6 +51,7 @@
     {
       "type": "write_code",
       "question": "Estás en ~/proyectos/web. Escribe un comando que te lleve a Documentos usando la ruta absoluta /c/Users/ana/Documentos",
+      "language": "shell",
       "tests": [],
       "solutions": [
         "cd /c/Users/ana/Documentos",

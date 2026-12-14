@@ -1,0 +1,102 @@
+{
+  "id": "python-59",
+  "title": "Preparar los datos de entrenamiento",
+  "theory": "Un modelo aprende de ejemplos: imágenes con su texto correcto. Para un OCR puedes fabricarlos.\n\nLos datos sintéticos se dibujan con el texto que tú eliges, así la etiqueta ya es conocida:\n\n```\nimport random\nfrom PIL import Image, ImageDraw, ImageFont\n\ndef muestra(texto):\n    img = Image.new(\"L\", (200, 48), 255)\n    d = ImageDraw.Draw(img)\n    fuente = ImageFont.load_default(size=28)\n    d.text((8, 8), texto, font=fuente, fill=0)\n    return img.rotate(random.uniform(-3, 3), fillcolor=255)\n\nmuestra(\"V-1234\").save(\"v1234.png\")\n```\n\nVaría tipografías, tamaños, ruido, desenfoque y rotación para parecerte a las fotos reales.\n\nTambién se recortan campos de documentos reales. Son datos personales: se quedan en tu equipo, fuera de Git e internet.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Cuál es la ventaja de los datos sintéticos?",
+      "options": [
+        "Son siempre iguales a las fotos reales",
+        "No hay que entrenar",
+        "La etiqueta correcta se conoce de antemano"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "fill_blank",
+      "question": "Dibuja una imagen de texto rotada.",
+      "template": "from PIL import Image, ImageDraw\nimg = Image.___(\"L\", (60, 20), 255)\nd = ImageDraw.___(img)\nd.___((2, 2), \"A1\", fill=0)\nprint(img.rotate(3, fillcolor=255).___)",
+      "tokens": [
+        "text",
+        "open",
+        "shape",
+        "Draw",
+        "new",
+        "size",
+        "write"
+      ],
+      "answers": [
+        "new",
+        "Draw",
+        "text",
+        "size"
+      ]
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "import random\nrandom.seed(1)\na = random.randint(0, 9)\nrandom.seed(1)\nb = random.randint(0, 9)\nprint(a == b)",
+      "options": [
+        "False",
+        "True",
+        "None"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "write_code",
+      "question": "Genera etiquetas: lee un prefijo y 3 números, y muestra cada etiqueta con 4 cifras, como V-0007.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "V",
+            "7",
+            "25",
+            "1234"
+          ],
+          "output": "V-0007\nV-0025\nV-1234"
+        },
+        {
+          "input": [
+            "J",
+            "1",
+            "2",
+            "3"
+          ],
+          "output": "J-0001\nJ-0002\nJ-0003"
+        }
+      ],
+      "solutions": [
+        "p = input()\nfor i in range(3):\n    print(f\"{p}-{int(input()):04d}\")"
+      ],
+      "hint": "f\"{n:04d}\" rellena con ceros."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: añade ruido controlado. Lee una fila de píxeles y los índices a invertir (255 - valor) y muestra la fila.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "0 0 255",
+            "0 2"
+          ],
+          "output": "255 0 0"
+        },
+        {
+          "input": [
+            "10 20",
+            "1"
+          ],
+          "output": "10 235"
+        }
+      ],
+      "solutions": [
+        "f = [int(x) for x in input().split()]\nfor i in input().split():\n    f[int(i)] = 255 - f[int(i)]\nprint(*f)"
+      ],
+      "hint": "Modifica la lista en esas posiciones."
+    }
+  ]
+}

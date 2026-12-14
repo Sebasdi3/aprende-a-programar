@@ -308,7 +308,7 @@ Idea clave: paquetes para ordenar proyectos; el `if __name__` para lo que solo d
 ''', [
  P("Con saludos.py (tiene un if __name__ que imprime \"directo\"), ¿qué se imprime?", 'import saludos\nprint(saludos.__name__)', "saludos", "directo y luego __main__", "__main__", archivos=MOD),
  P("En tienda/precios.py, IVA es 16 y con_iva(p) devuelve p + p * IVA // 100. ¿Qué se imprime?", 'from tienda.precios import con_iva\nprint(con_iva(100))', "116", "100", "16", archivos=PAQ),
- F("Haz que principal() solo se llame al ejecutar el archivo.", 'def principal():\n    print("inicio")\n\n[[if]] [[__name__]] == [["__main__"]]:\n    principal()', ["__init__", '"main"', "while"], "inicio"),
+ F("Haz que principal() solo se llame al ejecutar el archivo.", 'def principal():\n    print("inicio")\n\n[[if]] __name__ == [["__main__"]]:\n    principal()', ["__init__", '"main"', "while"], "inicio"),
  X("La condición está mal y el programa no muestra nada. Corrígela.",
    'def principal():\n    print(input())\n\nif __name__ == "main":\n    principal()', 'def principal():\n    print(input())\n\nif __name__ == "__main__":\n    principal()',
    [(["listo"], "listo"), (["ok"], "ok")], "El valor lleva dos guiones bajos a cada lado."),

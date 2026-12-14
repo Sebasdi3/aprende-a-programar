@@ -1,0 +1,97 @@
+{
+  "id": "python-58",
+  "title": "Reconocer con plantillas",
+  "theory": "Una vez separada una letra, se compara con modelos guardados (plantillas) y se elige la más parecida.\n\n```\nplantillas = {\n    \"I\": \"010010010\",\n    \"L\": \"100100111\",\n    \"T\": \"111010010\",\n}\n\ndef parecido(a, b):\n    return sum(x == y for x, y in zip(a, b))\n\nletra = \"111010011\"\nmejor = max(plantillas, key=lambda k: parecido(plantillas[k], letra))\nprint(mejor)\n```\n\nMuestra `T`, aunque tiene un píxel de más.\n\nAntes de comparar, recorta y escala cada letra al mismo tamaño.\n\nOpenCV ofrece `cv2.matchTemplate`. El método funciona con una sola tipografía limpia; con letras variadas hace falta aprender de ejemplos.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "a = \"1100\"\nb = \"1010\"\nprint(sum(x == y for x, y in zip(a, b)))",
+      "options": [
+        "4",
+        "2",
+        "1"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "fill_blank",
+      "question": "Elige la plantilla más parecida.",
+      "template": "p = {\"A\": \"11\", \"B\": \"00\"}\nx = \"110\"[:2]\ndef puntos(k):\n    return sum(a == b for a, b in ___(p[k], x))\nprint(___(p, ___=puntos))",
+      "tokens": [
+        "key",
+        "order",
+        "min",
+        "zip",
+        "map",
+        "max"
+      ],
+      "answers": [
+        "zip",
+        "max",
+        "key"
+      ]
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Cuándo falla la comparación con plantillas?",
+      "options": [
+        "Cuando cambian la tipografía o el tamaño",
+        "Cuando hay pocas letras distintas",
+        "Cuando la imagen es en blanco y negro"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "write_code",
+      "question": "Lee dos cadenas de píxeles del mismo largo y muestra el porcentaje de coincidencia, sin decimales.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "1111",
+            "1101"
+          ],
+          "output": "75"
+        },
+        {
+          "input": [
+            "0101",
+            "0101"
+          ],
+          "output": "100"
+        }
+      ],
+      "solutions": [
+        "a = input()\nb = input()\nprint(f\"{100 * sum(x == y for x, y in zip(a, b)) / len(a):.0f}\")"
+      ],
+      "hint": "Coincidencias entre largo, por 100."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: reconoce 2 letras con las plantillas dadas y muestra la palabra.",
+      "language": "python",
+      "starter": "p = {\"I\": \"010010010\", \"L\": \"100100111\", \"T\": \"111010010\"}\n",
+      "tests": [
+        {
+          "input": [
+            "111010010",
+            "010010010"
+          ],
+          "output": "TI"
+        },
+        {
+          "input": [
+            "100100111",
+            "010010011"
+          ],
+          "output": "LI"
+        }
+      ],
+      "solutions": [
+        "p = {\"I\": \"010010010\", \"L\": \"100100111\", \"T\": \"111010010\"}\nsalida = \"\"\nfor i in range(2):\n    x = input()\n    salida += max(p, key=lambda k: sum(a == b for a, b in zip(p[k], x)))\nprint(salida)"
+      ],
+      "hint": "Repite la búsqueda por cada letra."
+    }
+  ]
+}

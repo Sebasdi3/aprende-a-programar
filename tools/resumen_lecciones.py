@@ -31,6 +31,10 @@ NOTAS = {
  "python-05": ("Cadenas: `+`, `*`, `len()`, f-strings con `{}`; no se suman texto y número.", "Operadores (lección 4), `input()` (lección 3) y variables (lección 2)."),
 }
 
+# Python 6 en adelante: las notas salen de los scripts de tools/python_curso/
+with open(os.path.join(ROOT, "tools/python_curso/notas.json"), encoding="utf-8") as f:
+    NOTAS.update(json.load(f))
+
 TIPOS = {"multiple_choice": "Opción múltiple", "fill_blank": "Completar",
          "order_lines": "Ordenar líneas", "write_code": "Escribir código"}
 

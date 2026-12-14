@@ -1,0 +1,103 @@
+{
+  "id": "python-50",
+  "title": "Leer imágenes con Tesseract",
+  "theory": "Tesseract es un OCR gratuito que funciona sin internet. Se instala el programa (con el idioma español, `spa`) y luego `pip install pytesseract pillow`.\n\n```\nfrom PIL import Image\nimport pytesseract\n\nimagen = Image.open(\"carta.png\")\ntexto = pytesseract.image_to_string(imagen, lang=\"spa\")\nprint(texto)\n```\n\nEn Windows a veces hay que indicar dónde está el programa en `pytesseract.pytesseract.tesseract_cmd`.\n\n`image_to_data` entrega además la posición y la confianza de cada palabra.\n\nLa opción `config=\"--psm 6\"` le dice que la imagen es un bloque de texto; `--psm 7`, una sola línea.\n\nLa salida suele traer saltos y espacios de más: límpiala con `strip()`.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué función de pytesseract devuelve el texto de una imagen?",
+      "options": [
+        "image_to_string",
+        "image_open",
+        "read_text"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "fill_blank",
+      "question": "Lee el texto de una imagen dibujada.",
+      "template": "from PIL import Image, ImageDraw, ImageFont\nim = Image.new(\"L\", (300, 90), 255)\nd = ImageDraw.Draw(im)\nd.text((20, 20), \"HOLA\", font=ImageFont.load_default(size=40), fill=0)\nimport ___\nt = pytesseract.___(im, config=\"--psm 7\")\nprint(t.___())",
+      "tokens": [
+        "split",
+        "pytesseract",
+        "tesseract",
+        "image_to_data",
+        "image_to_string",
+        "strip"
+      ],
+      "answers": [
+        "pytesseract",
+        "image_to_string",
+        "strip"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena para abrir una imagen y leer su texto.",
+      "lines": [
+        "from PIL import Image",
+        "import pytesseract",
+        "im = Image.open(\"carta.png\")",
+        "t = pytesseract.image_to_string(im, lang=\"spa\")",
+        "print(t)"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "El OCR devolvió texto con espacios y líneas vacías. Lee 4 líneas y muestra solo las que tienen contenido, sin espacios en los extremos.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "  Hola  ",
+            "",
+            "mundo",
+            "   "
+          ],
+          "output": "Hola\nmundo"
+        },
+        {
+          "input": [
+            "a",
+            "b",
+            "",
+            "c "
+          ],
+          "output": "a\nb\nc"
+        }
+      ],
+      "solutions": [
+        "for i in range(4):\n    t = input().strip()\n    if t:\n        print(t)"
+      ],
+      "hint": "strip() y if t."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: lee palabras con su confianza como \"Hola 96\" hasta fin, y muestra en una línea solo las que tienen 60 o más.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "Hola 96",
+            "x# 12",
+            "mundo 80",
+            "fin"
+          ],
+          "output": "Hola mundo"
+        },
+        {
+          "input": [
+            "a 60",
+            "b 59",
+            "fin"
+          ],
+          "output": "a"
+        }
+      ],
+      "solutions": [
+        "buenas = []\nwhile True:\n    t = input()\n    if t == \"fin\":\n        break\n    p, c = t.split()\n    if int(c) >= 60:\n        buenas.append(p)\nprint(\" \".join(buenas))"
+      ],
+      "hint": "Separa palabra y confianza con split()."
+    }
+  ]
+}

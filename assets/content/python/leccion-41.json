@@ -70,7 +70,7 @@
     },
     {
       "type": "write_code",
-      "question": "Reto: con el primer texto, genera 4 palabras desde una palabra inicial eligiendo siempre la siguiente más frecuente. Muéstralas en una línea.",
+      "question": "Reto: lee un texto y una palabra inicial. Genera 4 palabras (contando la inicial) eligiendo siempre la siguiente más frecuente y muéstralas en una línea.",
       "language": "python",
       "tests": [
         {

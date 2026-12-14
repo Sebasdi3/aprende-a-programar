@@ -19,8 +19,8 @@
       "question": "Haz que total se use sin paréntesis.",
       "template": "class V:\n    def __init__(self, a):\n        self.a = a\n    ___\n    def total(self):\n        return self.a * 2\n    def ___(self):\n        return self.a\n\nv = V(4)\nprint(v.___, len(v))",
       "tokens": [
-        "@total",
-        "len",
+        "@staticmethod",
+        "__size__",
         "total",
         "__len__",
         "total()",

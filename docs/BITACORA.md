@@ -69,7 +69,8 @@ docs/
   ARQUITECTURA.md           decisiones técnicas iniciales
   TEMARIO.md                temario completo de los 11 cursos
 tools/
-  python_lessons.py         genera y VERIFICA (ejecutando Python) las lecciones de Python
+  python_lessons.py         genera y VERIFICA las lecciones de Python 1 a 5
+  python_curso/             genera y VERIFICA las lecciones de Python 6 a 69
   logica_lessons.py         genera y VERIFICA las lecciones de Lógica (traduce el pseudocódigo a Python)
   git_lessons.py            genera y VERIFICA las lecciones de Git y consola (ejecuta los comandos en bash)
   resumen_lecciones.py      escribe en docs/TEMARIO.md el detalle de las lecciones redactadas
@@ -163,10 +164,19 @@ test/
 - **NO verificado:** la parte Flutter/WebView en un teléfono (aquí no hay Flutter ni Android; solo compila y pasa tests en CI). Riesgos: el primer arranque de Python puede tardar varios segundos (se precarga al abrir un ejercicio de escribir); el APK crece ~14 MB; versión de `flutter_inappwebview` no resuelta localmente (pub.dev no es accesible desde el entorno del agente).
 - Con esto queda **resuelta** la limitación de abajo para Python: variables con otros nombres o soluciones distintas pasan si dan la salida correcta. Ojo: un programa que imprima la salida a mano podría pasar los ejemplos visibles; por eso conviene 2 o más ejemplos por ejercicio (ya hay en varios).
 
+### Curso de Python completo: lecciones 6 a 69 (2026-12-14, rama `diseno-coddy`)
+- El dueño pidió terminar todas las lecciones de Python. Redactadas las 64 que faltaban (`leccion-06.json` … `leccion-69.json`), 5 ejercicios cada una, en el orden del temario. **Python queda completo: 69 lecciones.** `index.json` actualizado.
+- Las ★ llevan analogía, ejemplo, traza, errores comunes e idea clave, y un ejercicio de corregir el error (`write_code` con `starter` roto).
+- Generadores en `tools/python_curso/`. Verifican: salidas de predecir/completar/ordenar, orden único, que las soluciones pasen sus ejemplos y que el código inicial roto falle. Las opciones se barajan.
+- **En la app no hay numpy, torch, Tkinter, requests ni librerías de OCR**: en esas lecciones los ejercicios de escribir practican la lógica en Python puro; la sintaxis de la librería va en teoría, opción múltiple, completar y ordenar.
+- Verificado: los 149 ejercicios de escribir Python (lecciones 1 a 69), en el `runner.html` con Pyodide en Chromium: 327 ejecuciones sin fallos.
+- **Sin ejecutar** (solo sintaxis comprobada, o no comprobable): los ejemplos de Tkinter (32, 35, 69), requests (34), PaddleOCR (51) y algunos de Tesseract/OpenCV que leen archivos (50, 52). Los bloques de teoría de librerías no se probaron uno por uno. Conviene revisarlos en una computadora.
+- Pendiente de revisión del dueño: el contenido y la dificultad. Escribir programas largos en el teléfono puede ser incómodo.
+
 ## 6. Pendiente (en este orden sugerido)
 
 1. Revisar en un teléfono el APK de la rama `diseno-coddy` (ya compila y pasa los tests) y corregir lo visual; después abrir el Pull Request hacia `main`.
-2. **Más lecciones:** Python 6 en adelante, Lógica 6 en adelante y Git 6 en adelante (temario en `docs/TEMARIO.md`; las marcadas ★ llevan explicación más detallada, traza paso a paso y errores comunes); Las lecciones de Git 9 y 21 deben cubrir lo que decía la antigua lección 1. Meta acordada: primero 5 lecciones por cada uno de los 3 cursos (los tres ya las tienen).
+2. **Más lecciones:** Lógica 6 en adelante y Git 6 en adelante (Python ya está completo) (temario en `docs/TEMARIO.md`; las marcadas ★ llevan explicación más detallada, traza paso a paso y errores comunes); Las lecciones de Git 9 y 21 deben cubrir lo que decía la antigua lección 1. Meta acordada: primero 5 lecciones por cada uno de los 3 cursos (los tres ya las tienen).
 3. ~~Ejecución real del código en Python~~ (hecha, falta probarla en un teléfono). Pendiente: otros lenguajes (JavaScript en el WebView, SQL con SQLite…).
 4. Cuentas (correo y contraseña) y progreso en **Supabase**.
 5. **Descarga nocturna** (~1:00 a. m., solo Wi-Fi, reintento al abrir, botón de bajar curso) y lecciones guardadas localmente.

@@ -1,0 +1,96 @@
+{
+  "id": "python-53",
+  "title": "Medir la calidad del OCR",
+  "theory": "Para saber si un cambio mejora, hay que medir. Se compara la salida con el texto correcto.\n\nLa distancia de edición cuenta cuántos cambios (insertar, borrar o sustituir una letra) convierten un texto en otro.\n\n```\ndef distancia(a, b):\n    previa = list(range(len(b) + 1))\n    for i, x in enumerate(a, 1):\n        actual = [i]\n        for j, y in enumerate(b, 1):\n            actual.append(min(\n                previa[j] + 1,\n                actual[j - 1] + 1,\n                previa[j - 1] + (x != y),\n            ))\n        previa = actual\n    return previa[-1]\n\nprint(distancia(\"casa\", \"cosa\"))\n```\n\nMuestra `1`.\n\nCER (tasa de error de caracteres) es la distancia dividida entre las letras del texto correcto. WER es lo mismo contando palabras. Cuanto más bajo, mejor; 0 es perfecto.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "El texto correcto tiene 20 letras y hay 2 errores. ¿Qué se imprime?",
+      "code": "print(2 / 20)",
+      "options": [
+        "10",
+        "0.1",
+        "0.9"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "fill_blank",
+      "question": "Calcula el CER de dos textos del mismo largo.",
+      "template": "ref = \"cedula\"\nsal = \"cedu1a\"\nerr = ___(a ___ b for a, b in ___(ref, sal))\nprint(round(err / len(ref), 2))",
+      "tokens": [
+        "sum",
+        "!=",
+        "zip",
+        "len",
+        "map",
+        "=="
+      ],
+      "answers": [
+        "sum",
+        "!=",
+        "zip"
+      ]
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué diferencia hay entre CER y WER?",
+      "options": [
+        "CER cuenta letras y WER palabras",
+        "CER es para imágenes y WER para audio",
+        "Ninguna, son lo mismo"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "write_code",
+      "question": "Lee la referencia y la salida (mismo número de palabras) y muestra el WER con 2 decimales.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "el sol sale hoy",
+            "el so1 sale hoy"
+          ],
+          "output": "0.25"
+        },
+        {
+          "input": [
+            "a b",
+            "a b"
+          ],
+          "output": "0.00"
+        }
+      ],
+      "solutions": [
+        "r = input().split()\ns = input().split()\nprint(f\"{sum(a != b for a, b in zip(r, s)) / len(r):.2f}\")"
+      ],
+      "hint": "Palabras distintas entre total."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: implementa distancia(a, b) y muestra el CER con 2 decimales (referencia primero).",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "casa",
+            "cosa"
+          ],
+          "output": "0.25"
+        },
+        {
+          "input": [
+            "venezuela",
+            "venezula"
+          ],
+          "output": "0.11"
+        }
+      ],
+      "solutions": [
+        "def distancia(a, b):\n    previa = list(range(len(b) + 1))\n    for i, x in enumerate(a, 1):\n        actual = [i]\n        for j, y in enumerate(b, 1):\n            actual.append(min(previa[j] + 1, actual[j - 1] + 1, previa[j - 1] + (x != y)))\n        previa = actual\n    return previa[-1]\n\nr = input()\ns = input()\nprint(f\"{distancia(r, s) / len(r):.2f}\")"
+      ],
+      "hint": "Usa la función de la teoría."
+    }
+  ]
+}

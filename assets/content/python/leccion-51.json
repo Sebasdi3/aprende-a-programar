@@ -1,0 +1,108 @@
+{
+  "id": "python-51",
+  "title": "PaddleOCR y comparar resultados",
+  "theory": "PaddleOCR es otro motor libre, basado en redes neuronales. Suele leer mejor fotos, texto inclinado o sobre fondos difíciles, a cambio de pesar más.\n\nSe instala con `pip install paddlepaddle paddleocr`. Descarga sus modelos la primera vez; después funciona sin internet.\n\n```\nfrom paddleocr import PaddleOCR\n\nocr = PaddleOCR(lang=\"es\")\nfor pagina in ocr.predict(\"foto.jpg\"):\n    for texto, confianza in zip(pagina[\"rec_texts\"], pagina[\"rec_scores\"]):\n        print(texto, confianza)\n```\n\nLa forma de llamarlo cambia entre versiones; revisa la documentación de la que instales.\n\nPara comparar dos motores usa las mismas imágenes y un texto correcto escrito a mano. No te guíes por una sola foto: prueba cartas, cédulas y fotos torcidas.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "Para comparar dos motores de OCR con justicia se deben usar…",
+      "options": [
+        "Imágenes distintas para cada uno",
+        "Solo la imagen más fácil",
+        "Las mismas imágenes y un texto de referencia"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "fill_blank",
+      "question": "Completa la lectura con PaddleOCR (se ejecuta en una computadora).",
+      "template": "from paddleocr import ___\nocr = PaddleOCR(___=\"es\")\nres = ocr.___(\"foto.jpg\")",
+      "tokens": [
+        "PaddleOCR",
+        "Tesseract",
+        "idioma",
+        "predict",
+        "read",
+        "lang"
+      ],
+      "answers": [
+        "PaddleOCR",
+        "lang",
+        "predict"
+      ]
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "textos = [\"REPUBLICA\", \"xq\"]\nnotas = [0.98, 0.31]\nprint([t for t, n in zip(textos, notas) if n > 0.5])",
+      "options": [
+        "['REPUBLICA']",
+        "['xq']",
+        "['REPUBLICA', 'xq']"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "write_code",
+      "question": "Lee el texto correcto, la salida del motor A y la del motor B. Muestra A, B o Empate según quién acertó exactamente.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "hola",
+            "hola",
+            "ho1a"
+          ],
+          "output": "A"
+        },
+        {
+          "input": [
+            "sol",
+            "s0l",
+            "sol"
+          ],
+          "output": "B"
+        },
+        {
+          "input": [
+            "a",
+            "a",
+            "a"
+          ],
+          "output": "Empate"
+        }
+      ],
+      "solutions": [
+        "ref = input()\na = input() == ref\nb = input() == ref\nif a == b:\n    print(\"Empate\")\nelif a:\n    print(\"A\")\nelse:\n    print(\"B\")"
+      ],
+      "hint": "Compara cada salida con la referencia."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: lee la referencia y dos salidas, y muestra cuántas palabras acertó cada motor en su posición, como: A=3 B=1",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "el sol sale",
+            "el sol sale",
+            "e1 sol sa1e"
+          ],
+          "output": "A=3 B=1"
+        },
+        {
+          "input": [
+            "a b",
+            "a c",
+            "a b"
+          ],
+          "output": "A=1 B=2"
+        }
+      ],
+      "solutions": [
+        "ref = input().split()\na = input().split()\nb = input().split()\nprint(f\"A={sum(x == y for x, y in zip(ref, a))} B={sum(x == y for x, y in zip(ref, b))}\")"
+      ],
+      "hint": "zip() empareja las palabras."
+    }
+  ]
+}

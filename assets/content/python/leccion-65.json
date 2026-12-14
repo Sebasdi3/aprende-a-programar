@@ -1,0 +1,104 @@
+{
+  "id": "python-65",
+  "title": "Campos de cédula y RIF",
+  "theory": "En documentos de formato fijo cada dato está siempre en la misma zona. Primero se endereza el documento y luego se recorta por proporciones.\n\n```\nZONAS = {\"numero\": (0.60, 0.20, 0.95, 0.30)}\n\ndef recortar(img, zona):\n    ancho, alto = img.size\n    x1, y1, x2, y2 = zona\n    return img.crop((int(x1 * ancho), int(y1 * alto),\n                     int(x2 * ancho), int(y2 * alto)))\n```\n\nLas proporciones del ejemplo son inventadas: mide las tuyas.\n\nDespués se valida con expresiones regulares:\n\n```\nimport re\n\nprint(bool(re.fullmatch(r\"[VE]-?\\d{6,9}\", \"V-12345678\")))\nprint(bool(re.fullmatch(r\"[VEJPG]-?\\d{8}-?\\d\", \"J-12345678-9\")))\n```\n\nValidar el formato detecta errores, pero no prueba que el documento sea auténtico. Trata estos datos solo en tu equipo.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "import re\nfor t in [\"V-12345678\", \"V-12A45678\"]:\n    print(bool(re.fullmatch(r\"V-\\d{8}\", t)))",
+      "options": [
+        "True y luego False",
+        "False y luego False",
+        "True y luego True"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "fill_blank",
+      "question": "Recorta la mitad izquierda de la imagen.",
+      "template": "from PIL import Image\nimg = Image.new(\"L\", (100, 40))\nw, h = img.___\nz = img.___((0, 0, w ___ 2, h))\nprint(z.size)",
+      "tokens": [
+        "size",
+        "shape",
+        "cut",
+        "crop",
+        "%",
+        "//"
+      ],
+      "answers": [
+        "size",
+        "crop",
+        "//"
+      ]
+    },
+    {
+      "type": "multiple_choice",
+      "question": "Un número cumple el formato de cédula. ¿Qué garantiza eso?",
+      "options": [
+        "Solo que tiene la forma correcta",
+        "Que el documento es auténtico",
+        "Que la persona existe"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "write_code",
+      "question": "Lee un texto y muestra Válido si es una cédula: V o E, guion opcional y de 6 a 9 dígitos. Si no, Inválido.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "V-12345678"
+          ],
+          "output": "Válido"
+        },
+        {
+          "input": [
+            "E1234567"
+          ],
+          "output": "Válido"
+        },
+        {
+          "input": [
+            "X-123456"
+          ],
+          "output": "Inválido"
+        },
+        {
+          "input": [
+            "V-12"
+          ],
+          "output": "Inválido"
+        }
+      ],
+      "solutions": [
+        "import re\nprint(\"Válido\" if re.fullmatch(r\"[VE]-?\\d{6,9}\", input()) else \"Inválido\")"
+      ],
+      "hint": "re.fullmatch con [VE]-?\\d{6,9}"
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: corrige errores típicos del OCR en el número: tras la letra y el guion, cambia O por 0, I y l por 1, S por 5. Lee y muestra el resultado.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "V-12O45I7S"
+          ],
+          "output": "V-12045175"
+        },
+        {
+          "input": [
+            "E-lOS"
+          ],
+          "output": "E-105"
+        }
+      ],
+      "solutions": [
+        "t = input()\ncabeza, numero = t[:2], t[2:]\nfor mal, bien in [(\"O\", \"0\"), (\"I\", \"1\"), (\"l\", \"1\"), (\"S\", \"5\")]:\n    numero = numero.replace(mal, bien)\nprint(cabeza + numero)"
+      ],
+      "hint": "No toques los dos primeros caracteres."
+    }
+  ]
+}

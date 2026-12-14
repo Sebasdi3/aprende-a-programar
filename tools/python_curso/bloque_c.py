@@ -255,7 +255,7 @@ print(Cuadrado(3).area)
 Con `@area.setter` puedes validar al asignar.
 ''', [
  P("¿Qué se imprime?", 'class P:\n    def __init__(self, x):\n        self.x = x\n    def __add__(self, o):\n        return P(self.x + o.x)\n    def __str__(self):\n        return f"P({self.x})"\n\nprint(P(2) + P(3))', "P(5)", "5", "P(23)"),
- F("Haz que total se use sin paréntesis.", 'class V:\n    def __init__(self, a):\n        self.a = a\n    [[@property]]\n    def total(self):\n        return self.a * 2\n    def [[__len__]](self):\n        return self.a\n\nv = V(4)\nprint(v.[[total]], len(v))', ["total()", "@total", "len"], "8 4"),
+ F("Haz que total se use sin paréntesis.", 'class V:\n    def __init__(self, a):\n        self.a = a\n    [[@property]]\n    def total(self):\n        return self.a * 2\n    def [[__len__]](self):\n        return self.a\n\nv = V(4)\nprint(v.[[total]], len(v))', ["total()", "@staticmethod", "__size__"], "8 4"),
  O("Ordena la clase para que print muestre Libro: Ana.", 'class Libro:\n    def __str__(self):\n        return "Libro: Ana"\nb = Libro()\nprint(b)', "Libro: Ana"),
  W("Crea Punto(x, y) con __eq__. Lee cuatro enteros (dos puntos) y muestra True o False.",
    'class Punto:\n    def __init__(self, x, y):\n        self.x = x\n        self.y = y\n\n    def __eq__(self, o):\n        return self.x == o.x and self.y == o.y\n\na = Punto(int(input()), int(input()))\nb = Punto(int(input()), int(input()))\nprint(a == b)', [(["1", "2", "1", "2"], "True"), (["1", "2", "2", "1"], "False")], "__eq__(self, otro) compara x e y."),

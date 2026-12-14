@@ -19,7 +19,7 @@
       "template": "def dividir(a, b):\n    ___ b == 0:\n        ___ \"Error\"\n    return a ___ b\n\nprint(dividir(8, 2))\nprint(dividir(1, 0))",
       "tokens": [
         "if",
-        "while",
+        "for",
         "//",
         "print",
         "/",

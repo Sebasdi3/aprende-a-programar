@@ -72,7 +72,7 @@
     },
     {
       "type": "write_code",
-      "question": "Reto: con la clase Producto, lee 2 productos como \"nombre precio stock\" y muestra el de mayor valor de inventario y el valor total.",
+      "question": "Reto: crea la clase Producto con un método valor() (precio por stock). Lee 2 productos como \"nombre precio stock\" y muestra el de mayor valor de inventario y el valor total.",
       "language": "python",
       "tests": [
         {

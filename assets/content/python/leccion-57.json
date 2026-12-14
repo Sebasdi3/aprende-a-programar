@@ -1,0 +1,98 @@
+{
+  "id": "python-57",
+  "title": "Un OCR a mano: separar líneas y letras",
+  "theory": "Antes de usar redes neuronales, entiende el problema: hay que separar el texto en líneas y cada línea en caracteres.\n\nCon la imagen binarizada (1 es tinta, 0 es papel) se usa la proyección: sumar la tinta de cada fila. Las filas con suma 0 separan líneas.\n\n```\nimg = [\n    [0, 0, 0],\n    [1, 1, 0],\n    [0, 0, 0],\n    [0, 1, 1],\n]\nprint([sum(fila) for fila in img])\n```\n\nMuestra `[0, 2, 0, 2]`: hay dos líneas.\n\nPara separar letras se hace lo mismo con las columnas. `zip(*img)` entrega las columnas.\n\nEsto falla si las letras se tocan o la foto está torcida: por eso se preprocesa primero.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "img = [ [1, 0], [1, 1] ]\nprint([sum(c) for c in zip(*img)])",
+      "options": [
+        "[1, 1, 1]",
+        "[1, 2]",
+        "[2, 1]"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "fill_blank",
+      "question": "Calcula la proyección de filas y columnas.",
+      "template": "img = [ [0, 1], [0, 1] ]\nfilas = ___(f) for f in img]\ncols = [sum(c) for c in ___(___img)]\nprint(filas, cols)",
+      "tokens": [
+        "*",
+        "zip",
+        "len",
+        "[sum",
+        "&",
+        "map"
+      ],
+      "answers": [
+        "[sum",
+        "zip",
+        "*"
+      ]
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué indica una columna con suma 0 dentro de una línea?",
+      "options": [
+        "Un espacio que separa caracteres",
+        "El final de la imagen",
+        "Una letra muy negra"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "write_code",
+      "question": "Lee una proyección de filas (enteros) y muestra cuántas líneas de texto hay: cada grupo seguido de valores mayores que 0 es una.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "0 2 3 0 0 1 0"
+          ],
+          "output": "2"
+        },
+        {
+          "input": [
+            "1 1 1"
+          ],
+          "output": "1"
+        },
+        {
+          "input": [
+            "0 0"
+          ],
+          "output": "0"
+        }
+      ],
+      "solutions": [
+        "lineas = 0\ndentro = False\nfor v in input().split():\n    if int(v) > 0 and not dentro:\n        lineas += 1\n    dentro = int(v) > 0\nprint(lineas)"
+      ],
+      "hint": "Cuenta cuando pasas de 0 a tinta."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: lee la proyección de columnas y muestra cada carácter como inicio-fin (posiciones, incluidas).",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "0 3 2 0 4"
+          ],
+          "output": "1-2\n4-4"
+        },
+        {
+          "input": [
+            "5 0 5"
+          ],
+          "output": "0-0\n2-2"
+        }
+      ],
+      "solutions": [
+        "v = [int(x) for x in input().split()] + [0]\nini = None\nfor i, x in enumerate(v):\n    if x and ini is None:\n        ini = i\n    elif not x and ini is not None:\n        print(f\"{ini}-{i - 1}\")\n        ini = None"
+      ],
+      "hint": "Agrega un 0 al final para cerrar el último grupo."
+    }
+  ]
+}

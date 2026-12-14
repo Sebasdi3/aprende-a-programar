@@ -91,4 +91,13 @@ Las lecciones de Python se generan con `tools/python_lessons.py`, que **ejecuta 
 python3 tools/python_lessons.py assets/content/python
 ```
 
+Las lecciones 6 a 69 están en `tools/python_curso/` (un script por bloque, con utilidades en `comun.py`):
+
+```
+cd tools/python_curso
+python3 bloque_a1.py
+```
+
+Los bloques F y G necesitan `numpy`, `torch`, `pillow`, `opencv-python-headless`, `pymupdf`, `python-docx` y `pytesseract` (con Tesseract instalado) para verificar.
+
 Las de Git y consola con `tools/git_lessons.py`, que ejecuta cada comando en bash dentro de una carpeta temporal con la estructura del curso (comprueba salidas, orden único y que todas las soluciones dejen el mismo resultado). Las de Lógica con `tools/logica_lessons.py`, que traduce el pseudocódigo a Python para ejecutarlo. Para agregar lecciones se añade otra entrada al script (o se copia el script para otro curso). Regla general: nunca publicar un ejercicio sin comprobarlo con el lenguaje real.

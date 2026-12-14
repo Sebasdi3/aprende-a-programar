@@ -245,7 +245,7 @@ for nombre, precio in productos:
 `enumerate(lista)` entrega tuplas `(posición, valor)`.
 ''', [
  P("¿Qué se imprime?", 'a, b = 3, 8\na, b = b, a + b\nprint(a, b)', "8 11", "8 16", "3 8"),
- F("Desempaqueta la tupla y muestra los datos.", 'persona = [[(]]"Ana", 20[[)]]\nnombre, [[edad]] = persona\nprint(nombre, edad)', ["[", "]", "años"], "Ana 20"),
+ F("Desempaqueta la tupla y muestra los datos.", 'persona = [[(]]"Ana", 20[[)]]\nnombre, [[edad]] = persona\nprint(persona)\nprint(nombre, edad)', ["[", "]", "años"], "('Ana', 20)\nAna 20"),
  O("Ordena para mostrar los productos numerados desde 1.", 'menu = ("arepa", "jugo")\nfor i, plato in enumerate(menu, 1):\n    print(i, plato)\nprint("listo")', "1 arepa\n2 jugo\nlisto"),
  W("Lee dos números y guárdalos en una tupla. Intercámbialos y muestra los dos en una línea.",
    'a = input()\nb = input()\na, b = b, a\nprint(a, b)', [(["1", "2"], "2 1"), (["x", "y"], "y x")], "a, b = b, a"),

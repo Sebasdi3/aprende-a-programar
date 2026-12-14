@@ -75,7 +75,7 @@ Un n-grama mira las n-1 palabras anteriores: a mayor n, más contexto y más dat
  P("Después de \"el\" aparece sol 3 veces y mar 1. ¿Qué se imprime?", 'd = {"sol": 3, "mar": 1}\nprint(d["sol"] / sum(d.values()))', "0.75", "3", "0.3"),
  W("Lee un texto y una palabra. Muestra la palabra que más veces la sigue, o Ninguna.",
    'p = input().split()\nw = input()\nc = {}\nfor a, b in zip(p, p[1:]):\n    if a == w:\n        c[b] = c.get(b, 0) + 1\nprint(max(c, key=c.get) if c else "Ninguna")', [(["el sol y el sol y el mar", "el"], "sol"), (["hola", "hola"], "Ninguna")], "max(c, key=c.get)"),
- W("Reto: con el primer texto, genera 4 palabras desde una palabra inicial eligiendo siempre la siguiente más frecuente. Muéstralas en una línea.",
+ W("Reto: lee un texto y una palabra inicial. Genera 4 palabras (contando la inicial) eligiendo siempre la siguiente más frecuente y muéstralas en una línea.",
    'p = input().split()\nactual = input()\nsalida = [actual]\nfor i in range(3):\n    c = {}\n    for a, b in zip(p, p[1:]):\n        if a == actual:\n            c[b] = c.get(b, 0) + 1\n    actual = max(c, key=c.get)\n    salida.append(actual)\nprint(" ".join(salida))', [(["yo como pan y yo como arepa y yo como pan", "yo"], "yo como pan y"), (["a b c a b c", "b"], "b c a b")], "Repite 3 veces lo del ejercicio anterior."),
 ], "Bigramas, probabilidades y generación simple.", "Diccionarios, `zip`, comprensiones y NumPy.")
 
@@ -289,7 +289,7 @@ En un modelo que genera texto, cada token solo puede mirar a los anteriores (má
 Un Transformer repite bloques de atención seguidos de una red pequeña, con conexiones residuales y normalización. PyTorch trae `torch.nn.MultiheadAttention`.
 ''', [
  P("¿Qué se imprime?", 'from math import exp\nxs = [1, 1]\nt = sum(exp(x) for x in xs)\nprint([exp(x) / t for x in xs])', "[0.5, 0.5]", "[1, 1]", "[2.71, 2.71]"),
- F("Calcula pesos con PyTorch.", 'import torch\np = torch.[[softmax]](torch.tensor([0.0, 0.0]), [[dim]]=0)\nprint(p.[[tolist]]())', ["axis", "max", "list"], "[0.5, 0.5]"),
+ F("Calcula pesos con PyTorch.", 'import torch\np = torch.[[softmax]](torch.tensor([0.0, 0.0]), [[dim]]=0)\nprint(p.[[tolist]]())', ["size", "max", "list"], "[0.5, 0.5]"),
  C("¿Qué impide la máscara causal?", "Que un token mire palabras futuras", "Que el modelo aprenda pesos", "Que haya más de una capa"),
  W("Escribe la mezcla: lee 2 pesos (decimales) y 2 valores, y muestra la suma ponderada con 2 decimales.",
    'p = [float(x) for x in input().split()]\nv = [float(x) for x in input().split()]\nprint(f"{sum(a * b for a, b in zip(p, v)):.2f}")', [(["0.5 0.5", "10 20"], "15.00"), (["0.9 0.1", "1 11"], "2.00")], "zip() y sum()."),

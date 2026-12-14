@@ -170,5 +170,89 @@
  "python-48": [
   "Entrenar, medir la pérdida, generar y guardar un modelo.",
   "Tokenización, embeddings, PyTorch y n-gramas."
+ ],
+ "python-49": [
+  "Píxeles, escala de grises y las etapas de un OCR.",
+  "Listas, ciclos y comprensiones."
+ ],
+ "python-50": [
+  "`pytesseract`, idiomas, `--psm` y confianza.",
+  "Qué es el OCR (lección 49) y cadenas."
+ ],
+ "python-51": [
+  "PaddleOCR y cómo comparar motores.",
+  "Tesseract (lección 50) y `zip`."
+ ],
+ "python-52": [
+  "Grises, binarización, rotación y escala.",
+  "Píxeles (lección 49) y NumPy (lección 40)."
+ ],
+ "python-53": [
+  "Distancia de edición, CER y WER.",
+  "Comparar motores (lección 51) y funciones."
+ ],
+ "python-54": [
+  "`pymupdf`, `python-docx` y cuándo hace falta OCR.",
+  "Rutas (lección 19) y Tesseract."
+ ],
+ "python-55": [
+  "Guardar en TXT, JSON y SQLite con su origen.",
+  "SQLite (lección 33) y JSON (lección 20)."
+ ],
+ "python-56": [
+  "Recorrer carpetas, progreso y errores por archivo.",
+  "Rutas, excepciones y guardado de resultados."
+ ],
+ "python-57": [
+  "Proyecciones para separar líneas y caracteres.",
+  "Píxeles, binarización, `zip` y ciclos."
+ ],
+ "python-58": [
+  "Comparar letras con plantillas y elegir la mejor.",
+  "Segmentación (lección 57), `max` con `key`."
+ ],
+ "python-59": [
+  "Generar datos sintéticos con texto, ruido y rotación.",
+  "PIL, `random` y preprocesamiento."
+ ],
+ "python-60": [
+  "Herramienta de etiquetado reanudable en CSV.",
+  "CSV, rutas y datos de entrenamiento (lección 59)."
+ ],
+ "python-61": [
+  "Red densa para clasificar caracteres y `argmax`.",
+  "PyTorch (lecciones 44 y 45) y datos etiquetados."
+ ],
+ "python-62": [
+  "Conjuntos de datos, sobreajuste, aumento y evaluación.",
+  "Red de caracteres (lección 61) y NumPy/PyTorch."
+ ],
+ "python-63": [
+  "CRNN, CTC y decodificación.",
+  "Redes (lecciones 61 y 62) y cadenas."
+ ],
+ "python-64": [
+  "Preentrenar, afinar, congelar capas y puntos de control.",
+  "CTC (lección 63) y CER (lección 53)."
+ ],
+ "python-65": [
+  "Recortar zonas fijas y validar con expresiones regulares.",
+  "PIL, cadenas y tu modelo de líneas (lección 64)."
+ ],
+ "python-66": [
+  "Criterios para comparar motores y elegir por caso.",
+  "CER, lotes y campos (lecciones 53 a 65)."
+ ],
+ "python-67": [
+  "Búsqueda por palabras y por similitud.",
+  "Embeddings (lección 46), conjuntos y SQLite."
+ ],
+ "python-68": [
+  "RAG: trocear, recuperar, armar la instrucción y verificar.",
+  "Búsqueda (lección 67) y LLM (bloque F)."
+ ],
+ "python-69": [
+  "Integrar extracción, almacén, búsqueda, preguntas e interfaz.",
+  "Todo el curso: módulos, SQLite, OCR, búsqueda y Tkinter."
  ]
 }

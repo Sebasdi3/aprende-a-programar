@@ -24,7 +24,7 @@
         "tolist",
         "list",
         "max",
-        "axis"
+        "size"
       ],
       "answers": [
         "softmax",

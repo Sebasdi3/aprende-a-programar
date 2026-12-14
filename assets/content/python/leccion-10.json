@@ -17,7 +17,7 @@
     {
       "type": "fill_blank",
       "question": "Desempaqueta la tupla y muestra los datos.",
-      "template": "persona = ___\"Ana\", 20___\nnombre, ___ = persona\nprint(nombre, edad)",
+      "template": "persona = ___\"Ana\", 20___\nnombre, ___ = persona\nprint(persona)\nprint(nombre, edad)",
       "tokens": [
         "edad",
         ")",

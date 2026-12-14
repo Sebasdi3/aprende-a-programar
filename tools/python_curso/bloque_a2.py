@@ -263,7 +263,7 @@ Y sirven para leer números de una línea: `[int(x) for x in input().split()]`. 
  W("Lee una línea de enteros y muestra la lista de los que son mayores que 10.",
    'nums = [int(x) for x in input().split()]\nprint([n for n in nums if n > 10])',
    [(["5 12 30 7"], "[12, 30]"), (["1 2"], "[]")], "Dos comprensiones: convertir y filtrar."),
- W("Reto: escribe precios_con_iva(precios) que devuelva un diccionario con cada precio aumentado 10 (entero: precio + precio // 10). El diccionario ya está escrito; muéstralo.",
+ W("Reto: escribe precios_con_iva(precios) que devuelva un diccionario con cada precio aumentado en un 10 por ciento (precio + precio // 10). Muestra el resultado para {\"pan\": 20, \"leche\": 30}.",
    'def precios_con_iva(precios):\n    return {k: v + v // 10 for k, v in precios.items()}\n\nprint(precios_con_iva({"pan": 20, "leche": 30}))',
    [([], "{'pan': 22, 'leche': 33}")], "{k: ... for k, v in precios.items()}"),
 ], "Comprensiones de listas, diccionarios y conjuntos con filtro.", "Ciclos, listas, diccionarios y funciones (lecciones 8 a 14).")

@@ -1,0 +1,104 @@
+{
+  "id": "python-67",
+  "title": "Buscar en el texto guardado",
+  "theory": "La búsqueda de palabras encuentra coincidencias exactas. Conviene ignorar mayúsculas y tildes.\n\n```\nimport unicodedata\n\ndef normalizar(t):\n    t = unicodedata.normalize(\"NFD\", t.lower())\n    return \"\".join(c for c in t if unicodedata.category(c) != \"Mn\")\n\ndocs = {\"a.pdf\": \"Constancia de inscripción\", \"b.png\": \"Recibo de luz\"}\nq = normalizar(\"INSCRIPCION\")\nprint([n for n, t in docs.items() if q in normalizar(t)])\n```\n\nMuestra `['a.pdf']`.\n\nLa búsqueda por similitud usa embeddings: cada fragmento se vuelve un vector y se ordena por similitud coseno con la pregunta. Así \"factura de electricidad\" puede encontrar \"recibo de luz\". SQLite ofrece además búsqueda de texto completo (FTS5).",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "docs = {\"a\": \"Recibo LUZ\", \"b\": \"Carta\"}\nprint([k for k, v in docs.items() if \"luz\" in v.lower()])",
+      "options": [
+        "[]",
+        "['b']",
+        "['a']"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "fill_blank",
+      "question": "Quita las tildes.",
+      "template": "import ___\nt = unicodedata.___(\"NFD\", \"cédula\")\nprint(\"\".join(c for c in t if unicodedata.___(c) != \"Mn\"))",
+      "tokens": [
+        "unicodedata",
+        "category",
+        "normalize",
+        "strip",
+        "name",
+        "string"
+      ],
+      "answers": [
+        "unicodedata",
+        "normalize",
+        "category"
+      ]
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué permite la búsqueda con embeddings?",
+      "options": [
+        "Encontrar textos con significado parecido",
+        "Leer imágenes borrosas",
+        "Encontrar solo coincidencias exactas"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "write_code",
+      "question": "Lee 3 textos y una palabra; muestra los números (desde 1) de los que la contienen, o Nada.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "Carta de Ana",
+            "Recibo",
+            "carta final",
+            "carta"
+          ],
+          "output": "1 3"
+        },
+        {
+          "input": [
+            "a",
+            "b",
+            "c",
+            "z"
+          ],
+          "output": "Nada"
+        }
+      ],
+      "solutions": [
+        "textos = [input().lower() for i in range(3)]\nq = input().lower()\nr = [str(n) for n, t in enumerate(textos, 1) if q in t]\nprint(\" \".join(r) if r else \"Nada\")"
+      ],
+      "hint": "enumerate y in."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: ordena por relevancia. Lee la consulta y 3 textos; muestra los textos con alguna palabra en común, del que más comparte al que menos.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "recibo de luz",
+            "recibo de agua",
+            "carta",
+            "recibo de luz marzo"
+          ],
+          "output": "recibo de luz marzo\nrecibo de agua"
+        },
+        {
+          "input": [
+            "ana",
+            "Ana Gil",
+            "x",
+            "y"
+          ],
+          "output": "Ana Gil"
+        }
+      ],
+      "solutions": [
+        "q = set(input().lower().split())\ndocs = [input() for i in range(3)]\ndef puntos(t):\n    return len(q & set(t.lower().split()))\nfor t in sorted(docs, key=puntos, reverse=True):\n    if puntos(t):\n        print(t)"
+      ],
+      "hint": "Intersección de conjuntos y sorted con key."
+    }
+  ]
+}

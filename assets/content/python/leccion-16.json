@@ -66,7 +66,7 @@
     },
     {
       "type": "write_code",
-      "question": "Reto: escribe precios_con_iva(precios) que devuelva un diccionario con cada precio aumentado 10 (entero: precio + precio // 10). El diccionario ya está escrito; muéstralo.",
+      "question": "Reto: escribe precios_con_iva(precios) que devuelva un diccionario con cada precio aumentado en un 10 por ciento (precio + precio // 10). Muestra el resultado para {\"pan\": 20, \"leche\": 30}.",
       "language": "python",
       "tests": [
         {

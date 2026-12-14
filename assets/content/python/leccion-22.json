@@ -28,18 +28,16 @@
     {
       "type": "fill_blank",
       "question": "Haz que principal() solo se llame al ejecutar el archivo.",
-      "template": "def principal():\n    print(\"inicio\")\n\n___ ___ == ___:\n    principal()",
+      "template": "def principal():\n    print(\"inicio\")\n\n___ __name__ == ___:\n    principal()",
       "tokens": [
+        "\"main\"",
         "while",
         "__init__",
-        "\"main\"",
-        "\"__main__\"",
         "if",
-        "__name__"
+        "\"__main__\""
       ],
       "answers": [
         "if",
-        "__name__",
         "\"__main__\""
       ]
     },

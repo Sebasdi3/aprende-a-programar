@@ -135,7 +135,7 @@ v.mainloop()
 Separar lógica e interfaz permite cambiar una sin romper la otra. Nunca uses `eval` con texto escrito por otra persona: ejecuta cualquier código.
 ''', [
  C("¿Por qué separar la lógica de la ventana?", "Para probarla y cambiarla por separado", "Porque Tkinter no permite funciones", "Para usar menos memoria"),
- F("Completa la división segura.", 'def dividir(a, b):\n    [[if]] b == 0:\n        [[return]] "Error"\n    return a [[/]] b\n\nprint(dividir(8, 2))\nprint(dividir(1, 0))', ["//", "while", "print"], "4.0\nError"),
+ F("Completa la división segura.", 'def dividir(a, b):\n    [[if]] b == 0:\n        [[return]] "Error"\n    return a [[/]] b\n\nprint(dividir(8, 2))\nprint(dividir(1, 0))', ["//", "for", "print"], "4.0\nError"),
  X("La calculadora junta los textos en vez de sumarlos. Corrígelo.", 'a = input()\nb = input()\nprint(a + b)', 'a = int(input())\nb = int(input())\nprint(a + b)', [(["2", "3"], "5"), (["10", "10"], "20")], "Convierte a número."),
  W("Lee un número, un operador (+ - * /) y otro número (enteros). Muestra el resultado, o Error si se divide entre cero o el operador no existe.",
    'ops = {"+": lambda a, b: a + b, "-": lambda a, b: a - b, "*": lambda a, b: a * b, "/": lambda a, b: a / b}\na = int(input())\ns = input()\nb = int(input())\ntry:\n    print(ops[s](a, b))\nexcept (KeyError, ZeroDivisionError):\n    print("Error")', [(["6", "*", "7"], "42"), (["6", "/", "0"], "Error"), (["6", "?", "1"], "Error"), (["9", "/", "2"], "4.5")], "Un diccionario de operaciones y try."),
@@ -172,7 +172,7 @@ def cargar():
 El menú es un ciclo que lee una orden y llama a la función que toca. Construye y prueba una acción a la vez.
 ''', [
  P("¿Qué se imprime?", 't = [{"x": "a", "hecha": False}, {"x": "b", "hecha": True}]\nprint(len([i for i in t if not i["hecha"]]))', "1", "2", "0"),
- F("Marca la primera tarea como hecha.", 't = [{"texto": "a", "hecha": False}]\nt[0]["hecha"] = [[True]]\nfor i in t:\n    m = "x" [[if]] i["hecha"] else " "\n    print(f"[{m}] {i[\'texto\']}")', ["1", "False", "while"], "[x] a"),
+ F("Marca la primera tarea como hecha.", 't = [{"texto": "a", "hecha": False}]\nt[0]["hecha"] = [[True]]\nfor i in t:\n    m = "x" [[if]] i["hecha"] else " "\n    print(f"[{m}] {i[\'texto\']}")', ["true", "False", "while"], "[x] a"),
  O("Ordena: convierte a JSON, recupera la lista y agrégale una tarea.", 'import json\ntexto = json.dumps(["leer"])\ncopia = json.loads(texto)\ncopia.append("correr")\nprint(copia)', "['leer', 'correr']"),
  W("Lee órdenes: \"add texto\", \"ver\" y \"fin\". Con ver, muestra las tareas numeradas.",
    'tareas = []\nwhile True:\n    o = input()\n    if o == "fin":\n        break\n    if o.startswith("add "):\n        tareas.append(o[4:])\n    elif o == "ver":\n        for n, t in enumerate(tareas, 1):\n            print(f"{n}. {t}")', [(["add leer", "add correr", "ver", "fin"], "1. leer\n2. correr"), (["add a", "ver", "fin"], "1. a")], "o[4:] quita la palabra add."),
@@ -281,6 +281,6 @@ Organiza el proyecto en módulos: `modelos.py` (clases), `datos.py` (guardar y c
  O("Ordena la entrada y salida de mercancía.", 'stock = 0\nstock += 10\nstock *= 2\nstock -= 5\nprint(stock)', "15"),
  W("Lee movimientos \"entra n\" o \"sale n\" hasta fin. Si una salida supera el stock, muestra Insuficiente y no la apliques. Al final muestra el stock.",
    'stock = 0\nwhile True:\n    t = input()\n    if t == "fin":\n        break\n    tipo, n = t.split()\n    n = int(n)\n    if tipo == "entra":\n        stock += n\n    elif n <= stock:\n        stock -= n\n    else:\n        print("Insuficiente")\nprint(stock)', [(["entra 10", "sale 3", "fin"], "7"), (["entra 2", "sale 5", "fin"], "Insuficiente\n2")], "Valida antes de restar."),
- W("Reto: con la clase Producto, lee 2 productos como \"nombre precio stock\" y muestra el de mayor valor de inventario y el valor total.",
+ W("Reto: crea la clase Producto con un método valor() (precio por stock). Lee 2 productos como \"nombre precio stock\" y muestra el de mayor valor de inventario y el valor total.",
    'class Producto:\n    def __init__(self, nombre, precio, stock):\n        self.nombre = nombre\n        self.precio = precio\n        self.stock = stock\n\n    def valor(self):\n        return self.precio * self.stock\n\nlista = []\nfor i in range(2):\n    n, p, s = input().split()\n    lista.append(Producto(n, int(p), int(s)))\nprint(max(lista, key=lambda x: x.valor()).nombre)\nprint(sum(x.valor() for x in lista))', [(["arroz 2 100", "cafe 9 10"], "arroz\n290"), (["a 1 1", "b 5 5"], "b\n26")], "max con key=lambda x: x.valor()."),
 ], "Un sistema con clases, validaciones y reportes.", "Clases, excepciones, comprensiones y SQLite.")

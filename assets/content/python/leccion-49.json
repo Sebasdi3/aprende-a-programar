@@ -1,0 +1,98 @@
+{
+  "id": "python-49",
+  "title": "Qué es el OCR",
+  "theory": "OCR significa reconocimiento óptico de caracteres: convertir la imagen de un texto en texto que se puede buscar y copiar.\n\nPara la computadora una imagen es una cuadrícula de píxeles. En escala de grises cada píxel es un número de 0 (negro) a 255 (blanco).\n\n```\nimagen = [\n    [255, 0, 255],\n    [255, 0, 255],\n    [255, 0, 255],\n]\nfor fila in imagen:\n    print(\"\".join(\"#\" if p < 128 else \".\" for p in fila))\n```\n\nSalida:\n\n```\n.#.\n.#.\n.#.\n```\n\nUn OCR sigue estos pasos: limpiar la imagen, encontrar dónde hay texto, separar líneas, reconocer los caracteres y corregir el resultado.\n\nOCR no es lo mismo que un LLM: el OCR ve letras; el LLM entiende y responde sobre el texto ya extraído.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué hace un OCR?",
+      "options": [
+        "Comprime imágenes",
+        "Traduce entre idiomas",
+        "Convierte una imagen de texto en texto editable"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "fila = [0, 200, 30]\nprint(\"\".join(\"#\" if p < 128 else \".\" for p in fila))",
+      "options": [
+        "###",
+        "#.#",
+        ".#."
+      ],
+      "answer": 1
+    },
+    {
+      "type": "fill_blank",
+      "question": "Cuenta los píxeles negros.",
+      "template": "img = [ [0, 255], [0, 0] ]\nn = 0\nfor fila ___ img:\n    for p in ___:\n        if p ___ 0:\n            n += 1\nprint(n)",
+      "tokens": [
+        "fila",
+        "img",
+        "of",
+        "in",
+        "=",
+        "=="
+      ],
+      "answers": [
+        "in",
+        "fila",
+        "=="
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Lee 3 filas de píxeles (enteros separados por espacio) y dibújalas: # si es menor que 128 y . si no.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "255 0 255",
+            "0 0 0",
+            "255 0 255"
+          ],
+          "output": ".#.\n###\n.#."
+        },
+        {
+          "input": [
+            "0 255",
+            "255 0",
+            "0 0"
+          ],
+          "output": "#.\n.#\n##"
+        }
+      ],
+      "solutions": [
+        "for i in range(3):\n    print(\"\".join(\"#\" if int(p) < 128 else \".\" for p in input().split()))"
+      ],
+      "hint": "Una línea por fila."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: lee 2 filas de píxeles y muestra el porcentaje de píxeles oscuros (menores que 128) con 1 decimal.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "0 255",
+            "255 255"
+          ],
+          "output": "25.0"
+        },
+        {
+          "input": [
+            "0 0 0",
+            "255 0 0"
+          ],
+          "output": "83.3"
+        }
+      ],
+      "solutions": [
+        "px = []\nfor i in range(2):\n    px += [int(x) for x in input().split()]\nprint(f\"{100 * sum(p < 128 for p in px) / len(px):.1f}\")"
+      ],
+      "hint": "sum() de condiciones cuenta los True."
+    }
+  ]
+}

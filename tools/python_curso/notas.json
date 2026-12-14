@@ -1,0 +1,46 @@
+{
+ "python-06": [
+  "`strip`, `split`, `join`, `replace`, `find`, `count`, `title`, `format` y cortes `[inicio:fin]`.",
+  "Cadenas y f-strings (lección 5) e `input()` (lección 3)."
+ ],
+ "python-07": [
+  "`if`, `elif`, `else`, comparaciones y `and` / `or` / `not`.",
+  "`int(input())` (lección 4) y métodos de cadenas (lección 6)."
+ ],
+ "python-08": [
+  "`for`, `range`, `while`, acumuladores, `break` y `continue`.",
+  "Condicionales (lección 7)."
+ ],
+ "python-09": [
+  "Listas, índices, `append`, `remove`, `pop`, `sort`, `sum`, `max` y copias.",
+  "Ciclos `for` (lección 8) y `split`/`join` (lección 6)."
+ ],
+ "python-10": [
+  "Tuplas, inmutabilidad, desempaquetado y `enumerate`.",
+  "Listas (lección 9)."
+ ],
+ "python-11": [
+  "Diccionarios, `get`, `in`, `items` y conteo.",
+  "Ciclos (lección 8) y tuplas (lección 10)."
+ ],
+ "python-12": [
+  "Conjuntos, `add`, unión, intersección y diferencia.",
+  "Listas (lección 9) y diccionarios (lección 11)."
+ ],
+ "python-13": [
+  "`def`, parámetros, argumentos, `return` y valores por defecto.",
+  "Ciclos, condicionales y métodos de cadenas (lecciones 6 a 8)."
+ ],
+ "python-14": [
+  "`*args`, `**kwargs`, `lambda`, recursión y funciones como valores.",
+  "Funciones (lección 13), tuplas y diccionarios (lecciones 10 y 11)."
+ ],
+ "python-15": [
+  "Variables locales y globales, `global` y por qué preferir `return`.",
+  "Funciones (lecciones 13 y 14) y listas (lección 9)."
+ ],
+ "python-16": [
+  "Comprensiones de listas, diccionarios y conjuntos con filtro.",
+  "Ciclos, listas, diccionarios y funciones (lecciones 8 a 14)."
+ ]
+}

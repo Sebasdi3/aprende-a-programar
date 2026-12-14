@@ -1,0 +1,109 @@
+{
+  "id": "python-06",
+  "title": "Métodos de cadenas a fondo",
+  "theory": "Imagina que tienes una hoja escrita a mano y una caja de herramientas: tijeras para cortar, pegamento para unir, corrector para cambiar palabras. Los métodos de cadenas son esas herramientas. Se usan con un punto: `texto.metodo()`.\n\n```\ns = \"  Ana,Luis,Eva  \"\nlimpio = s.strip()\nnombres = limpio.split(\",\")\nprint(nombres)\nprint(\" - \".join(nombres))\n```\n\nSalida:\n\n```\n['Ana', 'Luis', 'Eva']\nAna - Luis - Eva\n```\n\nPaso a paso:\n`strip()` quita los espacios de las puntas: `\"Ana,Luis,Eva\"`\n`split(\",\")` corta en cada coma y entrega una lista de trozos\n`\" - \".join(nombres)` une los trozos poniendo `\" - \"` entre ellos\n\nOtras herramientas:\n`lower()` y `upper()` cambian a minúsculas o mayúsculas\n`replace(\"a\", \"o\")` cambia todas las apariciones\n`find(\"n\")` da la posición donde empieza, o `-1` si no está\n`count(\"a\")` cuenta cuántas veces aparece\n`title()` pone la primera letra de cada palabra en mayúscula\n`\"{} tiene {}\".format(\"Ana\", 20)` rellena los huecos en orden\n\nCortes: `s[inicio:fin]` toma desde `inicio` hasta antes de `fin`. Se cuenta desde 0.\n\n```\np = \"Python\"\nprint(p[0], p[0:3], p[3:], p[-1], p[::-1])\n```\n\nSalida:\n\n```\nP Pyt hon n nohtyP\n```\n\nErrores comunes:\nLas cadenas no se modifican. `s.upper()` crea otra; si no la guardas, `s` queda igual.\n`p[10]` da `IndexError: string index out of range`.\n`\"a\" + 5` da `TypeError`: convierte con `str(5)`.\n\nIdea clave: un método devuelve un texto nuevo, así que guárdalo o muéstralo.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "s = \"hola\"\ns.upper()\nprint(s)",
+      "options": [
+        "HOLA",
+        "hola",
+        "Error"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "fill_blank",
+      "question": "Limpia los espacios y separa las palabras.",
+      "template": "frase = \"  uno dos tres  \"\npartes = frase.___().___()\nprint(partes)",
+      "tokens": [
+        "join",
+        "strip",
+        "split",
+        "replace"
+      ],
+      "answers": [
+        "strip",
+        "split"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Este programa debería mostrar el nombre con la primera letra en mayúscula, pero muestra el original. Arréglalo.",
+      "language": "python",
+      "starter": "nombre = input()\nnombre.title()\nprint(nombre)",
+      "tests": [
+        {
+          "input": [
+            "ana pérez"
+          ],
+          "output": "Ana Pérez"
+        },
+        {
+          "input": [
+            "LUIS GIL"
+          ],
+          "output": "Luis Gil"
+        }
+      ],
+      "solutions": [
+        "nombre = input()\nnombre = nombre.title()\nprint(nombre)"
+      ],
+      "hint": "El método devuelve un texto nuevo: guárdalo."
+    },
+    {
+      "type": "write_code",
+      "question": "Lee una frase con input() y muestra cuántas palabras tiene.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "el sol sale"
+          ],
+          "output": "3"
+        },
+        {
+          "input": [
+            "  hola   mundo  "
+          ],
+          "output": "2"
+        }
+      ],
+      "solutions": [
+        "frase = input()\nprint(len(frase.split()))"
+      ],
+      "hint": "split() sin nada separa por espacios."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: lee un nombre escrito con espacios de sobra y mayúsculas mezcladas (por ejemplo '  mARía  '). Muestra: Hola, María. Tiene 5 letras.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "  mARía  "
+          ],
+          "output": "Hola, María. Tiene 5 letras."
+        },
+        {
+          "input": [
+            " PEDRO "
+          ],
+          "output": "Hola, Pedro. Tiene 5 letras."
+        },
+        {
+          "input": [
+            "eva"
+          ],
+          "output": "Hola, Eva. Tiene 3 letras."
+        }
+      ],
+      "solutions": [
+        "n = input().strip().title()\nprint(f\"Hola, {n}. Tiene {len(n)} letras.\")"
+      ],
+      "hint": "Primero strip(), luego title(), y usa len()."
+    }
+  ]
+}

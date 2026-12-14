@@ -1,0 +1,92 @@
+{
+  "id": "python-11",
+  "title": "Diccionarios",
+  "theory": "Un diccionario guarda pares clave: valor. Buscas por la clave, no por la posición.\n\n```\nedades = {\"Ana\": 20, \"Luis\": 22}\nprint(edades[\"Ana\"])\nedades[\"Eva\"] = 19\n```\n\n`edades[\"Pedro\"]` da `KeyError` porque no existe. Para evitarlo:\n\n`\"Pedro\" in edades` pregunta si la clave está\n`edades.get(\"Pedro\", 0)` entrega 0 si no está\n`del edades[\"Ana\"]` borra un par\n\nRecorrerlo:\n\n```\nfor nombre, edad in edades.items():\n    print(nombre, edad)\n```\n\n`keys()` son las claves y `values()` los valores.\n\nUn uso muy común es contar:\n\n```\nveces = {}\nfor letra in \"banana\":\n    veces[letra] = veces.get(letra, 0) + 1\nprint(veces)\n```\n\nSalida:\n\n```\n{'b': 1, 'a': 3, 'n': 2}\n```",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "d = {\"a\": 1}\nd[\"a\"] = d[\"a\"] + 5\nd[\"b\"] = 2\nprint(len(d), d[\"a\"])",
+      "options": [
+        "2 6",
+        "2 1",
+        "3 6"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "fill_blank",
+      "question": "Busca sin provocar error.",
+      "template": "stock = {\"pan\": 4}\nprint(stock.___(\"pan\", 0))\nprint(stock.get(\"leche\", ___))\nfor k, v in stock.___():\n    print(k, v)",
+      "tokens": [
+        "items",
+        "find",
+        "get",
+        "0",
+        "keys"
+      ],
+      "answers": [
+        "get",
+        "0",
+        "items"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena para contar las palabras repetidas.",
+      "lines": [
+        "veces = {}",
+        "for p in [\"sol\", \"mar\", \"sol\"]:",
+        "    veces[p] = veces.get(p, 0) + 1",
+        "print(veces)"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "El diccionario precios ya está escrito. Lee un producto y muestra su precio, o No disponible.",
+      "language": "python",
+      "starter": "precios = {\"pan\": 2, \"leche\": 3, \"queso\": 8}\n",
+      "tests": [
+        {
+          "input": [
+            "queso"
+          ],
+          "output": "8"
+        },
+        {
+          "input": [
+            "arroz"
+          ],
+          "output": "No disponible"
+        }
+      ],
+      "solutions": [
+        "precios = {\"pan\": 2, \"leche\": 3, \"queso\": 8}\np = input()\nprint(precios.get(p, \"No disponible\"))"
+      ],
+      "hint": "Usa get con un valor por defecto."
+    },
+    {
+      "type": "write_code",
+      "question": "Lee una palabra y muestra cuántas veces sale cada letra, en el orden en que aparecen, así: a=3 (una por línea).",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "banana"
+          ],
+          "output": "b=1\na=3\nn=2"
+        },
+        {
+          "input": [
+            "oso"
+          ],
+          "output": "o=2\ns=1"
+        }
+      ],
+      "solutions": [
+        "veces = {}\nfor c in input():\n    veces[c] = veces.get(c, 0) + 1\nfor c, n in veces.items():\n    print(f\"{c}={n}\")"
+      ],
+      "hint": "Cuenta con get y luego recorre items()."
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "id": "python-12",
+  "title": "Conjuntos",
+  "theory": "Un conjunto (`set`) guarda valores sin repetir y sin orden.\n\n```\ncolores = {\"rojo\", \"azul\", \"rojo\"}\nprint(len(colores))\n```\n\nSalida:\n\n```\n2\n```\n\nUn conjunto vacío se crea con `set()`; `{}` es un diccionario vacío.\n\n`add(x)` agrega y `discard(x)` quita. `x in conjunto` es muy rápido.\n\nPara quitar repetidos de una lista: `set(lista)`. Como no tiene orden, si quieres mostrarlo ordenado usa `sorted()`.\n\nOperaciones como en matemáticas:\n\n```\na = {1, 2, 3}\nb = {3, 4}\nprint(a | b)\nprint(a & b)\nprint(a - b)\n```\n\nSalida:\n\n```\n{1, 2, 3, 4}\n{3}\n{1, 2}\n```\n\n`|` unión (todos), `&` intersección (los comunes), `-` diferencia (los de a que no están en b).",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "x = set([1, 1, 2, 2, 2, 3])\nprint(len(x))",
+      "options": [
+        "3",
+        "2",
+        "6"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "fill_blank",
+      "question": "Muestra los alumnos que están en los dos cursos y los que solo están en el primero.",
+      "template": "mat = {\"Ana\", \"Luis\"}\nfis = {\"Luis\", \"Eva\"}\nprint(mat ___ fis)\nprint(mat ___ fis)",
+      "tokens": [
+        "+",
+        "-",
+        "&",
+        "|"
+      ],
+      "answers": [
+        "&",
+        "-"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena para mostrar los números sin repetir y ordenados.",
+      "lines": [
+        "datos = [3, 1, 3, 2]",
+        "unicos = set(datos)",
+        "ordenados = sorted(unicos)",
+        "print(ordenados)"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Lee una línea de palabras separadas por espacio y muestra cuántas palabras distintas hay (sin importar mayúsculas).",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "Sol sol mar"
+          ],
+          "output": "2"
+        },
+        {
+          "input": [
+            "a b c a"
+          ],
+          "output": "3"
+        }
+      ],
+      "solutions": [
+        "print(len(set(input().lower().split())))"
+      ],
+      "hint": "lower(), split() y set()."
+    },
+    {
+      "type": "write_code",
+      "question": "Lee dos líneas de nombres separados por espacio. Muestra, en orden alfabético y separados por espacio, los que aparecen en ambas. Si no hay, muestra Ninguno.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "Eva Ana Luis",
+            "Luis Eva Pia"
+          ],
+          "output": "Eva Luis"
+        },
+        {
+          "input": [
+            "a b",
+            "c d"
+          ],
+          "output": "Ninguno"
+        }
+      ],
+      "solutions": [
+        "a = set(input().split())\nb = set(input().split())\ncomunes = sorted(a & b)\nif comunes:\n    print(\" \".join(comunes))\nelse:\n    print(\"Ninguno\")"
+      ],
+      "hint": "Intersección, sorted() y join()."
+    }
+  ]
+}

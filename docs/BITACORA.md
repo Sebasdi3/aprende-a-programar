@@ -70,6 +70,7 @@ tools/
   python_lessons.py         genera y VERIFICA (ejecutando Python) las lecciones de Python
   logica_lessons.py         genera y VERIFICA las lecciones de Lógica (traduce el pseudocódigo a Python)
   git_lessons.py            genera y VERIFICA las lecciones de Git y consola (ejecuta los comandos en bash)
+  resumen_lecciones.py      escribe en docs/TEMARIO.md el detalle de las lecciones redactadas
 test/
   widget_test.dart          flujo Cursos → Python → lecciones
   code_matcher_test.dart    pruebas de la comparación de código
@@ -130,6 +131,14 @@ test/
 - **Cambio en el ordenar líneas** (`lib/widgets/exercise_views.dart`): ahora las líneas se comparan por su texto, no por su posición original. Antes, un ejercicio con dos líneas idénticas (el de la lección 5 tiene dos `ls`) habría marcado mal a quien las pusiera al revés.
 - `index.json`: el curso Git ahora lista las 5 lecciones. Con esto, los 3 primeros cursos tienen sus 5 primeras lecciones.
 
+### Primer APK de la rama `diseno-coddy` y temario detallado (2026-12-13)
+- Se lanzó a mano el workflow **Build APK** sobre la rama `diseno-coddy` (el workflow solo se ejecuta solo al hacer push a `main`; en otras ramas hay que lanzarlo con `workflow_dispatch`, por ejemplo `gh workflow run build-apk.yml --ref diseno-coddy`). Ejecución: https://github.com/Sebasdi3/aprende-a-programar/actions/runs/49186501680
+- **Resultado: compiló bien y pasaron los 5 tests** (`flutter test`), con el rediseño Coddy, los 4 tipos de ejercicio y las 15 lecciones. Tardó 7 min 16 s. Queda pendiente la revisión visual en un teléfono: que compile no garantiza que se vea bien.
+- El APK queda como artefacto `programapp-apk` de esa ejecución (un .zip con `app-release.apk`; GitHub lo guarda 90 días). Desde el entorno de Claude no se pudo descargar (la red bloquea el servidor de artefactos), así que el dueño lo descarga desde la página de la ejecución. Para instalarlo en Android hay que permitir "instalar apps de origen desconocido".
+- `docs/TEMARIO.md` ahora tiene: (a) una línea de **estado actual** en las reglas generales, (b) ✅ junto a las 15 lecciones ya redactadas, y (c) la sección **«Lecciones ya redactadas (detalle)»**, generada por `tools/resumen_lecciones.py`, con por cada lección: identificador y archivo, qué enseña, qué retoma de las anteriores, tamaño de la teoría y la descripción de sus ejercicios (tipo, enunciado y tamaño).
+- **Regla pendiente de decidir:** las reglas generales del temario piden 3 ejercicios en lecciones de teoría y 4 en las de práctica, pero las 15 lecciones redactadas llevan 5 cada una. El formato admite de 3 a 5. Si se quiere cumplir la regla al pie de la letra hay que recortar ejercicios.
+- **Al redactar una lección nueva:** añadir su nota «qué enseña / retoma» en el diccionario `NOTAS` de `tools/resumen_lecciones.py`, ejecutarlo (`python3 tools/resumen_lecciones.py`) para actualizar el temario, y marcar la lección con ✅ en la lista del curso.
+
 ### Limitación detectada: "escribir código" no ejecuta (2026-12-12)
 - El dueño preguntó si habría problema al escribir el código "a su manera" (otros nombres de variables u otra forma válida). **Sí**: hoy la app solo compara con las `solutions` escritas de antemano, así que una solución válida pero no prevista se marca mal. Los enunciados fijan los nombres de variables como parche.
 - Lo correcto, y lo que pidió el dueño ("saber si el código da el resultado esperado"), es **ejecutar** el código con las entradas de los ejemplos y comparar la salida. Para Python se puede hacer sin internet con Pyodide (Python dentro de un WebView, unos 10 MB). Las lecciones ya traen `tests` con entrada y salida, así que no hay que reescribirlas: solo cambia el comprobador. Para otros lenguajes se evaluará caso por caso (JavaScript en el WebView, SQL con SQLite; PHP, Java y COBOL son más difíciles).
@@ -137,7 +146,7 @@ test/
 
 ## 6. Pendiente (en este orden sugerido)
 
-1. Revisar el primer build del APK de la rama `diseno-coddy` y corregir errores de compilación/visuales.
+1. Revisar en un teléfono el APK de la rama `diseno-coddy` (ya compila y pasa los tests) y corregir lo visual; después abrir el Pull Request hacia `main`.
 2. **Más lecciones:** Python 6 en adelante, Lógica 6 en adelante y Git 6 en adelante (temario en `docs/TEMARIO.md`; las marcadas ★ llevan explicación más detallada, traza paso a paso y errores comunes); Las lecciones de Git 9 y 21 deben cubrir lo que decía la antigua lección 1. Meta acordada: primero 5 lecciones por cada uno de los 3 cursos (los tres ya las tienen).
 3. **Ejecución real del código** en los ejercicios de escribir (ver la limitación detectada arriba).
 4. Cuentas (correo y contraseña) y progreso en **Supabase**.
@@ -155,5 +164,5 @@ test/
 
 ## 8. Notas
 
-- El sistema de este entorno no tiene Flutter; los cambios se han escrito sin compilar. Probar siempre con el workflow "Build APK" o con `flutter test` en local.
+- El entorno de Claude no tiene Flutter: los cambios se escriben sin compilar y se comprueban lanzando el workflow "Build APK" (compila y corre `flutter test`). Se pueden lanzar compilaciones con `gh workflow run build-apk.yml --ref <rama>`.
 - Todo se sube a ramas (hoy `diseno-coddy`), no directo a `main`.

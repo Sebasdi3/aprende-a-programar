@@ -13,6 +13,7 @@ Documento de referencia para el contenido de la app. Cualquier lección nueva de
 - La dificultad sube de forma gradual. Cada curso sigue la ruta estándar del lenguaje, desde "hola mundo" hasta proyectos grandes.
 - Cada curso cierra con un mini-proyecto y trae una **referencia rápida** que se puede consultar sin internet.
 - La teoría puede incluir videos descargados para uso personal.
+- **Estado actual:** las primeras 15 lecciones (Lógica 1–5, Git 1–5 y Python 1–5) ya están redactadas y se marcan con ✅ en las listas de abajo. Se redactaron con 5 ejercicios cada una (el formato admite de 3 a 5); si se prefiere seguir al pie de la letra la regla de arriba (3 en teoría, 4 en práctica), se pueden recortar. El detalle de cada lección redactada (temas, estructura y descripción de sus ejercicios) está en la sección «Lecciones ya redactadas» al final de este documento.
 - Orden de cursos: Lógica y estructuras de datos → Git, GitHub y consola → Python → PHP → SQL → HTML y CSS → JavaScript → Laravel → Java → COBOL → Fortran.
 
 ---
@@ -20,11 +21,11 @@ Documento de referencia para el contenido de la app. Cualquier lección nueva de
 ## 1. Lógica y estructuras de datos
 
 **Bloque A: pensar como programador**
-1. Qué es un algoritmo
-2. Pseudocódigo y diagramas de flujo
-3. Variables y tipos de datos
-4. Operadores aritméticos, de comparación y lógicos
-5. Condicionales (si / si no)
+1. Qué es un algoritmo ✅
+2. Pseudocódigo y diagramas de flujo ✅
+3. Variables y tipos de datos ✅
+4. Operadores aritméticos, de comparación y lógicos ✅
+5. Condicionales (si / si no) ✅
 6. Ciclos (mientras, para)
 7. Seguir un programa a mano con tablas de seguimiento
 8. Funciones y dividir un problema en partes
@@ -51,11 +52,11 @@ Documento de referencia para el contenido de la app. Cualquier lección nueva de
 ## 2. Git, GitHub y consola
 
 **Bloque A: consola Git Bash**
-1. Qué es una consola y cómo abrir Git Bash
-2. Moverse: `pwd`, `ls`, `cd`
-3. Rutas absolutas y relativas
-4. Crear y organizar: `mkdir`, `touch`, `cp`, `mv`
-5. Borrar con cuidado: `rm`
+1. Qué es una consola y cómo abrir Git Bash ✅
+2. Moverse: `pwd`, `ls`, `cd` ✅
+3. Rutas absolutas y relativas ✅
+4. Crear y organizar: `mkdir`, `touch`, `cp`, `mv` ✅
+5. Borrar con cuidado: `rm` ✅
 6. Ver y escribir archivos: `cat`, `less`, `echo`, redirección `>`
 7. Tuberías y búsqueda básica: `|`, `grep`
 8. Atajos y trucos (tabulador, historial, `clear`)
@@ -106,11 +107,11 @@ Documento de referencia para el contenido de la app. Cualquier lección nueva de
 Las lecciones marcadas con ★ son **temas de énfasis**: llevan explicaciones más detalladas y ejercicios más difíciles y prácticos (ver más abajo).
 
 **Bloque A: fundamentos**
-1. Hola mundo e intérprete
-2. Variables y tipos
-3. Entrada y salida: `input`, `print`
-4. Operadores
-5. Cadenas y f-strings
+1. Hola mundo e intérprete ✅
+2. Variables y tipos ✅
+3. Entrada y salida: `input`, `print` ✅
+4. Operadores ✅
+5. Cadenas y f-strings ✅
 6. ★ Métodos de cadenas en profundidad (`split`, `join`, `replace`, `strip`, `find`, cortes, `format`...)
 7. Condicionales
 8. Ciclos `while` y `for`, `range`
@@ -420,6 +421,221 @@ El lenguaje de bancos, seguros y gobierno: sigue moviendo millones de transaccio
 11. Precisión numérica (`kind`)
 
 **Mini-proyecto:** cálculo numérico (raíces de ecuaciones e integración) y una simulación sencilla.
+
+---
+
+## Lecciones ya redactadas (detalle)
+
+Estructura de cada lección redactada: teoría corta con ejemplos y 5 ejercicios. En los cursos de lenguajes el orden habitual es: 1) predecir la salida (opción múltiple), 2) completar con fichas, 3) ordenar líneas, 4) escribir código sencillo, 5) escribir código que mezcla lo anterior. El curso de Lógica usa opción múltiple, completar y ordenar (sin escribir código, porque el pseudocódigo no se puede comprobar). El detalle de cada tipo está en `docs/FORMATO-LECCIONES.md`.
+
+<!-- DETALLE-LECCIONES:INICIO -->
+**Resumen:** Lógica y estructuras de datos: 5 lecciones, Git, GitHub y consola: 5 lecciones, Python: 5 lecciones (total 15).
+
+
+Generado con `python3 tools/resumen_lecciones.py` a partir de los JSON de `assets/content/`. Las líneas «Qué enseña» y «Retoma» salen de las notas escritas a mano en ese script.
+
+### Lógica y estructuras de datos
+
+#### Lógica y estructuras de datos · lección 1: Qué es un algoritmo
+
+- Identificador y archivo: `logica-01` · `assets/content/logica/leccion-01.json`
+- Qué enseña: Qué es un algoritmo; sus tres cualidades (claro, con orden, que termina); un programa es un algoritmo escrito para la computadora.
+- Retoma de antes: Es la primera lección.
+- Teoría: 103 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple** (3 opciones): ¿Qué es un algoritmo?
+  2. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): Este algoritmo para hervir agua tiene un defecto. ¿Cuál?
+  3. **Completar** (3 huecos, 5 fichas): Completa los pasos del café.
+  4. **Ordenar líneas** (4 líneas): Ordena los pasos para sacar dinero de un cajero.
+  5. **Opción múltiple** (3 opciones): ¿Cuál de estos es un buen algoritmo para cruzar la calle?
+
+#### Lógica y estructuras de datos · lección 2: Pseudocódigo y diagramas de flujo
+
+- Identificador y archivo: `logica-02` · `assets/content/logica/leccion-02.json`
+- Qué enseña: Pseudocódigo (`Inicio`, `Fin`, `Escribir`, `Leer`), ejecución de arriba hacia abajo y figuras del diagrama de flujo (óvalo, rectángulo, paralelogramo, rombo).
+- Retoma de antes: El orden y el final de un algoritmo (lección 1).
+- Teoría: 137 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué muestra este algoritmo?
+  2. **Opción múltiple** (3 opciones): ¿Qué figura del diagrama de flujo se usa para una decisión de sí o no?
+  3. **Completar** (2 huecos, 4 fichas): Completa las palabras que abren y cierran el algoritmo.
+  4. **Ordenar líneas** (5 líneas): Ordena las líneas: debe saludar, presentarse y despedirse, en ese orden.
+  5. **Opción múltiple** (3 opciones): ¿Cuál es un algoritmo completo y bien escrito? (recuerda las tres cualidades de un buen algoritmo)
+
+#### Lógica y estructuras de datos · lección 3: Variables y tipos de datos
+
+- Identificador y archivo: `logica-03` · `assets/content/logica/leccion-03.json`
+- Qué enseña: Variables y asignación con `<-`; tipos entero, real, texto y lógico; una variable copia el valor de otra; buenos nombres.
+- Retoma de antes: `Escribir` y la ejecución en orden (lección 2).
+- Teoría: 145 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué muestra este algoritmo?
+  2. **Opción múltiple** (4 opciones): ¿De qué tipo es el dato 9.5?
+  3. **Completar** (2 huecos, 4 fichas): Guarda el nombre "Ana" (texto) y la edad 20 (número), y muéstralos.
+  4. **Ordenar líneas** (3 líneas): Ordena las líneas para que se muestre 15.
+  5. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué muestra este algoritmo? Recuerda que una variable copia el valor, no queda unida a la otra.
+
+#### Lógica y estructuras de datos · lección 4: Operadores
+
+- Identificador y archivo: `logica-04` · `assets/content/logica/leccion-04.json`
+- Qué enseña: Operadores aritméticos (`+ - * /`, `DIV`, `MOD`), de comparación (`= <> < > <= >=`) y lógicos (`Y`, `O`, `NO`); precedencia; saber si un número es par.
+- Retoma de antes: Variables y asignación (lección 3).
+- Teoría: 157 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué muestra este algoritmo?
+  2. **Opción múltiple (predecir la salida / seguir el programa)** (2 opciones): Si x vale 5, ¿qué valor tiene x > 3 Y x < 10?
+  3. **Completar** (2 huecos, 4 fichas): Muestra el resto y luego el cociente entero de dividir a entre b.
+  4. **Ordenar líneas** (3 líneas): Ordena las líneas para mostrar el área de un cuadrado de lado 4.
+  5. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué muestra este algoritmo? (¿n es par?)
+
+#### Lógica y estructuras de datos · lección 5: Condicionales
+
+- Identificador y archivo: `logica-05` · `assets/content/logica/leccion-05.json`
+- Qué enseña: Condicionales `Si … Entonces … Sino … FinSi`, condiciones compuestas con `Y`/`O`/`NO`, sangría y el rombo del diagrama de flujo.
+- Retoma de antes: Comparaciones y operadores lógicos (lección 4) y variables (lección 3).
+- Teoría: 140 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué muestra este algoritmo?
+  2. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué muestra este algoritmo?
+  3. **Completar** (4 huecos, 5 fichas): Completa las palabras del condicional para saber si n es par o impar.
+  4. **Ordenar líneas** (6 líneas): Ordena las líneas: lee un número y muestra si es positivo o no.
+  5. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué valor tiene x al final? Sigue el algoritmo paso a paso.
+
+### Git, GitHub y consola
+
+#### Git, GitHub y consola · lección 1: Qué es una consola y cómo abrir Git Bash
+
+- Identificador y archivo: `git-github-01` · `assets/content/git-github/leccion-01.json`
+- Qué enseña: Qué es una consola, cómo abrir Git Bash, el prompt `$`, las partes de un comando (nombre, opción, argumento), `echo` y `clear`.
+- Retoma de antes: Es la primera lección.
+- Teoría: 207 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple** (3 opciones): ¿Qué es Git Bash?
+  2. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): Escribes este comando y pulsas Enter. ¿Qué muestra la consola?
+  3. **Completar** (3 huecos, 4 fichas): Completa las partes del comando.
+  4. **Ordenar líneas** (4 líneas): Ordena los pasos para usar un comando.
+  5. **Escribir código** (3 soluciones aceptadas, 1 ejemplos): Escribe el comando que muestra en la consola el texto: Hola Git
+
+#### Git, GitHub y consola · lección 2: Moverse: pwd, ls y cd
+
+- Identificador y archivo: `git-github-02` · `assets/content/git-github/leccion-02.json`
+- Qué enseña: `pwd`, `ls`, `ls -a`, `cd`, `cd ..`, `cd` solo para ir a `~`; mayúsculas y minúsculas; el error `No such file or directory`. Presenta la estructura de carpetas del curso.
+- Retoma de antes: Escribir comandos y leer su resultado (lección 1).
+- Teoría: 181 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): Estás en ~. ¿Qué muestra el último comando?
+  2. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): Estás en ~. ¿Qué muestra este comando?
+  3. **Completar** (1 huecos, 4 fichas): Estás en ~/proyectos/web. Con un solo comando vuelve a tu carpeta personal y comprueba dónde estás.
+  4. **Ordenar líneas** (3 líneas): Estás en ~. Ordena los comandos para ver los archivos de la carpeta web.
+  5. **Escribir código** (4 soluciones aceptadas, 0 ejemplos): Estás en ~. Escribe un solo comando que te lleve a la carpeta web, que está dentro de proyectos.
+
+#### Git, GitHub y consola · lección 3: Rutas absolutas y relativas
+
+- Identificador y archivo: `git-github-03` · `assets/content/git-github/leccion-03.json`
+- Qué enseña: Rutas absolutas (`/c/Users/ana/...`) y relativas; los símbolos `.`, `..` y `~`; cuándo usar cada clase.
+- Retoma de antes: `pwd`, `ls` y `cd` (lección 2).
+- Teoría: 146 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): Estás en ~. ¿Qué muestra el último comando?
+  2. **Opción múltiple** (3 opciones): ¿Cuál de estas es una ruta absoluta?
+  3. **Completar** (2 huecos, 4 fichas): Estás en ~/proyectos/web. Ve a Documentos con una ruta relativa y comprueba dónde quedaste.
+  4. **Ordenar líneas** (3 líneas): Estás en ~. Ordena los comandos: entra a web, pasa a Documentos con una ruta relativa y muestra dónde quedaste.
+  5. **Escribir código** (3 soluciones aceptadas, 0 ejemplos): Estás en ~/proyectos/web. Escribe un comando que te lleve a Documentos usando la ruta absoluta /c/Users/ana/Documentos
+
+#### Git, GitHub y consola · lección 4: Crear y organizar: mkdir, touch, cp y mv
+
+- Identificador y archivo: `git-github-04` · `assets/content/git-github/leccion-04.json`
+- Qué enseña: `mkdir` (y `-p`), `touch`, `cp` (y `-r`), `mv` para mover y renombrar; `cp` deja el original y `mv` no; los reemplazos son silenciosos.
+- Retoma de antes: Moverse y usar rutas relativas (lecciones 2 y 3).
+- Teoría: 162 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): Estás en ~. ¿Qué muestra este comando?
+  2. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): Estás en ~. ¿Qué muestra este comando?
+  3. **Completar** (2 huecos, 4 fichas): Estás en ~. En proyectos, haz una copia de notas.txt llamada copia.txt y crea la carpeta archivo.
+  4. **Ordenar líneas** (5 líneas): Estás en ~. Ordena: entra a proyectos, crea la carpeta juegos, entra en ella, crea el archivo mapa.txt y lista su contenido.
+  5. **Escribir código** (4 soluciones aceptadas, 0 ejemplos): Estás en ~. Escribe dos comandos: crea la carpeta respaldo y copia dentro el archivo notas.txt, que está en proyectos.
+
+#### Git, GitHub y consola · lección 5: Borrar con cuidado: rm
+
+- Identificador y archivo: `git-github-05` · `assets/content/git-github/leccion-05.json`
+- Qué enseña: `rm`, `rm -i`, `rmdir`, `rm -r`, el comodín `*`; no hay papelera; hábito seguro (`pwd`, `ls`, borrar, `ls`); peligro de `rm -rf`.
+- Retoma de antes: Crear y mover archivos (lección 4) para tener algo que borrar; rutas y `ls` (lecciones 2 y 3).
+- Teoría: 143 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): Estás en ~. ¿Qué muestra este comando?
+  2. **Opción múltiple** (3 opciones): Estás en ~/proyectos. ¿Qué hace rm -r web?
+  3. **Completar** (2 huecos, 4 fichas): Estás en ~. Borra todos los archivos .txt de proyectos con un comodín y comprueba el resultado.
+  4. **Ordenar líneas** (5 líneas): Estás en ~. Ordena el hábito seguro: entra a proyectos, mira dónde estás, mira qué hay, borra notas.txt y vuelve a mirar qué hay.
+  5. **Escribir código** (7 soluciones aceptadas, 0 ejemplos): Estás en ~/proyectos. Escribe el comando que borra la carpeta web con todo su contenido.
+
+### Python
+
+#### Python · lección 1: Hola mundo
+
+- Identificador y archivo: `python-01` · `assets/content/python/leccion-01.json`
+- Qué enseña: `print()`, el intérprete ejecuta de arriba hacia abajo, texto entre comillas, comentarios con `#`.
+- Retoma de antes: Es la primera lección.
+- Teoría: 89 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué muestra este programa?
+  2. **Completar** (2 huecos, 4 fichas): Completa el programa: una instrucción que muestra texto y un comentario.
+  3. **Ordenar líneas** (4 líneas): Ordena las líneas para hacer una cuenta regresiva.
+  4. **Escribir código** (1 soluciones aceptadas, 1 ejemplos): Escribe un programa que muestre: Hola mundo
+  5. **Escribir código** (1 soluciones aceptadas, 1 ejemplos): Escribe un programa que muestre tres líneas: Python, es y genial (cada palabra en su línea).
+
+#### Python · lección 2: Variables y tipos
+
+- Identificador y archivo: `python-02` · `assets/content/python/leccion-02.json`
+- Qué enseña: Variables y asignación con `=`; tipos `int`, `float`, `str`, `bool`; `type()`; `7` no es `"7"`; el último valor es el que queda.
+- Retoma de antes: `print()` (lección 1).
+- Teoría: 130 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (2 huecos, 4 fichas): Guarda el precio 9.5 (un número) y el nombre "Pan" (un texto), y muéstralos.
+  3. **Ordenar líneas** (3 líneas): Ordena las líneas para que se imprima 15.
+  4. **Escribir código** (1 soluciones aceptadas, 1 ejemplos): Guarda tu nombre en una variable llamada nombre con el valor "Ana" y muéstrala.
+  5. **Escribir código** (1 soluciones aceptadas, 1 ejemplos): Crea la variable ciudad con "Caracas" y la variable habitantes con 2. Muestra las dos en una sola línea con un solo print().
+
+#### Python · lección 3: Entrada y salida
+
+- Identificador y archivo: `python-03` · `assets/content/python/leccion-03.json`
+- Qué enseña: `input()` y su mensaje opcional; `input()` siempre entrega texto; `int()`; `print()` con varios valores.
+- Retoma de antes: Variables y `print()` (lecciones 1 y 2).
+- Teoría: 99 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): Si la persona escribe Luis, ¿qué se imprime?
+  2. **Completar** (2 huecos, 4 fichas): Pide una ciudad y muéstrala.
+  3. **Ordenar líneas** (3 líneas): Ordena las líneas para que muestre primero la edad y luego Gracias.
+  4. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Pide la edad con input() (sin texto dentro) y muestra: Tienes 20 años, si la persona escribe 20. Usa la variable edad.
+  5. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Pide el nombre y luego la ciudad (cada uno con input() sin texto, usando las variables nombre y ciudad). Muestra: Ana vive en Caracas, si se escribe Ana y Caracas.
+
+#### Python · lección 4: Operadores
+
+- Identificador y archivo: `python-04` · `assets/content/python/leccion-04.json`
+- Qué enseña: Operadores `+ - * / // % **`, precedencia y paréntesis; combinar `int(input())` con cuentas.
+- Retoma de antes: `input()`, `int()` y variables (lecciones 2 y 3).
+- Teoría: 115 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (2 huecos, 4 fichas): Muestra el resto de dividir a entre b, y luego a elevado a la b.
+  3. **Ordenar líneas** (3 líneas): Ordena las líneas para que se imprima el área de un cuadrado de lado 4.
+  4. **Escribir código** (3 soluciones aceptadas, 2 ejemplos): Pide un número entero con input() (sin texto) en la variable n y muestra su doble.
+  5. **Escribir código** (4 soluciones aceptadas, 2 ejemplos): Pide dos números enteros a y b (cada uno con input() sin texto). Muestra su suma en la primera línea y su producto en la segunda.
+
+#### Python · lección 5: Cadenas y f-strings
+
+- Identificador y archivo: `python-05` · `assets/content/python/leccion-05.json`
+- Qué enseña: Cadenas: `+`, `*`, `len()`, f-strings con `{}`; no se suman texto y número.
+- Retoma de antes: Operadores (lección 4), `input()` (lección 3) y variables (lección 2).
+- Teoría: 110 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (2 huecos, 4 fichas): Completa: una f-string para saludar y la función que cuenta las letras del nombre.
+  3. **Ordenar líneas** (3 líneas): Ordena las líneas: pide una palabra y muestra cuántas letras tiene.
+  4. **Escribir código** (2 soluciones aceptadas, 2 ejemplos): Pide el nombre con input() (sin texto, variable nombre) y muestra: Hola, Luis! si se escribe Luis. Usa una f-string.
+  5. **Escribir código** (2 soluciones aceptadas, 2 ejemplos): Pide una palabra con input() (sin texto, variable palabra). Muestra la palabra repetida 3 veces seguidas en una línea y, en la siguiente, su cantidad de letras.
+
+<!-- DETALLE-LECCIONES:FIN -->
 
 ---
 

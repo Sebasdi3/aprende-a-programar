@@ -579,6 +579,11 @@ class _WriteCodeViewState extends State<WriteCodeView>
           r'\.(upper|lower|title|capitalize|swapcase|casefold)\(')
       .hasMatch(s));
 
+  /// Ejercicios sobre espaciado (sep, end, ljust…): ahí sí se exige exacto.
+  bool get _spacingMatters => widget.exercise.solutions.any((s) => RegExp(
+          r'sep\s*=|end\s*=|ljust|rjust|center|zfill|expandtabs|\\t')
+      .hasMatch(s));
+
   bool get _executes =>
       widget.exercise.language == 'python' && widget.exercise.tests.isNotEmpty;
 
@@ -598,10 +603,11 @@ class _WriteCodeViewState extends State<WriteCodeView>
       final r = await PythonRunner.instance.run(_text.text, t.inputs);
       final good = !r.timedOut && r.ok;
       final exact = good && outputsMatch(r.output, t.output);
-      // Mayúsculas/minúsculas no cuentan, salvo que el ejercicio trate de eso.
+      // Mayúsculas y espacios repetidos no cuentan, salvo que el ejercicio
+      // trate de eso: lo importante es que el código sea correcto.
       final loose = good &&
-          !_caseMatters &&
-          outputsMatch(r.output, t.output, ignoreCase: true);
+          outputsMatch(r.output, t.output,
+              ignoreCase: !_caseMatters, ignoreSpaces: !_spacingMatters);
       out.add(_Outcome(t, r, exact || loose, almost: loose && !exact));
     }
     return out;
@@ -786,7 +792,7 @@ class _WriteCodeViewState extends State<WriteCodeView>
         children: [
           Text(
             '${o.passed ? '✓' : '✗'} Ejemplo ${i + 1}'
-            '${o.almost ? ' (aceptado, pero ojo con las mayúsculas)' : ''}',
+            '${o.almost ? ' (aceptado; la salida difiere en mayúsculas o espacios)' : ''}',
             style: TextStyle(color: color, fontWeight: FontWeight.w700),
           ),
           if (r.timedOut)

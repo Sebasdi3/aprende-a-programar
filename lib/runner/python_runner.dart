@@ -50,10 +50,23 @@ abstract class PythonRunner {
 /// Compara la salida obtenida con la esperada: ignora espacios al final de
 /// cada línea y líneas vacías al principio y al final.
 ///
-/// Con [ignoreCase] también ignora mayúsculas y minúsculas.
-bool outputsMatch(String got, String expected, {bool ignoreCase = false}) {
-  final a = _clean(got), b = _clean(expected);
-  return ignoreCase ? a.toLowerCase() == b.toLowerCase() : a == b;
+/// Con [ignoreCase] también ignora mayúsculas y minúsculas; con
+/// [ignoreSpaces], el número de espacios dentro de cada línea.
+bool outputsMatch(
+  String got,
+  String expected, {
+  bool ignoreCase = false,
+  bool ignoreSpaces = false,
+}) {
+  String f(String x) {
+    var t = _clean(x);
+    if (ignoreSpaces) {
+      t = t.split('\n').map((l) => l.trim().replaceAll(RegExp(r'[ \t]+'), ' ')).join('\n');
+    }
+    return ignoreCase ? t.toLowerCase() : t;
+  }
+
+  return f(got) == f(expected);
 }
 
 String _clean(String s) => s

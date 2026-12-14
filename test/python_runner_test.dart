@@ -13,6 +13,11 @@ void main() {
       expect(outputsMatch('hola mundo', 'Hola mundo', ignoreCase: true), isTrue);
     });
 
+    test('espacios repetidos solo se ignoran si se pide', () {
+      expect(outputsMatch('Hola   mundo', 'Hola mundo'), isFalse);
+      expect(outputsMatch('Hola   mundo ', 'Hola mundo', ignoreSpaces: true), isTrue);
+    });
+
     test('distingue salidas distintas', () {
       expect(outputsMatch('hola', 'Hola'), isFalse);
       expect(outputsMatch('a\nb', 'a\n\nb'), isFalse);

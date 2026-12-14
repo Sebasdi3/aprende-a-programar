@@ -45,6 +45,15 @@ jobs:
           cat $M
 
       - run: flutter pub get
+
+      # flutter_inappwebview_android 1.1.3 usa 'proguard-android.txt', que el AGP
+      # actual rechaza. Se cambia por la versión optimizada (parche solo en CI).
+      - name: Parchear flutter_inappwebview_android
+        run: |
+          F=$(find "$HOME/.pub-cache/hosted/pub.dev" -path '*flutter_inappwebview_android-*/android/build.gradle')
+          echo "$F"
+          sed -i "s/proguard-android\.txt/proguard-android-optimize.txt/" $F
+          grep -n proguard $F
       - run: flutter test
       - run: flutter build apk --release
 

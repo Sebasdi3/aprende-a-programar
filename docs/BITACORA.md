@@ -171,6 +171,7 @@ test/
 - **En la app no hay numpy, torch, Tkinter, requests ni librerías de OCR**: en esas lecciones los ejercicios de escribir practican la lógica en Python puro; la sintaxis de la librería va en teoría, opción múltiple, completar y ordenar.
 - Verificado: los 149 ejercicios de escribir Python (lecciones 1 a 69), en el `runner.html` con Pyodide en Chromium: 327 ejecuciones sin fallos.
 - **Sin ejecutar** (solo sintaxis comprobada, o no comprobable): los ejemplos de Tkinter (32, 35, 69), requests (34), PaddleOCR (51) y algunos de Tesseract/OpenCV que leen archivos (50, 52). Los bloques de teoría de librerías no se probaron uno por uno. Conviene revisarlos en una computadora.
+- APK compilado y pruebas pasadas con las 69 lecciones: https://github.com/Sebasdi3/aprende-a-programar/actions/runs/49414524397
 - Pendiente de revisión del dueño: el contenido y la dificultad. Escribir programas largos en el teléfono puede ser incómodo.
 
 ## 6. Pendiente (en este orden sugerido)

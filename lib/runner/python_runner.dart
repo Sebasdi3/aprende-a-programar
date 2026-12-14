@@ -49,8 +49,12 @@ abstract class PythonRunner {
 
 /// Compara la salida obtenida con la esperada: ignora espacios al final de
 /// cada línea y líneas vacías al principio y al final.
-bool outputsMatch(String got, String expected) =>
-    _clean(got) == _clean(expected);
+///
+/// Con [ignoreCase] también ignora mayúsculas y minúsculas.
+bool outputsMatch(String got, String expected, {bool ignoreCase = false}) {
+  final a = _clean(got), b = _clean(expected);
+  return ignoreCase ? a.toLowerCase() == b.toLowerCase() : a == b;
+}
 
 String _clean(String s) => s
     .replaceAll('\r\n', '\n')

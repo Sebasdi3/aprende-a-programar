@@ -9,6 +9,10 @@ void main() {
       expect(outputsMatch('a\r\nb', 'a\nb'), isTrue);
     });
 
+    test('mayúsculas solo se ignoran si se pide', () {
+      expect(outputsMatch('hola mundo', 'Hola mundo', ignoreCase: true), isTrue);
+    });
+
     test('distingue salidas distintas', () {
       expect(outputsMatch('hola', 'Hola'), isFalse);
       expect(outputsMatch('a\nb', 'a\n\nb'), isFalse);

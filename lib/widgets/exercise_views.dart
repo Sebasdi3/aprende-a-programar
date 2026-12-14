@@ -574,6 +574,11 @@ class _WriteCodeViewState extends State<WriteCodeView>
   @override
   ExerciseController get controller => widget.controller;
 
+  /// Ejercicios sobre mayúsculas (upper, lower…): ahí sí se exige exacto.
+  bool get _caseMatters => widget.exercise.solutions.any((s) => RegExp(
+          r'\.(upper|lower|title|capitalize|swapcase|casefold)\(')
+      .hasMatch(s));
+
   bool get _executes =>
       widget.exercise.language == 'python' && widget.exercise.tests.isNotEmpty;
 
@@ -591,7 +596,13 @@ class _WriteCodeViewState extends State<WriteCodeView>
     final out = <_Outcome>[];
     for (final t in widget.exercise.tests) {
       final r = await PythonRunner.instance.run(_text.text, t.inputs);
-      out.add(_Outcome(t, r, !r.timedOut && r.ok && outputsMatch(r.output, t.output)));
+      final good = !r.timedOut && r.ok;
+      final exact = good && outputsMatch(r.output, t.output);
+      // Mayúsculas/minúsculas no cuentan, salvo que el ejercicio trate de eso.
+      final loose = good &&
+          !_caseMatters &&
+          outputsMatch(r.output, t.output, ignoreCase: true);
+      out.add(_Outcome(t, r, exact || loose, almost: loose && !exact));
     }
     return out;
   }
@@ -774,7 +785,8 @@ class _WriteCodeViewState extends State<WriteCodeView>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            '${o.passed ? '✓' : '✗'} Ejemplo ${i + 1}',
+            '${o.passed ? '✓' : '✗'} Ejemplo ${i + 1}'
+            '${o.almost ? ' (aceptado, pero ojo con las mayúsculas)' : ''}',
             style: TextStyle(color: color, fontWeight: FontWeight.w700),
           ),
           if (r.timedOut)
@@ -905,5 +917,6 @@ class _Outcome {
   final CodeTest test;
   final RunResult result;
   final bool passed;
-  const _Outcome(this.test, this.result, this.passed);
+  final bool almost; // pasó ignorando mayúsculas
+  const _Outcome(this.test, this.result, this.passed, {this.almost = false});
 }

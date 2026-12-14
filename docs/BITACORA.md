@@ -69,6 +69,7 @@ docs/
 tools/
   python_lessons.py         genera y VERIFICA (ejecutando Python) las lecciones de Python
   logica_lessons.py         genera y VERIFICA las lecciones de Lógica (traduce el pseudocódigo a Python)
+  git_lessons.py            genera y VERIFICA las lecciones de Git y consola (ejecuta los comandos en bash)
 test/
   widget_test.dart          flujo Cursos → Python → lecciones
   code_matcher_test.dart    pruebas de la comparación de código
@@ -120,15 +121,24 @@ test/
 - `tools/logica_lessons.py` traduce el pseudocódigo a Python y lo ejecuta: verifica las salidas de los ejercicios de predecir, de completar y de ordenar, y que cada orden sea único (con la regla de que `Inicio` va primero y `Fin` al final). El ejercicio de ordenar de la lección 1 (cajero) es texto libre y no se puede verificar así.
 - `index.json`: el curso Lógica ahora lista las 5 lecciones.
 
+### Git, GitHub y consola, lecciones 1 a 5 (2026-12-13, rama `diseno-coddy`)
+- Redactadas siguiendo el orden del temario (Bloque A, consola Git Bash): 1 Qué es una consola y cómo abrir Git Bash, 2 Moverse (`pwd`, `ls`, `cd`), 3 Rutas absolutas y relativas, 4 Crear y organizar (`mkdir`, `touch`, `cp`, `mv`), 5 Borrar con cuidado (`rm`). Archivos `assets/content/git-github/leccion-01..05.json`, 5 ejercicios cada una.
+- **La lección 1 se reemplazó**: antes era "Qué es Git y qué es GitHub" (3 preguntas de opción múltiple). Ese contenido corresponde a las lecciones 9 (control de versiones) y 21 (qué es GitHub) del temario y se reescribirá allí. Su `id` (`git-github-01`) se mantiene, así que el progreso guardado sigue valiendo.
+- **Estructura de carpetas común** de las lecciones 2 a 5: `~` (= `/c/Users/ana` en Git Bash) con `Documentos/` y `proyectos/` (que tiene `notas.txt` y `web/` con `index.html` y `estilos.css`). Las lecciones nuevas del curso deben seguir usándola y decir siempre desde qué carpeta se parte.
+- **Ejercicios de escribir en este curso**: la persona escribe comandos de consola (`cd proyectos/web`, `rm -r web`…). Siguen sin ejecutarse: se comparan con las formas válidas que se listaron. Como los comandos tienen pocas variantes, esto funciona mejor que con Python, pero un comando válido no previsto se marcaría mal (ver la limitación de abajo).
+- `tools/git_lessons.py` **ejecuta de verdad cada comando en bash** en una carpeta temporal con esa estructura: comprueba las salidas de los ejercicios de predecir, de completar y de ordenar (con orden único), que todas las soluciones de "escribir" dejen exactamente el mismo estado (carpeta final y archivos), y los ejemplos de la teoría.
+- **Cambio en el ordenar líneas** (`lib/widgets/exercise_views.dart`): ahora las líneas se comparan por su texto, no por su posición original. Antes, un ejercicio con dos líneas idénticas (el de la lección 5 tiene dos `ls`) habría marcado mal a quien las pusiera al revés.
+- `index.json`: el curso Git ahora lista las 5 lecciones. Con esto, los 3 primeros cursos tienen sus 5 primeras lecciones.
+
 ### Limitación detectada: "escribir código" no ejecuta (2026-12-12)
 - El dueño preguntó si habría problema al escribir el código "a su manera" (otros nombres de variables u otra forma válida). **Sí**: hoy la app solo compara con las `solutions` escritas de antemano, así que una solución válida pero no prevista se marca mal. Los enunciados fijan los nombres de variables como parche.
 - Lo correcto, y lo que pidió el dueño ("saber si el código da el resultado esperado"), es **ejecutar** el código con las entradas de los ejemplos y comparar la salida. Para Python se puede hacer sin internet con Pyodide (Python dentro de un WebView, unos 10 MB). Las lecciones ya traen `tests` con entrada y salida, así que no hay que reescribirlas: solo cambia el comprobador. Para otros lenguajes se evaluará caso por caso (JavaScript en el WebView, SQL con SQLite; PHP, Java y COBOL son más difíciles).
-- Queda como **siguiente prioridad después de las lecciones de Lógica y Git**.
+- Queda como **siguiente prioridad después de las primeras lecciones de los 3 cursos**.
 
 ## 6. Pendiente (en este orden sugerido)
 
 1. Revisar el primer build del APK de la rama `diseno-coddy` y corregir errores de compilación/visuales.
-2. **Más lecciones:** Python 6 en adelante y Lógica 6 en adelante (temario en `docs/TEMARIO.md`; las marcadas ★ llevan explicación más detallada, traza paso a paso y errores comunes); **Git, GitHub y consola** (hoy tiene solo una lección de opción múltiple y hay que rehacerla con el formato nuevo). Meta acordada: primero 5 lecciones por cada uno de los 3 cursos (Python y Lógica ya las tienen; falta Git).
+2. **Más lecciones:** Python 6 en adelante, Lógica 6 en adelante y Git 6 en adelante (temario en `docs/TEMARIO.md`; las marcadas ★ llevan explicación más detallada, traza paso a paso y errores comunes); Las lecciones de Git 9 y 21 deben cubrir lo que decía la antigua lección 1. Meta acordada: primero 5 lecciones por cada uno de los 3 cursos (los tres ya las tienen).
 3. **Ejecución real del código** en los ejercicios de escribir (ver la limitación detectada arriba).
 4. Cuentas (correo y contraseña) y progreso en **Supabase**.
 5. **Descarga nocturna** (~1:00 a. m., solo Wi-Fi, reintento al abrir, botón de bajar curso) y lecciones guardadas localmente.

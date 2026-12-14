@@ -15,7 +15,11 @@
       "id": "git-github",
       "name": "Git, GitHub y consola",
       "lessons": [
-        "git-github/leccion-01.json"
+        "git-github/leccion-01.json",
+        "git-github/leccion-02.json",
+        "git-github/leccion-03.json",
+        "git-github/leccion-04.json",
+        "git-github/leccion-05.json"
       ]
     },
     {

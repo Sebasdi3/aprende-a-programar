@@ -1,0 +1,69 @@
+{
+  "id": "git-github-05",
+  "title": "Borrar con cuidado: rm",
+  "theory": "`rm` borra archivos. Cuidado: en la consola no hay papelera. Lo que borras con `rm` no se puede recuperar.\n\n`rm notas.txt` borra un archivo.\n`rm -i notas.txt` pide confirmación antes de borrar.\n`rmdir carpeta` borra una carpeta solo si está vacía.\n`rm -r carpeta` borra una carpeta y todo lo que contiene.\n`rm *.txt` borra todos los archivos que terminan en .txt de la carpeta actual (el `*` significa \"cualquier cosa\").\n\n```\n$ cd proyectos\n$ ls\nnotas.txt  web\n$ rm notas.txt\n$ ls\nweb\n```\n\nAntes de borrar, crea el hábito de revisar:\n\n1. `pwd` para saber dónde estás.\n2. `ls` para ver qué hay y escribir bien el nombre.\n3. Borrar.\n4. `ls` otra vez para comprobar.\n\nNunca escribas `rm -rf` seguido de `/`, `~` o `*` sin estar totalmente seguro: puede borrar todos tus archivos. Si dudas, usa `rm -i`.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "Estás en ~. ¿Qué muestra este comando?",
+      "code": "cd proyectos\nrm notas.txt\nls",
+      "options": [
+        "web",
+        "notas.txt y web",
+        "Un error: hay que usar la papelera"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "multiple_choice",
+      "question": "Estás en ~/proyectos. ¿Qué hace rm -r web?",
+      "options": [
+        "Borra la carpeta web y todo lo que contiene, sin papelera",
+        "Mueve la carpeta web a la papelera",
+        "Borra los archivos de web pero deja la carpeta vacía"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "fill_blank",
+      "question": "Estás en ~. Borra todos los archivos .txt de proyectos con un comodín y comprueba el resultado.",
+      "template": "cd proyectos\n___ *.___\nls",
+      "tokens": [
+        "rm",
+        "mv",
+        "txt",
+        "html"
+      ],
+      "answers": [
+        "rm",
+        "txt"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Estás en ~. Ordena el hábito seguro: entra a proyectos, mira dónde estás, mira qué hay, borra notas.txt y vuelve a mirar qué hay.",
+      "lines": [
+        "cd proyectos",
+        "pwd",
+        "ls",
+        "rm notas.txt",
+        "ls"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Estás en ~/proyectos. Escribe el comando que borra la carpeta web con todo su contenido.",
+      "tests": [],
+      "solutions": [
+        "rm -r web",
+        "rm -r web/",
+        "rm -R web",
+        "rm -rf web",
+        "rm -fr web",
+        "rm -rf web/",
+        "rm -r -f web"
+      ],
+      "hint": "Una carpeta con contenido necesita la opción -r."
+    }
+  ]
+}

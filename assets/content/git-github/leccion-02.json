@@ -1,0 +1,64 @@
+{
+  "id": "git-github-02",
+  "title": "Moverse: pwd, ls y cd",
+  "theory": "Cuando abres Git Bash estás dentro de una carpeta, igual que en el Explorador de archivos. Para ubicarte y moverte usas tres comandos. En las próximas lecciones usamos esta estructura de carpetas (`~` es tu carpeta personal):\n\n```\n~\n|-- Documentos\n`-- proyectos\n    |-- notas.txt\n    `-- web\n        |-- estilos.css\n        `-- index.html\n```\n\n`pwd` muestra en qué carpeta estás.\n`ls` lista lo que hay en la carpeta. Con `ls -a` también ves los archivos ocultos (los que empiezan con punto).\n`cd` cambia de carpeta.\n\n```\n$ pwd\n/c/Users/ana\n$ cd proyectos\n$ pwd\n/c/Users/ana/proyectos\n$ ls\nnotas.txt  web\n```\n\nAtajos de `cd`:\n\n`cd ..` sube a la carpeta de arriba.\n`cd` solo (o `cd ~`) te lleva a tu carpeta personal.\n`cd proyectos/web` baja varias carpetas de una vez.\n\nLos nombres distinguen mayúsculas y minúsculas: `Documentos` no es lo mismo que `documentos`. Si el nombre tiene espacios, ponlo entre comillas: `cd \"Mis fotos\"`.\n\nSi te equivocas en un nombre aparece `No such file or directory`: casi siempre es una letra mal escrita o estar en otra carpeta. Revisa con `pwd` y `ls`.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "Estás en ~. ¿Qué muestra el último comando?",
+      "code": "cd proyectos\npwd",
+      "options": [
+        "/c/Users/ana",
+        "/c/Users/ana/proyectos",
+        "/c/Users/ana/Documentos"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "multiple_choice",
+      "question": "Estás en ~. ¿Qué muestra este comando?",
+      "code": "cd proyectos/web\nls",
+      "options": [
+        "Los archivos estilos.css e index.html",
+        "Los elementos notas.txt y web",
+        "Nada: la carpeta está vacía"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "fill_blank",
+      "question": "Estás en ~/proyectos/web. Con un solo comando vuelve a tu carpeta personal y comprueba dónde estás.",
+      "template": "___\npwd",
+      "tokens": [
+        "cd",
+        "cd ..",
+        "ls",
+        "cd web"
+      ],
+      "answers": [
+        "cd"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Estás en ~. Ordena los comandos para ver los archivos de la carpeta web.",
+      "lines": [
+        "cd proyectos",
+        "cd web",
+        "ls"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Estás en ~. Escribe un solo comando que te lleve a la carpeta web, que está dentro de proyectos.",
+      "tests": [],
+      "solutions": [
+        "cd proyectos/web",
+        "cd proyectos/web/",
+        "cd ./proyectos/web",
+        "cd ~/proyectos/web"
+      ],
+      "hint": "Puedes escribir varias carpetas seguidas, separadas por /."
+    }
+  ]
+}

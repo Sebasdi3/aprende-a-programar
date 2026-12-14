@@ -437,9 +437,14 @@ class _OrderLinesViewState extends State<OrderLinesView>
   @override
   ExerciseController get controller => widget.controller;
 
+  /// Una línea está bien puesta si su TEXTO coincide con el que va en esa
+  /// posición (así dos líneas iguales, como dos `ls`, se pueden intercambiar).
+  bool _isRightAt(int pos) =>
+      widget.exercise.lines[_order[pos]] == widget.exercise.lines[pos];
+
   bool get _isSolved {
     for (var i = 0; i < _order.length; i++) {
-      if (_order[i] != i) return false;
+      if (!_isRightAt(i)) return false;
     }
     return true;
   }
@@ -451,7 +456,8 @@ class _OrderLinesViewState extends State<OrderLinesView>
     final rnd = Random();
     do {
       _order.shuffle(rnd);
-    } while (_isSolved); // nunca empieza ya resuelto (hay >= 2 líneas)
+    } while (_isSolved && widget.exercise.lines.toSet().length > 1);
+    // nunca empieza ya resuelto (salvo que todas las líneas sean iguales)
     bindController();
     controller.evaluate = () => _isSolved;
   }
@@ -499,7 +505,7 @@ class _OrderLinesViewState extends State<OrderLinesView>
     var border = AppColors.border;
     var fill = AppColors.panel;
     if (controller.checked) {
-      final ok = _order[pos] == pos;
+      final ok = _isRightAt(pos);
       border = ok ? AppColors.accent : AppColors.error;
       fill = ok ? AppColors.accentSoft : AppColors.errorSoft;
     }

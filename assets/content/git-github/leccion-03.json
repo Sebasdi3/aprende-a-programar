@@ -1,0 +1,63 @@
+{
+  "id": "git-github-03",
+  "title": "Rutas absolutas y relativas",
+  "theory": "Una ruta es la dirección de un archivo o carpeta. Hay dos clases.\n\nLa ruta absoluta empieza en la raíz con `/` y funciona siempre, sin importar dónde estés. En Git Bash la unidad C: se escribe `/c`:\n\n```\n/c/Users/ana/proyectos/web\n```\n\nLa ruta relativa parte de la carpeta donde estás ahora. No empieza con `/`:\n\n```\nproyectos/web\n```\n\nTres símbolos ayudan:\n\n`.` es la carpeta actual\n`..` es la carpeta de arriba\n`~` es tu carpeta personal (aquí, `/c/Users/ana`)\n\nCon la estructura de la lección anterior, estando en `~/proyectos/web`, estas tres órdenes llegan al mismo sitio, `~/Documentos`:\n\n```\ncd /c/Users/ana/Documentos\ncd ~/Documentos\ncd ../../Documentos\n```\n\nLas dos primeras son absolutas (`~` equivale a `/c/Users/ana`). La tercera es relativa: sube dos veces (`../..`) y baja a Documentos.\n\nUsa una ruta relativa cuando el destino está cerca; usa una absoluta cuando quieras llegar sin depender de dónde estés.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "Estás en ~. ¿Qué muestra el último comando?",
+      "code": "cd proyectos/web\ncd ../..\npwd",
+      "options": [
+        "/c/Users/ana",
+        "/c/Users/ana/proyectos",
+        "/c/Users/ana/proyectos/web"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Cuál de estas es una ruta absoluta?",
+      "options": [
+        "/c/Users/ana/proyectos",
+        "proyectos/web",
+        "../Documentos"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "fill_blank",
+      "question": "Estás en ~/proyectos/web. Ve a Documentos con una ruta relativa y comprueba dónde quedaste.",
+      "template": "cd ___/___/Documentos\npwd",
+      "tokens": [
+        "..",
+        "..",
+        "proyectos",
+        "~"
+      ],
+      "answers": [
+        "..",
+        ".."
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Estás en ~. Ordena los comandos: entra a web, pasa a Documentos con una ruta relativa y muestra dónde quedaste.",
+      "lines": [
+        "cd proyectos/web",
+        "cd ../../Documentos",
+        "pwd"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Estás en ~/proyectos/web. Escribe un comando que te lleve a Documentos usando la ruta absoluta /c/Users/ana/Documentos",
+      "tests": [],
+      "solutions": [
+        "cd /c/Users/ana/Documentos",
+        "cd /c/Users/ana/Documentos/",
+        "cd ~/Documentos"
+      ],
+      "hint": "Una ruta absoluta empieza con /."
+    }
+  ]
+}

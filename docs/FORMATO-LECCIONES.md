@@ -56,7 +56,7 @@ Cada `___` de `template` es un hueco. `answers` trae la ficha correcta de cada h
   "lines": ["print(\"3\")", "print(\"2\")", "print(\"1\")", "print(\"¡Despegue!\")"] }
 ```
 
-`lines` va en el **orden correcto**; la app las baraja. **El orden correcto debe ser único**: si dos líneas son independientes (por ejemplo `a = 5` y `b = 3`) la persona podría ordenarlas bien de otra forma y la app la marcaría mal. Se arregla haciendo que cada línea dependa de la anterior.
+`lines` va en el **orden correcto**; la app las baraja. Las líneas se comparan por su **texto**, así que dos líneas idénticas (por ejemplo dos `ls`) se pueden intercambiar sin problema. **El orden correcto debe ser único**: si dos líneas son independientes (por ejemplo `a = 5` y `b = 3`) la persona podría ordenarlas bien de otra forma y la app la marcaría mal. Se arregla haciendo que cada línea dependa de la anterior.
 
 ### `write_code` — escribir el código
 
@@ -78,6 +78,7 @@ Cada `___` de `template` es un hueco. `answers` trae la ficha correcta de cada h
 ## Qué tipos usar en cada curso
 
 - **Lenguajes reales (Python, etc.):** los cuatro tipos; el último ejercicio suele ser `write_code`.
+- **Git, GitHub y consola:** los cuatro tipos. En `write_code` se escriben comandos de consola (por ejemplo `cd proyectos/web`); no se ejecutan, se comparan con una lista de formas válidas (`cd proyectos/web`, `cd proyectos/web/`, `cd ~/proyectos/web`…). Los enunciados indican siempre desde qué carpeta se parte.
 - **Lógica (pseudocódigo):** solo `multiple_choice`, `fill_blank` y `order_lines`. No usar `write_code`: el pseudocódigo no se puede comprobar de forma fiable. Convenciones del pseudocódigo en `docs/BITACORA.md`.
 
 ## Cómo se verifican las lecciones
@@ -88,4 +89,4 @@ Las lecciones de Python se generan con `tools/python_lessons.py`, que **ejecuta 
 python3 tools/python_lessons.py assets/content/python
 ```
 
-Las de Lógica con `tools/logica_lessons.py`, que traduce el pseudocódigo a Python para ejecutarlo. Para agregar lecciones se añade otra entrada al script (o se copia el script para otro curso). Regla general: nunca publicar un ejercicio sin comprobarlo con el lenguaje real.
+Las de Git y consola con `tools/git_lessons.py`, que ejecuta cada comando en bash dentro de una carpeta temporal con la estructura del curso (comprueba salidas, orden único y que todas las soluciones dejen el mismo resultado). Las de Lógica con `tools/logica_lessons.py`, que traduce el pseudocódigo a Python para ejecutarlo. Para agregar lecciones se añade otra entrada al script (o se copia el script para otro curso). Regla general: nunca publicar un ejercicio sin comprobarlo con el lenguaje real.

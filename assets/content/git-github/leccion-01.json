@@ -1,37 +1,70 @@
 {
   "id": "git-github-01",
-  "title": "Qué es Git y qué es GitHub",
-  "theory": "Git es un programa que guarda el historial de cambios de tu código, para que puedas volver atrás si algo sale mal.\n\nGitHub es un sitio web donde se guardan repositorios de Git en internet, para respaldarlos y compartirlos.\n\nGit Bash es una consola donde escribes comandos de Git, y GitHub Desktop es una app con botones que hace lo mismo sin escribir comandos.",
+  "title": "Qué es una consola y cómo abrir Git Bash",
+  "theory": "Una consola (o terminal) es una ventana donde le das órdenes al computador escribiéndolas, en lugar de hacer clic. Cada orden se llama comando. Los programadores la usan porque es rápida y porque muchas herramientas, como Git, se manejan desde ahí.\n\nGit Bash es la consola que se instala junto con Git en Windows. Para abrirla:\n\nBusca \"Git Bash\" en el menú Inicio y ábrela.\nO abre una carpeta en el Explorador, haz clic derecho en un espacio vacío y elige \"Git Bash Here\" (en Windows 11, primero \"Mostrar más opciones\").\n\nEn Mac y Linux la consola se llama Terminal y los comandos de este curso son casi los mismos.\n\nAl abrirla ves algo así:\n\n```\nana@PC MINGW64 ~\n$\n```\n\nSignifica: usuario `ana`, equipo `PC`, y estás en `~`, tu carpeta personal. El `$` indica que la consola espera un comando. Se escribe, se pulsa Enter y se lee el resultado:\n\n```\n$ echo Hola mundo\nHola mundo\n```\n\n`echo` muestra un texto. Un comando suele tener tres partes: su nombre, opciones que empiezan con `-` (cambian cómo trabaja) y argumentos (sobre qué trabaja):\n\n```\nls -l proyectos\n```\n\nAquí `ls` es el nombre, `-l` la opción y `proyectos` el argumento. Con `clear` limpias la pantalla.",
   "exercises": [
     {
       "type": "multiple_choice",
-      "question": "¿Para qué sirve Git?",
+      "question": "¿Qué es Git Bash?",
       "options": [
-        "Para guardar el historial de cambios del código",
-        "Para diseñar imágenes",
-        "Para navegar por internet"
+        "Una consola para escribir comandos, que se instala con Git en Windows",
+        "Un editor para diseñar imágenes",
+        "Un sitio web para guardar código"
       ],
       "answer": 0
     },
     {
       "type": "multiple_choice",
-      "question": "¿Qué es GitHub?",
+      "question": "Escribes este comando y pulsas Enter. ¿Qué muestra la consola?",
+      "code": "echo Hola mundo",
       "options": [
-        "Un lenguaje de programación",
-        "Un sitio web para guardar y compartir repositorios Git",
-        "Un editor de texto"
+        "Hola mundo",
+        "echo Hola mundo",
+        "Un error"
       ],
-      "answer": 1
+      "answer": 0
     },
     {
-      "type": "multiple_choice",
-      "question": "¿Cuál herramienta te deja usar Git con botones?",
-      "options": [
-        "Git Bash",
-        "GitHub Desktop",
-        "Notepad"
+      "type": "fill_blank",
+      "question": "Completa las partes del comando.",
+      "template": "ls -l proyectos\n|  |  |\n|  |  +-- el ___\n|  +----- la ___\n+-------- el ___ del comando",
+      "tokens": [
+        "nombre",
+        "opción",
+        "argumento",
+        "carpeta"
       ],
-      "answer": 1
+      "answers": [
+        "argumento",
+        "opción",
+        "nombre"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena los pasos para usar un comando.",
+      "lines": [
+        "Abrir Git Bash",
+        "Escribir el comando",
+        "Pulsar Enter",
+        "Leer el resultado"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Escribe el comando que muestra en la consola el texto: Hola Git",
+      "tests": [
+        {
+          "input": [],
+          "output": "Hola Git"
+        }
+      ],
+      "solutions": [
+        "echo Hola Git",
+        "echo \"Hola Git\"",
+        "echo 'Hola Git'"
+      ],
+      "hint": "Usa echo seguido del texto."
     }
   ]
 }

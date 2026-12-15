@@ -29,3 +29,7 @@ assets/pyodide/python_stdlib.zip
 assets/pyodide/pyodide-lock.json
 __pycache__/
 assets/pyodide/*.whl
+
+# Supabase CLI (archivos locales)
+supabase/.temp/
+supabase/.branches/

@@ -68,7 +68,12 @@ docs/
   FORMATO-LECCIONES.md      formato JSON de lecciones y ejercicios
   ARQUITECTURA.md           decisiones técnicas iniciales
   TEMARIO.md                temario completo de los 11 cursos
+  SERVIDOR.md               servidor Supabase: diseño, puesta en marcha y contrato con la app
+supabase/
+  migrations/               esquema SQL del servidor (lecciones, cuentas, progreso, racha)
+  tests/                    pruebas del esquema (probar_esquema.py + stub de Supabase)
 tools/
+  subir_lecciones.py        valida y sube assets/content a Supabase (con la clave service_role)
   python_lessons.py         genera y VERIFICA las lecciones de Python 1 a 5
   python_curso/             genera y VERIFICA las lecciones de Python 6 a 69
   logica_lessons.py         genera y VERIFICA las lecciones de Lógica (traduce el pseudocódigo a Python)
@@ -180,14 +185,24 @@ test/
 - **Laboratorio de escritorio** en `laboratorio/` (8 ejemplos reales: Tkinter, NumPy, PyTorch, Tesseract, PDF/Word, CRNN+CTC). 03 a 08 ejecutados; 01 y 02 (Tkinter) solo sintaxis.
 - Siguiente idea: botón "Probar en tu computadora" en las lecciones que lo necesiten; versión de escritorio de la app.
 
+### Servidor en Supabase (2026-12-15, rama `servidor-supabase`)
+
+- Diseñado y escrito el **servidor completo**: `supabase/migrations/20261215120000_esquema_inicial.sql`. Detalle y puesta en marcha en `docs/SERVIDOR.md`.
+- **Lecciones en la base de datos** (`lessons.content` = el mismo JSON), con `version` automática, catálogo liviano (`lesson_catalog`) y lecciones que se despublican, nunca se borran.
+- **Cuentas** con correo y contraseña (Supabase Auth) y perfil con zona horaria. **Progreso** y **racha** (calculada desde `activity_days`; regla actual: un día sin lección congela la racha y no la pierde).
+- La app **no escribe tablas**: usa `complete_lesson` / `sync_progress` (orden estricto igual que el candado de la app, idempotentes para la cola sin conexión). Permisos y RLS mínimos; `delete_my_account()` para borrar la cuenta.
+- `tools/subir_lecciones.py`: valida el contenido y lo sube con la clave `service_role` (solo en el computador del dueño). Contenido real validado: 11 cursos, 14 bloques, 79 lecciones.
+- **Verificado** en un PostgreSQL 16 local: 19 pruebas (`supabase/tests/probar_esquema.py`) y se comprobó que fallan si se rompe un permiso o el orden estricto; el contenido real se cargó y se aprobó una secuencia de lecciones de punta a punta. **No verificado:** la capa HTTP real de Supabase, el correo y la integración con Flutter (no hay acceso a supabase.co desde el entorno de trabajo); `subir_lecciones.py` se probó contra un servidor falso.
+- **Falta:** que el dueño cree el proyecto y siga los pasos de `docs/SERVIDOR.md`; después, integrar `supabase_flutter` en la app (inicio de sesión, descarga por versiones, cola sin conexión, pantalla de racha). Decisiones abiertas en la sección 9 de `docs/SERVIDOR.md`.
+
 ## 6. Pendiente (en este orden sugerido)
 
 1. Revisar en un teléfono el APK de la rama `diseno-coddy` (ya compila y pasa los tests) y corregir lo visual; después abrir el Pull Request hacia `main`.
 2. **Más lecciones:** Lógica 6 en adelante y Git 6 en adelante (Python ya está completo) (temario en `docs/TEMARIO.md`; las marcadas ★ llevan explicación más detallada, traza paso a paso y errores comunes); Las lecciones de Git 9 y 21 deben cubrir lo que decía la antigua lección 1. Meta acordada: primero 5 lecciones por cada uno de los 3 cursos (los tres ya las tienen).
 3. ~~Ejecución real del código en Python~~ (hecha, falta probarla en un teléfono). Pendiente: otros lenguajes (JavaScript en el WebView, SQL con SQLite…).
-4. Cuentas (correo y contraseña) y progreso en **Supabase**.
-5. **Descarga nocturna** (~1:00 a. m., solo Wi-Fi, reintento al abrir, botón de bajar curso) y lecciones guardadas localmente.
-6. **Racha** con congelación (pantalla de perfil/racha de las maquetas Coddy).
+4. Cuentas (correo y contraseña) y progreso en **Supabase**. *Servidor listo (rama `servidor-supabase`, ver `docs/SERVIDOR.md`); falta crear el proyecto y conectar la app.*
+5. **Descarga nocturna** (~1:00 a. m., solo Wi-Fi, reintento al abrir, botón de bajar curso) y lecciones guardadas localmente. *El servidor ya da el catálogo con versiones para esto.*
+6. **Racha** con congelación (pantalla de perfil/racha de las maquetas Coddy). *El servidor ya la calcula (`my_streak()`).*
 7. Resaltado de sintaxis en los bloques de código.
 8. A futuro: ampliar la consola (ya hay un panel con salida y errores) y el editor al estilo Coddy.
 

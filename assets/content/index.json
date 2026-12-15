@@ -8,7 +8,23 @@
         "logica/leccion-02.json",
         "logica/leccion-03.json",
         "logica/leccion-04.json",
-        "logica/leccion-05.json"
+        "logica/leccion-05.json",
+        "logica/leccion-06.json",
+        "logica/leccion-07.json",
+        "logica/leccion-08.json",
+        "logica/leccion-09.json",
+        "logica/leccion-10.json",
+        "logica/leccion-11.json",
+        "logica/leccion-12.json",
+        "logica/leccion-13.json",
+        "logica/leccion-14.json",
+        "logica/leccion-15.json",
+        "logica/leccion-16.json",
+        "logica/leccion-17.json",
+        "logica/leccion-18.json",
+        "logica/leccion-19.json",
+        "logica/leccion-20.json",
+        "logica/leccion-21.json"
       ],
       "sections": [
         {
@@ -22,6 +38,10 @@
         {
           "from": 16,
           "title": "Algoritmos"
+        },
+        {
+          "from": 20,
+          "title": "Mini-proyectos"
         }
       ]
     },

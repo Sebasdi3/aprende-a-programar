@@ -1,0 +1,65 @@
+{
+  "id": "logica-19",
+  "title": "Complejidad: notación Big O",
+  "theory": "Dos algoritmos pueden resolver el mismo problema y uno ser muchísimo más rápido. Para compararlos no se mide el tiempo, que depende de la computadora, sino cuántos pasos hacen según el tamaño n de los datos. A eso se le llama complejidad, y se escribe con la notación Big O.\n\nContar pasos es poner un acumulador (lección 6):\n\n```\npasos <- 0\nPara i <- 1 Hasta 10 Hacer\n  pasos <- pasos + 1\nFinPara\nEscribir pasos\n```\n\nMuestra:\n\n```\n10\n```\n\nLos casos más comunes:\n\nO(1), constante: siempre los mismos pasos, como leer `lista[0]`.\nO(log n), logarítmica: cada paso descarta la mitad, como la búsqueda binaria.\nO(n), lineal: un ciclo que recorre todo, como la búsqueda lineal.\nO(n log n): como el ordenamiento rápido en promedio.\nO(n²), cuadrática: un ciclo dentro de otro, como burbuja, selección e inserción.\n\nAsí crecen los pasos al aumentar n (log n son las veces que se puede partir n por la mitad):\n\n```\nn      log n   n      n²\n10     4       10     100\n100    7       100    10000\n1000   10      1000   1000000\n```\n\nCon 1.000 datos, un algoritmo O(n²) hace un millón de pasos y uno O(log n) solo diez. Por eso con muchos datos importa elegir bien. Big O no cuenta los pasos exactos: ignora los números pequeños y se fija en cómo crece.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué muestra este algoritmo? (cuenta los pasos de dos ciclos, uno dentro del otro)",
+      "code": "pasos <- 0\nPara i <- 1 Hasta 4 Hacer\n  Para j <- 1 Hasta 3 Hacer\n    pasos <- pasos + 1\n  FinPara\nFinPara\nEscribir pasos",
+      "options": [
+        "3",
+        "12",
+        "7"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "multiple_choice",
+      "question": "Este algoritmo recorre una lista con un solo ciclo. ¿Qué complejidad tiene?",
+      "code": "suma <- 0\nPara cada x En lista Hacer\n  suma <- suma + x\nFinPara",
+      "options": [
+        "O(1)",
+        "O(n)",
+        "O(n²)"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "fill_blank",
+      "question": "Completa el algoritmo que cuenta cuántas veces se puede partir 16 por la mitad hasta llegar a 1.",
+      "template": "n <- 16\npasos <- 0\nMientras n > 1 Hacer\n  n <- n ___ 2\n  pasos <- pasos + ___\nFinMientras\nEscribir pasos",
+      "tokens": [
+        "0",
+        "1",
+        "MOD",
+        "DIV"
+      ],
+      "answers": [
+        "DIV",
+        "1"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena las líneas para mostrar cómo se reduce n a la mitad en cada vuelta: 8, 4, 2 y 1.",
+      "lines": [
+        "n <- 16",
+        "Mientras n > 1 Hacer",
+        "  n <- n DIV 2",
+        "  Escribir n",
+        "FinMientras"
+      ]
+    },
+    {
+      "type": "multiple_choice",
+      "question": "Tienes una lista ORDENADA de 1.000.000 de datos. ¿Cuál método de búsqueda es más rápido?",
+      "options": [
+        "Búsqueda binaria, O(log n): unos 20 pasos",
+        "Las dos hacen los mismos pasos",
+        "Búsqueda lineal, O(n): hasta 1.000.000 de pasos"
+      ],
+      "answer": 0
+    }
+  ]
+}

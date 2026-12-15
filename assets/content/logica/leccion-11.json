@@ -1,0 +1,65 @@
+{
+  "id": "logica-11",
+  "title": "Diccionarios y conjuntos",
+  "theory": "Un diccionario guarda parejas de clave y valor. Para buscar un dato no usas su posición sino su clave, como en una agenda o un diccionario de palabras:\n\n```\nedades <- {\"Ana\": 20, \"Luis\": 17}\nEscribir edades[\"Ana\"]\nedades[\"Eva\"] <- 30\nEscribir edades\n```\n\nMuestra:\n\n```\n20\n{\"Ana\": 20, \"Luis\": 17, \"Eva\": 30}\n```\n\n`edades[\"Eva\"] <- 30` agrega la clave si no existe, o cambia su valor si ya existe. `Contiene(edades, \"Luis\")` dice si la clave está, y `Borrar edades, \"Luis\"` quita la pareja. Con `Para cada nombre En edades` se recorren las claves.\n\nUn uso muy común es contar cuántas veces aparece cada cosa:\n\n```\nconteo <- {}\nPara cada letra En \"banana\" Hacer\n  Si Contiene(conteo, letra) Entonces\n    conteo[letra] <- conteo[letra] + 1\n  Sino\n    conteo[letra] <- 1\n  FinSi\nFinPara\nEscribir conteo\n```\n\nMuestra:\n\n```\n{\"b\": 1, \"a\": 3, \"n\": 2}\n```\n\nUn conjunto guarda datos sin repetir y sin posición. Sirve para saber rápido si algo ya está o para quitar repetidos:\n\n```\nletras <- Conjunto([\"a\", \"b\", \"a\", \"c\", \"b\"])\nEscribir letras\nAgregar letras, \"d\"\nEscribir Contiene(letras, \"d\")\n```\n\nMuestra:\n\n```\n{\"a\", \"b\", \"c\"}\nVerdadero\n```\n\nElige la estructura según lo que necesites: lista si importa el orden, diccionario si buscas por clave, conjunto si no quieres repetidos.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué muestra este algoritmo?",
+      "code": "precios <- {\"pan\": 3, \"leche\": 5}\nprecios[\"pan\"] <- 4\nEscribir precios[\"pan\"] + precios[\"leche\"]",
+      "options": [
+        "9",
+        "7",
+        "8"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué muestra este algoritmo? Un conjunto no guarda repetidos.",
+      "code": "Escribir Conjunto([4, 4, 7, 4, 7])",
+      "options": [
+        "{4, 4, 7}",
+        "{4, 4, 7, 4, 7}",
+        "{4, 7}"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "fill_blank",
+      "question": "Completa el algoritmo que cuenta cuántas veces aparece cada palabra.",
+      "template": "veces <- {}\nPara cada p En [\"si\", \"no\", \"si\"] Hacer\n  Si ___(veces, p) Entonces\n    veces[p] <- veces[p] + 1\n  Sino\n    veces[p] <- ___\n  FinSi\nFinPara\nEscribir veces",
+      "tokens": [
+        "Agregar",
+        "0",
+        "1",
+        "Contiene"
+      ],
+      "answers": [
+        "Contiene",
+        "1"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena las líneas para que se muestre 10.",
+      "lines": [
+        "puntos <- {\"Ana\": 0}",
+        "puntos[\"Ana\"] <- puntos[\"Ana\"] + 5",
+        "puntos[\"Ana\"] <- puntos[\"Ana\"] * 2",
+        "Escribir puntos[\"Ana\"]"
+      ]
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué muestra este algoritmo? (cuenta los datos que ya habían aparecido)",
+      "code": "Funcion repetidos(lista)\n  vistos <- Conjunto([])\n  cont <- 0\n  Para cada x En lista Hacer\n    Si Contiene(vistos, x) Entonces\n      cont <- cont + 1\n    Sino\n      Agregar vistos, x\n    FinSi\n  FinPara\n  Retornar cont\nFinFuncion\n\nEscribir repetidos([3, 5, 3, 8, 5, 3])",
+      "options": [
+        "6",
+        "2",
+        "3"
+      ],
+      "answer": 2
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "id": "logica-14",
+  "title": "Árboles",
+  "theory": "Un árbol es una estructura de nodos conectados hacia abajo, como un árbol genealógico. El primer nodo es la raíz, los nodos que cuelgan de otro son sus hijos, y los que no tienen hijos son las hojas.\n\nEn un árbol binario cada nodo tiene como máximo dos hijos: `izquierdo` y `derecho` (o `Nulo` si no hay). Es la idea de la lista enlazada de la lección 13, pero con dos enlaces. Este es el árbol:\n\n```\n      8\n     / \\\n    3   10\n   / \\    \\\n  1   6    14\n```\n\nY así se arma:\n\n```\nraiz <- Nodo(8)\nraiz.izquierdo <- Nodo(3)\nraiz.derecho <- Nodo(10)\nraiz.izquierdo.izquierdo <- Nodo(1)\nraiz.izquierdo.derecho <- Nodo(6)\nraiz.derecho.derecho <- Nodo(14)\n```\n\nPara llegar a un nodo se baja desde la raíz: `raiz.izquierdo.derecho.valor` es 6.\n\nEn un árbol binario de búsqueda los valores menores van a la izquierda y los mayores a la derecha. Así, buscar un número es como jugar a adivinar: en cada nodo se descarta una rama entera.\n\n```\nFuncion buscar(raiz, x)\n  actual <- raiz\n  Mientras actual <> Nulo Hacer\n    Si x = actual.valor Entonces\n      Retornar Verdadero\n    FinSi\n    Si x < actual.valor Entonces\n      actual <- actual.izquierdo\n    Sino\n      actual <- actual.derecho\n    FinSi\n  FinMientras\n  Retornar Falso\nFinFuncion\n\nraiz <- Nodo(8)\nraiz.izquierdo <- Nodo(3)\nraiz.derecho <- Nodo(10)\nraiz.izquierdo.izquierdo <- Nodo(1)\nraiz.izquierdo.derecho <- Nodo(6)\nraiz.derecho.derecho <- Nodo(14)\nEscribir buscar(raiz, 6)\nEscribir buscar(raiz, 7)\n```\n\nMuestra:\n\n```\nVerdadero\nFalso\n```\n\nRecorrer todo el árbol se hace mejor con recursión, que veremos en la lección 18.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué muestra este algoritmo? Usa el árbol de la teoría.",
+      "code": "raiz <- Nodo(8)\nraiz.izquierdo <- Nodo(3)\nraiz.derecho <- Nodo(10)\nraiz.izquierdo.izquierdo <- Nodo(1)\nraiz.izquierdo.derecho <- Nodo(6)\nraiz.derecho.derecho <- Nodo(14)\nEscribir raiz.izquierdo.derecho.valor",
+      "options": [
+        "3",
+        "6",
+        "10"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "multiple_choice",
+      "question": "En este árbol, ¿cuál de estos nodos es una hoja (no tiene hijos)?",
+      "code": "raiz <- Nodo(8)\nraiz.izquierdo <- Nodo(3)\nraiz.derecho <- Nodo(10)\nraiz.izquierdo.izquierdo <- Nodo(1)\nraiz.izquierdo.derecho <- Nodo(6)\nraiz.derecho.derecho <- Nodo(14)",
+      "options": [
+        "6",
+        "3",
+        "10"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "fill_blank",
+      "question": "Completa la búsqueda del 6: baja por el árbol comparando con cada nodo.",
+      "template": "raiz <- Nodo(8)\nraiz.izquierdo <- Nodo(3)\nraiz.derecho <- Nodo(10)\nraiz.izquierdo.izquierdo <- Nodo(1)\nraiz.izquierdo.derecho <- Nodo(6)\nraiz.derecho.derecho <- Nodo(14)\nactual <- raiz\nMientras actual <> Nulo Y actual.valor <> 6 Hacer\n  Si 6 < actual.valor Entonces\n    actual <- actual.___\n  Sino\n    actual <- actual.___\n  FinSi\nFinMientras\nEscribir actual.valor",
+      "tokens": [
+        "siguiente",
+        "valor",
+        "derecho",
+        "izquierdo"
+      ],
+      "answers": [
+        "izquierdo",
+        "derecho"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Con el árbol de la teoría, ordena las líneas para mostrar el camino 8, 3 y 6.",
+      "lines": [
+        "actual <- raiz",
+        "Escribir actual.valor",
+        "actual <- actual.izquierdo",
+        "Escribir actual.valor",
+        "actual <- actual.derecho",
+        "Escribir actual.valor"
+      ]
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué muestra este algoritmo? (busca dos números en el árbol)",
+      "code": "Funcion buscar(raiz, x)\n  actual <- raiz\n  Mientras actual <> Nulo Hacer\n    Si x = actual.valor Entonces\n      Retornar Verdadero\n    FinSi\n    Si x < actual.valor Entonces\n      actual <- actual.izquierdo\n    Sino\n      actual <- actual.derecho\n    FinSi\n  FinMientras\n  Retornar Falso\nFinFuncion\n\nraiz <- Nodo(8)\nraiz.izquierdo <- Nodo(3)\nraiz.derecho <- Nodo(10)\nraiz.izquierdo.izquierdo <- Nodo(1)\nraiz.izquierdo.derecho <- Nodo(6)\nraiz.derecho.derecho <- Nodo(14)\nEscribir buscar(raiz, 6)\nEscribir buscar(raiz, 7)",
+      "options": [
+        "Verdadero\nVerdadero",
+        "Verdadero\nFalso",
+        "Falso\nFalso"
+      ],
+      "answer": 1
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "id": "logica-21",
+  "title": "Mini-proyecto: agenda de contactos",
+  "theory": "Segundo proyecto: una agenda de contactos. Guarda nombres con sus teléfonos y permite agregar, buscar, borrar y listar.\n\nLa estructura de datos natural es un diccionario (lección 11): la clave es el nombre y el valor es el teléfono. Cada operación será una función (lección 8):\n\n```\nFuncion agregar(agenda, nombre, telefono)\n  agenda[nombre] <- telefono\nFinFuncion\n\nFuncion buscar(agenda, nombre)\n  Si Contiene(agenda, nombre) Entonces\n    Retornar agenda[nombre]\n  FinSi\n  Retornar \"No existe\"\nFinFuncion\n\nFuncion borrar(agenda, nombre)\n  Si Contiene(agenda, nombre) Entonces\n    Borrar agenda, nombre\n    Retornar Verdadero\n  FinSi\n  Retornar Falso\nFinFuncion\n```\n\nLas funciones reciben la agenda y la modifican directamente: con diccionarios y listas, un parámetro no es una copia sino la misma estructura (lección 9).\n\nEl programa principal es un menú: un ciclo que lee una opción y llama a la función que corresponde, hasta que la persona escribe `salir`:\n\n```\nagenda <- {}\nopcion <- \"\"\nMientras opcion <> \"salir\" Hacer\n  Leer opcion\n  Si opcion = \"nuevo\" Entonces\n    Leer nombre\n    Leer telefono\n    agregar(agenda, nombre, telefono)\n  FinSi\n  Si opcion = \"ver\" Entonces\n    Leer nombre\n    Escribir buscar(agenda, nombre)\n  FinSi\nFinMientras\n```\n\nSi la persona escribe:\n\n```\nnuevo\nAna\n555-1111\nver\nAna\nver\nLuis\nsalir\n```\n\nel programa muestra:\n\n```\n555-1111\nNo existe\n```\n\nFíjate cómo se combinan variables, condicionales, ciclos, funciones y un diccionario. Con ellas se puede construir casi cualquier programa. Con esto terminas el curso de lógica.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué muestra este algoritmo?",
+      "code": "Funcion agregar(agenda, nombre, telefono)\n  agenda[nombre] <- telefono\nFinFuncion\n\nFuncion buscar(agenda, nombre)\n  Si Contiene(agenda, nombre) Entonces\n    Retornar agenda[nombre]\n  FinSi\n  Retornar \"No existe\"\nFinFuncion\n\nFuncion borrar(agenda, nombre)\n  Si Contiene(agenda, nombre) Entonces\n    Borrar agenda, nombre\n    Retornar Verdadero\n  FinSi\n  Retornar Falso\nFinFuncion\n\nagenda <- {}\nagregar(agenda, \"Ana\", \"0414-111\")\nagregar(agenda, \"Luis\", \"0412-222\")\nEscribir buscar(agenda, \"Luis\")\nEscribir buscar(agenda, \"Eva\")",
+      "options": [
+        "0414-111\nNo existe",
+        "No existe\n0412-222",
+        "0412-222\nNo existe"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué muestra este algoritmo? (borra dos veces el mismo contacto)",
+      "code": "Funcion agregar(agenda, nombre, telefono)\n  agenda[nombre] <- telefono\nFinFuncion\n\nFuncion buscar(agenda, nombre)\n  Si Contiene(agenda, nombre) Entonces\n    Retornar agenda[nombre]\n  FinSi\n  Retornar \"No existe\"\nFinFuncion\n\nFuncion borrar(agenda, nombre)\n  Si Contiene(agenda, nombre) Entonces\n    Borrar agenda, nombre\n    Retornar Verdadero\n  FinSi\n  Retornar Falso\nFinFuncion\n\nagenda <- {\"Ana\": \"555-1111\"}\nEscribir borrar(agenda, \"Ana\")\nEscribir borrar(agenda, \"Ana\")\nEscribir Longitud(agenda)",
+      "options": [
+        "Verdadero\nFalso\n0",
+        "Verdadero\nFalso\n1",
+        "Verdadero\nVerdadero\n0"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "fill_blank",
+      "question": "Completa la función que muestra todos los contactos.",
+      "template": "Funcion listar(agenda)\n  Para cada nombre En ___ Hacer\n    Escribir nombre, \": \", agenda[___]\n  FinPara\nFinFuncion\n\nagenda <- {\"Ana\": \"111\", \"Luis\": \"222\"}\nlistar(agenda)",
+      "tokens": [
+        "telefono",
+        "Longitud",
+        "nombre",
+        "agenda"
+      ],
+      "answers": [
+        "agenda",
+        "nombre"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena las líneas: lee un nombre y un teléfono, crea la agenda con ese contacto y muéstrala.",
+      "lines": [
+        "Leer nombre",
+        "Leer telefono",
+        "agenda <- {nombre: telefono}",
+        "Escribir agenda"
+      ]
+    },
+    {
+      "type": "multiple_choice",
+      "question": "Si la persona escribe nuevo, Ana, 555-1111, ver, Ana, ver, Luis y salir, ¿qué muestra el programa?",
+      "code": "Funcion agregar(agenda, nombre, telefono)\n  agenda[nombre] <- telefono\nFinFuncion\n\nFuncion buscar(agenda, nombre)\n  Si Contiene(agenda, nombre) Entonces\n    Retornar agenda[nombre]\n  FinSi\n  Retornar \"No existe\"\nFinFuncion\n\nFuncion borrar(agenda, nombre)\n  Si Contiene(agenda, nombre) Entonces\n    Borrar agenda, nombre\n    Retornar Verdadero\n  FinSi\n  Retornar Falso\nFinFuncion\n\nagenda <- {}\nopcion <- \"\"\nMientras opcion <> \"salir\" Hacer\n  Leer opcion\n  Si opcion = \"nuevo\" Entonces\n    Leer nombre\n    Leer telefono\n    agregar(agenda, nombre, telefono)\n  FinSi\n  Si opcion = \"ver\" Entonces\n    Leer nombre\n    Escribir buscar(agenda, nombre)\n  FinSi\nFinMientras",
+      "options": [
+        "No existe\n555-1111",
+        "555-1111\nNo existe",
+        "555-1111\n555-1111"
+      ],
+      "answer": 1
+    }
+  ]
+}

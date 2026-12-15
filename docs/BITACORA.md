@@ -71,7 +71,8 @@ docs/
 tools/
   python_lessons.py         genera y VERIFICA las lecciones de Python 1 a 5
   python_curso/             genera y VERIFICA las lecciones de Python 6 a 69
-  logica_lessons.py         genera y VERIFICA las lecciones de Lógica (traduce el pseudocódigo a Python)
+  logica_lessons.py         genera y VERIFICA las lecciones de Lógica 1 a 5 (traduce el pseudocódigo a Python)
+  logica_curso/             genera y VERIFICA las lecciones de Lógica 6 a 21 (comun.py = intérprete ampliado)
   git_lessons.py            genera y VERIFICA las lecciones de Git y consola (ejecuta los comandos en bash)
   resumen_lecciones.py      escribe en docs/TEMARIO.md el detalle de las lecciones redactadas
 test/
@@ -180,10 +181,29 @@ test/
 - **Laboratorio de escritorio** en `laboratorio/` (8 ejemplos reales: Tkinter, NumPy, PyTorch, Tesseract, PDF/Word, CRNN+CTC). 03 a 08 ejecutados; 01 y 02 (Tkinter) solo sintaxis.
 - Siguiente idea: botón "Probar en tu computadora" en las lecciones que lo necesiten; versión de escritorio de la app.
 
+### Curso de Lógica completo: lecciones 6 a 21 (2026-12-15, rama `diseno-coddy`)
+- El dueño pidió crear todas las lecciones de Lógica y estructuras de datos. Redactadas las 16 que faltaban (`assets/content/logica/leccion-06.json` … `leccion-21.json`), 5 ejercicios cada una, siguiendo `docs/TEMARIO.md`: **Lógica queda completa con 21 lecciones** (19 temas + 2 mini-proyectos).
+  - Bloque A: 6 Ciclos, 7 Tablas de seguimiento, 8 Funciones.
+  - Bloque B: 9 Listas, 10 Cadenas, 11 Diccionarios y conjuntos, 12 Pilas y colas, 13 Listas enlazadas, 14 Árboles, 15 Grafos.
+  - Bloque C: 16 Búsqueda, 17 Ordenamiento, 18 Recursión, 19 Big O.
+  - Mini-proyectos (se numeran 20 y 21): 20 Adivina el número, 21 Agenda de contactos. `index.json` tiene una sección nueva «Mini-proyectos» (`from: 20`).
+- **Convenciones nuevas del pseudocódigo** (se suman a las de la lección 5; las lecciones futuras deben respetarlas):
+  - Ciclos: `Mientras cond Hacer … FinMientras`; `Para i <- a Hasta b Hacer … FinPara` (b se incluye; `Con Paso k` opcional); `Para cada x En coleccion Hacer … FinPara`.
+  - Funciones: `Funcion nombre(a, b) … Retornar valor … FinFuncion`; se definen antes de usarlas.
+  - **Las posiciones de listas y textos empiezan en 0** (como en Python y casi todos los lenguajes), no en 1 como en PSeInt. Decisión mía, conviene que el dueño la confirme.
+  - `Longitud(x)`, `Agregar c, x`, `Borrar c, pos_o_clave`, `Sacar(pila)` (quita y devuelve el último), `SacarPrimero(cola)`, `Contiene(c, x)`, `Conjunto([...])`, `Mayusculas(t)`, `Minusculas(t)`, diccionarios `{"a": 1}`, `Nodo(valor)` con `.valor .siguiente .izquierdo .derecho`, y `Nulo`.
+  - Con listas y diccionarios `b <- a` NO copia (apuntan a lo mismo); la lección 9 lo explica y las funciones modifican la estructura que reciben.
+  - `Escribir` de una lista, conjunto o diccionario muestra `[1, 2]`, `{1, 2}`, `{"a": 1}` (textos con comillas dobles dentro de la estructura); los conjuntos se muestran ordenados.
+  - `Leer` convierte a número si puede; un teléfono como `0414-111` queda como texto, pero `0414` se leería como 414 (evitar en ejercicios).
+- **Generadores** en `tools/logica_curso/` (`comun.py` + `bloque_a.py`, `bloque_b.py`, `bloque_c.py`): traducen el pseudocódigo a Python y lo ejecutan. Verifican: salida de cada ejercicio de predecir (y que la opción correcta sea esa salida cuando es literal), que los de completar den la salida esperada, **que el orden de los ejercicios de ordenar sea único** (se prueban todas las permutaciones distintas; máximo 8 líneas) y que los ciclos y recursiones infinitas de ejemplo de verdad no terminen (límite de 20 000 vueltas). Las tablas de seguimiento de la lección 7 se generan ejecutando el algoritmo. Las opciones y fichas se barajan con semilla fija. Uso: `cd tools/logica_curso && python3 bloque_a.py ../../assets/content/logica` (igual con `bloque_b.py` y `bloque_c.py`). Las lecciones 1 a 5 siguen en `tools/logica_lessons.py` y no se tocaron.
+- Problemas que detectó el verificador y se corrigieron: en la lección 9 el ejercicio de «mayor de la lista» aceptaba también imprimir dentro del `Si` (cambió la lista a `[3, 9, 12, 4]`); en la 19 un ordenar con dos `FinPara` seguidos era ambiguo (se cambió por «dividir n a la mitad»). Regla: en un ejercicio de ordenar no poner dos líneas que solo se distingan por la sangría.
+- El curso sigue sin ejercicios de «escribir código» (el pseudocódigo no se puede comprobar de forma fiable). Las lecciones 20 y 21 son proyectos pero se resuelven con los mismos 3 tipos: predecir, completar y ordenar.
+- **Sin compilar ni probar en un teléfono.** Los JSON usan el mismo formato de siempre, pero hay lecciones con código largo (la 15, 17 y 21 pasan de 20 líneas en un ejercicio de predecir): conviene mirar en el teléfono si el panel de código se lee bien. Pendiente de revisión del dueño: contenido y dificultad.
+
 ## 6. Pendiente (en este orden sugerido)
 
 1. Revisar en un teléfono el APK de la rama `diseno-coddy` (ya compila y pasa los tests) y corregir lo visual; después abrir el Pull Request hacia `main`.
-2. **Más lecciones:** Lógica 6 en adelante y Git 6 en adelante (Python ya está completo) (temario en `docs/TEMARIO.md`; las marcadas ★ llevan explicación más detallada, traza paso a paso y errores comunes); Las lecciones de Git 9 y 21 deben cubrir lo que decía la antigua lección 1. Meta acordada: primero 5 lecciones por cada uno de los 3 cursos (los tres ya las tienen).
+2. **Más lecciones:** Git 6 en adelante (Python y Lógica ya están completos) (temario en `docs/TEMARIO.md`; las marcadas ★ llevan explicación más detallada, traza paso a paso y errores comunes); Las lecciones de Git 9 y 21 deben cubrir lo que decía la antigua lección 1. Meta acordada: primero 5 lecciones por cada uno de los 3 cursos (los tres ya las tienen).
 3. ~~Ejecución real del código en Python~~ (hecha, falta probarla en un teléfono). Pendiente: otros lenguajes (JavaScript en el WebView, SQL con SQLite…).
 4. Cuentas (correo y contraseña) y progreso en **Supabase**.
 5. **Descarga nocturna** (~1:00 a. m., solo Wi-Fi, reintento al abrir, botón de bajar curso) y lecciones guardadas localmente.

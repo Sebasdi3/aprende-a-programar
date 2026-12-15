@@ -1,0 +1,68 @@
+{
+  "id": "logica-18",
+  "title": "Recursión",
+  "theory": "Una función recursiva es una función que se llama a sí misma. Resuelve un problema reduciéndolo a uno más pequeño del mismo tipo. Siempre necesita dos partes: un caso base, que se resuelve sin llamarse y detiene todo, y un caso recursivo, que se llama con un problema más pequeño.\n\nEl factorial de n es n × (n-1) × … × 1. Es n por el factorial de n-1:\n\n```\nFuncion factorial(n)\n  Si n <= 1 Entonces\n    Retornar 1\n  FinSi\n  Retornar n * factorial(n - 1)\nFinFuncion\n\nEscribir factorial(4)\n```\n\nMuestra:\n\n```\n24\n```\n\nLa computadora calcula `factorial(4)` = 4 × `factorial(3)` = 4 × 3 × `factorial(2)` = 4 × 3 × 2 × `factorial(1)`. Ahí está el caso base (`n <= 1`), que devuelve 1, y las multiplicaciones se resuelven de vuelta.\n\nSin caso base la función se llamaría para siempre y el algoritmo incumpliría la cualidad de terminar (lección 1).\n\nLa recursión es natural con los árboles de la lección 14: el recorrido «en orden» visita el hijo izquierdo, luego el nodo, luego el hijo derecho. En un árbol de búsqueda da los valores ordenados:\n\n```\nFuncion en_orden(nodo)\n  Si nodo = Nulo Entonces\n    Retornar []\n  FinSi\n  Retornar en_orden(nodo.izquierdo) + [nodo.valor] + en_orden(nodo.derecho)\nFinFuncion\n\nraiz <- Nodo(8)\nraiz.izquierdo <- Nodo(3)\nraiz.derecho <- Nodo(10)\nraiz.izquierdo.izquierdo <- Nodo(1)\nraiz.izquierdo.derecho <- Nodo(6)\nraiz.derecho.derecho <- Nodo(14)\nEscribir en_orden(raiz)\n```\n\nMuestra:\n\n```\n[1, 3, 6, 8, 10, 14]\n```\n\nTambién permite programar el ordenamiento rápido que quedó pendiente: se elige un pivote, se separan los menores y los mayores, y se ordena cada grupo con la misma función:\n\n```\nFuncion rapido(lista)\n  Si Longitud(lista) <= 1 Entonces\n    Retornar lista\n  FinSi\n  pivote <- lista[0]\n  menores <- []\n  mayores <- []\n  Para i <- 1 Hasta Longitud(lista) - 1 Hacer\n    Si lista[i] < pivote Entonces\n      Agregar menores, lista[i]\n    Sino\n      Agregar mayores, lista[i]\n    FinSi\n  FinPara\n  Retornar rapido(menores) + [pivote] + rapido(mayores)\nFinFuncion\n\nEscribir rapido([5, 2, 9, 1, 7])\n```\n\nMuestra:\n\n```\n[1, 2, 5, 7, 9]\n```",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué muestra este algoritmo?",
+      "code": "Funcion factorial(n)\n  Si n <= 1 Entonces\n    Retornar 1\n  FinSi\n  Retornar n * factorial(n - 1)\nFinFuncion\n\nEscribir factorial(4)",
+      "options": [
+        "10",
+        "24",
+        "16"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué le falta a esta función para que termine?",
+      "code": "Funcion contar(n)\n  Escribir n\n  contar(n - 1)\nFinFuncion\n\ncontar(3)",
+      "options": [
+        "Un `Retornar` con un valor",
+        "Un ciclo `Para`",
+        "Un caso base que detenga las llamadas"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "fill_blank",
+      "question": "Completa la función recursiva que suma los números de 1 a n.",
+      "template": "Funcion sumar(n)\n  Si n = 0 Entonces\n    Retornar ___\n  FinSi\n  Retornar n + sumar(n ___ 1)\nFinFuncion\n\nEscribir sumar(4)",
+      "tokens": [
+        "0",
+        "1",
+        "-",
+        "*",
+        "+"
+      ],
+      "answers": [
+        "0",
+        "-"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena las líneas de la función recursiva que cuenta hacia atrás (cuenta(3) muestra 3, 2 y 1).",
+      "lines": [
+        "Funcion cuenta(n)",
+        "  Si n > 0 Entonces",
+        "    Escribir n",
+        "    cuenta(n - 1)",
+        "  FinSi",
+        "FinFuncion"
+      ]
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué muestra este algoritmo? (recorre el árbol de la lección 14)",
+      "code": "Funcion en_orden(nodo)\n  Si nodo = Nulo Entonces\n    Retornar []\n  FinSi\n  Retornar en_orden(nodo.izquierdo) + [nodo.valor] + en_orden(nodo.derecho)\nFinFuncion\n\nraiz <- Nodo(8)\nraiz.izquierdo <- Nodo(3)\nraiz.derecho <- Nodo(10)\nraiz.izquierdo.izquierdo <- Nodo(1)\nraiz.izquierdo.derecho <- Nodo(6)\nraiz.derecho.derecho <- Nodo(14)\nEscribir en_orden(raiz)",
+      "options": [
+        "[1, 3, 6, 8, 10, 14]",
+        "[8, 3, 10, 1, 6, 14]",
+        "[14, 10, 8, 6, 3, 1]"
+      ],
+      "answer": 0
+    }
+  ]
+}

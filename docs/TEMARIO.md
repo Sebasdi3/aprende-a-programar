@@ -13,7 +13,7 @@ Documento de referencia para el contenido de la app. Cualquier lección nueva de
 - La dificultad sube de forma gradual. Cada curso sigue la ruta estándar del lenguaje, desde "hola mundo" hasta proyectos grandes.
 - Cada curso cierra con un mini-proyecto y trae una **referencia rápida** que se puede consultar sin internet.
 - La teoría puede incluir videos descargados para uso personal.
-- **Estado actual:** Python está completo (lecciones 1–69); Lógica y Git tienen redactadas las lecciones 1–5. Las redactadas se marcan con ✅ en las listas de abajo. Se redactaron con 5 ejercicios cada una (el formato admite de 3 a 5); si se prefiere seguir al pie de la letra la regla de arriba (3 en teoría, 4 en práctica), se pueden recortar. El detalle de cada lección redactada (temas, estructura y descripción de sus ejercicios) está en la sección «Lecciones ya redactadas» al final de este documento.
+- **Estado actual:** Python está completo (lecciones 1–69); Lógica está completa (lecciones 1–21: 19 temas más 2 mini-proyectos); Git tiene redactadas las lecciones 1–5. Las redactadas se marcan con ✅ en las listas de abajo. Se redactaron con 5 ejercicios cada una (el formato admite de 3 a 5); si se prefiere seguir al pie de la letra la regla de arriba (3 en teoría, 4 en práctica), se pueden recortar. El detalle de cada lección redactada (temas, estructura y descripción de sus ejercicios) está en la sección «Lecciones ya redactadas» al final de este documento.
 - Orden de cursos: Lógica y estructuras de datos → Git, GitHub y consola → Python → PHP → SQL → HTML y CSS → JavaScript → Laravel → Java → COBOL → Fortran.
 
 ---
@@ -26,26 +26,28 @@ Documento de referencia para el contenido de la app. Cualquier lección nueva de
 3. Variables y tipos de datos ✅
 4. Operadores aritméticos, de comparación y lógicos ✅
 5. Condicionales (si / si no) ✅
-6. Ciclos (mientras, para)
-7. Seguir un programa a mano con tablas de seguimiento
-8. Funciones y dividir un problema en partes
+6. Ciclos (mientras, para) ✅
+7. Seguir un programa a mano con tablas de seguimiento ✅
+8. Funciones y dividir un problema en partes ✅
 
 **Bloque B: estructuras de datos**
-9. Listas y arreglos
-10. Cadenas de texto
-11. Diccionarios (mapas) y conjuntos
-12. Pilas y colas
-13. Listas enlazadas
-14. Árboles
-15. Grafos (introducción)
+9. Listas y arreglos ✅
+10. Cadenas de texto ✅
+11. Diccionarios (mapas) y conjuntos ✅
+12. Pilas y colas ✅
+13. Listas enlazadas ✅
+14. Árboles ✅
+15. Grafos (introducción) ✅
 
 **Bloque C: algoritmos**
-16. Búsqueda (lineal y binaria)
-17. Ordenamiento (burbuja, selección, inserción, rápido)
-18. Recursión
-19. Complejidad: introducción a la notación Big O
+16. Búsqueda (lineal y binaria) ✅
+17. Ordenamiento (burbuja, selección, inserción, rápido) ✅
+18. Recursión ✅
+19. Complejidad: introducción a la notación Big O ✅
 
-**Mini-proyecto:** adivina el número y agenda de contactos, ambos en pseudocódigo.
+**Mini-proyectos (en pseudocódigo):**
+20. Adivina el número ✅
+21. Agenda de contactos ✅
 
 ---
 
@@ -429,7 +431,7 @@ El lenguaje de bancos, seguros y gobierno: sigue moviendo millones de transaccio
 Estructura de cada lección redactada: teoría corta con ejemplos y 5 ejercicios. En los cursos de lenguajes el orden habitual es: 1) predecir la salida (opción múltiple), 2) completar con fichas, 3) ordenar líneas, 4) escribir código sencillo, 5) escribir código que mezcla lo anterior. El curso de Lógica usa opción múltiple, completar y ordenar (sin escribir código, porque el pseudocódigo no se puede comprobar). El detalle de cada tipo está en `docs/FORMATO-LECCIONES.md`.
 
 <!-- DETALLE-LECCIONES:INICIO -->
-**Resumen:** Lógica y estructuras de datos: 5 lecciones, Git, GitHub y consola: 5 lecciones, Python: 69 lecciones (total 79).
+**Resumen:** Lógica y estructuras de datos: 21 lecciones, Git, GitHub y consola: 5 lecciones, Python: 69 lecciones (total 95).
 
 
 Generado con `python3 tools/resumen_lecciones.py` a partir de los JSON de `assets/content/`. Las líneas «Qué enseña» y «Retoma» salen de las notas escritas a mano en ese script.
@@ -500,6 +502,214 @@ Generado con `python3 tools/resumen_lecciones.py` a partir de los JSON de `asset
   3. **Completar** (4 huecos, 5 fichas): Completa las palabras del condicional para saber si n es par o impar.
   4. **Ordenar líneas** (6 líneas): Ordena las líneas: lee un número y muestra si es positivo o no.
   5. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué valor tiene x al final? Sigue el algoritmo paso a paso.
+
+#### Lógica y estructuras de datos · lección 6: Ciclos: mientras y para
+
+- Identificador y archivo: `logica-06` · `assets/content/logica/leccion-06.json`
+- Qué enseña: Ciclos `Mientras` y `Para` (con `Con Paso` y `Para cada`), ciclo infinito, acumuladores y condicionales dentro de un ciclo.
+- Retoma de antes: Condicionales y operadores (lecciones 4 y 5), variables (lección 3) y las tres cualidades de un algoritmo (lección 1).
+- Teoría: 260 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué muestra este algoritmo?
+  2. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué pasa con este algoritmo?
+  3. **Completar** (3 huecos, 5 fichas): Completa el ciclo que suma los números del 1 al 4.
+  4. **Ordenar líneas** (6 líneas): Ordena las líneas para una cuenta regresiva: 3, 2, 1 y luego ¡Despegue!
+  5. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué muestra este algoritmo? (cuenta algo con un ciclo y un condicional)
+
+#### Lógica y estructuras de datos · lección 7: Seguir un programa con tablas de seguimiento
+
+- Identificador y archivo: `logica-07` · `assets/content/logica/leccion-07.json`
+- Qué enseña: Tablas de seguimiento: una columna por variable y una fila por vuelta; usarlas para predecir resultados y encontrar errores de una vuelta de más o de menos.
+- Retoma de antes: Los ciclos `Mientras` y los acumuladores (lección 6).
+- Teoría: 231 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): Sigue el algoritmo con una tabla de seguimiento. ¿Qué muestra?
+  2. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): Esta tabla muestra los valores de x al terminar cada vuelta de un ciclo. ¿Cuánto valía x al empezar la vuelta 3?
+  3. **Completar** (3 huecos, 6 fichas): Completa la tabla de seguimiento de este algoritmo.
+  4. **Ordenar líneas** (5 líneas): Ordena las líneas para mostrar los pares hasta 6: 2, 4 y 6.
+  5. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): Este algoritmo debía sumar 1 + 2 + 3, pero tiene un error. Sigue su tabla: ¿qué muestra de verdad?
+
+#### Lógica y estructuras de datos · lección 8: Funciones: dividir un problema en partes
+
+- Identificador y archivo: `logica-08` · `assets/content/logica/leccion-08.json`
+- Qué enseña: Funciones: `Funcion`, parámetros, `Retornar`, variables locales y dividir un problema en partes con nombre.
+- Retoma de antes: Operadores `MOD` (lección 4), condicionales (lección 5) y ciclos (lección 6).
+- Teoría: 182 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué muestra este algoritmo?
+  2. **Opción múltiple** (3 opciones): ¿Qué hace `Retornar` dentro de una función?
+  3. **Completar** (3 huecos, 5 fichas): Completa la función que calcula el promedio de dos números.
+  4. **Ordenar líneas** (5 líneas): Ordena las líneas: define la función triple y muestra el triple de 5.
+  5. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué muestra este algoritmo? (suma solo los pares)
+
+#### Lógica y estructuras de datos · lección 9: Listas y arreglos
+
+- Identificador y archivo: `logica-09` · `assets/content/logica/leccion-09.json`
+- Qué enseña: Listas: posiciones desde 0, `Longitud`, cambiar datos, `Agregar`, recorrer con `Para` y `Para cada`; `b <- a` no copia una lista.
+- Retoma de antes: Ciclos (lección 6), funciones (lección 8) y la copia de variables simples (lección 3).
+- Teoría: 204 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué muestra este algoritmo?
+  2. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué muestra este algoritmo? Recuerda que `b <- a` no copia una lista.
+  3. **Completar** (2 huecos, 4 fichas): Completa el ciclo que suma todas las notas.
+  4. **Ordenar líneas** (8 líneas): Ordena las líneas para mostrar el mayor número de la lista (12).
+  5. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué muestra este algoritmo? (cuenta cuántos datos superan el límite)
+
+#### Lógica y estructuras de datos · lección 10: Cadenas de texto
+
+- Identificador y archivo: `logica-10` · `assets/content/logica/leccion-10.json`
+- Qué enseña: Cadenas de texto: posiciones, `+`, `Mayusculas`, `Minusculas`, `Contiene`, recorrer letra por letra, invertir y palíndromos.
+- Retoma de antes: Listas y posiciones (lección 9), ciclos `Para cada` (lección 6) y funciones (lección 8).
+- Teoría: 159 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (4 opciones): ¿Qué muestra este algoritmo? Recuerda que las posiciones empiezan en 0.
+  2. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué muestra este algoritmo?
+  3. **Completar** (2 huecos, 4 fichas): Completa el algoritmo que cuenta las vocales de una frase.
+  4. **Ordenar líneas** (5 líneas): Ordena las líneas para invertir el texto sol y mostrar los.
+  5. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué muestra este algoritmo? (¿son palíndromos?)
+
+#### Lógica y estructuras de datos · lección 11: Diccionarios y conjuntos
+
+- Identificador y archivo: `logica-11` · `assets/content/logica/leccion-11.json`
+- Qué enseña: Diccionarios (clave y valor, `Contiene`, `Borrar`), conjuntos (sin repetidos, `Conjunto`) y contar frecuencias.
+- Retoma de antes: Listas (lección 9), cadenas (lección 10), condicionales y funciones.
+- Teoría: 208 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué muestra este algoritmo?
+  2. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué muestra este algoritmo? Un conjunto no guarda repetidos.
+  3. **Completar** (2 huecos, 4 fichas): Completa el algoritmo que cuenta cuántas veces aparece cada palabra.
+  4. **Ordenar líneas** (4 líneas): Ordena las líneas para que se muestre 10.
+  5. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué muestra este algoritmo? (cuenta los datos que ya habían aparecido)
+
+#### Lógica y estructuras de datos · lección 12: Pilas y colas
+
+- Identificador y archivo: `logica-12` · `assets/content/logica/leccion-12.json`
+- Qué enseña: Pilas (último en entrar, primero en salir, `Sacar`) y colas (primero en entrar, primero en salir, `SacarPrimero`); comprobar paréntesis.
+- Retoma de antes: Listas y `Agregar` (lección 9), ciclos `Mientras` (lección 6) y cadenas (lección 10).
+- Teoría: 175 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué muestra este algoritmo? Recuerda que una pila saca primero el último que entró.
+  2. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué muestra este algoritmo? Una cola atiende primero al primero que llegó.
+  3. **Completar** (2 huecos, 4 fichas): Completa el algoritmo que invierte un texto usando una pila.
+  4. **Ordenar líneas** (5 líneas): Ordena las líneas: atiende a los clientes de la cola, uno por uno, y al final avisa.
+  5. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué muestra este algoritmo? (¿están bien cerrados los paréntesis?)
+
+#### Lógica y estructuras de datos · lección 13: Listas enlazadas
+
+- Identificador y archivo: `logica-13` · `assets/content/logica/leccion-13.json`
+- Qué enseña: Listas enlazadas: nodos con `valor` y `siguiente`, `Nulo`, recorrer, insertar al principio.
+- Retoma de antes: Variables que apuntan a lo mismo (lección 9), ciclos `Mientras` y funciones.
+- Teoría: 227 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué muestra este algoritmo?
+  2. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué valor tiene `siguiente` en el último nodo de una lista enlazada?
+  3. **Completar** (2 huecos, 4 fichas): Completa el algoritmo que cuenta cuántos nodos tiene la lista.
+  4. **Ordenar líneas** (6 líneas): Ordena las líneas: pon un nodo nuevo al principio de la lista y muestra los dos primeros valores (1 y 2).
+  5. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué muestra este algoritmo? (suma los valores de todos los nodos)
+
+#### Lógica y estructuras de datos · lección 14: Árboles
+
+- Identificador y archivo: `logica-14` · `assets/content/logica/leccion-14.json`
+- Qué enseña: Árboles binarios: raíz, hijos, hojas, `izquierdo` y `derecho`; árbol de búsqueda y búsqueda bajando por las ramas.
+- Retoma de antes: Nodos y enlaces de la lista enlazada (lección 13), ciclos y condicionales.
+- Teoría: 244 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué muestra este algoritmo? Usa el árbol de la teoría.
+  2. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): En este árbol, ¿cuál de estos nodos es una hoja (no tiene hijos)?
+  3. **Completar** (2 huecos, 4 fichas): Completa la búsqueda del 6: baja por el árbol comparando con cada nodo.
+  4. **Ordenar líneas** (6 líneas): Con el árbol de la teoría, ordena las líneas para mostrar el camino 8, 3 y 6.
+  5. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué muestra este algoritmo? (busca dos números en el árbol)
+
+#### Lógica y estructuras de datos · lección 15: Grafos (introducción)
+
+- Identificador y archivo: `logica-15` · `assets/content/logica/leccion-15.json`
+- Qué enseña: Grafos: nodos y conexiones, representarlos con un diccionario de listas de vecinos, y recorrido en anchura con una cola.
+- Retoma de antes: Diccionarios (lección 11), colas (lección 12) y funciones.
+- Teoría: 238 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué muestra este algoritmo?
+  2. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Con cuántos nodos está conectada Ana? (la longitud de su lista de vecinos)
+  3. **Completar** (2 huecos, 4 fichas): Completa el algoritmo que dice si Ana y Rosa están conectadas directamente.
+  4. **Ordenar líneas** (4 líneas): Ordena las líneas para mostrar los vecinos de A (B y C), uno por línea.
+  5. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué muestra este algoritmo? (D no está conectado con los demás)
+
+#### Lógica y estructuras de datos · lección 16: Búsqueda lineal y binaria
+
+- Identificador y archivo: `logica-16` · `assets/content/logica/leccion-16.json`
+- Qué enseña: Búsqueda lineal y binaria; la binaria exige una lista ordenada y descarta la mitad en cada paso.
+- Retoma de antes: Listas (lección 9), ciclos, funciones y `DIV` (lección 4).
+- Teoría: 266 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué muestra este algoritmo? (la posición del 9)
+  2. **Opción múltiple** (3 opciones): ¿Qué necesita la lista para poder usar búsqueda binaria?
+  3. **Completar** (2 huecos, 4 fichas): Completa la búsqueda binaria: decide qué mitad descartar.
+  4. **Ordenar líneas** (8 líneas): Ordena las líneas de la función que busca x en una lista: devuelve su posición, o -1 si no está.
+  5. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué muestra este algoritmo? (la lista ya está ordenada)
+
+#### Lógica y estructuras de datos · lección 17: Ordenamiento
+
+- Identificador y archivo: `logica-17` · `assets/content/logica/leccion-17.json`
+- Qué enseña: Ordenamiento: intercambio con variable auxiliar, burbuja, selección e inserción; idea del ordenamiento rápido.
+- Retoma de antes: Listas (lección 9), ciclos anidados (lección 6), funciones y el valor de una variable (lección 3).
+- Teoría: 302 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿En qué posición está el menor dato? (así empieza el ordenamiento por selección)
+  2. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): Esta es una sola pasada del método burbuja. ¿Cómo queda la lista?
+  3. **Completar** (3 huecos, 6 fichas): Completa la burbuja para ordenar de menor a mayor.
+  4. **Ordenar líneas** (5 líneas): Ordena las líneas para intercambiar los dos primeros datos y mostrar la lista.
+  5. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué muestra este algoritmo? (ordenamiento por inserción)
+
+#### Lógica y estructuras de datos · lección 18: Recursión
+
+- Identificador y archivo: `logica-18` · `assets/content/logica/leccion-18.json`
+- Qué enseña: Recursión: caso base y caso recursivo, factorial, suma, recorrido de un árbol en orden y ordenamiento rápido.
+- Retoma de antes: Funciones (lección 8), árboles (lección 14) y ordenamiento (lección 17).
+- Teoría: 330 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué muestra este algoritmo?
+  2. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué le falta a esta función para que termine?
+  3. **Completar** (2 huecos, 5 fichas): Completa la función recursiva que suma los números de 1 a n.
+  4. **Ordenar líneas** (6 líneas): Ordena las líneas de la función recursiva que cuenta hacia atrás (cuenta(3) muestra 3, 2 y 1).
+  5. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué muestra este algoritmo? (recorre el árbol de la lección 14)
+
+#### Lógica y estructuras de datos · lección 19: Complejidad: notación Big O
+
+- Identificador y archivo: `logica-19` · `assets/content/logica/leccion-19.json`
+- Qué enseña: Complejidad y notación Big O: contar pasos, O(1), O(log n), O(n), O(n log n) y O(n²), comparadas con los algoritmos del curso.
+- Retoma de antes: Búsqueda y ordenamiento (lecciones 16 y 17), ciclos anidados y acumuladores.
+- Teoría: 220 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué muestra este algoritmo? (cuenta los pasos de dos ciclos, uno dentro del otro)
+  2. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): Este algoritmo recorre una lista con un solo ciclo. ¿Qué complejidad tiene?
+  3. **Completar** (2 huecos, 4 fichas): Completa el algoritmo que cuenta cuántas veces se puede partir 16 por la mitad hasta llegar a 1.
+  4. **Ordenar líneas** (5 líneas): Ordena las líneas para mostrar cómo se reduce n a la mitad en cada vuelta: 8, 4, 2 y 1.
+  5. **Opción múltiple** (3 opciones): Tienes una lista ORDENADA de 1.000.000 de datos. ¿Cuál método de búsqueda es más rápido?
+
+#### Lógica y estructuras de datos · lección 20: Mini-proyecto: adivina el número
+
+- Identificador y archivo: `logica-20` · `assets/content/logica/leccion-20.json`
+- Qué enseña: Mini-proyecto: juego de adivinar el número, con variable lógica, `Leer`, ciclo, condicionales anidados, función `pista` y límite de intentos.
+- Retoma de antes: Todo el bloque A y la búsqueda binaria (lección 16).
+- Teoría: 239 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): Si la persona escribe 50, 30 y 42, ¿qué muestra el programa?
+  2. **Opción múltiple** (3 opciones): ¿Por qué `adivinado` empieza en Falso?
+  3. **Completar** (2 huecos, 4 fichas): Completa la función que da la pista.
+  4. **Ordenar líneas** (6 líneas): Ordena las líneas: el juego da 3 intentos y avisa cuando se acaban.
+  5. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): Esta versión solo da 3 intentos. Si la persona escribe 10, 20, 30 y 42, ¿qué muestra?
+
+#### Lógica y estructuras de datos · lección 21: Mini-proyecto: agenda de contactos
+
+- Identificador y archivo: `logica-21` · `assets/content/logica/leccion-21.json`
+- Qué enseña: Mini-proyecto: agenda de contactos con un diccionario, funciones para agregar, buscar, borrar y listar, y un menú con ciclo.
+- Retoma de antes: Diccionarios (lección 11), funciones (lección 8), ciclos y condicionales.
+- Teoría: 224 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué muestra este algoritmo?
+  2. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué muestra este algoritmo? (borra dos veces el mismo contacto)
+  3. **Completar** (2 huecos, 4 fichas): Completa la función que muestra todos los contactos.
+  4. **Ordenar líneas** (4 líneas): Ordena las líneas: lee un nombre y un teléfono, crea la agenda con ese contacto y muéstrala.
+  5. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): Si la persona escribe nuevo, Ana, 555-1111, ver, Ana, ver, Luis y salir, ¿qué muestra el programa?
 
 ### Git, GitHub y consola
 

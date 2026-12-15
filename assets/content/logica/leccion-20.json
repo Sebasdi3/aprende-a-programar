@@ -1,0 +1,66 @@
+{
+  "id": "logica-20",
+  "title": "Mini-proyecto: adivina el número",
+  "theory": "Es hora de juntar lo aprendido en un programa completo: un juego donde la persona adivina un número secreto y el programa le da pistas.\n\nEl plan, en palabras: guardar el número secreto, pedir un número, comparar, decir «Más alto» o «Más bajo», contar los intentos y repetir hasta que acierte. Eso usa variables, `Leer`, un ciclo `Mientras` y condicionales. La variable `adivinado` es lógica: vale Falso hasta que la persona acierta.\n\n```\nsecreto <- 42\nintentos <- 0\nadivinado <- Falso\nMientras NO adivinado Hacer\n  Leer numero\n  intentos <- intentos + 1\n  Si numero = secreto Entonces\n    Escribir \"¡Correcto en \", intentos, \" intentos!\"\n    adivinado <- Verdadero\n  Sino\n    Si numero < secreto Entonces\n      Escribir \"Más alto\"\n    Sino\n      Escribir \"Más bajo\"\n    FinSi\n  FinSi\nFinMientras\n```\n\nSi la persona escribe 50, 30 y 42, el programa muestra:\n\n```\nMás bajo\nMás alto\n¡Correcto en 3 intentos!\n```\n\nEl programa puede ordenarse mejor con una función, que hace una sola cosa (lección 8). Aquí `pista` decide qué responder:\n\n```\nFuncion pista(numero, secreto)\n  Si numero = secreto Entonces\n    Retornar \"Correcto\"\n  FinSi\n  Si numero < secreto Entonces\n    Retornar \"Más alto\"\n  FinSi\n  Retornar \"Más bajo\"\nFinFuncion\n\nEscribir pista(10, 42)\nEscribir pista(80, 42)\n```\n\nMuestra:\n\n```\nMás alto\nMás bajo\n```\n\nUn truco: la mejor estrategia es la búsqueda binaria (lección 16). Probar siempre el número del medio del rango que queda permite acertar un número del 1 al 100 en 7 intentos como máximo.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "Si la persona escribe 50, 30 y 42, ¿qué muestra el programa?",
+      "code": "secreto <- 42\nintentos <- 0\nadivinado <- Falso\nMientras NO adivinado Hacer\n  Leer numero\n  intentos <- intentos + 1\n  Si numero = secreto Entonces\n    Escribir \"¡Correcto en \", intentos, \" intentos!\"\n    adivinado <- Verdadero\n  Sino\n    Si numero < secreto Entonces\n      Escribir \"Más alto\"\n    Sino\n      Escribir \"Más bajo\"\n    FinSi\n  FinSi\nFinMientras",
+      "options": [
+        "Más bajo\nMás alto\n¡Correcto en 2 intentos!",
+        "Más bajo\nMás alto\n¡Correcto en 3 intentos!",
+        "Más alto\nMás bajo\n¡Correcto en 3 intentos!"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Por qué `adivinado` empieza en Falso?",
+      "options": [
+        "Porque las variables lógicas siempre empiezan en Falso",
+        "Para que el programa termine de inmediato",
+        "Para que el ciclo `Mientras NO adivinado` se ejecute al menos una vez"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "fill_blank",
+      "question": "Completa la función que da la pista.",
+      "template": "Funcion pista(numero, secreto)\n  Si numero = secreto Entonces\n    Retornar \"Correcto\"\n  FinSi\n  Si numero ___ secreto Entonces\n    Retornar \"Más alto\"\n  FinSi\n  Retornar ___\nFinFuncion\n\nEscribir pista(10, 42)\nEscribir pista(80, 42)",
+      "tokens": [
+        "<",
+        "\"Más alto\"",
+        ">",
+        "\"Más bajo\""
+      ],
+      "answers": [
+        "<",
+        "\"Más bajo\""
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena las líneas: el juego da 3 intentos y avisa cuando se acaban.",
+      "lines": [
+        "intentos <- 0",
+        "Mientras intentos < 3 Hacer",
+        "  intentos <- intentos + 1",
+        "  Escribir \"Intento \", intentos",
+        "FinMientras",
+        "Escribir \"Sin más intentos\""
+      ]
+    },
+    {
+      "type": "multiple_choice",
+      "question": "Esta versión solo da 3 intentos. Si la persona escribe 10, 20, 30 y 42, ¿qué muestra?",
+      "code": "secreto <- 42\nintentos <- 0\nadivinado <- Falso\nMientras NO adivinado Y intentos < 3 Hacer\n  Leer numero\n  intentos <- intentos + 1\n  Si numero = secreto Entonces\n    adivinado <- Verdadero\n  FinSi\nFinMientras\nSi adivinado Entonces\n  Escribir \"Ganaste\"\nSino\n  Escribir \"Perdiste\"\nFinSi",
+      "options": [
+        "Perdiste",
+        "Nada",
+        "Ganaste"
+      ],
+      "answer": 0
+    }
+  ]
+}

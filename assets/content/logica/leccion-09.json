@@ -1,0 +1,69 @@
+{
+  "id": "logica-09",
+  "title": "Listas y arreglos",
+  "theory": "Una lista guarda varios datos en una sola variable, en orden. Se escribe entre corchetes:\n\n```\nnotas <- [12, 8, 15]\nEscribir notas[0]\nEscribir Longitud(notas)\n```\n\nMuestra:\n\n```\n12\n3\n```\n\nCada dato tiene una posición, y las posiciones empiezan en 0: `notas[0]` es el primero, `notas[1]` el segundo. `Longitud(notas)` dice cuántos datos hay, así que la última posición es `Longitud(notas) - 1`.\n\nPuedes cambiar un dato con la flecha, `notas[1] <- 10`, y añadir uno al final con `Agregar notas, 20`.\n\nPara pasar por todos los datos se usa un ciclo de la lección 6, con la posición:\n\n```\nnotas <- [12, 8, 15]\nPara i <- 0 Hasta Longitud(notas) - 1 Hacer\n  Escribir notas[i]\nFinPara\n```\n\nMuestra:\n\n```\n12\n8\n15\n```\n\nO, más corto, `Para cada nota En notas Hacer`, que da cada dato sin usar posiciones.\n\nCuidado: con las listas, `b <- a` no hace una copia. Las dos variables apuntan a la misma lista, y un cambio hecho con una se ve en la otra (con números y textos sí se copia el valor, como en la lección 3):\n\n```\na <- [1, 2]\nb <- a\nAgregar b, 3\nEscribir a\n```\n\nMuestra:\n\n```\n[1, 2, 3]\n```",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué muestra este algoritmo?",
+      "code": "notas <- [12, 8, 15]\nEscribir notas[0]\nEscribir Longitud(notas)",
+      "options": [
+        "8\n3",
+        "12\n2",
+        "12\n3"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué muestra este algoritmo? Recuerda que `b <- a` no copia una lista.",
+      "code": "a <- [5, 6, 7]\nb <- a\nb[1] <- 9\nEscribir a",
+      "options": [
+        "[5, 6, 7]",
+        "[5, 9, 7]",
+        "[9, 9, 9]"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "fill_blank",
+      "question": "Completa el ciclo que suma todas las notas.",
+      "template": "notas <- [4, 6, 10]\nsuma <- 0\n___ nota ___ notas Hacer\n  suma <- suma + nota\nFinPara\nEscribir suma",
+      "tokens": [
+        "Hasta",
+        "En",
+        "Para cada",
+        "Mientras"
+      ],
+      "answers": [
+        "Para cada",
+        "En"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena las líneas para mostrar el mayor número de la lista (12).",
+      "lines": [
+        "numeros <- [3, 9, 12, 4]",
+        "mayor <- numeros[0]",
+        "Para cada n En numeros Hacer",
+        "  Si n > mayor Entonces",
+        "    mayor <- n",
+        "  FinSi",
+        "FinPara",
+        "Escribir mayor"
+      ]
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué muestra este algoritmo? (cuenta cuántos datos superan el límite)",
+      "code": "Funcion contar_mayores(lista, limite)\n  cont <- 0\n  Para cada x En lista Hacer\n    Si x > limite Entonces\n      cont <- cont + 1\n    FinSi\n  FinPara\n  Retornar cont\nFinFuncion\n\nEscribir contar_mayores([5, 12, 8, 20], 7)",
+      "options": [
+        "3",
+        "4",
+        "2"
+      ],
+      "answer": 0
+    }
+  ]
+}

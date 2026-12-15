@@ -1,0 +1,67 @@
+{
+  "id": "logica-08",
+  "title": "Funciones: dividir un problema en partes",
+  "theory": "Una función es un bloque de pasos con nombre. La defines una vez y la usas cuantas veces quieras. Se empieza con `Funcion`, se termina con `FinFuncion`, y entre paréntesis van los datos que recibe, llamados parámetros:\n\n```\nFuncion doble(n)\n  Retornar n * 2\nFinFuncion\n\nEscribir doble(4)\n```\n\nMuestra:\n\n```\n8\n```\n\n`Retornar` entrega un valor al lugar desde donde se llamó la función y termina la función. Las variables creadas dentro de una función solo existen dentro de ella.\n\nLas funciones sirven para dividir un problema grande en partes pequeñas, cada una con un nombre que dice qué hace. Aquí `es_par` usa el operador `MOD` de la lección 4, y el ciclo y el condicional de las lecciones 5 y 6 la aprovechan:\n\n```\nFuncion es_par(n)\n  Retornar n MOD 2 = 0\nFinFuncion\n\nPara i <- 1 Hasta 4 Hacer\n  Si es_par(i) Entonces\n    Escribir i, \" es par\"\n  FinSi\nFinPara\n```\n\nMuestra:\n\n```\n2 es par\n4 es par\n```\n\nUna buena función hace una sola cosa y su nombre la describe. Primero se define la función y después se usa.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué muestra este algoritmo?",
+      "code": "Funcion cuadrado(n)\n  Retornar n * n\nFinFuncion\n\nEscribir cuadrado(3) + cuadrado(2)",
+      "options": [
+        "25",
+        "13",
+        "5"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué hace `Retornar` dentro de una función?",
+      "options": [
+        "Repite la función desde el principio",
+        "Entrega un valor al lugar donde se llamó la función",
+        "Muestra el valor en pantalla"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "fill_blank",
+      "question": "Completa la función que calcula el promedio de dos números.",
+      "template": "___ promedio(a, b)\n  ___ (a + b) / 2\n___\n\nEscribir promedio(4, 8)",
+      "tokens": [
+        "Escribir",
+        "Funcion",
+        "FinSi",
+        "FinFuncion",
+        "Retornar"
+      ],
+      "answers": [
+        "Funcion",
+        "Retornar",
+        "FinFuncion"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena las líneas: define la función triple y muestra el triple de 5.",
+      "lines": [
+        "Funcion triple(n)",
+        "  Retornar n * 3",
+        "FinFuncion",
+        "x <- triple(5)",
+        "Escribir x"
+      ]
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué muestra este algoritmo? (suma solo los pares)",
+      "code": "Funcion es_par(n)\n  Retornar n MOD 2 = 0\nFinFuncion\n\ntotal <- 0\nPara i <- 1 Hasta 5 Hacer\n  Si es_par(i) Entonces\n    total <- total + i\n  FinSi\nFinPara\nEscribir total",
+      "options": [
+        "6",
+        "15",
+        "9"
+      ],
+      "answer": 0
+    }
+  ]
+}

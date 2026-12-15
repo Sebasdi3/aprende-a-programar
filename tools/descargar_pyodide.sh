@@ -8,15 +8,17 @@ DEST="$(cd "$(dirname "$0")/.." && pwd)/assets/pyodide"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
-if [ -f "$DEST/pyodide.asm.wasm" ] && grep -q "\"$VERSION\"" "$DEST/pyodide.mjs" 2>/dev/null; then
-  echo "Pyodide $VERSION ya está en $DEST"; exit 0
+if [ ! -f "$DEST/pyodide.asm.wasm" ] || ! grep -q "\"$VERSION\"" "$DEST/pyodide.mjs" 2>/dev/null; then
+  cd "$TMP"
+  npm pack "pyodide@$VERSION" --silent >/dev/null
+  tar xzf "pyodide-$VERSION.tgz"
+  for f in pyodide.mjs pyodide.asm.mjs pyodide.asm.wasm python_stdlib.zip pyodide-lock.json; do
+    cp "package/$f" "$DEST/$f"
+  done
 fi
 
-cd "$TMP"
-npm pack "pyodide@$VERSION" --silent >/dev/null
-tar xzf "pyodide-$VERSION.tgz"
-for f in pyodide.mjs pyodide.asm.mjs pyodide.asm.wasm python_stdlib.zip pyodide-lock.json; do
-  cp "package/$f" "$DEST/$f"
-done
+# Paquetes que la app puede usar sin internet (se descargan de la CDN oficial
+# de Pyodide y se comprueba su sha256 con el de pyodide-lock.json).
+python3 "$(dirname "$0")/descargar_paquetes_pyodide.py" "$VERSION" "$DEST" numpy pillow
 echo "Pyodide $VERSION copiado a $DEST"
 ls -la "$DEST"

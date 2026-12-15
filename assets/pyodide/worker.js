@@ -66,6 +66,16 @@ onmessage = async (ev) => {
       postMessage({ tipo: 'listo' });
       return;
     }
+    // Carga numpy / pillow solo si el programa los importa (están en el APK).
+    try {
+      await p.loadPackagesFromImports(m.codigo);
+    } catch (e) {
+      postMessage({
+        id: m.id, ok: false, out: '', line: null,
+        error: 'ImportError: esa librería no está disponible dentro de la app. Pruébala en tu computadora.',
+      });
+      return;
+    }
     const f = p.globals.get('__ejecutar');
     const r = JSON.parse(f(m.codigo, m.entradas || []));
     f.destroy();

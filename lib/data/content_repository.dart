@@ -25,6 +25,11 @@ class ContentRepository {
           id: c['id'] as String,
           name: c['name'] as String,
           lessons: lessons,
+          sections: {
+            for (final s in ((c['sections'] as List?) ?? const [])
+                .cast<Map<String, dynamic>>())
+              (s['from'] as int) - 1: s['title'] as String,
+          },
         ),
       );
     }

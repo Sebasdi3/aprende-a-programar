@@ -154,5 +154,13 @@ class Course {
   final String name;
   final List<Lesson> lessons;
 
-  const Course({required this.id, required this.name, required this.lessons});
+  /// Títulos de bloque: índice (desde 0) de la primera lección del bloque.
+  final Map<int, String> sections;
+
+  const Course({
+    required this.id,
+    required this.name,
+    required this.lessons,
+    this.sections = const {},
+  });
 }

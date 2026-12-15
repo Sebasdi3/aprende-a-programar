@@ -174,6 +174,12 @@ test/
 - APK compilado y pruebas pasadas con las 69 lecciones: https://github.com/Sebasdi3/aprende-a-programar/actions/runs/49414524397
 - Pendiente de revisión del dueño: el contenido y la dificultad. Escribir programas largos en el teléfono puede ser incómodo.
 
+### Mapa de lecciones, NumPy/Pillow y laboratorio (2026-12-15, rama `diseno-coddy`)
+- **Mapa tipo Duolingo** en `lib/screens/course_screen.dart`: camino en zigzag con nodos circulares (hecho, actual con "EMPEZAR", bloqueado), encabezados por bloque y la vista se centra en la lección actual. Los bloques salen de `sections` en `assets/content/index.json` (`from` = número de lección). Pendiente de revisión visual en el teléfono (no se pudo compilar Flutter en el entorno de trabajo; lo compila el CI). Sin líneas que unan los nodos, a propósito.
+- **NumPy y Pillow en la app**: `tools/descargar_paquetes_pyodide.py` baja los `.whl` de la CDN de Pyodide (con sha256 del lock) a `assets/pyodide/` (ignorados por git); `worker.js` los carga solo si el programa los importa (`loadPackagesFromImports`). OpenCV no se incluye (pesa mucho); `import cv2` da un mensaje claro. **No se pudo probar aquí**: la CDN no es accesible desde el entorno; hay que mirar si el CI descarga bien y probar `import numpy` en el teléfono. Las lecciones 40+ no se cambiaron para usarlos.
+- **Laboratorio de escritorio** en `laboratorio/` (8 ejemplos reales: Tkinter, NumPy, PyTorch, Tesseract, PDF/Word, CRNN+CTC). 03 a 08 ejecutados; 01 y 02 (Tkinter) solo sintaxis.
+- Siguiente idea: botón "Probar en tu computadora" en las lecciones que lo necesiten; versión de escritorio de la app.
+
 ## 6. Pendiente (en este orden sugerido)
 
 1. Revisar en un teléfono el APK de la rama `diseno-coddy` (ya compila y pasa los tests) y corregir lo visual; después abrir el Pull Request hacia `main`.

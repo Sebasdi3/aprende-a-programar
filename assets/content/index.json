@@ -9,6 +9,20 @@
         "logica/leccion-03.json",
         "logica/leccion-04.json",
         "logica/leccion-05.json"
+      ],
+      "sections": [
+        {
+          "from": 1,
+          "title": "Pensar como programador"
+        },
+        {
+          "from": 9,
+          "title": "Estructuras de datos"
+        },
+        {
+          "from": 16,
+          "title": "Algoritmos"
+        }
       ]
     },
     {
@@ -20,6 +34,24 @@
         "git-github/leccion-03.json",
         "git-github/leccion-04.json",
         "git-github/leccion-05.json"
+      ],
+      "sections": [
+        {
+          "from": 1,
+          "title": "Consola Git Bash"
+        },
+        {
+          "from": 9,
+          "title": "Git"
+        },
+        {
+          "from": 21,
+          "title": "GitHub"
+        },
+        {
+          "from": 32,
+          "title": "GitHub Desktop"
+        }
       ]
     },
     {
@@ -95,6 +127,36 @@
         "python/leccion-67.json",
         "python/leccion-68.json",
         "python/leccion-69.json"
+      ],
+      "sections": [
+        {
+          "from": 1,
+          "title": "Fundamentos"
+        },
+        {
+          "from": 17,
+          "title": "Programas más sólidos"
+        },
+        {
+          "from": 26,
+          "title": "Programación orientada a objetos"
+        },
+        {
+          "from": 32,
+          "title": "Aplicaciones"
+        },
+        {
+          "from": 35,
+          "title": "Proyectos grandes"
+        },
+        {
+          "from": 40,
+          "title": "Crear un LLM"
+        },
+        {
+          "from": 49,
+          "title": "OCR: de imágenes a texto"
+        }
       ]
     },
     {

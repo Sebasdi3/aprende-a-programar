@@ -4,6 +4,7 @@
 # Se ejecuta en CI antes de compilar y a mano al desarrollar.
 set -euo pipefail
 VERSION="314.0.8"
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 DEST="$(cd "$(dirname "$0")/.." && pwd)/assets/pyodide"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
@@ -19,6 +20,6 @@ fi
 
 # Paquetes que la app puede usar sin internet (se descargan de la CDN oficial
 # de Pyodide y se comprueba su sha256 con el de pyodide-lock.json).
-python3 "$(dirname "$0")/descargar_paquetes_pyodide.py" "$VERSION" "$DEST" numpy pillow
+python3 "$SCRIPT_DIR/descargar_paquetes_pyodide.py" "$VERSION" "$DEST" numpy pillow
 echo "Pyodide $VERSION copiado a $DEST"
 ls -la "$DEST"

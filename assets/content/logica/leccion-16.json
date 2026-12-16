@@ -1,0 +1,68 @@
+{
+  "id": "logica-16",
+  "title": "Búsqueda lineal y binaria",
+  "theory": "Buscar un dato en una lista es una de las tareas más comunes. Hay dos métodos básicos.\n\nLa búsqueda lineal revisa los datos uno por uno, desde el primero, hasta encontrar el que se busca. Devuelve su posición, o -1 si no está. `Retornar` dentro del ciclo termina la función en cuanto lo encuentra:\n\n```\nFuncion buscar(lista, x)\n  Para i <- 0 Hasta Longitud(lista) - 1 Hacer\n    Si lista[i] = x Entonces\n      Retornar i\n    FinSi\n  FinPara\n  Retornar -1\nFinFuncion\n\nEscribir buscar([7, 3, 9, 3], 9)\nEscribir buscar([7, 3, 9, 3], 5)\n```\n\nMuestra:\n\n```\n2\n-1\n```\n\nFunciona con cualquier lista, pero si el dato no está hay que revisarlos todos.\n\nLa búsqueda binaria es mucho más rápida, pero exige que la lista esté ordenada. Se mira el dato del medio: si es el buscado, listo; si es menor que el buscado, se descarta la mitad izquierda; si es mayor, la derecha. Y se repite con la mitad que queda:\n\n```\nFuncion buscar_binaria(lista, x)\n  bajo <- 0\n  alto <- Longitud(lista) - 1\n  Mientras bajo <= alto Hacer\n    medio <- (bajo + alto) DIV 2\n    Si lista[medio] = x Entonces\n      Retornar medio\n    FinSi\n    Si lista[medio] < x Entonces\n      bajo <- medio + 1\n    Sino\n      alto <- medio - 1\n    FinSi\n  FinMientras\n  Retornar -1\nFinFuncion\n\nEscribir buscar_binaria([2, 4, 6, 8, 10, 12], 10)\nEscribir buscar_binaria([2, 4, 6, 8, 10, 12], 5)\n```\n\nMuestra:\n\n```\n4\n-1\n```\n\n`DIV` de la lección 4 saca la posición del medio. Con 1.000 datos, la búsqueda lineal puede hacer 1.000 pasos y la binaria unos 10, porque cada paso descarta la mitad.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué muestra este algoritmo? (la posición del 9)",
+      "code": "Funcion buscar(lista, x)\n  Para i <- 0 Hasta Longitud(lista) - 1 Hacer\n    Si lista[i] = x Entonces\n      Retornar i\n    FinSi\n  FinPara\n  Retornar -1\nFinFuncion\n\nEscribir buscar([7, 3, 9, 3], 9)",
+      "options": [
+        "-1",
+        "3",
+        "2"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué necesita la lista para poder usar búsqueda binaria?",
+      "options": [
+        "Estar ordenada",
+        "Tener solo números pares",
+        "Ser corta"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "fill_blank",
+      "question": "Completa la búsqueda binaria: decide qué mitad descartar.",
+      "template": "Funcion buscar_binaria(lista, x)\n  bajo <- 0\n  alto <- Longitud(lista) - 1\n  Mientras bajo <= alto Hacer\n    medio <- (bajo + alto) DIV 2\n    Si lista[medio] = x Entonces\n      Retornar medio\n    FinSi\n    Si lista[medio] < x Entonces\n      bajo <- ___\n    Sino\n      alto <- ___\n    FinSi\n  FinMientras\n  Retornar -1\nFinFuncion\n\nEscribir buscar_binaria([2, 4, 6, 8, 10], 8)",
+      "tokens": [
+        "medio",
+        "medio - 1",
+        "medio + 1",
+        "bajo + 1"
+      ],
+      "answers": [
+        "medio + 1",
+        "medio - 1"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena las líneas de la función que busca x en una lista: devuelve su posición, o -1 si no está.",
+      "lines": [
+        "Funcion buscar(lista, x)",
+        "  Para i <- 0 Hasta Longitud(lista) - 1 Hacer",
+        "    Si lista[i] = x Entonces",
+        "      Retornar i",
+        "    FinSi",
+        "  FinPara",
+        "  Retornar -1",
+        "FinFuncion"
+      ]
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué muestra este algoritmo? (la lista ya está ordenada)",
+      "code": "Funcion buscar_binaria(lista, x)\n  bajo <- 0\n  alto <- Longitud(lista) - 1\n  Mientras bajo <= alto Hacer\n    medio <- (bajo + alto) DIV 2\n    Si lista[medio] = x Entonces\n      Retornar medio\n    FinSi\n    Si lista[medio] < x Entonces\n      bajo <- medio + 1\n    Sino\n      alto <- medio - 1\n    FinSi\n  FinMientras\n  Retornar -1\nFinFuncion\n\nlista <- [3, 8, 12, 20, 25, 31, 40]\nEscribir buscar_binaria(lista, 31)\nEscribir buscar_binaria(lista, 10)",
+      "options": [
+        "5\n0",
+        "5\n-1",
+        "4\n-1"
+      ],
+      "answer": 1
+    }
+  ]
+}

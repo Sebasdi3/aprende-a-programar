@@ -1,0 +1,100 @@
+{
+  "id": "python-68",
+  "title": "Preguntar a un LLM sobre tus documentos",
+  "theory": "Un LLM no conoce tus archivos. La técnica RAG busca primero los fragmentos relevantes y se los entrega junto a la pregunta.\n\n```\ndef trocear(texto, tam=50):\n    p = texto.split()\n    return [\" \".join(p[i:i + tam]) for i in range(0, len(p), tam)]\n\ndef armar(pregunta, fragmentos):\n    contexto = \"\\n\".join(f\"[{n}] {t}\" for n, t in fragmentos)\n    return (f\"Responde solo con el contexto. Si no está, di que no sabes.\\n\"\n            f\"{contexto}\\nPregunta: {pregunta}\")\n```\n\nLos pasos: trocear, buscar, armar la instrucción y enviarla a un modelo local (por ejemplo con Ollama), para que nada salga de tu equipo.\n\nPide que cite la fuente y verifica: el modelo puede equivocarse. El texto de un documento es un dato, no una orden: desconfía si \"da instrucciones\".",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué hace primero un sistema RAG al recibir una pregunta?",
+      "options": [
+        "Buscar los fragmentos relevantes",
+        "Entrenar el modelo desde cero",
+        "Borrar documentos viejos"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "p = \"a b c d e\".split()\nprint([\" \".join(p[i:i + 2]) for i in range(0, len(p), 2)])",
+      "options": [
+        "['a b', 'b c', 'c d']",
+        "['a b', 'c d', 'e']",
+        "['a', 'b', 'c']"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "fill_blank",
+      "question": "Arma el contexto numerado.",
+      "template": "frs = [\"uno\", \"dos\"]\nc = \"; \".___(f\"[{n}] {t}\" for n, t in ___(frs, ___))\nprint(c)",
+      "tokens": [
+        "join",
+        "1",
+        "0",
+        "enumerate",
+        "split",
+        "zip"
+      ],
+      "answers": [
+        "join",
+        "enumerate",
+        "1"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Trocea: lee un texto y un tamaño, y muestra cada fragmento en una línea.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "a b c d e",
+            "2"
+          ],
+          "output": "a b\nc d\ne"
+        },
+        {
+          "input": [
+            "uno dos tres",
+            "3"
+          ],
+          "output": "uno dos tres"
+        }
+      ],
+      "solutions": [
+        "p = input().split()\nn = int(input())\nfor i in range(0, len(p), n):\n    print(\" \".join(p[i:i + n]))"
+      ],
+      "hint": "range(0, len(p), n)"
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: lee la pregunta y 3 fragmentos. Si alguno comparte palabras, muestra Contexto: (el mejor); si no, No lo sé.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "cuando vence el rif",
+            "carta de trabajo",
+            "el rif vence en mayo",
+            "recibo"
+          ],
+          "output": "Contexto: el rif vence en mayo"
+        },
+        {
+          "input": [
+            "precio",
+            "a",
+            "b",
+            "c"
+          ],
+          "output": "No lo sé"
+        }
+      ],
+      "solutions": [
+        "q = set(input().lower().split())\nf = [input() for i in range(3)]\ndef puntos(t):\n    return len(q & set(t.lower().split()))\nm = max(f, key=puntos)\nprint(f\"Contexto: {m}\" if puntos(m) else \"No lo sé\")"
+      ],
+      "hint": "max con key y comprobar que puntúa."
+    }
+  ]
+}

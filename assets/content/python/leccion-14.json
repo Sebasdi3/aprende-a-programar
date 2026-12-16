@@ -1,0 +1,110 @@
+{
+  "id": "python-14",
+  "title": "Funciones avanzadas",
+  "theory": "Piensa en una bolsa de mercado: metes los productos que quieras. `*args` junta todos los argumentos sueltos en una tupla, y `**kwargs` junta los que tienen nombre en un diccionario.\n\n```\ndef sumar(*args):\n    return sum(args)\n\ndef ficha(**datos):\n    for k, v in datos.items():\n        print(k, v)\n\nprint(sumar(1, 2, 3))\nficha(nombre=\"Ana\", edad=20)\n```\n\n`lambda` es una función corta de una sola expresión. Se usa mucho para decir por qué ordenar:\n\n```\npersonas = [(\"Ana\", 30), (\"Luis\", 18)]\nprint(sorted(personas, key=lambda p: p[1]))\n```\n\nLas funciones son valores: puedes guardarlas, pasarlas a otra función o meterlas en un diccionario.\n\n```\ndef aplicar(f, x):\n    return f(x)\n\nprint(aplicar(lambda n: n * n, 4))\n```\n\nRecursión: una función que se llama a sí misma con un problema más pequeño. Necesita un caso base para detenerse.\n\n```\ndef factorial(n):\n    if n <= 1:\n        return 1\n    return n * factorial(n - 1)\n```\n\nTraza de `factorial(3)`:\n`3 * factorial(2)`\n`factorial(2)` es `2 * factorial(1)`\n`factorial(1)` es 1, el caso base\nSe regresa: 2 * 1 = 2, y 3 * 2 = 6\n\nErrores comunes:\nSin caso base aparece `RecursionError: maximum recursion depth exceeded`.\nEscribir `f` entrega la función; `f()` la ejecuta.\n\nIdea clave: una función puede recibir cualquier cantidad de datos, incluso otras funciones.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "def f(*args):\n    return len(args), args[-1]\n\nprint(f(4, 5, 6))",
+      "options": [
+        "(1, 6)",
+        "15",
+        "(3, 6)"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "fill_blank",
+      "question": "Ordena por longitud y suma cualquier cantidad de números.",
+      "template": "def total(___nums):\n    return sum(nums)\n\np = [\"mango\", \"uva\", \"pera\"]\nprint(sorted(p, ___=___ x: len(x)))\nprint(total(1, 2, 3, 4))",
+      "tokens": [
+        "key",
+        "*",
+        "**",
+        "def",
+        "order",
+        "lambda"
+      ],
+      "answers": [
+        "*",
+        "key",
+        "lambda"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Esta función recursiva nunca se detiene. Añade el caso base: la suma desde 0 es 0.",
+      "language": "python",
+      "starter": "def suma(n):\n    return n + suma(n - 1)\n\nprint(suma(int(input())))",
+      "tests": [
+        {
+          "input": [
+            "3"
+          ],
+          "output": "6"
+        },
+        {
+          "input": [
+            "10"
+          ],
+          "output": "55"
+        }
+      ],
+      "solutions": [
+        "def suma(n):\n    if n <= 0:\n        return 0\n    return n + suma(n - 1)\n\nprint(suma(int(input())))"
+      ],
+      "hint": "Si n es 0 o menos, devuelve 0."
+    },
+    {
+      "type": "write_code",
+      "question": "Escribe mayor(*nums) que devuelva el mayor. Lee una línea de enteros y muéstralo usando mayor(*lista).",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "3 9 2"
+          ],
+          "output": "9"
+        },
+        {
+          "input": [
+            "-5 -1"
+          ],
+          "output": "-1"
+        }
+      ],
+      "solutions": [
+        "def mayor(*nums):\n    return max(nums)\n\nlista = [int(x) for x in input().split()]\nprint(mayor(*lista))"
+      ],
+      "hint": "El * también sirve para repartir una lista al llamar."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: crea un diccionario de operaciones con lambdas para + y *. Lee dos enteros y el símbolo, y muestra el resultado.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "3",
+            "4",
+            "+"
+          ],
+          "output": "7"
+        },
+        {
+          "input": [
+            "3",
+            "4",
+            "*"
+          ],
+          "output": "12"
+        }
+      ],
+      "solutions": [
+        "ops = {\"+\": lambda a, b: a + b, \"*\": lambda a, b: a * b}\na = int(input())\nb = int(input())\ns = input()\nprint(ops[s](a, b))"
+      ],
+      "hint": "ops[s](a, b) llama a la función guardada."
+    }
+  ]
+}

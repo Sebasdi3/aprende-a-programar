@@ -1,0 +1,100 @@
+{
+  "id": "python-56",
+  "title": "Procesar carpetas por lotes",
+  "theory": "Para miles de archivos, el programa debe recorrer carpetas, avisar el avance y no detenerse porque uno falle.\n\n```\nfrom pathlib import Path\n\narchivos = sorted(Path(\"entrada\").rglob(\"*.pdf\"))\nfallidos = []\n\nfor i, ruta in enumerate(archivos, 1):\n    try:\n        procesar(ruta)\n    except Exception as e:\n        fallidos.append((ruta.name, str(e)))\n    print(f\"{i}/{len(archivos)}\")\n\nprint(\"Fallaron:\", len(fallidos))\n```\n\n`rglob` busca también en subcarpetas; `glob` solo en la primera. La librería `tqdm` dibuja una barra de progreso.\n\nAnota lo ya procesado para poder reanudar, y no modifiques los originales: escribe los resultados aparte.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "ok = 0\nfor x in [\"1\", \"a\", \"3\"]:\n    try:\n        int(x)\n        ok += 1\n    except ValueError:\n        pass\nprint(ok)",
+      "options": [
+        "1",
+        "2",
+        "3"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "fill_blank",
+      "question": "Busca los .txt en todas las subcarpetas.",
+      "template": "from pathlib import Path\nPath(\"e/sub\").mkdir(parents=True, exist_ok=True)\nPath(\"e/sub/nota.txt\").write_text(\"x\")\nfor r in Path(\"e\").___(\"___.txt\"):\n    print(r.___)",
+      "tokens": [
+        "rglob",
+        "*",
+        "path",
+        "name",
+        "?",
+        "glob"
+      ],
+      "answers": [
+        "rglob",
+        "*",
+        "name"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena para mostrar el avance de dos archivos.",
+      "lines": [
+        "archivos = [\"a\", \"b\"]",
+        "total = len(archivos)",
+        "for i, a in enumerate(archivos, 1):",
+        "    print(f\"{i}/{total} {a}\")",
+        "print(\"fin\")"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Lee nombres hasta fin. Cuenta cuántos son imágenes (.png o .jpg, sin importar mayúsculas) y muestra el total.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "a.PNG",
+            "b.pdf",
+            "c.jpg",
+            "fin"
+          ],
+          "output": "2"
+        },
+        {
+          "input": [
+            "fin"
+          ],
+          "output": "0"
+        }
+      ],
+      "solutions": [
+        "n = 0\nwhile True:\n    t = input()\n    if t == \"fin\":\n        break\n    if t.lower().endswith((\".png\", \".jpg\")):\n        n += 1\nprint(n)"
+      ],
+      "hint": "endswith acepta una tupla."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: procesa 3 entradas, cada una un número que simula un archivo. Si no es número, anota el fallo. Muestra el avance i/3 tras cada una y al final Fallaron: n.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "1",
+            "x",
+            "3"
+          ],
+          "output": "1/3\n2/3\n3/3\nFallaron: 1"
+        },
+        {
+          "input": [
+            "a",
+            "b",
+            "c"
+          ],
+          "output": "1/3\n2/3\n3/3\nFallaron: 3"
+        }
+      ],
+      "solutions": [
+        "fallos = 0\nfor i in range(1, 4):\n    try:\n        int(input())\n    except ValueError:\n        fallos += 1\n    print(f\"{i}/3\")\nprint(\"Fallaron:\", fallos)"
+      ],
+      "hint": "El try va dentro del ciclo."
+    }
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "id": "python-16",
+  "title": "Comprensiones de listas",
+  "theory": "Una comprensión crea una lista en una sola línea. En vez de:\n\n```\ncuadrados = []\nfor n in range(5):\n    cuadrados.append(n * n)\n```\n\nse escribe:\n\n```\ncuadrados = [n * n for n in range(5)]\n```\n\nSe lee: \"n por n, para cada n en el rango\". Puedes filtrar con `if` al final:\n\n```\npares = [n for n in range(10) if n % 2 == 0]\nprint(pares)\n```\n\nSalida:\n\n```\n[0, 2, 4, 6, 8]\n```\n\nTambién hay para diccionarios y conjuntos:\n\n```\nlargos = {p: len(p) for p in [\"sol\", \"luna\"]}\niniciales = {p[0] for p in [\"ana\", \"alex\"]}\n```\n\nY sirven para leer números de una línea: `[int(x) for x in input().split()]`. Si se vuelve difícil de leer, usa un `for` normal.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "print([x * 2 for x in range(4) if x > 1])",
+      "options": [
+        "[4, 6]",
+        "[0, 2, 4, 6]",
+        "[2, 4, 6]"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "fill_blank",
+      "question": "Convierte a mayúsculas solo los nombres cortos.",
+      "template": "n = [\"ana\", \"roberto\", \"eva\"]\nc = [x.upper() ___ x ___ n ___ len(x) == 3]\nprint(c)",
+      "tokens": [
+        "of",
+        "for",
+        "in",
+        "if",
+        "while"
+      ],
+      "answers": [
+        "for",
+        "in",
+        "if"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena para mostrar los cuadrados de los números leídos.",
+      "lines": [
+        "linea = input()",
+        "nums = [int(x) for x in linea.split()]",
+        "cuad = [n * n for n in nums]",
+        "print(cuad)"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Lee una línea de enteros y muestra la lista de los que son mayores que 10.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "5 12 30 7"
+          ],
+          "output": "[12, 30]"
+        },
+        {
+          "input": [
+            "1 2"
+          ],
+          "output": "[]"
+        }
+      ],
+      "solutions": [
+        "nums = [int(x) for x in input().split()]\nprint([n for n in nums if n > 10])"
+      ],
+      "hint": "Dos comprensiones: convertir y filtrar."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: escribe precios_con_iva(precios) que devuelva un diccionario con cada precio aumentado en un 10 por ciento (precio + precio // 10). Muestra el resultado para {\"pan\": 20, \"leche\": 30}.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [],
+          "output": "{'pan': 22, 'leche': 33}"
+        }
+      ],
+      "solutions": [
+        "def precios_con_iva(precios):\n    return {k: v + v // 10 for k, v in precios.items()}\n\nprint(precios_con_iva({\"pan\": 20, \"leche\": 30}))"
+      ],
+      "hint": "{k: ... for k, v in precios.items()}"
+    }
+  ]
+}

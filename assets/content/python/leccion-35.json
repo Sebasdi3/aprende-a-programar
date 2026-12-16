@@ -1,0 +1,129 @@
+{
+  "id": "python-35",
+  "title": "Proyecto: calculadora con interfaz",
+  "theory": "Un proyecto grande se arma por partes: primero la lógica, que se puede probar sola, y después la ventana.\n\n```\ndef calcular(a, op, b):\n    if op == \"+\":\n        return a + b\n    if op == \"/\":\n        if b == 0:\n            return \"Error\"\n        return a / b\n```\n\nLa ventana solo recoge datos y llama a la lógica:\n\n```\nimport tkinter as tk\n\ndef al_pulsar():\n    a = float(campo_a.get())\n    b = float(campo_b.get())\n    resultado.config(text=calcular(a, \"+\", b))\n\nv = tk.Tk()\ncampo_a = tk.Entry(v)\ncampo_b = tk.Entry(v)\nresultado = tk.Label(v)\nfor w in (campo_a, campo_b, resultado):\n    w.pack()\ntk.Button(v, text=\"+\", command=al_pulsar).pack()\nv.mainloop()\n```\n\nSeparar lógica e interfaz permite cambiar una sin romper la otra. Nunca uses `eval` con texto escrito por otra persona: ejecuta cualquier código.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Por qué separar la lógica de la ventana?",
+      "options": [
+        "Para probarla y cambiarla por separado",
+        "Porque Tkinter no permite funciones",
+        "Para usar menos memoria"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "fill_blank",
+      "question": "Completa la división segura.",
+      "template": "def dividir(a, b):\n    ___ b == 0:\n        ___ \"Error\"\n    return a ___ b\n\nprint(dividir(8, 2))\nprint(dividir(1, 0))",
+      "tokens": [
+        "if",
+        "for",
+        "//",
+        "print",
+        "/",
+        "return"
+      ],
+      "answers": [
+        "if",
+        "return",
+        "/"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "La calculadora junta los textos en vez de sumarlos. Corrígelo.",
+      "language": "python",
+      "starter": "a = input()\nb = input()\nprint(a + b)",
+      "tests": [
+        {
+          "input": [
+            "2",
+            "3"
+          ],
+          "output": "5"
+        },
+        {
+          "input": [
+            "10",
+            "10"
+          ],
+          "output": "20"
+        }
+      ],
+      "solutions": [
+        "a = int(input())\nb = int(input())\nprint(a + b)"
+      ],
+      "hint": "Convierte a número."
+    },
+    {
+      "type": "write_code",
+      "question": "Lee un número, un operador (+ - * /) y otro número (enteros). Muestra el resultado, o Error si se divide entre cero o el operador no existe.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "6",
+            "*",
+            "7"
+          ],
+          "output": "42"
+        },
+        {
+          "input": [
+            "6",
+            "/",
+            "0"
+          ],
+          "output": "Error"
+        },
+        {
+          "input": [
+            "6",
+            "?",
+            "1"
+          ],
+          "output": "Error"
+        },
+        {
+          "input": [
+            "9",
+            "/",
+            "2"
+          ],
+          "output": "4.5"
+        }
+      ],
+      "solutions": [
+        "ops = {\"+\": lambda a, b: a + b, \"-\": lambda a, b: a - b, \"*\": lambda a, b: a * b, \"/\": lambda a, b: a / b}\na = int(input())\ns = input()\nb = int(input())\ntry:\n    print(ops[s](a, b))\nexcept (KeyError, ZeroDivisionError):\n    print(\"Error\")"
+      ],
+      "hint": "Un diccionario de operaciones y try."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: agrega historial. Lee sumas como \"2 3\" hasta la palabra fin; muestra cada resultado y al final cuántas operaciones hubo.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "2 3",
+            "1 1",
+            "fin"
+          ],
+          "output": "5\n2\nOperaciones: 2"
+        },
+        {
+          "input": [
+            "fin"
+          ],
+          "output": "Operaciones: 0"
+        }
+      ],
+      "solutions": [
+        "historial = []\nwhile True:\n    t = input()\n    if t == \"fin\":\n        break\n    a, b = t.split()\n    historial.append(int(a) + int(b))\n    print(historial[-1])\nprint(\"Operaciones:\", len(historial))"
+      ],
+      "hint": "while True con break."
+    }
+  ]
+}

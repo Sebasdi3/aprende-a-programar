@@ -1,0 +1,67 @@
+{
+  "id": "logica-10",
+  "title": "Cadenas de texto",
+  "theory": "Un texto es como una lista de caracteres: cada letra, número, espacio o signo ocupa una posición, empezando en 0. Por eso se usan las mismas herramientas que con las listas:\n\n```\npalabra <- \"hola\"\nEscribir palabra[1]\nEscribir Longitud(palabra)\n```\n\nMuestra:\n\n```\no\n4\n```\n\nEl `+` une textos: `\"Hola, \" + nombre`. `Mayusculas(t)` y `Minusculas(t)` cambian las letras, y `Contiene(texto, \"a\")` dice si el texto incluye ese trozo:\n\n```\nnombre <- \"luis\"\nEscribir \"Hola, \" + Mayusculas(nombre) + \"!\"\nEscribir Contiene(nombre, \"u\")\n```\n\nMuestra:\n\n```\nHola, LUIS!\nVerdadero\n```\n\nCon `Para cada` se recorre letra por letra. Este algoritmo invierte un texto: cada letra nueva se pone delante de las anteriores.\n\n```\nal_reves <- \"\"\nPara cada letra En \"sol\" Hacer\n  al_reves <- letra + al_reves\nFinPara\nEscribir al_reves\n```\n\nMuestra:\n\n```\nlos\n```\n\nUn palíndromo es un texto que se lee igual al derecho y al revés (como `reconocer`). Para comprobarlo basta invertirlo y comparar con `=`.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué muestra este algoritmo? Recuerda que las posiciones empiezan en 0.",
+      "code": "palabra <- \"hola\"\nEscribir palabra[1]\nEscribir Longitud(palabra)",
+      "options": [
+        "o\n4",
+        "l\n4",
+        "o\n3",
+        "h\n4"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué muestra este algoritmo?",
+      "code": "nombre <- \"luis\"\nEscribir \"Hola, \" + Mayusculas(nombre) + \"!\"",
+      "options": [
+        "HOLA, LUIS!",
+        "Hola, luis!",
+        "Hola, LUIS!"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "fill_blank",
+      "question": "Completa el algoritmo que cuenta las vocales de una frase.",
+      "template": "frase <- \"casa\"\ncont <- 0\nPara cada letra En frase Hacer\n  Si ___(\"aeiou\", letra) Entonces\n    cont <- cont + 1\n  ___\nFinPara\nEscribir cont",
+      "tokens": [
+        "Longitud",
+        "Contiene",
+        "FinSi",
+        "Agregar"
+      ],
+      "answers": [
+        "Contiene",
+        "FinSi"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena las líneas para invertir el texto sol y mostrar los.",
+      "lines": [
+        "al_reves <- \"\"",
+        "Para cada letra En \"sol\" Hacer",
+        "  al_reves <- letra + al_reves",
+        "FinPara",
+        "Escribir al_reves"
+      ]
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué muestra este algoritmo? (¿son palíndromos?)",
+      "code": "Funcion es_palindromo(t)\n  al_reves <- \"\"\n  Para cada letra En t Hacer\n    al_reves <- letra + al_reves\n  FinPara\n  Retornar t = al_reves\nFinFuncion\n\nEscribir es_palindromo(\"reconocer\")\nEscribir es_palindromo(\"casa\")",
+      "options": [
+        "Falso\nVerdadero",
+        "Verdadero\nVerdadero",
+        "Verdadero\nFalso"
+      ],
+      "answer": 2
+    }
+  ]
+}

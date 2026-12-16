@@ -1,37 +1,73 @@
 {
   "id": "python-01",
   "title": "Hola mundo",
-  "theory": "En Python mostramos texto en pantalla con print().\n\nprint(\"Hola mundo\")\n\nEl texto va entre comillas.",
+  "theory": "Python es un lenguaje de programación. Escribes instrucciones y el intérprete las ejecuta una por una, de arriba hacia abajo.\n\nLa instrucción más básica es `print()`, que muestra texto en pantalla:\n\n```\nprint(\"Hola mundo\")\n```\n\nSalida:\n\n```\nHola mundo\n```\n\nEl texto va entre comillas. Si olvidas las comillas, Python cree que es el nombre de algo y da error.\n\nCada `print()` escribe en una línea nueva.\n\nUn comentario empieza con `#`: Python lo ignora, sirve para explicar el código.\n\n```\n# Esto no se ejecuta\nprint(\"Esto sí\")\n```",
   "exercises": [
     {
       "type": "multiple_choice",
-      "question": "¿Qué función muestra texto en pantalla en Python?",
+      "question": "¿Qué muestra este programa?",
+      "code": "print(\"Hola\")\nprint(\"mundo\")",
       "options": [
-        "echo()",
-        "print()",
-        "console.log()"
-      ],
-      "answer": 1
-    },
-    {
-      "type": "multiple_choice",
-      "question": "¿Qué muestra print(\"Hola\")?",
-      "options": [
-        "Hola",
-        "print Hola",
-        "Nada"
+        "Hola en una línea y mundo en la siguiente",
+        "Hola mundo en la misma línea",
+        "Nada, da error"
       ],
       "answer": 0
     },
     {
-      "type": "multiple_choice",
-      "question": "¿Cómo se escribe el texto dentro de print()?",
-      "options": [
-        "Entre comillas",
-        "Entre llaves",
-        "Sin nada"
+      "type": "fill_blank",
+      "question": "Completa el programa: una instrucción que muestra texto y un comentario.",
+      "template": "___(\"¡Hola!\")\n___ Esto es un comentario",
+      "tokens": [
+        "print",
+        "#",
+        "input",
+        "//"
       ],
-      "answer": 0
+      "answers": [
+        "print",
+        "#"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena las líneas para hacer una cuenta regresiva.",
+      "lines": [
+        "print(\"3\")",
+        "print(\"2\")",
+        "print(\"1\")",
+        "print(\"¡Despegue!\")"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Escribe un programa que muestre: Hola mundo",
+      "language": "python",
+      "tests": [
+        {
+          "input": [],
+          "output": "Hola mundo"
+        }
+      ],
+      "solutions": [
+        "print(\"Hola mundo\")"
+      ],
+      "hint": "Usa print() y pon el texto entre comillas."
+    },
+    {
+      "type": "write_code",
+      "question": "Escribe un programa que muestre tres líneas: Python, es y genial (cada palabra en su línea).",
+      "language": "python",
+      "tests": [
+        {
+          "input": [],
+          "output": "Python\nes\ngenial"
+        }
+      ],
+      "solutions": [
+        "print(\"Python\")\nprint(\"es\")\nprint(\"genial\")"
+      ],
+      "hint": "Necesitas tres print(), uno por línea."
     }
   ]
 }

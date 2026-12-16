@@ -1,0 +1,92 @@
+{
+  "id": "python-48",
+  "title": "Entrenar un modelo pequeño y generar",
+  "theory": "Ya tienes las piezas: tokenizar, convertir a vectores, predecir el siguiente token y ajustar pesos.\n\nEste modelo aprende qué letra sigue a cada letra:\n\n```\nimport torch\nfrom torch import nn\n\ntexto = \"hola \" * 50\nvocab = sorted(set(texto))\nn = {c: i for i, c in enumerate(vocab)}\nids = torch.tensor([n[c] for c in texto])\n\ntorch.manual_seed(0)\nmodelo = nn.Embedding(len(vocab), len(vocab))\nopt = torch.optim.Adam(modelo.parameters(), lr=0.1)\n\nfor paso in range(100):\n    perdida = nn.functional.cross_entropy(modelo(ids[:-1]), ids[1:])\n    opt.zero_grad()\n    perdida.backward()\n    opt.step()\n\nletra, salida = n[\"h\"], \"h\"\nfor i in range(8):\n    letra = modelo.weight[letra].argmax().item()\n    salida += vocab[letra]\nprint(salida)\n```\n\nMuestra `hola hol`.\n\n`cross_entropy` mide qué tan poca probabilidad se dio a la letra correcta. Si la pérdida de entrenamiento baja pero en texto nuevo sube, hay sobreajuste. Con `torch.save(modelo.state_dict(), \"modelo.pt\")` guardas lo aprendido.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "sigue = {\"h\": \"o\", \"o\": \"l\", \"l\": \"a\", \"a\": \"h\"}\nc, s = \"h\", \"h\"\nfor i in range(4):\n    c = sigue[c]\n    s += c\nprint(s)",
+      "options": [
+        "holah",
+        "hola",
+        "hhhhh"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "fill_blank",
+      "question": "Guarda y vuelve a cargar los pesos.",
+      "template": "import torch\nm = torch.nn.Linear(1, 1)\ntorch.___(m.___(), \"m.pt\")\nm.___(torch.load(\"m.pt\"))\nprint(\"ok\")",
+      "tokens": [
+        "load_dict",
+        "save",
+        "dump",
+        "load_state_dict",
+        "weights",
+        "state_dict"
+      ],
+      "answers": [
+        "save",
+        "state_dict",
+        "load_state_dict"
+      ]
+    },
+    {
+      "type": "multiple_choice",
+      "question": "La pérdida de entrenamiento baja, pero la de texto nuevo sube. ¿Qué pasa?",
+      "options": [
+        "Sobreajuste",
+        "El vocabulario está vacío",
+        "El modelo aprende de maravilla"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "write_code",
+      "question": "Entrena por conteo: lee un texto y genera 6 caracteres empezando por su primera letra, eligiendo siempre el siguiente más frecuente.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "abababab"
+          ],
+          "output": "ababab"
+        },
+        {
+          "input": [
+            "solsolsol"
+          ],
+          "output": "solsol"
+        }
+      ],
+      "solutions": [
+        "t = input()\nc = {}\nfor a, b in zip(t, t[1:]):\n    c.setdefault(a, {})\n    c[a][b] = c[a].get(b, 0) + 1\nx = s = t[0]\nfor i in range(5):\n    x = max(c[x], key=c[x].get)\n    s += x\nprint(s)"
+      ],
+      "hint": "Es el bigrama de la lección 41, con letras."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: calcula la pérdida de una predicción: lee la probabilidad dada a la respuesta correcta y muestra -log(p) con 2 decimales y si es Buena (menor que 0.5) o Mala.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "0.9"
+          ],
+          "output": "0.11\nBuena"
+        },
+        {
+          "input": [
+            "0.1"
+          ],
+          "output": "2.30\nMala"
+        }
+      ],
+      "solutions": [
+        "from math import log\np = float(input())\nl = -log(p)\nprint(f\"{l:.2f}\")\nprint(\"Buena\" if l < 0.5 else \"Mala\")"
+      ],
+      "hint": "math.log es el logaritmo natural."
+    }
+  ]
+}

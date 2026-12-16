@@ -1,0 +1,98 @@
+{
+  "id": "python-40",
+  "title": "NumPy básico",
+  "theory": "NumPy trabaja con arreglos de números y es la base de la inteligencia artificial en Python. Se instala con `pip install numpy`.\n\n```\nimport numpy as np\n\na = np.array([1, 2, 3])\nprint(a * 2)\nprint(a.sum(), a.mean())\n```\n\nSalida:\n\n```\n[2 4 6]\n6 2.0\n```\n\nLas operaciones se aplican a todos los elementos sin escribir ciclos.\n\nUna matriz tiene forma (`shape`):\n\n```\nm = np.array([[1, 2], [3, 4]])\nprint(m.shape)\nprint(m @ m)\n```\n\n`*` multiplica elemento por elemento; `@` hace el producto de matrices. `np.zeros((2, 3))` crea ceros y `reshape` cambia la forma.\n\nLa app no trae NumPy: los ejercicios de escribir usan Python puro para que entiendas lo que NumPy hace por dentro.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "import numpy as np\nprint(np.array([1, 2]) * 3)\nprint([1, 2] * 3)",
+      "options": [
+        "Error",
+        "[3 6] y luego [1, 2, 1, 2, 1, 2]",
+        "[3 6] y luego [3, 6]"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "fill_blank",
+      "question": "Crea un arreglo y muestra su forma y promedio.",
+      "template": "import numpy ___ np\na = np.___([ [1, 2], [3, 4] ])\nprint(a.___)\nprint(a.___())",
+      "tokens": [
+        "as",
+        "size",
+        "mean",
+        "list",
+        "from",
+        "shape",
+        "array"
+      ],
+      "answers": [
+        "as",
+        "array",
+        "shape",
+        "mean"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena para crear ceros y cambiar un valor.",
+      "lines": [
+        "import numpy as np",
+        "z = np.zeros(3, dtype=int)",
+        "z[1] = 5",
+        "print(z)"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "En Python puro, escribe punto(a, b): la suma de los productos posición por posición. Lee dos líneas de enteros.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "1 2 3",
+            "4 5 6"
+          ],
+          "output": "32"
+        },
+        {
+          "input": [
+            "2 2",
+            "3 3"
+          ],
+          "output": "12"
+        }
+      ],
+      "solutions": [
+        "def punto(a, b):\n    return sum(x * y for x, y in zip(a, b))\n\na = [int(x) for x in input().split()]\nb = [int(x) for x in input().split()]\nprint(punto(a, b))"
+      ],
+      "hint": "zip() empareja las dos listas."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: multiplica una matriz 2x2 por sí misma en Python puro. Lee dos filas (\"1 2\") y muestra cada fila del resultado.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "1 2",
+            "3 4"
+          ],
+          "output": "7 10\n15 22"
+        },
+        {
+          "input": [
+            "1 0",
+            "0 1"
+          ],
+          "output": "1 0\n0 1"
+        }
+      ],
+      "solutions": [
+        "m = [[int(x) for x in input().split()] for i in range(2)]\nfor i in range(2):\n    fila = [sum(m[i][k] * m[k][j] for k in range(2)) for j in range(2)]\n    print(fila[0], fila[1])"
+      ],
+      "hint": "El elemento i, j es la fila i por la columna j."
+    }
+  ]
+}

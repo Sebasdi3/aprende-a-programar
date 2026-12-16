@@ -1,0 +1,97 @@
+{
+  "id": "python-26",
+  "title": "Clases y objetos",
+  "theory": "Una clase es un molde y un objeto es lo que sale del molde. La clase `Perro` describe qué datos tiene un perro y qué sabe hacer.\n\n```\nclass Perro:\n    def __init__(self, nombre):\n        self.nombre = nombre\n\n    def ladrar(self):\n        return f\"{self.nombre}: guau\"\n\np = Perro(\"Toby\")\nprint(p.ladrar())\n```\n\n`__init__` se ejecuta al crear el objeto y guarda sus datos. `self` es el propio objeto.\n\nLos datos se llaman atributos (`p.nombre`) y las funciones de la clase, métodos (`p.ladrar()`). Cada objeto tiene sus propios atributos.\n\nUn atributo definido dentro de la clase, fuera de los métodos, lo comparten todos los objetos.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "class C:\n    def __init__(self):\n        self.n = 0\n    def sube(self):\n        self.n += 1\n\na = C()\nb = C()\na.sube()\na.sube()\nprint(a.n, b.n)",
+      "options": [
+        "2 2",
+        "2 0",
+        "0 0"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "fill_blank",
+      "question": "Completa la clase.",
+      "template": "___ Libro:\n    def ___(self, titulo):\n        ___.titulo = titulo\n\nl = Libro(\"Python\")\nprint(l.titulo)",
+      "tokens": [
+        "__main__",
+        "class",
+        "self",
+        "def",
+        "__init__",
+        "this"
+      ],
+      "answers": [
+        "class",
+        "__init__",
+        "self"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena la clase y su uso.",
+      "lines": [
+        "class Gato:",
+        "    def maullar(self):",
+        "        return \"miau\"",
+        "g = Gato()",
+        "print(g.maullar())"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Crea la clase Rectangulo(base, altura) con el método area(). Lee los dos enteros y muestra el área.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "3",
+            "4"
+          ],
+          "output": "12"
+        },
+        {
+          "input": [
+            "10",
+            "2"
+          ],
+          "output": "20"
+        }
+      ],
+      "solutions": [
+        "class Rectangulo:\n    def __init__(self, base, altura):\n        self.base = base\n        self.altura = altura\n\n    def area(self):\n        return self.base * self.altura\n\nr = Rectangulo(int(input()), int(input()))\nprint(r.area())"
+      ],
+      "hint": "Guarda base y altura en self."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: crea Cuenta con saldo 0, depositar(m) y retirar(m), que no permite dejar saldo negativo. Lee depósito y retiro y muestra el saldo.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "100",
+            "30"
+          ],
+          "output": "70"
+        },
+        {
+          "input": [
+            "50",
+            "80"
+          ],
+          "output": "50"
+        }
+      ],
+      "solutions": [
+        "class Cuenta:\n    def __init__(self):\n        self.saldo = 0\n\n    def depositar(self, m):\n        self.saldo += m\n\n    def retirar(self, m):\n        if m <= self.saldo:\n            self.saldo -= m\n\nc = Cuenta()\nc.depositar(int(input()))\nc.retirar(int(input()))\nprint(c.saldo)"
+      ],
+      "hint": "Retira solo si m <= saldo."
+    }
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "id": "python-17",
+  "title": "Manejo de errores",
+  "theory": "A veces un programa falla mientras corre: alguien escribe \"hola\" donde se esperaba un número. Eso es una excepción. Con `try` / `except` puedes atraparla y seguir.\n\n```\ntry:\n    n = int(input())\n    print(10 / n)\nexcept ValueError:\n    print(\"Eso no es un número\")\nexcept ZeroDivisionError:\n    print(\"No se puede dividir entre cero\")\n```\n\nSi algo falla dentro de `try`, Python salta al `except` que corresponde.\n\n`else` se ejecuta si no hubo error y `finally` se ejecuta siempre.\n\nErrores frecuentes: `ValueError`, `ZeroDivisionError`, `KeyError`, `IndexError`, `TypeError`, `FileNotFoundError`.\n\nPuedes lanzar uno tú con `raise ValueError(\"mensaje\")` y ver el mensaje con `except ValueError as e:`.\n\nEvita `except:` sin nombre: esconde errores que deberías ver.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "try:\n    print(\"a\")\n    x = int(\"b\")\n    print(\"c\")\nexcept ValueError:\n    print(\"d\")\nfinally:\n    print(\"e\")",
+      "options": [
+        "a, d, e",
+        "a, c, e",
+        "d, e"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "fill_blank",
+      "question": "Atrapa el error de clave y muestra el mensaje.",
+      "template": "precios = {\"pan\": 2}\n___:\n    print(precios[\"sal\"])\n___ ___:\n    print(\"No existe\")",
+      "tokens": [
+        "catch",
+        "except",
+        "try",
+        "ValueError",
+        "if",
+        "KeyError"
+      ],
+      "answers": [
+        "try",
+        "except",
+        "KeyError"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena para atrapar la división entre cero y mostrar el mensaje.",
+      "lines": [
+        "try:",
+        "    x = 5",
+        "    print(x / 0)",
+        "except ZeroDivisionError as e:",
+        "    print(x, e)"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Lee un texto. Si es un número entero muestra su doble; si no, muestra No es un número.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "8"
+          ],
+          "output": "16"
+        },
+        {
+          "input": [
+            "ocho"
+          ],
+          "output": "No es un número"
+        }
+      ],
+      "solutions": [
+        "try:\n    print(int(input()) * 2)\nexcept ValueError:\n    print(\"No es un número\")"
+      ],
+      "hint": "int() lanza ValueError."
+    },
+    {
+      "type": "write_code",
+      "question": "Escribe dividir(a, b) que lance ValueError(\"divisor cero\") si b es 0. Lee dos enteros y muestra el resultado o el mensaje del error.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "9",
+            "3"
+          ],
+          "output": "3.0"
+        },
+        {
+          "input": [
+            "1",
+            "0"
+          ],
+          "output": "divisor cero"
+        }
+      ],
+      "solutions": [
+        "def dividir(a, b):\n    if b == 0:\n        raise ValueError(\"divisor cero\")\n    return a / b\n\ntry:\n    print(dividir(int(input()), int(input())))\nexcept ValueError as e:\n    print(e)"
+      ],
+      "hint": "raise dentro de la función, try al llamarla."
+    }
+  ]
+}

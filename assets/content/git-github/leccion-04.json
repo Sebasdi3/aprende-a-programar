@@ -1,0 +1,68 @@
+{
+  "id": "git-github-04",
+  "title": "Crear y organizar: mkdir, touch, cp y mv",
+  "theory": "Con estos comandos creas y organizas archivos sin abrir el Explorador. Seguimos con la misma estructura de carpetas:\n\n```\n~\n|-- Documentos\n`-- proyectos\n    |-- notas.txt\n    `-- web\n        |-- estilos.css\n        `-- index.html\n```\n\n`mkdir nombre` crea una carpeta. Con `mkdir -p a/b/c` crea también las carpetas intermedias.\n`touch nombre.txt` crea un archivo vacío.\n`cp origen destino` copia un archivo. Para copiar una carpeta con todo lo que tiene: `cp -r carpeta copia`.\n`mv origen destino` mueve un archivo o carpeta. Si el destino es un nombre nuevo en la misma carpeta, lo renombra.\n\n```\n$ cd proyectos\n$ mkdir juegos\n$ touch juegos/mapa.txt\n$ cp notas.txt juegos\n$ mv notas.txt ideas.txt\n$ ls\nideas.txt  juegos  web\n```\n\nFíjate: `cp` deja el original; `mv` lo quita del sitio de origen. Los dos reciben primero el origen y después el destino. Si el destino ya existe y es un archivo, se reemplaza sin avisar. Después de crear o mover cosas, usa `ls` para comprobar.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "Estás en ~. ¿Qué muestra este comando?",
+      "code": "cd proyectos\nmkdir juegos\nls",
+      "options": [
+        "juegos, notas.txt y web",
+        "Solo notas.txt y web",
+        "Un error: juegos no existe"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "multiple_choice",
+      "question": "Estás en ~. ¿Qué muestra este comando?",
+      "code": "cd proyectos\nmv notas.txt ideas.txt\nls",
+      "options": [
+        "ideas.txt y web",
+        "notas.txt, ideas.txt y web",
+        "Solo web"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "fill_blank",
+      "question": "Estás en ~. En proyectos, haz una copia de notas.txt llamada copia.txt y crea la carpeta archivo.",
+      "template": "cd proyectos\n___ notas.txt copia.txt\n___ archivo\nls",
+      "tokens": [
+        "cp",
+        "mv",
+        "mkdir",
+        "touch"
+      ],
+      "answers": [
+        "cp",
+        "mkdir"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Estás en ~. Ordena: entra a proyectos, crea la carpeta juegos, entra en ella, crea el archivo mapa.txt y lista su contenido.",
+      "lines": [
+        "cd proyectos",
+        "mkdir juegos",
+        "cd juegos",
+        "touch mapa.txt",
+        "ls"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Estás en ~. Escribe dos comandos: crea la carpeta respaldo y copia dentro el archivo notas.txt, que está en proyectos.",
+      "language": "shell",
+      "tests": [],
+      "solutions": [
+        "mkdir respaldo\ncp proyectos/notas.txt respaldo",
+        "mkdir respaldo\ncp proyectos/notas.txt respaldo/",
+        "mkdir respaldo\ncp proyectos/notas.txt respaldo/notas.txt",
+        "mkdir respaldo\ncp ./proyectos/notas.txt respaldo"
+      ],
+      "hint": "Primero crea la carpeta; después copia con cp origen destino."
+    }
+  ]
+}

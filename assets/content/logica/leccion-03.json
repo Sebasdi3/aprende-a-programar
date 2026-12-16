@@ -1,0 +1,64 @@
+{
+  "id": "logica-03",
+  "title": "Variables y tipos de datos",
+  "theory": "Una variable es una caja con nombre donde guardas un dato. Se le da valor con la flecha `<-`:\n\n```\nedad <- 15\nnombre <- \"Ana\"\nEscribir nombre, \" tiene \", edad\n```\n\nMuestra:\n\n```\nAna tiene 15\n```\n\nEl valor que está a la derecha de la flecha se guarda en el nombre de la izquierda. Si le das otro valor, el anterior se pierde: la variable guarda siempre el último.\n\nCada dato tiene un tipo:\n\nEntero: un número sin decimales, como `7`\nReal: un número con decimales, como `9.5`\nTexto: letras entre comillas, como `\"Ana\"` (ojo: `\"7\"` es texto, no número)\nLógico: `Verdadero` o `Falso`\n\nUna variable puede copiar el valor de otra. Es una copia: si después cambia la original, la copia no cambia.\n\nEl nombre de una variable no lleva espacios y debe decir qué guarda: `edad` es mejor que `x`.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué muestra este algoritmo?",
+      "code": "edad <- 15\nedad <- 16\nEscribir edad",
+      "options": [
+        "15",
+        "16",
+        "edad"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿De qué tipo es el dato 9.5?",
+      "options": [
+        "Entero",
+        "Real",
+        "Texto",
+        "Lógico"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "fill_blank",
+      "question": "Guarda el nombre \"Ana\" (texto) y la edad 20 (número), y muéstralos.",
+      "template": "nombre <- ___\nedad <- ___\nEscribir nombre, \" tiene \", edad",
+      "tokens": [
+        "\"Ana\"",
+        "20",
+        "Ana",
+        "\"20\""
+      ],
+      "answers": [
+        "\"Ana\"",
+        "20"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena las líneas para que se muestre 15.",
+      "lines": [
+        "puntos <- 10",
+        "puntos <- puntos + 5",
+        "Escribir puntos"
+      ]
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué muestra este algoritmo? Recuerda que una variable copia el valor, no queda unida a la otra.",
+      "code": "a <- 3\nb <- a\na <- 8\nEscribir b",
+      "options": [
+        "3",
+        "8",
+        "11"
+      ],
+      "answer": 0
+    }
+  ]
+}

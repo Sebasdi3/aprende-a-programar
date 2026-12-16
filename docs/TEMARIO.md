@@ -13,6 +13,7 @@ Documento de referencia para el contenido de la app. Cualquier lección nueva de
 - La dificultad sube de forma gradual. Cada curso sigue la ruta estándar del lenguaje, desde "hola mundo" hasta proyectos grandes.
 - Cada curso cierra con un mini-proyecto y trae una **referencia rápida** que se puede consultar sin internet.
 - La teoría puede incluir videos descargados para uso personal.
+- **Estado actual:** Python está completo (lecciones 1–69); Lógica está completa (lecciones 1–21: 19 temas más 2 mini-proyectos); Git tiene redactadas las lecciones 1–5. Las redactadas se marcan con ✅ en las listas de abajo. Se redactaron con 5 ejercicios cada una (el formato admite de 3 a 5); si se prefiere seguir al pie de la letra la regla de arriba (3 en teoría, 4 en práctica), se pueden recortar. El detalle de cada lección redactada (temas, estructura y descripción de sus ejercicios) está en la sección «Lecciones ya redactadas» al final de este documento.
 - Orden de cursos: Lógica y estructuras de datos → Git, GitHub y consola → Python → PHP → SQL → HTML y CSS → JavaScript → Laravel → Java → COBOL → Fortran.
 
 ---
@@ -20,42 +21,44 @@ Documento de referencia para el contenido de la app. Cualquier lección nueva de
 ## 1. Lógica y estructuras de datos
 
 **Bloque A: pensar como programador**
-1. Qué es un algoritmo
-2. Pseudocódigo y diagramas de flujo
-3. Variables y tipos de datos
-4. Operadores aritméticos, de comparación y lógicos
-5. Condicionales (si / si no)
-6. Ciclos (mientras, para)
-7. Seguir un programa a mano con tablas de seguimiento
-8. Funciones y dividir un problema en partes
+1. Qué es un algoritmo ✅
+2. Pseudocódigo y diagramas de flujo ✅
+3. Variables y tipos de datos ✅
+4. Operadores aritméticos, de comparación y lógicos ✅
+5. Condicionales (si / si no) ✅
+6. Ciclos (mientras, para) ✅
+7. Seguir un programa a mano con tablas de seguimiento ✅
+8. Funciones y dividir un problema en partes ✅
 
 **Bloque B: estructuras de datos**
-9. Listas y arreglos
-10. Cadenas de texto
-11. Diccionarios (mapas) y conjuntos
-12. Pilas y colas
-13. Listas enlazadas
-14. Árboles
-15. Grafos (introducción)
+9. Listas y arreglos ✅
+10. Cadenas de texto ✅
+11. Diccionarios (mapas) y conjuntos ✅
+12. Pilas y colas ✅
+13. Listas enlazadas ✅
+14. Árboles ✅
+15. Grafos (introducción) ✅
 
 **Bloque C: algoritmos**
-16. Búsqueda (lineal y binaria)
-17. Ordenamiento (burbuja, selección, inserción, rápido)
-18. Recursión
-19. Complejidad: introducción a la notación Big O
+16. Búsqueda (lineal y binaria) ✅
+17. Ordenamiento (burbuja, selección, inserción, rápido) ✅
+18. Recursión ✅
+19. Complejidad: introducción a la notación Big O ✅
 
-**Mini-proyecto:** adivina el número y agenda de contactos, ambos en pseudocódigo.
+**Mini-proyectos (en pseudocódigo):**
+20. Adivina el número ✅
+21. Agenda de contactos ✅
 
 ---
 
 ## 2. Git, GitHub y consola
 
 **Bloque A: consola Git Bash**
-1. Qué es una consola y cómo abrir Git Bash
-2. Moverse: `pwd`, `ls`, `cd`
-3. Rutas absolutas y relativas
-4. Crear y organizar: `mkdir`, `touch`, `cp`, `mv`
-5. Borrar con cuidado: `rm`
+1. Qué es una consola y cómo abrir Git Bash ✅
+2. Moverse: `pwd`, `ls`, `cd` ✅
+3. Rutas absolutas y relativas ✅
+4. Crear y organizar: `mkdir`, `touch`, `cp`, `mv` ✅
+5. Borrar con cuidado: `rm` ✅
 6. Ver y escribir archivos: `cat`, `less`, `echo`, redirección `>`
 7. Tuberías y búsqueda básica: `|`, `grep`
 8. Atajos y trucos (tabulador, historial, `clear`)
@@ -106,95 +109,95 @@ Documento de referencia para el contenido de la app. Cualquier lección nueva de
 Las lecciones marcadas con ★ son **temas de énfasis**: llevan explicaciones más detalladas y ejercicios más difíciles y prácticos (ver más abajo).
 
 **Bloque A: fundamentos**
-1. Hola mundo e intérprete
-2. Variables y tipos
-3. Entrada y salida: `input`, `print`
-4. Operadores
-5. Cadenas y f-strings
-6. ★ Métodos de cadenas en profundidad (`split`, `join`, `replace`, `strip`, `find`, cortes, `format`...)
-7. Condicionales
-8. Ciclos `while` y `for`, `range`
-9. Listas
-10. Tuplas
-11. Diccionarios
-12. Conjuntos
-13. ★ Funciones: parámetros, retorno y valores por defecto
-14. ★ Funciones avanzadas: `*args`, `**kwargs`, `lambda`, recursión y funciones como valores
-15. Alcance de variables
-16. Comprensiones de listas
+1. Hola mundo e intérprete ✅
+2. Variables y tipos ✅
+3. Entrada y salida: `input`, `print` ✅
+4. Operadores ✅
+5. Cadenas y f-strings ✅
+6. ★ Métodos de cadenas en profundidad (`split`, `join`, `replace`, `strip`, `find`, cortes, `format`...) ✅
+7. Condicionales ✅
+8. Ciclos `while` y `for`, `range` ✅
+9. Listas ✅
+10. Tuplas ✅
+11. Diccionarios ✅
+12. Conjuntos ✅
+13. ★ Funciones: parámetros, retorno y valores por defecto ✅
+14. ★ Funciones avanzadas: `*args`, `**kwargs`, `lambda`, recursión y funciones como valores ✅
+15. Alcance de variables ✅
+16. Comprensiones de listas ✅
 
 **Bloque B: programas más sólidos**
-17. Manejo de errores: `try` / `except`
-18. ★ Archivos: leer y escribir
-19. ★ Archivos externos: rutas con `pathlib`, `with`, codificación y archivos de texto vs. binarios
-20. ★ Serialización: JSON, CSV y `pickle`
-21. ★ **Modularización:** módulos e `import`
-22. ★ Paquetes: carpetas, `__init__.py` y `if __name__ == "__main__"`
-23. Entornos virtuales y `pip`
-24. Biblioteca estándar: `datetime`, `random`, `os`
-25. Pruebas con `unittest` / `pytest`
+17. Manejo de errores: `try` / `except` ✅
+18. ★ Archivos: leer y escribir ✅
+19. ★ Archivos externos: rutas con `pathlib`, `with`, codificación y archivos de texto vs. binarios ✅
+20. ★ Serialización: JSON, CSV y `pickle` ✅
+21. ★ **Modularización:** módulos e `import` ✅
+22. ★ Paquetes: carpetas, `__init__.py` y `if __name__ == "__main__"` ✅
+23. Entornos virtuales y `pip` ✅
+24. Biblioteca estándar: `datetime`, `random`, `os` ✅
+25. Pruebas con `unittest` / `pytest` ✅
 
 **Bloque C: programación orientada a objetos**
-26. Clases y objetos
-27. ★ Herencia
-28. ★ Herencia múltiple, `super()` y orden de resolución (MRO)
-29. ★ Polimorfismo
-30. Encapsulamiento
-31. Métodos especiales y propiedades
+26. Clases y objetos ✅
+27. ★ Herencia ✅
+28. ★ Herencia múltiple, `super()` y orden de resolución (MRO) ✅
+29. ★ Polimorfismo ✅
+30. Encapsulamiento ✅
+31. Métodos especiales y propiedades ✅
 
 **Bloque D: aplicaciones**
-32. Interfaces gráficas con Tkinter
-33. Bases de datos con SQLite
-34. Consumir APIs con `requests`
+32. Interfaces gráficas con Tkinter ✅
+33. Bases de datos con SQLite ✅
+34. Consumir APIs con `requests` ✅
 
 **Bloque E: proyectos grandes**
-35. Calculadora con interfaz gráfica
-36. Lista de tareas
-37. Sistema de contaduría
-38. Caja registradora de supermercado
-39. Inventario de almacén mayorista
+35. Calculadora con interfaz gráfica ✅
+36. Lista de tareas ✅
+37. Sistema de contaduría ✅
+38. Caja registradora de supermercado ✅
+39. Inventario de almacén mayorista ✅
 
 **Bloque F: avanzado, crear un LLM**
-40. NumPy básico
-41. Probabilidad y modelos de lenguaje simples (n-gramas)
-42. Tokenización
-43. Una red neuronal simple desde cero
-44. Introducción a PyTorch: tensores, gradientes automáticos y un ciclo de entrenamiento
-45. Rehacer la misma red neuronal con PyTorch y comparar con la versión de NumPy
-46. Embeddings
-47. Atención y mini Transformer
-48. Entrenar un modelo pequeño y generar texto
+40. NumPy básico ✅
+41. Probabilidad y modelos de lenguaje simples (n-gramas) ✅
+42. Tokenización ✅
+43. Una red neuronal simple desde cero ✅
+44. Introducción a PyTorch: tensores, gradientes automáticos y un ciclo de entrenamiento ✅
+45. Rehacer la misma red neuronal con PyTorch y comparar con la versión de NumPy ✅
+46. Embeddings ✅
+47. Atención y mini Transformer ✅
+48. Entrenar un modelo pequeño y generar texto ✅
 
 **Bloque G: OCR, convertir imágenes y archivos a texto**
 
 Primero se usa un OCR ya hecho para entender cómo funciona; después se construye uno propio desde cero. Todo corre sin internet y con los archivos solo en el equipo.
 
 *Etapa 1: usar un OCR ya hecho*
-49. Qué es el OCR y cómo funciona (de píxeles a letras)
-50. Leer texto de una imagen con Tesseract y `pytesseract`
-51. Probar PaddleOCR y comparar resultados
-52. Mejorar la lectura: preprocesar imágenes (escala de grises, contraste, binarización, rotación) con Pillow y OpenCV
-53. Medir la calidad: tasa de error de caracteres y de palabras
-54. Extraer texto de PDF, Word y archivos de texto (`PyMuPDF`, `python-docx`) y OCR para PDF escaneados
-55. Guardar el resultado: `.txt`, JSON y SQLite, con el nombre del archivo original, la fecha y la página
-56. Procesar carpetas completas por lotes, con barra de progreso y manejo de errores
+49. Qué es el OCR y cómo funciona (de píxeles a letras) ✅
+50. Leer texto de una imagen con Tesseract y `pytesseract` ✅
+51. Probar PaddleOCR y comparar resultados ✅
+52. Mejorar la lectura: preprocesar imágenes (escala de grises, contraste, binarización, rotación) con Pillow y OpenCV ✅
+53. Medir la calidad: tasa de error de caracteres y de palabras ✅
+54. Extraer texto de PDF, Word y archivos de texto (`PyMuPDF`, `python-docx`) y OCR para PDF escaneados ✅
+55. Guardar el resultado: `.txt`, JSON y SQLite, con el nombre del archivo original, la fecha y la página ✅
+56. Procesar carpetas completas por lotes, con barra de progreso y manejo de errores ✅
 
 *Etapa 2: crear tu propio OCR desde cero*
-57. Un OCR "a mano" sin inteligencia artificial: binarizar, separar líneas y separar caracteres
-58. Reconocer caracteres comparando con plantillas
-59. Preparar los datos: generar texto sintético (tipografías, ruido, rotaciones) y recortar campos de documentos reales
-60. Etiquetar tus propios recortes con una herramienta local
-61. Una red neuronal para caracteres sueltos (primero dígitos, luego letras y acentos)
-62. Entrenar, evaluar y mejorar: sobreajuste y aumento de datos
-63. Leer una línea completa de una vez: CRNN y CTC
-64. Entrenar tu modelo de líneas con datos sintéticos y afinarlo con recortes reales
-65. Detectar y leer los campos de un documento de formato fijo (cédula, RIF)
-66. Comparar tu OCR con Tesseract y PaddleOCR y decidir cuál usar en cada caso
+57. Un OCR "a mano" sin inteligencia artificial: binarizar, separar líneas y separar caracteres ✅
+58. Reconocer caracteres comparando con plantillas ✅
+59. Preparar los datos: generar texto sintético (tipografías, ruido, rotaciones) y recortar campos de documentos reales ✅
+60. Etiquetar tus propios recortes con una herramienta local ✅
+61. Una red neuronal para caracteres sueltos (primero dígitos, luego letras y acentos) ✅
+62. Entrenar, evaluar y mejorar: sobreajuste y aumento de datos ✅
+63. Leer una línea completa de una vez: CRNN y CTC ✅
+64. Entrenar tu modelo de líneas con datos sintéticos y afinarlo con recortes reales ✅
+65. Detectar y leer los campos de un documento de formato fijo (cédula, RIF) ✅
+66. Comparar tu OCR con Tesseract y PaddleOCR y decidir cuál usar en cada caso ✅
 
 *Etapa 3: el asistente completo*
-67. Buscar en el texto guardado (búsqueda de palabras y búsqueda por similitud con embeddings)
-68. Preguntarle a un LLM sobre los documentos guardados (recuperar los fragmentos relevantes y responder con ellos)
-69. Interfaz gráfica final: arrastrar archivos, ver el texto extraído, buscar y preguntar
+67. Buscar en el texto guardado (búsqueda de palabras y búsqueda por similitud con embeddings) ✅
+68. Preguntarle a un LLM sobre los documentos guardados (recuperar los fragmentos relevantes y responder con ellos) ✅
+69. Interfaz gráfica final: arrastrar archivos, ver el texto extraído, buscar y preguntar ✅
 
 **Proyecto final:** una aplicación que recibe imágenes, PDF y documentos, extrae su texto con un OCR propio (para documentos de formato fijo como la cédula y el RIF) o con uno ya hecho (para cartas y evidencias), lo guarda en una base de datos local y responde preguntas sobre él.
 
@@ -420,6 +423,1261 @@ El lenguaje de bancos, seguros y gobierno: sigue moviendo millones de transaccio
 11. Precisión numérica (`kind`)
 
 **Mini-proyecto:** cálculo numérico (raíces de ecuaciones e integración) y una simulación sencilla.
+
+---
+
+## Lecciones ya redactadas (detalle)
+
+Estructura de cada lección redactada: teoría corta con ejemplos y 5 ejercicios. En los cursos de lenguajes el orden habitual es: 1) predecir la salida (opción múltiple), 2) completar con fichas, 3) ordenar líneas, 4) escribir código sencillo, 5) escribir código que mezcla lo anterior. El curso de Lógica usa opción múltiple, completar y ordenar (sin escribir código, porque el pseudocódigo no se puede comprobar). El detalle de cada tipo está en `docs/FORMATO-LECCIONES.md`.
+
+<!-- DETALLE-LECCIONES:INICIO -->
+**Resumen:** Lógica y estructuras de datos: 21 lecciones, Git, GitHub y consola: 5 lecciones, Python: 69 lecciones (total 95).
+
+
+Generado con `python3 tools/resumen_lecciones.py` a partir de los JSON de `assets/content/`. Las líneas «Qué enseña» y «Retoma» salen de las notas escritas a mano en ese script.
+
+### Lógica y estructuras de datos
+
+#### Lógica y estructuras de datos · lección 1: Qué es un algoritmo
+
+- Identificador y archivo: `logica-01` · `assets/content/logica/leccion-01.json`
+- Qué enseña: Qué es un algoritmo; sus tres cualidades (claro, con orden, que termina); un programa es un algoritmo escrito para la computadora.
+- Retoma de antes: Es la primera lección.
+- Teoría: 103 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple** (3 opciones): ¿Qué es un algoritmo?
+  2. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): Este algoritmo para hervir agua tiene un defecto. ¿Cuál?
+  3. **Completar** (3 huecos, 5 fichas): Completa los pasos del café.
+  4. **Ordenar líneas** (4 líneas): Ordena los pasos para sacar dinero de un cajero.
+  5. **Opción múltiple** (3 opciones): ¿Cuál de estos es un buen algoritmo para cruzar la calle?
+
+#### Lógica y estructuras de datos · lección 2: Pseudocódigo y diagramas de flujo
+
+- Identificador y archivo: `logica-02` · `assets/content/logica/leccion-02.json`
+- Qué enseña: Pseudocódigo (`Inicio`, `Fin`, `Escribir`, `Leer`), ejecución de arriba hacia abajo y figuras del diagrama de flujo (óvalo, rectángulo, paralelogramo, rombo).
+- Retoma de antes: El orden y el final de un algoritmo (lección 1).
+- Teoría: 137 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué muestra este algoritmo?
+  2. **Opción múltiple** (3 opciones): ¿Qué figura del diagrama de flujo se usa para una decisión de sí o no?
+  3. **Completar** (2 huecos, 4 fichas): Completa las palabras que abren y cierran el algoritmo.
+  4. **Ordenar líneas** (5 líneas): Ordena las líneas: debe saludar, presentarse y despedirse, en ese orden.
+  5. **Opción múltiple** (3 opciones): ¿Cuál es un algoritmo completo y bien escrito? (recuerda las tres cualidades de un buen algoritmo)
+
+#### Lógica y estructuras de datos · lección 3: Variables y tipos de datos
+
+- Identificador y archivo: `logica-03` · `assets/content/logica/leccion-03.json`
+- Qué enseña: Variables y asignación con `<-`; tipos entero, real, texto y lógico; una variable copia el valor de otra; buenos nombres.
+- Retoma de antes: `Escribir` y la ejecución en orden (lección 2).
+- Teoría: 145 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué muestra este algoritmo?
+  2. **Opción múltiple** (4 opciones): ¿De qué tipo es el dato 9.5?
+  3. **Completar** (2 huecos, 4 fichas): Guarda el nombre "Ana" (texto) y la edad 20 (número), y muéstralos.
+  4. **Ordenar líneas** (3 líneas): Ordena las líneas para que se muestre 15.
+  5. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué muestra este algoritmo? Recuerda que una variable copia el valor, no queda unida a la otra.
+
+#### Lógica y estructuras de datos · lección 4: Operadores
+
+- Identificador y archivo: `logica-04` · `assets/content/logica/leccion-04.json`
+- Qué enseña: Operadores aritméticos (`+ - * /`, `DIV`, `MOD`), de comparación (`= <> < > <= >=`) y lógicos (`Y`, `O`, `NO`); precedencia; saber si un número es par.
+- Retoma de antes: Variables y asignación (lección 3).
+- Teoría: 157 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué muestra este algoritmo?
+  2. **Opción múltiple (predecir la salida / seguir el programa)** (2 opciones): Si x vale 5, ¿qué valor tiene x > 3 Y x < 10?
+  3. **Completar** (2 huecos, 4 fichas): Muestra el resto y luego el cociente entero de dividir a entre b.
+  4. **Ordenar líneas** (3 líneas): Ordena las líneas para mostrar el área de un cuadrado de lado 4.
+  5. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué muestra este algoritmo? (¿n es par?)
+
+#### Lógica y estructuras de datos · lección 5: Condicionales
+
+- Identificador y archivo: `logica-05` · `assets/content/logica/leccion-05.json`
+- Qué enseña: Condicionales `Si … Entonces … Sino … FinSi`, condiciones compuestas con `Y`/`O`/`NO`, sangría y el rombo del diagrama de flujo.
+- Retoma de antes: Comparaciones y operadores lógicos (lección 4) y variables (lección 3).
+- Teoría: 140 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué muestra este algoritmo?
+  2. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué muestra este algoritmo?
+  3. **Completar** (4 huecos, 5 fichas): Completa las palabras del condicional para saber si n es par o impar.
+  4. **Ordenar líneas** (6 líneas): Ordena las líneas: lee un número y muestra si es positivo o no.
+  5. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué valor tiene x al final? Sigue el algoritmo paso a paso.
+
+#### Lógica y estructuras de datos · lección 6: Ciclos: mientras y para
+
+- Identificador y archivo: `logica-06` · `assets/content/logica/leccion-06.json`
+- Qué enseña: Ciclos `Mientras` y `Para` (con `Con Paso` y `Para cada`), ciclo infinito, acumuladores y condicionales dentro de un ciclo.
+- Retoma de antes: Condicionales y operadores (lecciones 4 y 5), variables (lección 3) y las tres cualidades de un algoritmo (lección 1).
+- Teoría: 260 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué muestra este algoritmo?
+  2. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué pasa con este algoritmo?
+  3. **Completar** (3 huecos, 5 fichas): Completa el ciclo que suma los números del 1 al 4.
+  4. **Ordenar líneas** (6 líneas): Ordena las líneas para una cuenta regresiva: 3, 2, 1 y luego ¡Despegue!
+  5. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué muestra este algoritmo? (cuenta algo con un ciclo y un condicional)
+
+#### Lógica y estructuras de datos · lección 7: Seguir un programa con tablas de seguimiento
+
+- Identificador y archivo: `logica-07` · `assets/content/logica/leccion-07.json`
+- Qué enseña: Tablas de seguimiento: una columna por variable y una fila por vuelta; usarlas para predecir resultados y encontrar errores de una vuelta de más o de menos.
+- Retoma de antes: Los ciclos `Mientras` y los acumuladores (lección 6).
+- Teoría: 231 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): Sigue el algoritmo con una tabla de seguimiento. ¿Qué muestra?
+  2. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): Esta tabla muestra los valores de x al terminar cada vuelta de un ciclo. ¿Cuánto valía x al empezar la vuelta 3?
+  3. **Completar** (3 huecos, 6 fichas): Completa la tabla de seguimiento de este algoritmo.
+  4. **Ordenar líneas** (5 líneas): Ordena las líneas para mostrar los pares hasta 6: 2, 4 y 6.
+  5. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): Este algoritmo debía sumar 1 + 2 + 3, pero tiene un error. Sigue su tabla: ¿qué muestra de verdad?
+
+#### Lógica y estructuras de datos · lección 8: Funciones: dividir un problema en partes
+
+- Identificador y archivo: `logica-08` · `assets/content/logica/leccion-08.json`
+- Qué enseña: Funciones: `Funcion`, parámetros, `Retornar`, variables locales y dividir un problema en partes con nombre.
+- Retoma de antes: Operadores `MOD` (lección 4), condicionales (lección 5) y ciclos (lección 6).
+- Teoría: 182 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué muestra este algoritmo?
+  2. **Opción múltiple** (3 opciones): ¿Qué hace `Retornar` dentro de una función?
+  3. **Completar** (3 huecos, 5 fichas): Completa la función que calcula el promedio de dos números.
+  4. **Ordenar líneas** (5 líneas): Ordena las líneas: define la función triple y muestra el triple de 5.
+  5. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué muestra este algoritmo? (suma solo los pares)
+
+#### Lógica y estructuras de datos · lección 9: Listas y arreglos
+
+- Identificador y archivo: `logica-09` · `assets/content/logica/leccion-09.json`
+- Qué enseña: Listas: posiciones desde 0, `Longitud`, cambiar datos, `Agregar`, recorrer con `Para` y `Para cada`; `b <- a` no copia una lista.
+- Retoma de antes: Ciclos (lección 6), funciones (lección 8) y la copia de variables simples (lección 3).
+- Teoría: 204 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué muestra este algoritmo?
+  2. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué muestra este algoritmo? Recuerda que `b <- a` no copia una lista.
+  3. **Completar** (2 huecos, 4 fichas): Completa el ciclo que suma todas las notas.
+  4. **Ordenar líneas** (8 líneas): Ordena las líneas para mostrar el mayor número de la lista (12).
+  5. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué muestra este algoritmo? (cuenta cuántos datos superan el límite)
+
+#### Lógica y estructuras de datos · lección 10: Cadenas de texto
+
+- Identificador y archivo: `logica-10` · `assets/content/logica/leccion-10.json`
+- Qué enseña: Cadenas de texto: posiciones, `+`, `Mayusculas`, `Minusculas`, `Contiene`, recorrer letra por letra, invertir y palíndromos.
+- Retoma de antes: Listas y posiciones (lección 9), ciclos `Para cada` (lección 6) y funciones (lección 8).
+- Teoría: 159 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (4 opciones): ¿Qué muestra este algoritmo? Recuerda que las posiciones empiezan en 0.
+  2. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué muestra este algoritmo?
+  3. **Completar** (2 huecos, 4 fichas): Completa el algoritmo que cuenta las vocales de una frase.
+  4. **Ordenar líneas** (5 líneas): Ordena las líneas para invertir el texto sol y mostrar los.
+  5. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué muestra este algoritmo? (¿son palíndromos?)
+
+#### Lógica y estructuras de datos · lección 11: Diccionarios y conjuntos
+
+- Identificador y archivo: `logica-11` · `assets/content/logica/leccion-11.json`
+- Qué enseña: Diccionarios (clave y valor, `Contiene`, `Borrar`), conjuntos (sin repetidos, `Conjunto`) y contar frecuencias.
+- Retoma de antes: Listas (lección 9), cadenas (lección 10), condicionales y funciones.
+- Teoría: 208 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué muestra este algoritmo?
+  2. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué muestra este algoritmo? Un conjunto no guarda repetidos.
+  3. **Completar** (2 huecos, 4 fichas): Completa el algoritmo que cuenta cuántas veces aparece cada palabra.
+  4. **Ordenar líneas** (4 líneas): Ordena las líneas para que se muestre 10.
+  5. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué muestra este algoritmo? (cuenta los datos que ya habían aparecido)
+
+#### Lógica y estructuras de datos · lección 12: Pilas y colas
+
+- Identificador y archivo: `logica-12` · `assets/content/logica/leccion-12.json`
+- Qué enseña: Pilas (último en entrar, primero en salir, `Sacar`) y colas (primero en entrar, primero en salir, `SacarPrimero`); comprobar paréntesis.
+- Retoma de antes: Listas y `Agregar` (lección 9), ciclos `Mientras` (lección 6) y cadenas (lección 10).
+- Teoría: 175 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué muestra este algoritmo? Recuerda que una pila saca primero el último que entró.
+  2. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué muestra este algoritmo? Una cola atiende primero al primero que llegó.
+  3. **Completar** (2 huecos, 4 fichas): Completa el algoritmo que invierte un texto usando una pila.
+  4. **Ordenar líneas** (5 líneas): Ordena las líneas: atiende a los clientes de la cola, uno por uno, y al final avisa.
+  5. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué muestra este algoritmo? (¿están bien cerrados los paréntesis?)
+
+#### Lógica y estructuras de datos · lección 13: Listas enlazadas
+
+- Identificador y archivo: `logica-13` · `assets/content/logica/leccion-13.json`
+- Qué enseña: Listas enlazadas: nodos con `valor` y `siguiente`, `Nulo`, recorrer, insertar al principio.
+- Retoma de antes: Variables que apuntan a lo mismo (lección 9), ciclos `Mientras` y funciones.
+- Teoría: 227 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué muestra este algoritmo?
+  2. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué valor tiene `siguiente` en el último nodo de una lista enlazada?
+  3. **Completar** (2 huecos, 4 fichas): Completa el algoritmo que cuenta cuántos nodos tiene la lista.
+  4. **Ordenar líneas** (6 líneas): Ordena las líneas: pon un nodo nuevo al principio de la lista y muestra los dos primeros valores (1 y 2).
+  5. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué muestra este algoritmo? (suma los valores de todos los nodos)
+
+#### Lógica y estructuras de datos · lección 14: Árboles
+
+- Identificador y archivo: `logica-14` · `assets/content/logica/leccion-14.json`
+- Qué enseña: Árboles binarios: raíz, hijos, hojas, `izquierdo` y `derecho`; árbol de búsqueda y búsqueda bajando por las ramas.
+- Retoma de antes: Nodos y enlaces de la lista enlazada (lección 13), ciclos y condicionales.
+- Teoría: 244 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué muestra este algoritmo? Usa el árbol de la teoría.
+  2. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): En este árbol, ¿cuál de estos nodos es una hoja (no tiene hijos)?
+  3. **Completar** (2 huecos, 4 fichas): Completa la búsqueda del 6: baja por el árbol comparando con cada nodo.
+  4. **Ordenar líneas** (6 líneas): Con el árbol de la teoría, ordena las líneas para mostrar el camino 8, 3 y 6.
+  5. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué muestra este algoritmo? (busca dos números en el árbol)
+
+#### Lógica y estructuras de datos · lección 15: Grafos (introducción)
+
+- Identificador y archivo: `logica-15` · `assets/content/logica/leccion-15.json`
+- Qué enseña: Grafos: nodos y conexiones, representarlos con un diccionario de listas de vecinos, y recorrido en anchura con una cola.
+- Retoma de antes: Diccionarios (lección 11), colas (lección 12) y funciones.
+- Teoría: 238 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué muestra este algoritmo?
+  2. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Con cuántos nodos está conectada Ana? (la longitud de su lista de vecinos)
+  3. **Completar** (2 huecos, 4 fichas): Completa el algoritmo que dice si Ana y Rosa están conectadas directamente.
+  4. **Ordenar líneas** (4 líneas): Ordena las líneas para mostrar los vecinos de A (B y C), uno por línea.
+  5. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué muestra este algoritmo? (D no está conectado con los demás)
+
+#### Lógica y estructuras de datos · lección 16: Búsqueda lineal y binaria
+
+- Identificador y archivo: `logica-16` · `assets/content/logica/leccion-16.json`
+- Qué enseña: Búsqueda lineal y binaria; la binaria exige una lista ordenada y descarta la mitad en cada paso.
+- Retoma de antes: Listas (lección 9), ciclos, funciones y `DIV` (lección 4).
+- Teoría: 266 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué muestra este algoritmo? (la posición del 9)
+  2. **Opción múltiple** (3 opciones): ¿Qué necesita la lista para poder usar búsqueda binaria?
+  3. **Completar** (2 huecos, 4 fichas): Completa la búsqueda binaria: decide qué mitad descartar.
+  4. **Ordenar líneas** (8 líneas): Ordena las líneas de la función que busca x en una lista: devuelve su posición, o -1 si no está.
+  5. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué muestra este algoritmo? (la lista ya está ordenada)
+
+#### Lógica y estructuras de datos · lección 17: Ordenamiento
+
+- Identificador y archivo: `logica-17` · `assets/content/logica/leccion-17.json`
+- Qué enseña: Ordenamiento: intercambio con variable auxiliar, burbuja, selección e inserción; idea del ordenamiento rápido.
+- Retoma de antes: Listas (lección 9), ciclos anidados (lección 6), funciones y el valor de una variable (lección 3).
+- Teoría: 302 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿En qué posición está el menor dato? (así empieza el ordenamiento por selección)
+  2. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): Esta es una sola pasada del método burbuja. ¿Cómo queda la lista?
+  3. **Completar** (3 huecos, 6 fichas): Completa la burbuja para ordenar de menor a mayor.
+  4. **Ordenar líneas** (5 líneas): Ordena las líneas para intercambiar los dos primeros datos y mostrar la lista.
+  5. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué muestra este algoritmo? (ordenamiento por inserción)
+
+#### Lógica y estructuras de datos · lección 18: Recursión
+
+- Identificador y archivo: `logica-18` · `assets/content/logica/leccion-18.json`
+- Qué enseña: Recursión: caso base y caso recursivo, factorial, suma, recorrido de un árbol en orden y ordenamiento rápido.
+- Retoma de antes: Funciones (lección 8), árboles (lección 14) y ordenamiento (lección 17).
+- Teoría: 330 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué muestra este algoritmo?
+  2. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué le falta a esta función para que termine?
+  3. **Completar** (2 huecos, 5 fichas): Completa la función recursiva que suma los números de 1 a n.
+  4. **Ordenar líneas** (6 líneas): Ordena las líneas de la función recursiva que cuenta hacia atrás (cuenta(3) muestra 3, 2 y 1).
+  5. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué muestra este algoritmo? (recorre el árbol de la lección 14)
+
+#### Lógica y estructuras de datos · lección 19: Complejidad: notación Big O
+
+- Identificador y archivo: `logica-19` · `assets/content/logica/leccion-19.json`
+- Qué enseña: Complejidad y notación Big O: contar pasos, O(1), O(log n), O(n), O(n log n) y O(n²), comparadas con los algoritmos del curso.
+- Retoma de antes: Búsqueda y ordenamiento (lecciones 16 y 17), ciclos anidados y acumuladores.
+- Teoría: 220 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué muestra este algoritmo? (cuenta los pasos de dos ciclos, uno dentro del otro)
+  2. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): Este algoritmo recorre una lista con un solo ciclo. ¿Qué complejidad tiene?
+  3. **Completar** (2 huecos, 4 fichas): Completa el algoritmo que cuenta cuántas veces se puede partir 16 por la mitad hasta llegar a 1.
+  4. **Ordenar líneas** (5 líneas): Ordena las líneas para mostrar cómo se reduce n a la mitad en cada vuelta: 8, 4, 2 y 1.
+  5. **Opción múltiple** (3 opciones): Tienes una lista ORDENADA de 1.000.000 de datos. ¿Cuál método de búsqueda es más rápido?
+
+#### Lógica y estructuras de datos · lección 20: Mini-proyecto: adivina el número
+
+- Identificador y archivo: `logica-20` · `assets/content/logica/leccion-20.json`
+- Qué enseña: Mini-proyecto: juego de adivinar el número, con variable lógica, `Leer`, ciclo, condicionales anidados, función `pista` y límite de intentos.
+- Retoma de antes: Todo el bloque A y la búsqueda binaria (lección 16).
+- Teoría: 239 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): Si la persona escribe 50, 30 y 42, ¿qué muestra el programa?
+  2. **Opción múltiple** (3 opciones): ¿Por qué `adivinado` empieza en Falso?
+  3. **Completar** (2 huecos, 4 fichas): Completa la función que da la pista.
+  4. **Ordenar líneas** (6 líneas): Ordena las líneas: el juego da 3 intentos y avisa cuando se acaban.
+  5. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): Esta versión solo da 3 intentos. Si la persona escribe 10, 20, 30 y 42, ¿qué muestra?
+
+#### Lógica y estructuras de datos · lección 21: Mini-proyecto: agenda de contactos
+
+- Identificador y archivo: `logica-21` · `assets/content/logica/leccion-21.json`
+- Qué enseña: Mini-proyecto: agenda de contactos con un diccionario, funciones para agregar, buscar, borrar y listar, y un menú con ciclo.
+- Retoma de antes: Diccionarios (lección 11), funciones (lección 8), ciclos y condicionales.
+- Teoría: 224 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué muestra este algoritmo?
+  2. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué muestra este algoritmo? (borra dos veces el mismo contacto)
+  3. **Completar** (2 huecos, 4 fichas): Completa la función que muestra todos los contactos.
+  4. **Ordenar líneas** (4 líneas): Ordena las líneas: lee un nombre y un teléfono, crea la agenda con ese contacto y muéstrala.
+  5. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): Si la persona escribe nuevo, Ana, 555-1111, ver, Ana, ver, Luis y salir, ¿qué muestra el programa?
+
+### Git, GitHub y consola
+
+#### Git, GitHub y consola · lección 1: Qué es una consola y cómo abrir Git Bash
+
+- Identificador y archivo: `git-github-01` · `assets/content/git-github/leccion-01.json`
+- Qué enseña: Qué es una consola, cómo abrir Git Bash, el prompt `$`, las partes de un comando (nombre, opción, argumento), `echo` y `clear`.
+- Retoma de antes: Es la primera lección.
+- Teoría: 207 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple** (3 opciones): ¿Qué es Git Bash?
+  2. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): Escribes este comando y pulsas Enter. ¿Qué muestra la consola?
+  3. **Completar** (3 huecos, 4 fichas): Completa las partes del comando.
+  4. **Ordenar líneas** (4 líneas): Ordena los pasos para usar un comando.
+  5. **Escribir código** (3 soluciones aceptadas, 1 ejemplos): Escribe el comando que muestra en la consola el texto: Hola Git
+
+#### Git, GitHub y consola · lección 2: Moverse: pwd, ls y cd
+
+- Identificador y archivo: `git-github-02` · `assets/content/git-github/leccion-02.json`
+- Qué enseña: `pwd`, `ls`, `ls -a`, `cd`, `cd ..`, `cd` solo para ir a `~`; mayúsculas y minúsculas; el error `No such file or directory`. Presenta la estructura de carpetas del curso.
+- Retoma de antes: Escribir comandos y leer su resultado (lección 1).
+- Teoría: 181 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): Estás en ~. ¿Qué muestra el último comando?
+  2. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): Estás en ~. ¿Qué muestra este comando?
+  3. **Completar** (1 huecos, 4 fichas): Estás en ~/proyectos/web. Con un solo comando vuelve a tu carpeta personal y comprueba dónde estás.
+  4. **Ordenar líneas** (3 líneas): Estás en ~. Ordena los comandos para ver los archivos de la carpeta web.
+  5. **Escribir código** (4 soluciones aceptadas, 0 ejemplos): Estás en ~. Escribe un solo comando que te lleve a la carpeta web, que está dentro de proyectos.
+
+#### Git, GitHub y consola · lección 3: Rutas absolutas y relativas
+
+- Identificador y archivo: `git-github-03` · `assets/content/git-github/leccion-03.json`
+- Qué enseña: Rutas absolutas (`/c/Users/ana/...`) y relativas; los símbolos `.`, `..` y `~`; cuándo usar cada clase.
+- Retoma de antes: `pwd`, `ls` y `cd` (lección 2).
+- Teoría: 146 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): Estás en ~. ¿Qué muestra el último comando?
+  2. **Opción múltiple** (3 opciones): ¿Cuál de estas es una ruta absoluta?
+  3. **Completar** (2 huecos, 4 fichas): Estás en ~/proyectos/web. Ve a Documentos con una ruta relativa y comprueba dónde quedaste.
+  4. **Ordenar líneas** (3 líneas): Estás en ~. Ordena los comandos: entra a web, pasa a Documentos con una ruta relativa y muestra dónde quedaste.
+  5. **Escribir código** (3 soluciones aceptadas, 0 ejemplos): Estás en ~/proyectos/web. Escribe un comando que te lleve a Documentos usando la ruta absoluta /c/Users/ana/Documentos
+
+#### Git, GitHub y consola · lección 4: Crear y organizar: mkdir, touch, cp y mv
+
+- Identificador y archivo: `git-github-04` · `assets/content/git-github/leccion-04.json`
+- Qué enseña: `mkdir` (y `-p`), `touch`, `cp` (y `-r`), `mv` para mover y renombrar; `cp` deja el original y `mv` no; los reemplazos son silenciosos.
+- Retoma de antes: Moverse y usar rutas relativas (lecciones 2 y 3).
+- Teoría: 162 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): Estás en ~. ¿Qué muestra este comando?
+  2. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): Estás en ~. ¿Qué muestra este comando?
+  3. **Completar** (2 huecos, 4 fichas): Estás en ~. En proyectos, haz una copia de notas.txt llamada copia.txt y crea la carpeta archivo.
+  4. **Ordenar líneas** (5 líneas): Estás en ~. Ordena: entra a proyectos, crea la carpeta juegos, entra en ella, crea el archivo mapa.txt y lista su contenido.
+  5. **Escribir código** (4 soluciones aceptadas, 0 ejemplos): Estás en ~. Escribe dos comandos: crea la carpeta respaldo y copia dentro el archivo notas.txt, que está en proyectos.
+
+#### Git, GitHub y consola · lección 5: Borrar con cuidado: rm
+
+- Identificador y archivo: `git-github-05` · `assets/content/git-github/leccion-05.json`
+- Qué enseña: `rm`, `rm -i`, `rmdir`, `rm -r`, el comodín `*`; no hay papelera; hábito seguro (`pwd`, `ls`, borrar, `ls`); peligro de `rm -rf`.
+- Retoma de antes: Crear y mover archivos (lección 4) para tener algo que borrar; rutas y `ls` (lecciones 2 y 3).
+- Teoría: 143 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): Estás en ~. ¿Qué muestra este comando?
+  2. **Opción múltiple** (3 opciones): Estás en ~/proyectos. ¿Qué hace rm -r web?
+  3. **Completar** (2 huecos, 4 fichas): Estás en ~. Borra todos los archivos .txt de proyectos con un comodín y comprueba el resultado.
+  4. **Ordenar líneas** (5 líneas): Estás en ~. Ordena el hábito seguro: entra a proyectos, mira dónde estás, mira qué hay, borra notas.txt y vuelve a mirar qué hay.
+  5. **Escribir código** (7 soluciones aceptadas, 0 ejemplos): Estás en ~/proyectos. Escribe el comando que borra la carpeta web con todo su contenido.
+
+### Python
+
+#### Python · lección 1: Hola mundo
+
+- Identificador y archivo: `python-01` · `assets/content/python/leccion-01.json`
+- Qué enseña: `print()`, el intérprete ejecuta de arriba hacia abajo, texto entre comillas, comentarios con `#`.
+- Retoma de antes: Es la primera lección.
+- Teoría: 89 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué muestra este programa?
+  2. **Completar** (2 huecos, 4 fichas): Completa el programa: una instrucción que muestra texto y un comentario.
+  3. **Ordenar líneas** (4 líneas): Ordena las líneas para hacer una cuenta regresiva.
+  4. **Escribir código** (1 soluciones aceptadas, 1 ejemplos): Escribe un programa que muestre: Hola mundo
+  5. **Escribir código** (1 soluciones aceptadas, 1 ejemplos): Escribe un programa que muestre tres líneas: Python, es y genial (cada palabra en su línea).
+
+#### Python · lección 2: Variables y tipos
+
+- Identificador y archivo: `python-02` · `assets/content/python/leccion-02.json`
+- Qué enseña: Variables y asignación con `=`; tipos `int`, `float`, `str`, `bool`; `type()`; `7` no es `"7"`; el último valor es el que queda.
+- Retoma de antes: `print()` (lección 1).
+- Teoría: 130 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (2 huecos, 4 fichas): Guarda el precio 9.5 (un número) y el nombre "Pan" (un texto), y muéstralos.
+  3. **Ordenar líneas** (3 líneas): Ordena las líneas para que se imprima 15.
+  4. **Escribir código** (1 soluciones aceptadas, 1 ejemplos): Guarda tu nombre en una variable llamada nombre con el valor "Ana" y muéstrala.
+  5. **Escribir código** (1 soluciones aceptadas, 1 ejemplos): Crea la variable ciudad con "Caracas" y la variable habitantes con 2. Muestra las dos en una sola línea con un solo print().
+
+#### Python · lección 3: Entrada y salida
+
+- Identificador y archivo: `python-03` · `assets/content/python/leccion-03.json`
+- Qué enseña: `input()` y su mensaje opcional; `input()` siempre entrega texto; `int()`; `print()` con varios valores.
+- Retoma de antes: Variables y `print()` (lecciones 1 y 2).
+- Teoría: 99 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): Si la persona escribe Luis, ¿qué se imprime?
+  2. **Completar** (2 huecos, 4 fichas): Pide una ciudad y muéstrala.
+  3. **Ordenar líneas** (3 líneas): Ordena las líneas para que muestre primero la edad y luego Gracias.
+  4. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Pide la edad con input() (sin texto dentro) y muestra: Tienes 20 años, si la persona escribe 20. Usa la variable edad.
+  5. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Pide el nombre y luego la ciudad (cada uno con input() sin texto, usando las variables nombre y ciudad). Muestra: Ana vive en Caracas, si se escribe Ana y Caracas.
+
+#### Python · lección 4: Operadores
+
+- Identificador y archivo: `python-04` · `assets/content/python/leccion-04.json`
+- Qué enseña: Operadores `+ - * / // % **`, precedencia y paréntesis; combinar `int(input())` con cuentas.
+- Retoma de antes: `input()`, `int()` y variables (lecciones 2 y 3).
+- Teoría: 115 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (2 huecos, 4 fichas): Muestra el resto de dividir a entre b, y luego a elevado a la b.
+  3. **Ordenar líneas** (3 líneas): Ordena las líneas para que se imprima el área de un cuadrado de lado 4.
+  4. **Escribir código** (3 soluciones aceptadas, 2 ejemplos): Pide un número entero con input() (sin texto) en la variable n y muestra su doble.
+  5. **Escribir código** (4 soluciones aceptadas, 2 ejemplos): Pide dos números enteros a y b (cada uno con input() sin texto). Muestra su suma en la primera línea y su producto en la segunda.
+
+#### Python · lección 5: Cadenas y f-strings
+
+- Identificador y archivo: `python-05` · `assets/content/python/leccion-05.json`
+- Qué enseña: Cadenas: `+`, `*`, `len()`, f-strings con `{}`; no se suman texto y número.
+- Retoma de antes: Operadores (lección 4), `input()` (lección 3) y variables (lección 2).
+- Teoría: 110 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (2 huecos, 4 fichas): Completa: una f-string para saludar y la función que cuenta las letras del nombre.
+  3. **Ordenar líneas** (3 líneas): Ordena las líneas: pide una palabra y muestra cuántas letras tiene.
+  4. **Escribir código** (2 soluciones aceptadas, 2 ejemplos): Pide el nombre con input() (sin texto, variable nombre) y muestra: Hola, Luis! si se escribe Luis. Usa una f-string.
+  5. **Escribir código** (2 soluciones aceptadas, 2 ejemplos): Pide una palabra con input() (sin texto, variable palabra). Muestra la palabra repetida 3 veces seguidas en una línea y, en la siguiente, su cantidad de letras.
+
+#### Python · lección 6: Métodos de cadenas a fondo
+
+- Identificador y archivo: `python-06` · `assets/content/python/leccion-06.json`
+- Qué enseña: `strip`, `split`, `join`, `replace`, `find`, `count`, `title`, `format` y cortes `[inicio:fin]`.
+- Retoma de antes: Cadenas y f-strings (lección 5) e `input()` (lección 3).
+- Teoría: 226 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (2 huecos, 4 fichas): Limpia los espacios y separa las palabras.
+  3. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Este programa debería mostrar el nombre con la primera letra en mayúscula, pero muestra el original. Arréglalo.
+  4. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Lee una frase con input() y muestra cuántas palabras tiene.
+  5. **Escribir código** (1 soluciones aceptadas, 3 ejemplos): Reto: lee un nombre escrito con espacios de sobra y mayúsculas mezcladas (por ejemplo ' mARía '). Muestra: Hola, María. Tiene 5 letras.
+
+#### Python · lección 7: Condicionales
+
+- Identificador y archivo: `python-07` · `assets/content/python/leccion-07.json`
+- Qué enseña: `if`, `elif`, `else`, comparaciones y `and` / `or` / `not`.
+- Retoma de antes: `int(input())` (lección 4) y métodos de cadenas (lección 6).
+- Teoría: 113 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (3 huecos, 5 fichas): Completa para saber si un número es par.
+  3. **Ordenar líneas** (5 líneas): Ordena: según la temperatura 35 debe mostrar calor.
+  4. **Escribir código** (1 soluciones aceptadas, 3 ejemplos): Lee un número entero y muestra positivo, negativo o cero.
+  5. **Escribir código** (1 soluciones aceptadas, 3 ejemplos): Lee un usuario y una clave (dos input()). Si el usuario es admin (sin importar mayúsculas) y la clave es 1234, muestra Acceso concedido; si no, Acceso denegado.
+
+#### Python · lección 8: Ciclos: while, for y range
+
+- Identificador y archivo: `python-08` · `assets/content/python/leccion-08.json`
+- Qué enseña: `for`, `range`, `while`, acumuladores, `break` y `continue`.
+- Retoma de antes: Condicionales (lección 7).
+- Teoría: 136 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (3 huecos, 6 fichas): Suma los números del 1 al 10.
+  3. **Ordenar líneas** (5 líneas): Ordena la cuenta regresiva con while: 3, 2, 1.
+  4. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Lee un número n y muestra su tabla de multiplicar del 1 al 5, una línea por resultado, como: 3 x 1 = 3
+  5. **Escribir código** (1 soluciones aceptadas, 3 ejemplos): Lee números enteros hasta que se escriba 0. Luego muestra la suma de los que eran pares.
+
+#### Python · lección 9: Listas
+
+- Identificador y archivo: `python-09` · `assets/content/python/leccion-09.json`
+- Qué enseña: Listas, índices, `append`, `remove`, `pop`, `sort`, `sum`, `max` y copias.
+- Retoma de antes: Ciclos `for` (lección 8) y `split`/`join` (lección 6).
+- Teoría: 119 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (3 huecos, 5 fichas): Agrega un elemento, ordena y muestra el mayor.
+  3. **Ordenar líneas** (4 líneas): Ordena para que copie la lista y le agregue un 4.
+  4. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Lee 3 nombres, guárdalos en una lista y muéstralos en orden alfabético separados por coma y espacio.
+  5. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Lee en una sola línea varias notas separadas por espacio. Muestra la mayor y el promedio con 1 decimal, en dos líneas.
+
+#### Python · lección 10: Tuplas
+
+- Identificador y archivo: `python-10` · `assets/content/python/leccion-10.json`
+- Qué enseña: Tuplas, inmutabilidad, desempaquetado y `enumerate`.
+- Retoma de antes: Listas (lección 9).
+- Teoría: 109 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (3 huecos, 6 fichas): Desempaqueta la tupla y muestra los datos.
+  3. **Ordenar líneas** (4 líneas): Ordena para mostrar los productos numerados desde 1.
+  4. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Lee dos números y guárdalos en una tupla. Intercámbialos y muestra los dos en una línea.
+  5. **Escribir código** (1 soluciones aceptadas, 1 ejemplos): La lista notas ya está escrita. Muestra el nombre y la nota del mejor estudiante, como: Luis 19
+
+#### Python · lección 11: Diccionarios
+
+- Identificador y archivo: `python-11` · `assets/content/python/leccion-11.json`
+- Qué enseña: Diccionarios, `get`, `in`, `items` y conteo.
+- Retoma de antes: Ciclos (lección 8) y tuplas (lección 10).
+- Teoría: 103 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (3 huecos, 5 fichas): Busca sin provocar error.
+  3. **Ordenar líneas** (4 líneas): Ordena para contar las palabras repetidas.
+  4. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): El diccionario precios ya está escrito. Lee un producto y muestra su precio, o No disponible.
+  5. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Lee una palabra y muestra cuántas veces sale cada letra, en el orden en que aparecen, así: a=3 (una por línea).
+
+#### Python · lección 12: Conjuntos
+
+- Identificador y archivo: `python-12` · `assets/content/python/leccion-12.json`
+- Qué enseña: Conjuntos, `add`, unión, intersección y diferencia.
+- Retoma de antes: Listas (lección 9) y diccionarios (lección 11).
+- Teoría: 113 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (2 huecos, 4 fichas): Muestra los alumnos que están en los dos cursos y los que solo están en el primero.
+  3. **Ordenar líneas** (4 líneas): Ordena para mostrar los números sin repetir y ordenados.
+  4. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Lee una línea de palabras separadas por espacio y muestra cuántas palabras distintas hay (sin importar mayúsculas).
+  5. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Lee dos líneas de nombres separados por espacio. Muestra, en orden alfabético y separados por espacio, los que aparecen en ambas. Si no hay, muestra Ninguno.
+
+#### Python · lección 13: Funciones: parámetros y retorno
+
+- Identificador y archivo: `python-13` · `assets/content/python/leccion-13.json`
+- Qué enseña: `def`, parámetros, argumentos, `return` y valores por defecto.
+- Retoma de antes: Ciclos, condicionales y métodos de cadenas (lecciones 6 a 8).
+- Teoría: 191 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (3 huecos, 6 fichas): Completa la función con un valor por defecto.
+  3. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): La función debe devolver el área, pero el programa muestra None. Corrígelo.
+  4. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Escribe la función calcular(a, b, op="+") que sume o reste según op. Lee dos enteros y muestra la suma y luego la resta.
+  5. **Escribir código** (1 soluciones aceptadas, 3 ejemplos): Reto: escribe contar_vocales(texto) que devuelva cuántas vocales (sin tildes) tiene. Lee una frase y muestra el resultado.
+
+#### Python · lección 14: Funciones avanzadas
+
+- Identificador y archivo: `python-14` · `assets/content/python/leccion-14.json`
+- Qué enseña: `*args`, `**kwargs`, `lambda`, recursión y funciones como valores.
+- Retoma de antes: Funciones (lección 13), tuplas y diccionarios (lecciones 10 y 11).
+- Teoría: 205 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (3 huecos, 6 fichas): Ordena por longitud y suma cualquier cantidad de números.
+  3. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Esta función recursiva nunca se detiene. Añade el caso base: la suma desde 0 es 0.
+  4. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Escribe mayor(*nums) que devuelva el mayor. Lee una línea de enteros y muéstralo usando mayor(*lista).
+  5. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Reto: crea un diccionario de operaciones con lambdas para + y *. Lee dos enteros y el símbolo, y muestra el resultado.
+
+#### Python · lección 15: Alcance de variables
+
+- Identificador y archivo: `python-15` · `assets/content/python/leccion-15.json`
+- Qué enseña: Variables locales y globales, `global` y por qué preferir `return`.
+- Retoma de antes: Funciones (lecciones 13 y 14) y listas (lección 9).
+- Teoría: 130 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (2 huecos, 5 fichas): Haz que la función cambie el contador global.
+  3. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  4. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Falla con UnboundLocalError. Arréglalo sin usar global: que la función reciba el total y devuelva el nuevo.
+  5. **Ordenar líneas** (5 líneas): Ordena las líneas para que muestre 16.
+
+#### Python · lección 16: Comprensiones de listas
+
+- Identificador y archivo: `python-16` · `assets/content/python/leccion-16.json`
+- Qué enseña: Comprensiones de listas, diccionarios y conjuntos con filtro.
+- Retoma de antes: Ciclos, listas, diccionarios y funciones (lecciones 8 a 14).
+- Teoría: 126 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (3 huecos, 5 fichas): Convierte a mayúsculas solo los nombres cortos.
+  3. **Ordenar líneas** (4 líneas): Ordena para mostrar los cuadrados de los números leídos.
+  4. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Lee una línea de enteros y muestra la lista de los que son mayores que 10.
+  5. **Escribir código** (1 soluciones aceptadas, 1 ejemplos): Reto: escribe precios_con_iva(precios) que devuelva un diccionario con cada precio aumentado en un 10 por ciento (precio + precio // 10). Muestra el resultado para {"pan": 20, "leche": 30}.
+
+#### Python · lección 17: Manejo de errores
+
+- Identificador y archivo: `python-17` · `assets/content/python/leccion-17.json`
+- Qué enseña: `try`, `except`, `else`, `finally` y `raise`.
+- Retoma de antes: Funciones (lección 13), diccionarios e `int(input())`.
+- Teoría: 108 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (3 huecos, 6 fichas): Atrapa el error de clave y muestra el mensaje.
+  3. **Ordenar líneas** (5 líneas): Ordena para atrapar la división entre cero y mostrar el mensaje.
+  4. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Lee un texto. Si es un número entero muestra su doble; si no, muestra No es un número.
+  5. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Escribe dividir(a, b) que lance ValueError("divisor cero") si b es 0. Lee dos enteros y muestra el resultado o el mensaje del error.
+
+#### Python · lección 18: Archivos: leer y escribir
+
+- Identificador y archivo: `python-18` · `assets/content/python/leccion-18.json`
+- Qué enseña: `open`, `with`, modos `r` `w` `a`, `read` y `write`.
+- Retoma de antes: Ciclos, cadenas y manejo de errores (lección 17).
+- Teoría: 174 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (3 huecos, 6 fichas): Agrega una línea sin borrar lo anterior.
+  3. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Quieres guardar el número y leerlo, pero falla. Corrígelo.
+  4. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Lee 3 productos, guárdalos en lista.txt (uno por línea) y luego lee el archivo mostrando cada uno numerado: 1. pan
+  5. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Reto: lee una línea de enteros, guárdalos en datos.txt uno por línea, léelos del archivo y muestra la suma.
+
+#### Python · lección 19: Rutas, codificación y archivos binarios
+
+- Identificador y archivo: `python-19` · `assets/content/python/leccion-19.json`
+- Qué enseña: `pathlib`, `encoding`, texto frente a binario.
+- Retoma de antes: Archivos (lección 18).
+- Teoría: 188 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (4 huecos, 7 fichas): Crea la carpeta y el archivo, y comprueba que existe.
+  3. **Escribir código** (1 soluciones aceptadas, 3 ejemplos): El archivo es binario (bytes), pero se abre en modo texto. Corrígelo.
+  4. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Lee un nombre de archivo (por ejemplo informe.pdf) y muestra su nombre sin extensión y su extensión, en dos líneas.
+  5. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Reto: lee una frase, guárdala en datos/frase.txt con UTF-8, léela y muestra cuántos caracteres y cuántos bytes tiene, en una línea.
+
+#### Python · lección 20: Serialización: JSON, CSV y pickle
+
+- Identificador y archivo: `python-20` · `assets/content/python/leccion-20.json`
+- Qué enseña: `json`, `csv` y `pickle`, con sus precauciones.
+- Retoma de antes: Archivos y rutas (lecciones 18 y 19), diccionarios y listas.
+- Teoría: 192 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (2 huecos, 5 fichas): Guarda y recupera una lista con JSON.
+  3. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Las ventas del CSV se concatenan en vez de sumarse. Arréglalo.
+  4. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Lee nombre y edad, crea un diccionario, conviértelo a texto JSON y muéstralo. Luego recupéralo y muestra la edad más 1.
+  5. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Reto: lee 2 ventas como producto y monto ("pan 5"), guárdalas en ventas.csv, léelas y muestra el total.
+
+#### Python · lección 21: Modularización: módulos e import
+
+- Identificador y archivo: `python-21` · `assets/content/python/leccion-21.json`
+- Qué enseña: Módulos propios y de la biblioteca, `import`, `from` y `as`.
+- Retoma de antes: Funciones (lecciones 13 y 14) y archivos.
+- Teoría: 161 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): Con saludos.py definiendo hola(n), ¿qué se imprime?
+  2. **Completar** (3 huecos, 6 fichas): Usa el módulo math de dos formas.
+  3. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): El módulo se importó con un apodo, pero se usa su nombre original. Corrígelo.
+  4. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Usando math, lee el radio de un círculo y muestra su área con 2 decimales.
+  5. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Reto: lee dos enteros y muestra su máximo común divisor y su mínimo común múltiplo (math.gcd y math.lcm), en una línea.
+
+#### Python · lección 22: Paquetes y __name__
+
+- Identificador y archivo: `python-22` · `assets/content/python/leccion-22.json`
+- Qué enseña: Paquetes, `__init__.py` y `if __name__ == "__main__"`.
+- Retoma de antes: Módulos e `import` (lección 21).
+- Teoría: 166 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): Con saludos.py (tiene un if __name__ que imprime "directo"), ¿qué se imprime?
+  2. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): En tienda/precios.py, IVA es 16 y con_iva(p) devuelve p + p * IVA // 100. ¿Qué se imprime?
+  3. **Completar** (2 huecos, 5 fichas): Haz que principal() solo se llame al ejecutar el archivo.
+  4. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): La condición está mal y el programa no muestra nada. Corrígela.
+  5. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Escribe las funciones subtotal(precio, cantidad) y principal(), que lee ambos enteros y muestra el subtotal. Llama a principal() con el if de __name__.
+
+#### Python · lección 23: Entornos virtuales y pip
+
+- Identificador y archivo: `python-23` · `assets/content/python/leccion-23.json`
+- Qué enseña: Entornos virtuales, `pip` y `requirements.txt`.
+- Retoma de antes: Consola, módulos (lección 21) y archivos.
+- Teoría: 113 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple** (3 opciones): ¿Para qué sirve un entorno virtual?
+  2. **Opción múltiple** (3 opciones): ¿Qué comando instala todo lo que lista requirements.txt?
+  3. **Opción múltiple** (3 opciones): ¿Qué se debe añadir a .gitignore?
+  4. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Lee una línea de requirements como requests==2.32.3 y muestra el nombre y la versión en dos líneas.
+  5. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Reto: lee 3 líneas paquete==versión, guárdalas en requirements.txt, léelo y muestra solo los nombres en orden alfabético, separados por coma.
+
+#### Python · lección 24: datetime, random y os
+
+- Identificador y archivo: `python-24` · `assets/content/python/leccion-24.json`
+- Qué enseña: `datetime`, `random` y `os`.
+- Retoma de antes: Módulos (lección 21), archivos y `split`.
+- Teoría: 69 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (3 huecos, 6 fichas): Lanza un dado y comprueba que está en rango.
+  3. **Ordenar líneas** (5 líneas): Ordena para crear un archivo, comprobarlo y borrarlo.
+  4. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Lee año, mes y día (tres enteros) y muestra la fecha como dd/mm/aaaa.
+  5. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Reto: lee una fecha como 2026-12-24 y muestra cuántos días faltan desde el 2026-12-14.
+
+#### Python · lección 25: Pruebas automáticas
+
+- Identificador y archivo: `python-25` · `assets/content/python/leccion-25.json`
+- Qué enseña: `assert`, `unittest`, `pytest` y casos límite.
+- Retoma de antes: Funciones, módulos y excepciones (lecciones 13 a 22).
+- Teoría: 100 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Opción múltiple** (3 opciones): ¿Cómo debe empezar el nombre de una función para que pytest la encuentre?
+  3. **Completar** (3 huecos, 5 fichas): Completa las pruebas.
+  4. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Las pruebas fallan porque la función no trata bien la lista vacía. Arréglala para que devuelva 0.
+  5. **Escribir código** (1 soluciones aceptadas, 4 ejemplos): Escribe es_bisiesto(a): divisible entre 4 y no entre 100, o divisible entre 400. Lee un año y muestra True o False.
+
+#### Python · lección 26: Clases y objetos
+
+- Identificador y archivo: `python-26` · `assets/content/python/leccion-26.json`
+- Qué enseña: `class`, `__init__`, `self`, atributos y métodos.
+- Retoma de antes: Funciones (lección 13) y diccionarios.
+- Teoría: 98 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (3 huecos, 6 fichas): Completa la clase.
+  3. **Ordenar líneas** (5 líneas): Ordena la clase y su uso.
+  4. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Crea la clase Rectangulo(base, altura) con el método area(). Lee los dos enteros y muestra el área.
+  5. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Reto: crea Cuenta con saldo 0, depositar(m) y retirar(m), que no permite dejar saldo negativo. Lee depósito y retiro y muestra el saldo.
+
+#### Python · lección 27: Herencia
+
+- Identificador y archivo: `python-27` · `assets/content/python/leccion-27.json`
+- Qué enseña: Clases hijas, `super().__init__` y redefinir métodos.
+- Retoma de antes: Clases (lección 26) y archivos (lección 18).
+- Teoría: 165 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (3 huecos, 6 fichas): Haz que Alumno herede de Persona.
+  3. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Falla con AttributeError. La clase hija no inicializa al padre. Corrígelo.
+  4. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Gerente hereda de Empleado y su sueldo es la base más 500. Escribe la clase Gerente y muestra su sueldo a partir de nombre y base leídos.
+  5. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Reto: Ahorro hereda de Cuenta y agrega interes(), que suma el 10 (saldo // 10). Lee el saldo inicial, aplica el interés y guarda el resultado en saldo.txt; luego léelo y muéstralo.
+
+#### Python · lección 28: Herencia múltiple, super() y MRO
+
+- Identificador y archivo: `python-28` · `assets/content/python/leccion-28.json`
+- Qué enseña: Varios padres, MRO y cómo `super()` sigue la fila.
+- Retoma de antes: Herencia (lección 27).
+- Teoría: 176 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  3. **Completar** (3 huecos, 5 fichas): La clase debe buscar primero en Volador.
+  4. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Solo se muestra un saludo: falta encadenar con super(). Debe salir Hola desde B y luego desde A.
+  5. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Reto: crea las clases Camara (foto() devuelve foto) y Telefono (llamar() devuelve llamando), y Celular que herede de ambas. Lee foto o llamar y muestra el resultado.
+
+#### Python · lección 29: Polimorfismo
+
+- Identificador y archivo: `python-29` · `assets/content/python/leccion-29.json`
+- Qué enseña: Misma llamada, comportamientos distintos; duck typing.
+- Retoma de antes: Herencia (lecciones 27 y 28).
+- Teoría: 189 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (3 huecos, 5 fichas): Completa para que cada figura calcule su área.
+  3. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): El ciclo falla porque una clase nombró distinto su método. Corrígelo.
+  4. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Vendedor cobra base más 5 por cada venta y Gerente base más 300. Escribe ambas clases y muestra los dos sueldos con un mismo ciclo, leyendo base y ventas.
+  5. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Reto: crea Circulo(r) (área 3 * r * r) y Rect(a, b). Lee 2 líneas como "c 2" o "r 3 4", guarda los objetos en una lista y muestra el área total.
+
+#### Python · lección 30: Encapsulamiento
+
+- Identificador y archivo: `python-30` · `assets/content/python/leccion-30.json`
+- Qué enseña: Atributos con `_` y `__`, y métodos como puerta de acceso.
+- Retoma de antes: Clases (lección 26) y excepciones (lección 17).
+- Teoría: 94 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (3 huecos, 5 fichas): Guarda la edad como atributo privado.
+  3. **Ordenar líneas** (5 líneas): Ordena la clase con su contador protegido.
+  4. **Escribir código** (1 soluciones aceptadas, 3 ejemplos): Crea Termometro con temperatura privada, poner(t) que solo acepte entre -50 y 60, y ver(). Empieza en 0. Lee un valor y muestra la temperatura.
+  5. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Reto: crea Caja con una lista privada, agregar(precio) que rechace precios negativos lanzando ValueError, y total(). Lee 3 precios; por cada inválido muestra Inválido y al final el total.
+
+#### Python · lección 31: Métodos especiales y propiedades
+
+- Identificador y archivo: `python-31` · `assets/content/python/leccion-31.json`
+- Qué enseña: `__str__`, `__len__`, `__eq__`, `__add__`, `__lt__` y `@property`.
+- Retoma de antes: Clases, herencia y encapsulamiento (lecciones 26 a 30).
+- Teoría: 97 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (3 huecos, 6 fichas): Haz que total se use sin paréntesis.
+  3. **Ordenar líneas** (5 líneas): Ordena la clase para que print muestre Libro: Ana.
+  4. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Crea Punto(x, y) con __eq__. Lee cuatro enteros (dos puntos) y muestra True o False.
+  5. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Reto: crea Producto(nombre, precio) con __str__ (nombre: precio) y __lt__ por precio. Lee 2 productos como "pan 3" y muéstralos del más barato al más caro con sorted().
+
+#### Python · lección 32: Interfaces gráficas con Tkinter
+
+- Identificador y archivo: `python-32` · `assets/content/python/leccion-32.json`
+- Qué enseña: Ventanas, `Label`, `Entry`, `Button`, `pack` y eventos.
+- Retoma de antes: Funciones y clases.
+- Teoría: 108 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple** (3 opciones): ¿Qué widget sirve para que la persona escriba una línea?
+  2. **Completar** (3 huecos, 6 fichas): Completa la ventana (se ejecuta en una computadora).
+  3. **Opción múltiple** (3 opciones): ¿Por qué se escribe command=sumar y no command=sumar()?
+  4. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Lógica de un botón Saludar: escribe saludar(nombre) que devuelva Hola, nombre; si está vacío devuelve Escribe tu nombre. Lee el nombre y muéstralo.
+  5. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Reto: simula un contador con botones. Lee 3 pulsaciones (mas, menos o cero) y muestra el valor después de cada una.
+
+#### Python · lección 33: Bases de datos con SQLite
+
+- Identificador y archivo: `python-33` · `assets/content/python/leccion-33.json`
+- Qué enseña: `sqlite3`, `execute`, `?`, `commit` y consultas.
+- Retoma de antes: Tuplas, ciclos y archivos.
+- Teoría: 105 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (4 huecos, 7 fichas): Inserta de forma segura y lee todo.
+  3. **Ordenar líneas** (5 líneas): Ordena para crear la tabla, insertar y consultar.
+  4. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Lee 3 nombres, insértalos en una tabla en memoria y muéstralos ordenados con ORDER BY, uno por línea.
+  5. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Reto: lee 3 ventas como "pan 5", guárdalas y muestra el total vendido de pan (0 si no hay).
+
+#### Python · lección 34: Consumir APIs con requests
+
+- Identificador y archivo: `python-34` · `assets/content/python/leccion-34.json`
+- Qué enseña: `requests`, códigos de estado, `params`, `timeout` y JSON.
+- Retoma de antes: JSON (lección 20) y excepciones.
+- Teoría: 106 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple** (3 opciones): ¿Qué significa el código 404?
+  2. **Completar** (4 huecos, 7 fichas): Completa la petición (necesita internet).
+  3. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): La API respondió este texto. ¿Qué se imprime?
+  4. **Escribir código** (1 soluciones aceptadas, 4 ejemplos): Escribe explicar(codigo): 200 es OK, 404 No existe, cualquier 500 o más Error del servidor, otro Desconocido. Lee el código.
+  5. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Reto: lee una respuesta JSON como {"ciudad": "Lara", "temp": 27} y muestra: Lara: 27 grados. Si el texto no es JSON, muestra Respuesta inválida.
+
+#### Python · lección 35: Proyecto: calculadora con interfaz
+
+- Identificador y archivo: `python-35` · `assets/content/python/leccion-35.json`
+- Qué enseña: Separar lógica e interfaz y manejar errores de una calculadora.
+- Retoma de antes: Tkinter (lección 32), funciones, diccionarios y excepciones.
+- Teoría: 120 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple** (3 opciones): ¿Por qué separar la lógica de la ventana?
+  2. **Completar** (3 huecos, 6 fichas): Completa la división segura.
+  3. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): La calculadora junta los textos en vez de sumarlos. Corrígelo.
+  4. **Escribir código** (1 soluciones aceptadas, 4 ejemplos): Lee un número, un operador (+ - * /) y otro número (enteros). Muestra el resultado, o Error si se divide entre cero o el operador no existe.
+  5. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Reto: agrega historial. Lee sumas como "2 3" hasta la palabra fin; muestra cada resultado y al final cuántas operaciones hubo.
+
+#### Python · lección 36: Proyecto: lista de tareas
+
+- Identificador y archivo: `python-36` · `assets/content/python/leccion-36.json`
+- Qué enseña: Un programa completo: datos, menú y guardado en JSON.
+- Retoma de antes: Listas, diccionarios, JSON y ciclos.
+- Teoría: 87 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (2 huecos, 5 fichas): Marca la primera tarea como hecha.
+  3. **Ordenar líneas** (5 líneas): Ordena: convierte a JSON, recupera la lista y agrégale una tarea.
+  4. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Lee órdenes: "add texto", "ver" y "fin". Con ver, muestra las tareas numeradas.
+  5. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Reto: lee 3 tareas y el número de la que se completó. Guarda en tareas.json, vuelve a cargar y muestra solo las pendientes.
+
+#### Python · lección 37: Proyecto: sistema de contaduría
+
+- Identificador y archivo: `python-37` · `assets/content/python/leccion-37.json`
+- Qué enseña: Saldo, ingresos, egresos y `Decimal` para dinero.
+- Retoma de antes: CSV (lección 20), comprensiones y ciclos.
+- Teoría: 93 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (3 huecos, 6 fichas): Calcula los ingresos totales.
+  3. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Los montos decimales dan un total raro. Usa Decimal.
+  4. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Lee movimientos como "ingreso 100" o "egreso 30" hasta fin, y muestra el saldo.
+  5. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Reto: lee 3 movimientos como "concepto monto" (negativo si es gasto). Guárdalos en libro.csv, léelo y muestra ingresos, egresos y saldo en tres líneas.
+
+#### Python · lección 38: Proyecto: caja registradora
+
+- Identificador y archivo: `python-38` · `assets/content/python/leccion-38.json`
+- Qué enseña: Catálogo, carrito, impuesto, vuelto y validaciones.
+- Retoma de antes: Diccionarios, tuplas, ciclos y `get`.
+- Teoría: 102 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (3 huecos, 6 fichas): Calcula el IVA y el total.
+  3. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Si el código no existe, el programa se cae. Haz que muestre No existe.
+  4. **Escribir código** (1 soluciones aceptadas, 3 ejemplos): Lee el total y el pago. Muestra el vuelto, o Falta dinero.
+  5. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Reto: con el catálogo dado, lee "codigo cantidad" hasta fin, ignora códigos inexistentes mostrando No existe, y al final muestra el total.
+
+#### Python · lección 39: Proyecto: inventario de almacén
+
+- Identificador y archivo: `python-39` · `assets/content/python/leccion-39.json`
+- Qué enseña: Un sistema con clases, validaciones y reportes.
+- Retoma de antes: Clases, excepciones, comprensiones y SQLite.
+- Teoría: 94 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (3 huecos, 6 fichas): Impide sacar más de lo que hay.
+  3. **Ordenar líneas** (5 líneas): Ordena la entrada y salida de mercancía.
+  4. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Lee movimientos "entra n" o "sale n" hasta fin. Si una salida supera el stock, muestra Insuficiente y no la apliques. Al final muestra el stock.
+  5. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Reto: crea la clase Producto con un método valor() (precio por stock). Lee 2 productos como "nombre precio stock" y muestra el de mayor valor de inventario y el valor total.
+
+#### Python · lección 40: NumPy básico
+
+- Identificador y archivo: `python-40` · `assets/content/python/leccion-40.json`
+- Qué enseña: Arreglos de NumPy, `shape`, operaciones y `@`.
+- Retoma de antes: Listas, comprensiones y funciones.
+- Teoría: 115 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (4 huecos, 7 fichas): Crea un arreglo y muestra su forma y promedio.
+  3. **Ordenar líneas** (4 líneas): Ordena para crear ceros y cambiar un valor.
+  4. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): En Python puro, escribe punto(a, b): la suma de los productos posición por posición. Lee dos líneas de enteros.
+  5. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Reto: multiplica una matriz 2x2 por sí misma en Python puro. Lee dos filas ("1 2") y muestra cada fila del resultado.
+
+#### Python · lección 41: Probabilidad y n-gramas
+
+- Identificador y archivo: `python-41` · `assets/content/python/leccion-41.json`
+- Qué enseña: Bigramas, probabilidades y generación simple.
+- Retoma de antes: Diccionarios, `zip`, comprensiones y NumPy.
+- Teoría: 120 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (3 huecos, 6 fichas): Cuenta los pares.
+  3. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): Después de "el" aparece sol 3 veces y mar 1. ¿Qué se imprime?
+  4. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Lee un texto y una palabra. Muestra la palabra que más veces la sigue, o Ninguna.
+  5. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Reto: lee un texto y una palabra inicial. Genera 4 palabras (contando la inicial) eligiendo siempre la siguiente más frecuente y muéstralas en una línea.
+
+#### Python · lección 42: Tokenización
+
+- Identificador y archivo: `python-42` · `assets/content/python/leccion-42.json`
+- Qué enseña: Vocabulario, codificar, decodificar y la idea de BPE.
+- Retoma de antes: Diccionarios, conjuntos y n-gramas.
+- Teoría: 116 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (3 huecos, 6 fichas): Convierte texto a números.
+  3. **Ordenar líneas** (4 líneas): Ordena el codificador y decodificador.
+  4. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Vocabulario por palabras: lee una frase de entrenamiento y otra nueva. Numera las palabras en orden de aparición desde 1 y codifica la nueva; desconocidas son 0.
+  5. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Reto (un paso de BPE): lee una palabra, halla el par de letras seguidas más repetido (el primero si empatan) y muestra el par y cuántas veces sale.
+
+#### Python · lección 43: Una red neuronal desde cero
+
+- Identificador y archivo: `python-43` · `assets/content/python/leccion-43.json`
+- Qué enseña: Neurona, pérdida, gradiente y ritmo de aprendizaje.
+- Retoma de antes: NumPy (lección 40), ciclos y funciones.
+- Teoría: 126 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (3 huecos, 6 fichas): Completa el paso de entrenamiento.
+  3. **Ordenar líneas** (5 líneas): Ordena un paso: predecir, medir, ajustar.
+  4. **Escribir código** (1 soluciones aceptadas, 3 ejemplos): Escribe neurona(x1, x2) con pesos 1 y 1 y sesgo -1 que devuelva 1 si la suma es mayor que 0 y 0 si no. Lee x1 y x2 (0 o 1).
+  5. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Reto: entrena un peso para que peso * 1 se acerque al número leído: empieza en 0, ritmo 0.25, 10 pasos. Muestra el peso con 2 decimales.
+
+#### Python · lección 44: Introducción a PyTorch
+
+- Identificador y archivo: `python-44` · `assets/content/python/leccion-44.json`
+- Qué enseña: Tensores, gradientes automáticos y ciclo de entrenamiento.
+- Retoma de antes: La red desde cero (lección 43).
+- Teoría: 95 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (4 huecos, 7 fichas): Completa el ciclo de entrenamiento.
+  3. **Opción múltiple** (3 opciones): ¿Para qué sirve zero_grad()?
+  4. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): En Python puro: lee x y muestra el gradiente de x al cuadrado (2 por x) y el nuevo x tras un paso con ritmo 0.1, con un decimal, en dos líneas.
+  5. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Reto: baja por la función (x - 3) al cuadrado desde el x leído: 20 pasos con ritmo 0.25. Muestra x con 2 decimales.
+
+#### Python · lección 45: La misma red: NumPy frente a PyTorch
+
+- Identificador y archivo: `python-45` · `assets/content/python/leccion-45.json`
+- Qué enseña: Comparar gradiente manual y automático.
+- Retoma de antes: NumPy, la red desde cero y PyTorch.
+- Teoría: 129 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple** (3 opciones): ¿Qué hace PyTorch por ti que en NumPy haces a mano?
+  2. **Completar** (3 huecos, 6 fichas): Completa la capa y su entrenamiento.
+  3. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  4. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): En Python puro: lee una línea x y calcula el gradiente medio de la pérdida para w = 0 con y = 2x, es decir el promedio de 2*(0 - y)*x. Muéstralo con 1 decimal.
+  5. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Reto: entrena w en Python puro con x leídas e y = 3x (50 pasos, ritmo 0.05, empezando en 0). Muestra w con 2 decimales.
+
+#### Python · lección 46: Embeddings
+
+- Identificador y archivo: `python-46` · `assets/content/python/leccion-46.json`
+- Qué enseña: Vectores de significado, similitud coseno y `nn.Embedding`.
+- Retoma de antes: Listas, `zip`, tokenización y PyTorch.
+- Teoría: 121 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (3 huecos, 6 fichas): Crea la tabla y pide los vectores de dos tokens.
+  3. **Opción múltiple** (3 opciones): ¿Qué indica una similitud coseno cercana a 1?
+  4. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Lee dos vectores (líneas de enteros) y muestra su similitud coseno con 2 decimales.
+  5. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Reto: con los vectores dados, lee una palabra y muestra la más parecida (mayor producto punto) distinta de ella.
+
+#### Python · lección 47: Atención y mini Transformer
+
+- Identificador y archivo: `python-47` · `assets/content/python/leccion-47.json`
+- Qué enseña: Consultas, claves, valores, `softmax` y máscara causal.
+- Retoma de antes: Embeddings (lección 46) y producto punto.
+- Teoría: 135 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (3 huecos, 6 fichas): Calcula pesos con PyTorch.
+  3. **Opción múltiple** (3 opciones): ¿Qué impide la máscara causal?
+  4. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Escribe la mezcla: lee 2 pesos (decimales) y 2 valores, y muestra la suma ponderada con 2 decimales.
+  5. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Reto: implementa softmax. Lee puntajes y muestra cada peso con 2 decimales, separados por espacio.
+
+#### Python · lección 48: Entrenar un modelo pequeño y generar
+
+- Identificador y archivo: `python-48` · `assets/content/python/leccion-48.json`
+- Qué enseña: Entrenar, medir la pérdida, generar y guardar un modelo.
+- Retoma de antes: Tokenización, embeddings, PyTorch y n-gramas.
+- Teoría: 127 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (3 huecos, 6 fichas): Guarda y vuelve a cargar los pesos.
+  3. **Opción múltiple** (3 opciones): La pérdida de entrenamiento baja, pero la de texto nuevo sube. ¿Qué pasa?
+  4. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Entrena por conteo: lee un texto y genera 6 caracteres empezando por su primera letra, eligiendo siempre el siguiente más frecuente.
+  5. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Reto: calcula la pérdida de una predicción: lee la probabilidad dada a la respuesta correcta y muestra -log(p) con 2 decimales y si es Buena (menor que 0.5) o Mala.
+
+#### Python · lección 49: Qué es el OCR
+
+- Identificador y archivo: `python-49` · `assets/content/python/leccion-49.json`
+- Qué enseña: Píxeles, escala de grises y las etapas de un OCR.
+- Retoma de antes: Listas, ciclos y comprensiones.
+- Teoría: 124 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple** (3 opciones): ¿Qué hace un OCR?
+  2. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  3. **Completar** (3 huecos, 6 fichas): Cuenta los píxeles negros.
+  4. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Lee 3 filas de píxeles (enteros separados por espacio) y dibújalas: # si es menor que 128 y . si no.
+  5. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Reto: lee 2 filas de píxeles y muestra el porcentaje de píxeles oscuros (menores que 128) con 1 decimal.
+
+#### Python · lección 50: Leer imágenes con Tesseract
+
+- Identificador y archivo: `python-50` · `assets/content/python/leccion-50.json`
+- Qué enseña: `pytesseract`, idiomas, `--psm` y confianza.
+- Retoma de antes: Qué es el OCR (lección 49) y cadenas.
+- Teoría: 95 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple** (3 opciones): ¿Qué función de pytesseract devuelve el texto de una imagen?
+  2. **Completar** (3 huecos, 6 fichas): Lee el texto de una imagen dibujada.
+  3. **Ordenar líneas** (5 líneas): Ordena para abrir una imagen y leer su texto.
+  4. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): El OCR devolvió texto con espacios y líneas vacías. Lee 4 líneas y muestra solo las que tienen contenido, sin espacios en los extremos.
+  5. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Reto: lee palabras con su confianza como "Hola 96" hasta fin, y muestra en una línea solo las que tienen 60 o más.
+
+#### Python · lección 51: PaddleOCR y comparar resultados
+
+- Identificador y archivo: `python-51` · `assets/content/python/leccion-51.json`
+- Qué enseña: PaddleOCR y cómo comparar motores.
+- Retoma de antes: Tesseract (lección 50) y `zip`.
+- Teoría: 104 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple** (3 opciones): Para comparar dos motores de OCR con justicia se deben usar…
+  2. **Completar** (3 huecos, 6 fichas): Completa la lectura con PaddleOCR (se ejecuta en una computadora).
+  3. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  4. **Escribir código** (1 soluciones aceptadas, 3 ejemplos): Lee el texto correcto, la salida del motor A y la del motor B. Muestra A, B o Empate según quién acertó exactamente.
+  5. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Reto: lee la referencia y dos salidas, y muestra cuántas palabras acertó cada motor en su posición, como: A=3 B=1
+
+#### Python · lección 52: Preprocesar imágenes
+
+- Identificador y archivo: `python-52` · `assets/content/python/leccion-52.json`
+- Qué enseña: Grises, binarización, rotación y escala.
+- Retoma de antes: Píxeles (lección 49) y NumPy (lección 40).
+- Teoría: 100 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (4 huecos, 7 fichas): Convierte a gris y binariza.
+  3. **Ordenar líneas** (5 líneas): Ordena el preprocesamiento de una foto.
+  4. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Binariza a mano: lee un umbral y una fila de píxeles. Los mayores que el umbral son 255 y los demás 0.
+  5. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Reto: convierte píxeles de color a gris con la fórmula (299*R + 587*G + 114*B) // 1000. Lee 2 píxeles "R G B" y muestra cada gris.
+
+#### Python · lección 53: Medir la calidad del OCR
+
+- Identificador y archivo: `python-53` · `assets/content/python/leccion-53.json`
+- Qué enseña: Distancia de edición, CER y WER.
+- Retoma de antes: Comparar motores (lección 51) y funciones.
+- Teoría: 115 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): El texto correcto tiene 20 letras y hay 2 errores. ¿Qué se imprime?
+  2. **Completar** (3 huecos, 6 fichas): Calcula el CER de dos textos del mismo largo.
+  3. **Opción múltiple** (3 opciones): ¿Qué diferencia hay entre CER y WER?
+  4. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Lee la referencia y la salida (mismo número de palabras) y muestra el WER con 2 decimales.
+  5. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Reto: implementa distancia(a, b) y muestra el CER con 2 decimales (referencia primero).
+
+#### Python · lección 54: Extraer texto de PDF y Word
+
+- Identificador y archivo: `python-54` · `assets/content/python/leccion-54.json`
+- Qué enseña: `pymupdf`, `python-docx` y cuándo hace falta OCR.
+- Retoma de antes: Rutas (lección 19) y Tesseract.
+- Teoría: 82 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Completar** (3 huecos, 6 fichas): Crea un PDF de una página y lee su texto.
+  2. **Completar** (3 huecos, 6 fichas): Crea un documento de Word y recorre sus párrafos.
+  3. **Opción múltiple** (3 opciones): Un PDF escaneado devuelve texto vacío. ¿Qué se hace?
+  4. **Escribir código** (1 soluciones aceptadas, 3 ejemplos): Lee un nombre de archivo y muestra qué lector usar: pdf, word (.docx), texto (.txt), ocr (.png o .jpg) o no soportado. Sin importar mayúsculas.
+  5. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Reto: lee el texto extraído de 3 páginas (una línea cada una). Muestra los números de las páginas vacías que necesitan OCR, o Ninguna.
+
+#### Python · lección 55: Guardar el resultado
+
+- Identificador y archivo: `python-55` · `assets/content/python/leccion-55.json`
+- Qué enseña: Guardar en TXT, JSON y SQLite con su origen.
+- Retoma de antes: SQLite (lección 33) y JSON (lección 20).
+- Teoría: 113 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (3 huecos, 6 fichas): Inserta el registro con nombres.
+  3. **Opción múltiple** (3 opciones): ¿Qué datos conviene guardar junto al texto extraído?
+  4. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Lee archivo y página y muestra el registro como JSON, con las claves archivo y pagina (número).
+  5. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Reto: lee 2 registros (archivo y texto en líneas seguidas), guárdalos en SQLite y muestra los archivos cuyo texto contiene "rif" (en minúsculas).
+
+#### Python · lección 56: Procesar carpetas por lotes
+
+- Identificador y archivo: `python-56` · `assets/content/python/leccion-56.json`
+- Qué enseña: Recorrer carpetas, progreso y errores por archivo.
+- Retoma de antes: Rutas, excepciones y guardado de resultados.
+- Teoría: 81 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (3 huecos, 6 fichas): Busca los .txt en todas las subcarpetas.
+  3. **Ordenar líneas** (5 líneas): Ordena para mostrar el avance de dos archivos.
+  4. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Lee nombres hasta fin. Cuenta cuántos son imágenes (.png o .jpg, sin importar mayúsculas) y muestra el total.
+  5. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Reto: procesa 3 entradas, cada una un número que simula un archivo. Si no es número, anota el fallo. Muestra el avance i/3 tras cada una y al final Fallaron: n.
+
+#### Python · lección 57: Un OCR a mano: separar líneas y letras
+
+- Identificador y archivo: `python-57` · `assets/content/python/leccion-57.json`
+- Qué enseña: Proyecciones para separar líneas y caracteres.
+- Retoma de antes: Píxeles, binarización, `zip` y ciclos.
+- Teoría: 109 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (3 huecos, 6 fichas): Calcula la proyección de filas y columnas.
+  3. **Opción múltiple** (3 opciones): ¿Qué indica una columna con suma 0 dentro de una línea?
+  4. **Escribir código** (1 soluciones aceptadas, 3 ejemplos): Lee una proyección de filas (enteros) y muestra cuántas líneas de texto hay: cada grupo seguido de valores mayores que 0 es una.
+  5. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Reto: lee la proyección de columnas y muestra cada carácter como inicio-fin (posiciones, incluidas).
+
+#### Python · lección 58: Reconocer con plantillas
+
+- Identificador y archivo: `python-58` · `assets/content/python/leccion-58.json`
+- Qué enseña: Comparar letras con plantillas y elegir la mejor.
+- Retoma de antes: Segmentación (lección 57), `max` con `key`.
+- Teoría: 91 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (3 huecos, 6 fichas): Elige la plantilla más parecida.
+  3. **Opción múltiple** (3 opciones): ¿Cuándo falla la comparación con plantillas?
+  4. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Lee dos cadenas de píxeles del mismo largo y muestra el porcentaje de coincidencia, sin decimales.
+  5. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Reto: reconoce 2 letras con las plantillas dadas y muestra la palabra.
+
+#### Python · lección 59: Preparar los datos de entrenamiento
+
+- Identificador y archivo: `python-59` · `assets/content/python/leccion-59.json`
+- Qué enseña: Generar datos sintéticos con texto, ruido y rotación.
+- Retoma de antes: PIL, `random` y preprocesamiento.
+- Teoría: 99 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple** (3 opciones): ¿Cuál es la ventaja de los datos sintéticos?
+  2. **Completar** (4 huecos, 7 fichas): Dibuja una imagen de texto rotada.
+  3. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  4. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Genera etiquetas: lee un prefijo y 3 números, y muestra cada etiqueta con 4 cifras, como V-0007.
+  5. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Reto: añade ruido controlado. Lee una fila de píxeles y los índices a invertir (255 - valor) y muestra la fila.
+
+#### Python · lección 60: Etiquetar tus recortes
+
+- Identificador y archivo: `python-60` · `assets/content/python/leccion-60.json`
+- Qué enseña: Herramienta de etiquetado reanudable en CSV.
+- Retoma de antes: CSV, rutas y datos de entrenamiento (lección 59).
+- Teoría: 101 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple** (3 opciones): ¿Por qué se abre el CSV en modo "a"?
+  2. **Completar** (3 huecos, 6 fichas): Salta los archivos ya etiquetados.
+  3. **Ordenar líneas** (5 líneas): Ordena para escribir una etiqueta y leerla.
+  4. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Lee 3 pares (nombre y texto). Si el texto está vacío, no lo guardes. Muestra cuántas etiquetas quedaron.
+  5. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Reto: lee etiquetas como "a.png,V-1" hasta fin, guárdalas en etiquetas.csv y muestra las que tienen texto repetido (el texto, una vez).
+
+#### Python · lección 61: Red neuronal para caracteres
+
+- Identificador y archivo: `python-61` · `assets/content/python/leccion-61.json`
+- Qué enseña: Red densa para clasificar caracteres y `argmax`.
+- Retoma de antes: PyTorch (lecciones 44 y 45) y datos etiquetados.
+- Teoría: 98 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (4 huecos, 7 fichas): Completa la red.
+  3. **Opción múltiple** (3 opciones): ¿Cuántas entradas tiene una imagen de 28 x 28 aplanada?
+  4. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Lee las puntuaciones de 3 clases y los nombres de las clases, y muestra la ganadora.
+  5. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Reto: calcula la exactitud. Lee predicciones y etiquetas y muestra el porcentaje de aciertos con 1 decimal.
+
+#### Python · lección 62: Entrenar, evaluar y mejorar
+
+- Identificador y archivo: `python-62` · `assets/content/python/leccion-62.json`
+- Qué enseña: Conjuntos de datos, sobreajuste, aumento y evaluación.
+- Retoma de antes: Red de caracteres (lección 61) y NumPy/PyTorch.
+- Teoría: 93 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (3 huecos, 6 fichas): Evalúa sin calcular gradientes.
+  3. **Opción múltiple** (3 opciones): Entrenamiento 99 de acierto y validación 60. ¿Qué indica?
+  4. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Parada temprana: lee las pérdidas de validación y muestra el número de la mejor época (la primera es 1).
+  5. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Reto: confusiones. Lee etiquetas reales y predichas; muestra el error más repetido como 0->O y cuántas veces.
+
+#### Python · lección 63: Leer líneas completas: CRNN y CTC
+
+- Identificador y archivo: `python-63` · `assets/content/python/leccion-63.json`
+- Qué enseña: CRNN, CTC y decodificación.
+- Retoma de antes: Redes (lecciones 61 y 62) y cadenas.
+- Teoría: 119 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (3 huecos, 6 fichas): Crea la LSTM y la pérdida.
+  3. **Opción múltiple** (3 opciones): ¿Para qué sirve el símbolo en blanco de CTC?
+  4. **Escribir código** (1 soluciones aceptadas, 3 ejemplos): Escribe el decodificador CTC: lee la secuencia y muestra el texto.
+  5. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Reto: elige en cada columna el símbolo de mayor puntaje y decodifica. Lee el vocabulario (ej: -ab) y 3 líneas de puntajes.
+
+#### Python · lección 64: Entrenar tu modelo de líneas
+
+- Identificador y archivo: `python-64` · `assets/content/python/leccion-64.json`
+- Qué enseña: Preentrenar, afinar, congelar capas y puntos de control.
+- Retoma de antes: CTC (lección 63) y CER (lección 53).
+- Teoría: 94 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple** (3 opciones): ¿Qué es afinar un modelo?
+  2. **Completar** (3 huecos, 6 fichas): Congela una capa.
+  3. **Ordenar líneas** (5 líneas): Ordena para guardar un tensor y volver a cargarlo.
+  4. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Rellena anchos: lee los anchos de un lote y muestra cuánto hay que añadir a cada uno para igualar al mayor.
+  5. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Reto: lee el CER de cada época. Cada vez que mejore muestra Guardado época n; al final, el mejor CER.
+
+#### Python · lección 65: Campos de cédula y RIF
+
+- Identificador y archivo: `python-65` · `assets/content/python/leccion-65.json`
+- Qué enseña: Recortar zonas fijas y validar con expresiones regulares.
+- Retoma de antes: PIL, cadenas y tu modelo de líneas (lección 64).
+- Teoría: 102 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (3 huecos, 6 fichas): Recorta la mitad izquierda de la imagen.
+  3. **Opción múltiple** (3 opciones): Un número cumple el formato de cédula. ¿Qué garantiza eso?
+  4. **Escribir código** (1 soluciones aceptadas, 4 ejemplos): Lee un texto y muestra Válido si es una cédula: V o E, guion opcional y de 6 a 9 dígitos. Si no, Inválido.
+  5. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Reto: corrige errores típicos del OCR en el número: tras la letra y el guion, cambia O por 0, I y l por 1, S por 5. Lee y muestra el resultado.
+
+#### Python · lección 66: Comparar y elegir el OCR
+
+- Identificador y archivo: `python-66` · `assets/content/python/leccion-66.json`
+- Qué enseña: Criterios para comparar motores y elegir por caso.
+- Retoma de antes: CER, lotes y campos (lecciones 53 a 65).
+- Teoría: 101 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple** (3 opciones): Para elegir motor se debe usar…
+  2. **Completar** (3 huecos, 6 fichas): Mide cuánto tarda una tarea.
+  3. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  4. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Lee 3 líneas "motor cer" y muestra el motor con menor CER.
+  5. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Reto: para cada tipo de documento elige el menor CER. Lee líneas "tipo motor cer" hasta fin y muestra tipo: motor.
+
+#### Python · lección 67: Buscar en el texto guardado
+
+- Identificador y archivo: `python-67` · `assets/content/python/leccion-67.json`
+- Qué enseña: Búsqueda por palabras y por similitud.
+- Retoma de antes: Embeddings (lección 46), conjuntos y SQLite.
+- Teoría: 95 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (3 huecos, 6 fichas): Quita las tildes.
+  3. **Opción múltiple** (3 opciones): ¿Qué permite la búsqueda con embeddings?
+  4. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Lee 3 textos y una palabra; muestra los números (desde 1) de los que la contienen, o Nada.
+  5. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Reto: ordena por relevancia. Lee la consulta y 3 textos; muestra los textos con alguna palabra en común, del que más comparte al que menos.
+
+#### Python · lección 68: Preguntar a un LLM sobre tus documentos
+
+- Identificador y archivo: `python-68` · `assets/content/python/leccion-68.json`
+- Qué enseña: RAG: trocear, recuperar, armar la instrucción y verificar.
+- Retoma de antes: Búsqueda (lección 67) y LLM (bloque F).
+- Teoría: 118 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple** (3 opciones): ¿Qué hace primero un sistema RAG al recibir una pregunta?
+  2. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  3. **Completar** (3 huecos, 6 fichas): Arma el contexto numerado.
+  4. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Trocea: lee un texto y un tamaño, y muestra cada fragmento en una línea.
+  5. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Reto: lee la pregunta y 3 fragmentos. Si alguno comparte palabras, muestra Contexto: (el mejor); si no, No lo sé.
+
+#### Python · lección 69: Interfaz final: el asistente completo
+
+- Identificador y archivo: `python-69` · `assets/content/python/leccion-69.json`
+- Qué enseña: Integrar extracción, almacén, búsqueda, preguntas e interfaz.
+- Retoma de antes: Todo el curso: módulos, SQLite, OCR, búsqueda y Tkinter.
+- Teoría: 100 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple** (3 opciones): ¿Por qué procesar los archivos en un hilo aparte?
+  2. **Completar** (3 huecos, 6 fichas): Completa la elección de archivos (se ejecuta en una computadora).
+  3. **Ordenar líneas** (5 líneas): Ordena el flujo: extraer, guardar y buscar.
+  4. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Escribe extraer(nombre): txt y pdf devuelven Texto directo; png y jpg, OCR; otro, No soportado. Lee 2 nombres.
+  5. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Proyecto: lee órdenes hasta salir: "add nombre texto", "buscar palabra" (muestra los nombres que la contienen o Nada) y "total".
+
+<!-- DETALLE-LECCIONES:FIN -->
 
 ---
 

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'screens/route_screen.dart';
+import 'theme.dart';
 
 void main() => runApp(const ProgramApp());
 
@@ -12,16 +13,7 @@ class ProgramApp extends StatelessWidget {
     return MaterialApp(
       title: 'ProgramApp',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        useMaterial3: true,
-        colorSchemeSeed: Colors.indigo,
-        brightness: Brightness.light,
-      ),
-      darkTheme: ThemeData(
-        useMaterial3: true,
-        colorSchemeSeed: Colors.indigo,
-        brightness: Brightness.dark,
-      ),
+      theme: buildAppTheme(),
       home: const RouteScreen(),
     );
   }

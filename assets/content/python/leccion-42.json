@@ -1,0 +1,94 @@
+{
+  "id": "python-42",
+  "title": "Tokenización",
+  "theory": "Un modelo no lee letras: lee números. Tokenizar es cortar el texto en piezas (tokens) y dar a cada una un número.\n\nLa forma más simple es por caracteres:\n\n```\ntexto = \"hola\"\nvocab = sorted(set(texto))\na_num = {c: i for i, c in enumerate(vocab)}\na_letra = {i: c for c, i in a_num.items()}\n\ncodigos = [a_num[c] for c in texto]\nprint(codigos)\nprint(\"\".join(a_letra[i] for i in codigos))\n```\n\nSalida:\n\n```\n[1, 3, 2, 0]\nhola\n```\n\nPor palabras el vocabulario crece mucho y aparecen palabras desconocidas. Los modelos reales usan subpalabras (BPE): unen repetidamente el par de piezas más frecuente, así \"cantando\" puede ser \"cant\" + \"ando\".\n\nSe reserva un token como `<unk>` para lo desconocido.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "v = sorted(set(\"banana\"))\nprint(v)",
+      "options": [
+        "['b', 'a', 'n']",
+        "['a', 'b', 'n']",
+        "['a', 'a', 'a', 'b', 'n', 'n']"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "fill_blank",
+      "question": "Convierte texto a números.",
+      "template": "v = {c: i for i, c in ___(\"abc\")}\ncod = [v[c] ___ c ___ \"cab\"]\nprint(cod)",
+      "tokens": [
+        "range",
+        "if",
+        "of",
+        "for",
+        "in",
+        "enumerate"
+      ],
+      "answers": [
+        "enumerate",
+        "for",
+        "in"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena el codificador y decodificador.",
+      "lines": [
+        "vocab = [\"o\", \"s\"]",
+        "n = {c: i for i, c in enumerate(vocab)}",
+        "ids = [n[c] for c in \"oso\"]",
+        "print(\"\".join(vocab[i] for i in ids), ids)"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Vocabulario por palabras: lee una frase de entrenamiento y otra nueva. Numera las palabras en orden de aparición desde 1 y codifica la nueva; desconocidas son 0.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "el sol el mar",
+            "el mar azul"
+          ],
+          "output": "[1, 3, 0]"
+        },
+        {
+          "input": [
+            "a b",
+            "c b a"
+          ],
+          "output": "[0, 2, 1]"
+        }
+      ],
+      "solutions": [
+        "v = {}\nfor p in input().split():\n    if p not in v:\n        v[p] = len(v) + 1\nprint([v.get(p, 0) for p in input().split()])"
+      ],
+      "hint": "len(v) + 1 da el siguiente número."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto (un paso de BPE): lee una palabra, halla el par de letras seguidas más repetido (el primero si empatan) y muestra el par y cuántas veces sale.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "banana"
+          ],
+          "output": "an 2"
+        },
+        {
+          "input": [
+            "cocoa"
+          ],
+          "output": "co 2"
+        }
+      ],
+      "solutions": [
+        "w = input()\nc = {}\nfor i in range(len(w) - 1):\n    par = w[i:i + 2]\n    c[par] = c.get(par, 0) + 1\nm = max(c, key=c.get)\nprint(m, c[m])"
+      ],
+      "hint": "Los cortes w[i:i+2] dan cada par."
+    }
+  ]
+}

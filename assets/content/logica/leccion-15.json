@@ -1,0 +1,65 @@
+{
+  "id": "logica-15",
+  "title": "Grafos (introducción)",
+  "theory": "Un grafo es un conjunto de nodos conectados por líneas. Representa redes: personas que son amigas, ciudades unidas por carreteras, páginas web con enlaces. A diferencia de un árbol, los nodos pueden conectarse de cualquier forma, incluso formar círculos.\n\nUna forma sencilla de guardarlo es con un diccionario (lección 11): cada clave es un nodo y su valor es la lista de sus vecinos, los nodos con los que se conecta.\n\n```\namigos <- {\"Ana\": [\"Luis\", \"Eva\"], \"Luis\": [\"Ana\"], \"Eva\": [\"Ana\", \"Rosa\"], \"Rosa\": [\"Eva\"]}\n```\n\n```\namigos <- {\"Ana\": [\"Luis\", \"Eva\"], \"Luis\": [\"Ana\"], \"Eva\": [\"Ana\", \"Rosa\"], \"Rosa\": [\"Eva\"]}\nEscribir amigos[\"Eva\"]\nEscribir Longitud(amigos[\"Ana\"])\n```\n\nMuestra:\n\n```\n[\"Ana\", \"Rosa\"]\n2\n```\n\nUna pregunta típica es: ¿a qué nodos se puede llegar desde uno dado? Se resuelve con una cola (lección 12): se visita un nodo, se ponen sus vecinos en la cola y se sigue con el primero de la cola, sin repetir los ya visitados:\n\n```\nFuncion alcanzables(grafo, inicio)\n  visitados <- [inicio]\n  cola <- [inicio]\n  Mientras Longitud(cola) > 0 Hacer\n    actual <- SacarPrimero(cola)\n    Para cada vecino En grafo[actual] Hacer\n      Si NO Contiene(visitados, vecino) Entonces\n        Agregar visitados, vecino\n        Agregar cola, vecino\n      FinSi\n    FinPara\n  FinMientras\n  Retornar visitados\nFinFuncion\n\namigos <- {\"Ana\": [\"Luis\", \"Eva\"], \"Luis\": [\"Ana\"], \"Eva\": [\"Ana\", \"Rosa\"], \"Rosa\": [\"Eva\"]}\nEscribir alcanzables(amigos, \"Ana\")\n```\n\nMuestra:\n\n```\n[\"Ana\", \"Luis\", \"Eva\", \"Rosa\"]\n```\n\nEste recorrido primero visita a los vecinos cercanos y luego a los lejanos, por eso se llama recorrido en anchura.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué muestra este algoritmo?",
+      "code": "amigos <- {\"Ana\": [\"Luis\", \"Eva\"], \"Luis\": [\"Ana\"], \"Eva\": [\"Ana\", \"Rosa\"], \"Rosa\": [\"Eva\"]}\nEscribir amigos[\"Eva\"]",
+      "options": [
+        "[\"Eva\"]",
+        "[\"Ana\", \"Rosa\"]",
+        "[\"Luis\", \"Eva\"]"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Con cuántos nodos está conectada Ana? (la longitud de su lista de vecinos)",
+      "code": "amigos <- {\"Ana\": [\"Luis\", \"Eva\"], \"Luis\": [\"Ana\"], \"Eva\": [\"Ana\", \"Rosa\"], \"Rosa\": [\"Eva\"]}\nEscribir Longitud(amigos[\"Ana\"])",
+      "options": [
+        "1",
+        "2",
+        "4"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "fill_blank",
+      "question": "Completa el algoritmo que dice si Ana y Rosa están conectadas directamente.",
+      "template": "amigos <- {\"Ana\": [\"Luis\", \"Eva\"], \"Luis\": [\"Ana\"], \"Eva\": [\"Ana\", \"Rosa\"], \"Rosa\": [\"Eva\"]}\nSi ___(amigos[\"Ana\"], \"Rosa\") Entonces\n  Escribir \"conectados\"\nSino\n  Escribir ___\nFinSi",
+      "tokens": [
+        "\"no conectados\"",
+        "\"conectados\"",
+        "Contiene",
+        "Longitud"
+      ],
+      "answers": [
+        "Contiene",
+        "\"no conectados\""
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena las líneas para mostrar los vecinos de A (B y C), uno por línea.",
+      "lines": [
+        "grafo <- {\"A\": [\"B\", \"C\"], \"B\": [], \"C\": []}",
+        "Para cada v En grafo[\"A\"] Hacer",
+        "  Escribir v",
+        "FinPara"
+      ]
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué muestra este algoritmo? (D no está conectado con los demás)",
+      "code": "Funcion alcanzables(grafo, inicio)\n  visitados <- [inicio]\n  cola <- [inicio]\n  Mientras Longitud(cola) > 0 Hacer\n    actual <- SacarPrimero(cola)\n    Para cada vecino En grafo[actual] Hacer\n      Si NO Contiene(visitados, vecino) Entonces\n        Agregar visitados, vecino\n        Agregar cola, vecino\n      FinSi\n    FinPara\n  FinMientras\n  Retornar visitados\nFinFuncion\n\nred <- {\"A\": [\"B\"], \"B\": [\"A\", \"C\"], \"C\": [\"B\"], \"D\": []}\nEscribir alcanzables(red, \"A\")",
+      "options": [
+        "[\"A\", \"B\", \"C\"]",
+        "[\"A\", \"B\", \"C\", \"D\"]",
+        "[\"A\", \"B\"]"
+      ],
+      "answer": 0
+    }
+  ]
+}

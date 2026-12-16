@@ -30,7 +30,30 @@ jobs:
             sed -i 's/android:label="programapp"/android:label="ProgramApp"/' android/app/src/main/AndroidManifest.xml
           fi
 
+      # El ejecutor de Python (Pyodide) no está en el repo: se baja de npm.
+      - name: Descargar Pyodide
+        run: bash tools/descargar_pyodide.sh
+
+      # El servidor local del ejecutor necesita INTERNET y tráfico http a localhost.
+      - name: Permisos del manifiesto
+        run: |
+          M=android/app/src/main/AndroidManifest.xml
+          grep -q 'android.permission.INTERNET' $M || \
+            sed -i 's#<application#<uses-permission android:name="android.permission.INTERNET"/>\n    <application#' $M
+          grep -q 'usesCleartextTraffic' $M || \
+            sed -i 's#<application#<application android:usesCleartextTraffic="true"#' $M
+          cat $M
+
       - run: flutter pub get
+
+      # flutter_inappwebview_android 1.1.3 usa 'proguard-android.txt', que el AGP
+      # actual rechaza. Se cambia por la versión optimizada (parche solo en CI).
+      - name: Parchear flutter_inappwebview_android
+        run: |
+          F=$(find "$HOME/.pub-cache/hosted/pub.dev" -path '*flutter_inappwebview_android-*/android/build.gradle')
+          echo "$F"
+          sed -i "s/proguard-android\.txt/proguard-android-optimize.txt/" $F
+          grep -n proguard $F
       - run: flutter test
       - run: flutter build apk --release
 

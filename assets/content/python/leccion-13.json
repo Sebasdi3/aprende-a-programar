@@ -1,0 +1,116 @@
+{
+  "id": "python-13",
+  "title": "Funciones: parámetros y retorno",
+  "theory": "Una función es como una receta: le das un nombre, recibe ingredientes y devuelve un plato. La escribes una vez y la usas cuantas veces quieras.\n\n```\ndef saludar(nombre):\n    return f\"Hola {nombre}\"\n\nprint(saludar(\"Ana\"))\n```\n\n`def` la crea, `nombre` es el parámetro (el hueco) y `\"Ana\"` el argumento (lo que metes en el hueco). `return` devuelve el resultado.\n\nUn valor por defecto se usa si no das ese argumento:\n\n```\ndef precio_final(precio, iva=16):\n    total = precio + precio * iva / 100\n    return total\n\nprint(precio_final(100))\nprint(precio_final(100, iva=8))\n```\n\nSalida:\n\n```\n116.0\n108.0\n```\n\nPaso a paso en `precio_final(100)`:\n`precio` vale 100 e `iva` vale 16\n`total` vale 100 + 16.0 = 116.0\n`return` entrega 116.0 y `print` lo muestra\n\n`print` muestra algo en pantalla; `return` entrega un valor para seguir usándolo. Una función sin `return` entrega `None`. Puedes devolver varios valores: `return a, b`.\n\nErrores comunes:\n`TypeError: ... missing 1 required positional argument`: te faltó un argumento.\nLos parámetros con valor por defecto van al final.\nNo uses una lista como valor por defecto: se comparte entre llamadas. Usa `None` y créala dentro.\n\nIdea clave: entra por los parámetros, sale por `return`.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "def doble(x):\n    print(x * 2)\n\nr = doble(4)\nprint(r)",
+      "options": [
+        "8 y luego None",
+        "Solo 8",
+        "8 y luego 8"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "fill_blank",
+      "question": "Completa la función con un valor por defecto.",
+      "template": "___ potencia(base, exp___2):\n    ___ base ** exp\n\nprint(potencia(5))\nprint(potencia(2, 3))",
+      "tokens": [
+        "print",
+        "def",
+        "return",
+        ":",
+        "=",
+        "func"
+      ],
+      "answers": [
+        "def",
+        "=",
+        "return"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "La función debe devolver el área, pero el programa muestra None. Corrígelo.",
+      "language": "python",
+      "starter": "def area(base, altura):\n    print(base * altura)\n\ntotal = area(int(input()), int(input()))\nprint(\"Área:\", total)",
+      "tests": [
+        {
+          "input": [
+            "3",
+            "4"
+          ],
+          "output": "Área: 12"
+        },
+        {
+          "input": [
+            "5",
+            "5"
+          ],
+          "output": "Área: 25"
+        }
+      ],
+      "solutions": [
+        "def area(base, altura):\n    return base * altura\n\ntotal = area(int(input()), int(input()))\nprint(\"Área:\", total)"
+      ],
+      "hint": "Cambia print por return dentro de la función."
+    },
+    {
+      "type": "write_code",
+      "question": "Escribe la función calcular(a, b, op=\"+\") que sume o reste según op. Lee dos enteros y muestra la suma y luego la resta.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "8",
+            "3"
+          ],
+          "output": "11\n5"
+        },
+        {
+          "input": [
+            "1",
+            "9"
+          ],
+          "output": "10\n-8"
+        }
+      ],
+      "solutions": [
+        "def calcular(a, b, op=\"+\"):\n    if op == \"+\":\n        return a + b\n    return a - b\n\na = int(input())\nb = int(input())\nprint(calcular(a, b))\nprint(calcular(a, b, \"-\"))"
+      ],
+      "hint": "Un if según op, con return en cada caso."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: escribe contar_vocales(texto) que devuelva cuántas vocales (sin tildes) tiene. Lee una frase y muestra el resultado.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "Hola Mundo"
+          ],
+          "output": "4"
+        },
+        {
+          "input": [
+            "PYTHON"
+          ],
+          "output": "1"
+        },
+        {
+          "input": [
+            "xyz"
+          ],
+          "output": "0"
+        }
+      ],
+      "solutions": [
+        "def contar_vocales(texto):\n    total = 0\n    for c in texto.lower():\n        if c in \"aeiou\":\n            total += 1\n    return total\n\nprint(contar_vocales(input()))"
+      ],
+      "hint": "Recorre texto.lower() y usa in \"aeiou\"."
+    }
+  ]
+}

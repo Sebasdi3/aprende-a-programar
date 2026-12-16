@@ -1,0 +1,92 @@
+{
+  "id": "python-45",
+  "title": "La misma red: NumPy frente a PyTorch",
+  "theory": "Rehacer algo con otra herramienta ayuda a entender qué hace por ti.\n\nCon NumPy tú calculas el gradiente:\n\n```\nimport numpy as np\n\nx = np.array([1.0, 2.0, 3.0])\ny = 2 * x\nw = 0.0\nfor paso in range(50):\n    grad = np.mean(2 * (w * x - y) * x)\n    w -= 0.05 * grad\nprint(round(w, 2))\n```\n\nCon PyTorch lo calcula él:\n\n```\nimport torch\n\nx = torch.tensor([1.0, 2.0, 3.0])\ny = 2 * x\ncapa = torch.nn.Linear(1, 1, bias=False)\nopt = torch.optim.SGD(capa.parameters(), lr=0.05)\nfor paso in range(50):\n    pred = capa(x.view(-1, 1))\n    perdida = ((pred - y.view(-1, 1)) ** 2).mean()\n    opt.zero_grad()\n    perdida.backward()\n    opt.step()\nprint(round(capa.weight.item(), 2))\n```\n\nLas dos muestran `2.0`. El ciclo es idéntico; cambia quién deriva. Comparar ambos resultados es una buena forma de encontrar errores.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué hace PyTorch por ti que en NumPy haces a mano?",
+      "options": [
+        "Calcular los gradientes",
+        "Elegir el ritmo de aprendizaje",
+        "Leer los datos"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "fill_blank",
+      "question": "Completa la capa y su entrenamiento.",
+      "template": "import torch\ncapa = torch.nn.___(1, 1, bias=False)\nopt = torch.optim.SGD(capa.___(), lr=0.1)\nprint(capa.___.numel())",
+      "tokens": [
+        "bias",
+        "Layer",
+        "parameters",
+        "Linear",
+        "weight",
+        "weights"
+      ],
+      "answers": [
+        "Linear",
+        "parameters",
+        "weight"
+      ]
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "import numpy as np\nx = np.array([1.0, 3.0])\nprint(np.mean(x ** 2))",
+      "options": [
+        "4.0",
+        "10.0",
+        "5.0"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "write_code",
+      "question": "En Python puro: lee una línea x y calcula el gradiente medio de la pérdida para w = 0 con y = 2x, es decir el promedio de 2*(0 - y)*x. Muéstralo con 1 decimal.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "1 2 3"
+          ],
+          "output": "-18.7"
+        },
+        {
+          "input": [
+            "1"
+          ],
+          "output": "-4.0"
+        }
+      ],
+      "solutions": [
+        "xs = [float(v) for v in input().split()]\nprint(f\"{sum(2 * (0 - 2 * x) * x for x in xs) / len(xs):.1f}\")"
+      ],
+      "hint": "Promedio = suma / cantidad."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: entrena w en Python puro con x leídas e y = 3x (50 pasos, ritmo 0.05, empezando en 0). Muestra w con 2 decimales.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "1 2 3"
+          ],
+          "output": "3.00"
+        },
+        {
+          "input": [
+            "2"
+          ],
+          "output": "3.00"
+        }
+      ],
+      "solutions": [
+        "xs = [float(v) for v in input().split()]\nw = 0.0\nfor paso in range(50):\n    g = sum(2 * (w * x - 3 * x) * x for x in xs) / len(xs)\n    w -= 0.05 * g\nprint(f\"{w:.2f}\")"
+      ],
+      "hint": "Es el ciclo de NumPy con listas."
+    }
+  ]
+}

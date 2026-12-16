@@ -1,0 +1,63 @@
+{
+  "id": "logica-04",
+  "title": "Operadores",
+  "theory": "Los operadores combinan datos para obtener otro dato.\n\nAritméticos (dan un número):\n\n`+` suma, `-` resta, `*` multiplica, `/` divide\n`DIV` es la división entera: `7 DIV 2` da `3`\n`MOD` es el resto de la división: `7 MOD 2` da `1`\n\nDe comparación (dan Verdadero o Falso):\n\n`=` igual, `<>` distinto, `<` menor, `>` mayor, `<=` menor o igual, `>=` mayor o igual\n\nOjo: `=` compara; para guardar un valor se usa `<-`.\n\nLógicos (unen condiciones):\n\n`Y` es Verdadero solo si las dos condiciones son verdaderas.\n`O` es Verdadero si al menos una lo es.\n`NO` invierte el valor.\n\n```\nx <- 5\nEscribir x > 3 Y x < 10\nEscribir x MOD 2 = 0\n```\n\nMuestra:\n\n```\nVerdadero\nFalso\n```\n\nSe hace primero lo de los paréntesis, luego `*` `/` `DIV` `MOD`, luego `+` `-`, luego las comparaciones y al final `Y` `O`. Un número es par cuando `n MOD 2 = 0`.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué muestra este algoritmo?",
+      "code": "Escribir 7 DIV 2\nEscribir 7 MOD 2",
+      "options": [
+        "3 y luego 1",
+        "3.5 y luego 1",
+        "4 y luego 0"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "multiple_choice",
+      "question": "Si x vale 5, ¿qué valor tiene x > 3 Y x < 10?",
+      "code": "x <- 5\nEscribir x > 3 Y x < 10",
+      "options": [
+        "Verdadero",
+        "Falso"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "fill_blank",
+      "question": "Muestra el resto y luego el cociente entero de dividir a entre b.",
+      "template": "a <- 6\nb <- 4\nEscribir a ___ b\nEscribir a ___ b",
+      "tokens": [
+        "MOD",
+        "DIV",
+        "<>",
+        "Y"
+      ],
+      "answers": [
+        "MOD",
+        "DIV"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena las líneas para mostrar el área de un cuadrado de lado 4.",
+      "lines": [
+        "lado <- 4",
+        "area <- lado * lado",
+        "Escribir area"
+      ]
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué muestra este algoritmo? (¿n es par?)",
+      "code": "n <- 14\nEscribir n MOD 2 = 0",
+      "options": [
+        "Verdadero",
+        "Falso",
+        "7"
+      ],
+      "answer": 0
+    }
+  ]
+}

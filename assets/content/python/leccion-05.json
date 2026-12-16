@@ -1,0 +1,90 @@
+{
+  "id": "python-05",
+  "title": "Cadenas y f-strings",
+  "theory": "Una cadena (`str`) es texto. Con ella puedes hacer varias cosas:\n\n`+` une dos textos: `\"Py\" + \"thon\"` es `\"Python\"`\n`*` repite un texto: `\"ja\" * 3` es `\"jajaja\"`\n`len()` cuenta los caracteres: `len(\"Python\")` es `6`\n\nLas f-strings meten variables dentro de un texto. Se escribe una `f` antes de las comillas y las variables van entre llaves:\n\n```\nnombre = \"Ana\"\nedad = 20\nprint(f\"Hola {nombre}, tienes {edad}\")\n```\n\nSalida:\n\n```\nHola Ana, tienes 20\n```\n\nEs más cómodo que juntar con `+`, y no hace falta convertir los números con `str()`.\n\nOjo: no puedes sumar texto y número directamente. `\"Edad: \" + 20` da error; usa una f-string.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "s = \"Py\" + \"thon\"\nprint(len(s))",
+      "options": [
+        "6",
+        "8",
+        "Error"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "fill_blank",
+      "question": "Completa: una f-string para saludar y la función que cuenta las letras del nombre.",
+      "template": "nombre = \"Ana\"\nedad = 20\nprint(___\"Hola {nombre}, tienes {edad}\")\nprint(___(nombre))",
+      "tokens": [
+        "f",
+        "r",
+        "len",
+        "int"
+      ],
+      "answers": [
+        "f",
+        "len"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena las líneas: pide una palabra y muestra cuántas letras tiene.",
+      "lines": [
+        "palabra = input()",
+        "largo = len(palabra)",
+        "print(f\"{palabra} tiene {largo} letras\")"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Pide el nombre con input() (sin texto, variable nombre) y muestra: Hola, Luis! si se escribe Luis. Usa una f-string.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "Luis"
+          ],
+          "output": "Hola, Luis!"
+        },
+        {
+          "input": [
+            "Ana"
+          ],
+          "output": "Hola, Ana!"
+        }
+      ],
+      "solutions": [
+        "nombre = input()\nprint(f\"Hola, {nombre}!\")",
+        "nombre = input()\nprint(\"Hola, \" + nombre + \"!\")"
+      ],
+      "hint": "print(f\"Hola, {nombre}!\")"
+    },
+    {
+      "type": "write_code",
+      "question": "Pide una palabra con input() (sin texto, variable palabra). Muestra la palabra repetida 3 veces seguidas en una línea y, en la siguiente, su cantidad de letras.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "ja"
+          ],
+          "output": "jajaja\n2"
+        },
+        {
+          "input": [
+            "hola"
+          ],
+          "output": "holaholahola\n4"
+        }
+      ],
+      "solutions": [
+        "palabra = input()\nprint(palabra * 3)\nprint(len(palabra))",
+        "palabra = input()\nprint(3 * palabra)\nprint(len(palabra))"
+      ],
+      "hint": "Usa * para repetir y len() para contar."
+    }
+  ]
+}

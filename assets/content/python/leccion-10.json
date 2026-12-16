@@ -1,0 +1,87 @@
+{
+  "id": "python-10",
+  "title": "Tuplas",
+  "theory": "Una tupla es como una lista que no se puede cambiar. Se escribe con paréntesis:\n\n```\npunto = (4, 7)\nprint(punto[0])\n```\n\nSirve para datos que van juntos y no deben modificarse: coordenadas, una fecha, un registro.\n\nSi intentas `punto[0] = 5` obtienes `TypeError`.\n\nDesempaquetar reparte los valores en variables:\n\n```\nx, y = punto\na, b = 1, 2\na, b = b, a\nprint(a, b)\n```\n\nSalida:\n\n```\n2 1\n```\n\nUna tupla de un solo elemento lleva coma: `(5,)`. Puedes tener listas de tuplas y recorrerlas:\n\n```\nproductos = [(\"pan\", 2), (\"leche\", 3)]\nfor nombre, precio in productos:\n    print(nombre, precio)\n```\n\n`enumerate(lista)` entrega tuplas `(posición, valor)`.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "a, b = 3, 8\na, b = b, a + b\nprint(a, b)",
+      "options": [
+        "8 16",
+        "8 11",
+        "3 8"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "fill_blank",
+      "question": "Desempaqueta la tupla y muestra los datos.",
+      "template": "persona = ___\"Ana\", 20___\nnombre, ___ = persona\nprint(persona)\nprint(nombre, edad)",
+      "tokens": [
+        "edad",
+        ")",
+        "]",
+        "(",
+        "años",
+        "["
+      ],
+      "answers": [
+        "(",
+        ")",
+        "edad"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena para mostrar los productos numerados desde 1.",
+      "lines": [
+        "menu = (\"arepa\", \"jugo\")",
+        "for i, plato in enumerate(menu, 1):",
+        "    print(i, plato)",
+        "print(\"listo\")"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Lee dos números y guárdalos en una tupla. Intercámbialos y muestra los dos en una línea.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "1",
+            "2"
+          ],
+          "output": "2 1"
+        },
+        {
+          "input": [
+            "x",
+            "y"
+          ],
+          "output": "y x"
+        }
+      ],
+      "solutions": [
+        "a = input()\nb = input()\na, b = b, a\nprint(a, b)"
+      ],
+      "hint": "a, b = b, a"
+    },
+    {
+      "type": "write_code",
+      "question": "La lista notas ya está escrita. Muestra el nombre y la nota del mejor estudiante, como: Luis 19",
+      "language": "python",
+      "starter": "notas = [(\"Ana\", 15), (\"Luis\", 19), (\"Eva\", 17)]\n",
+      "tests": [
+        {
+          "input": [],
+          "output": "Luis 19"
+        }
+      ],
+      "solutions": [
+        "notas = [(\"Ana\", 15), (\"Luis\", 19), (\"Eva\", 17)]\nmejor = notas[0]\nfor nombre, nota in notas:\n    if nota > mejor[1]:\n        mejor = (nombre, nota)\nprint(mejor[0], mejor[1])"
+      ],
+      "hint": "Recorre la lista y recuerda la mejor tupla."
+    }
+  ]
+}

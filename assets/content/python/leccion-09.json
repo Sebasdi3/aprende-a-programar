@@ -1,0 +1,95 @@
+{
+  "id": "python-09",
+  "title": "Listas",
+  "theory": "Una lista guarda varios valores en orden, entre corchetes:\n\n```\nfrutas = [\"pera\", \"mango\"]\nfrutas.append(\"uva\")\nprint(frutas[0])\nprint(len(frutas))\n```\n\nSalida:\n\n```\npera\n3\n```\n\nLas posiciones empiezan en 0 y `-1` es la última. A diferencia de los textos, las listas sí se modifican: `frutas[1] = \"piña\"`.\n\n`append(x)` agrega al final\n`insert(i, x)` agrega en una posición\n`remove(x)` quita la primera aparición\n`pop()` saca el último y lo entrega\n`sort()` ordena la lista; `sorted(l)` entrega una copia ordenada\n`x in lista` pregunta si está\n\nRecorrer una lista:\n\n```\nfor f in frutas:\n    print(f)\n```\n\nCon números puedes usar `sum()`, `max()` y `min()`. Ojo: `b = a` no copia la lista; las dos variables son la misma. Para copiar usa `a.copy()`.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "a = [1, 2]\nb = a\nb.append(3)\nprint(a)",
+      "options": [
+        "[1, 2, 3]",
+        "[3]",
+        "[1, 2]"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "fill_blank",
+      "question": "Agrega un elemento, ordena y muestra el mayor.",
+      "template": "nums = [5, 2, 9]\nnums.___(1)\nnums.___()\nprint(nums)\nprint(___(nums))",
+      "tokens": [
+        "add",
+        "len",
+        "append",
+        "sort",
+        "max"
+      ],
+      "answers": [
+        "append",
+        "sort",
+        "max"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena para que copie la lista y le agregue un 4.",
+      "lines": [
+        "nums = [1, 2, 3]",
+        "dobles = nums.copy()",
+        "dobles.append(4)",
+        "print(dobles)"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Lee 3 nombres, guárdalos en una lista y muéstralos en orden alfabético separados por coma y espacio.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "Luis",
+            "Ana",
+            "Eva"
+          ],
+          "output": "Ana, Eva, Luis"
+        },
+        {
+          "input": [
+            "c",
+            "b",
+            "a"
+          ],
+          "output": "a, b, c"
+        }
+      ],
+      "solutions": [
+        "nombres = []\nfor i in range(3):\n    nombres.append(input())\nprint(\", \".join(sorted(nombres)))"
+      ],
+      "hint": "Un for con append y luego join."
+    },
+    {
+      "type": "write_code",
+      "question": "Lee en una sola línea varias notas separadas por espacio. Muestra la mayor y el promedio con 1 decimal, en dos líneas.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "10 15 20"
+          ],
+          "output": "20\n15.0"
+        },
+        {
+          "input": [
+            "12 13"
+          ],
+          "output": "13\n12.5"
+        }
+      ],
+      "solutions": [
+        "notas = []\nfor x in input().split():\n    notas.append(int(x))\nprint(max(notas))\nprint(f\"{sum(notas) / len(notas):.1f}\")"
+      ],
+      "hint": "split(), int() y f\"{x:.1f}\"."
+    }
+  ]
+}

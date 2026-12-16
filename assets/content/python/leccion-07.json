@@ -1,0 +1,107 @@
+{
+  "id": "python-07",
+  "title": "Condicionales",
+  "theory": "Un programa puede decidir qué hacer. `if` significa \"si\", `elif` \"si no, pero si…\" y `else` \"en cualquier otro caso\".\n\n```\nnota = int(input())\nif nota >= 18:\n    print(\"Excelente\")\nelif nota >= 10:\n    print(\"Aprobado\")\nelse:\n    print(\"Reprobado\")\n```\n\nPython revisa de arriba hacia abajo y ejecuta solo el primer bloque cuya condición sea verdadera.\n\nLa línea de la condición termina en `:` y el bloque va con sangría (4 espacios). La sangría es obligatoria.\n\nComparaciones: `==` igual, `!=` distinto, `<`, `>`, `<=`, `>=`.\n\nPara combinar condiciones: `and` (las dos), `or` (al menos una), `not` (lo contrario).\n\n```\nif edad >= 18 and tiene_cedula:\n    print(\"Puede votar\")\n```\n\nOjo: `=` guarda un valor y `==` compara.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "x = 12\nif x > 10:\n    print(\"A\")\nelif x > 5:\n    print(\"B\")\nelse:\n    print(\"C\")",
+      "options": [
+        "B",
+        "A",
+        "A y B"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "fill_blank",
+      "question": "Completa para saber si un número es par.",
+      "template": "n = 8\n___ n % 2 ___ 0:\n    print(\"par\")\n___:\n    print(\"impar\")",
+      "tokens": [
+        "==",
+        "else",
+        "while",
+        "if",
+        "="
+      ],
+      "answers": [
+        "if",
+        "==",
+        "else"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena: según la temperatura 35 debe mostrar calor.",
+      "lines": [
+        "t = 35",
+        "if t > 30:",
+        "    print(\"calor\")",
+        "else:",
+        "    print(\"agradable\")"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Lee un número entero y muestra positivo, negativo o cero.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "5"
+          ],
+          "output": "positivo"
+        },
+        {
+          "input": [
+            "-3"
+          ],
+          "output": "negativo"
+        },
+        {
+          "input": [
+            "0"
+          ],
+          "output": "cero"
+        }
+      ],
+      "solutions": [
+        "n = int(input())\nif n > 0:\n    print(\"positivo\")\nelif n < 0:\n    print(\"negativo\")\nelse:\n    print(\"cero\")"
+      ],
+      "hint": "Usa if, elif y else."
+    },
+    {
+      "type": "write_code",
+      "question": "Lee un usuario y una clave (dos input()). Si el usuario es admin (sin importar mayúsculas) y la clave es 1234, muestra Acceso concedido; si no, Acceso denegado.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "ADMIN",
+            "1234"
+          ],
+          "output": "Acceso concedido"
+        },
+        {
+          "input": [
+            "admin",
+            "0000"
+          ],
+          "output": "Acceso denegado"
+        },
+        {
+          "input": [
+            "ana",
+            "1234"
+          ],
+          "output": "Acceso denegado"
+        }
+      ],
+      "solutions": [
+        "u = input().lower()\nc = input()\nif u == \"admin\" and c == \"1234\":\n    print(\"Acceso concedido\")\nelse:\n    print(\"Acceso denegado\")"
+      ],
+      "hint": "Usa lower() y une las dos condiciones con and."
+    }
+  ]
+}

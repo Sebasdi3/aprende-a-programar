@@ -1,0 +1,120 @@
+{
+  "id": "python-38",
+  "title": "Proyecto: caja registradora",
+  "theory": "Una caja registradora busca productos, suma la compra, aplica impuesto, cobra y da el vuelto.\n\nEl catálogo es un diccionario de código a (nombre, precio):\n\n```\ncatalogo = {\"1\": (\"pan\", 20), \"2\": (\"leche\", 35)}\ncarrito = []\ncarrito.append((catalogo[\"1\"], 2))\n\ntotal = 0\nfor (nombre, precio), cantidad in carrito:\n    total += precio * cantidad\nprint(total)\n```\n\nMuestra `40`.\n\nEl IVA del 16 con enteros: `total * 16 // 100` (redondea hacia abajo; en un sistema real hay que seguir la regla de redondeo que exija la ley).\n\nValida todo: que el código exista, que la cantidad sea positiva y que el pago alcance.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "precios = {\"a\": 10, \"b\": 5}\ncarrito = [\"a\", \"b\", \"a\"]\nprint(sum(precios[c] for c in carrito))",
+      "options": [
+        "25",
+        "15",
+        "30"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "fill_blank",
+      "question": "Calcula el IVA y el total.",
+      "template": "sub = 200\niva = sub * ___ // ___\nprint(f\"IVA: {___}, total: {sub + iva}\")",
+      "tokens": [
+        "1000",
+        "iva",
+        "100",
+        "sub",
+        "16",
+        "10"
+      ],
+      "answers": [
+        "16",
+        "100",
+        "iva"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Si el código no existe, el programa se cae. Haz que muestre No existe.",
+      "language": "python",
+      "starter": "precios = {\"1\": 20}\nprint(precios[input()])",
+      "tests": [
+        {
+          "input": [
+            "1"
+          ],
+          "output": "20"
+        },
+        {
+          "input": [
+            "9"
+          ],
+          "output": "No existe"
+        }
+      ],
+      "solutions": [
+        "precios = {\"1\": 20}\nprint(precios.get(input(), \"No existe\"))"
+      ],
+      "hint": "Usa get."
+    },
+    {
+      "type": "write_code",
+      "question": "Lee el total y el pago. Muestra el vuelto, o Falta dinero.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "40",
+            "50"
+          ],
+          "output": "Vuelto: 10"
+        },
+        {
+          "input": [
+            "40",
+            "30"
+          ],
+          "output": "Falta dinero"
+        },
+        {
+          "input": [
+            "7",
+            "7"
+          ],
+          "output": "Vuelto: 0"
+        }
+      ],
+      "solutions": [
+        "t = int(input())\np = int(input())\nif p >= t:\n    print(\"Vuelto:\", p - t)\nelse:\n    print(\"Falta dinero\")"
+      ],
+      "hint": "Compara antes de restar."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: con el catálogo dado, lee \"codigo cantidad\" hasta fin, ignora códigos inexistentes mostrando No existe, y al final muestra el total.",
+      "language": "python",
+      "starter": "catalogo = {\"1\": (\"pan\", 20), \"2\": (\"leche\", 35)}\n",
+      "tests": [
+        {
+          "input": [
+            "1 2",
+            "2 1",
+            "fin"
+          ],
+          "output": "Total: 75"
+        },
+        {
+          "input": [
+            "9 1",
+            "1 1",
+            "fin"
+          ],
+          "output": "No existe\nTotal: 20"
+        }
+      ],
+      "solutions": [
+        "catalogo = {\"1\": (\"pan\", 20), \"2\": (\"leche\", 35)}\ntotal = 0\nwhile True:\n    t = input()\n    if t == \"fin\":\n        break\n    c, n = t.split()\n    if c in catalogo:\n        total += catalogo[c][1] * int(n)\n    else:\n        print(\"No existe\")\nprint(\"Total:\", total)"
+      ],
+      "hint": "catalogo[c][1] es el precio."
+    }
+  ]
+}

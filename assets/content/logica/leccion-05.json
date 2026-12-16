@@ -1,0 +1,70 @@
+{
+  "id": "logica-05",
+  "title": "Condicionales",
+  "theory": "Un condicional hace que el algoritmo elija qué hacer según una condición (algo que es Verdadero o Falso, como las comparaciones de la lección anterior):\n\n```\nnota <- 12\nSi nota >= 10 Entonces\n  Escribir \"Aprobado\"\nSino\n  Escribir \"Reprobado\"\nFinSi\n```\n\nMuestra:\n\n```\nAprobado\n```\n\nSi la condición es Verdadera se hace lo que está bajo `Entonces`; si es Falsa, lo que está bajo `Sino`. `FinSi` cierra el condicional. El `Sino` es opcional: sin él, si la condición es Falsa no se hace nada.\n\nLas condiciones pueden unirse con `Y`, `O` y `NO`:\n\n```\nSi edad >= 18 Y tiene_carnet Entonces\n```\n\nLas líneas dentro del condicional van con sangría (un poco metidas hacia la derecha) para ver qué parte pertenece a cada rama. En el diagrama de flujo, el condicional es el rombo con dos salidas: sí y no.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué muestra este algoritmo?",
+      "code": "nota <- 12\nSi nota >= 10 Entonces\n  Escribir \"Aprobado\"\nSino\n  Escribir \"Reprobado\"\nFinSi",
+      "options": [
+        "Aprobado",
+        "Reprobado",
+        "Aprobado y Reprobado"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué muestra este algoritmo?",
+      "code": "edad <- 20\ntiene_carnet <- Falso\nSi edad >= 18 Y tiene_carnet Entonces\n  Escribir \"Puede manejar\"\nSino\n  Escribir \"No puede manejar\"\nFinSi",
+      "options": [
+        "Puede manejar",
+        "No puede manejar",
+        "Nada"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "fill_blank",
+      "question": "Completa las palabras del condicional para saber si n es par o impar.",
+      "template": "n <- 7\n___ n MOD 2 = 0 ___\n  Escribir \"par\"\n___\n  Escribir \"impar\"\n___",
+      "tokens": [
+        "Si",
+        "Entonces",
+        "Sino",
+        "FinSi",
+        "Leer"
+      ],
+      "answers": [
+        "Si",
+        "Entonces",
+        "Sino",
+        "FinSi"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena las líneas: lee un número y muestra si es positivo o no.",
+      "lines": [
+        "Leer n",
+        "Si n > 0 Entonces",
+        "  Escribir \"positivo\"",
+        "Sino",
+        "  Escribir \"no positivo\"",
+        "FinSi"
+      ]
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué valor tiene x al final? Sigue el algoritmo paso a paso.",
+      "code": "x <- 4\nSi x MOD 2 = 0 Entonces\n  x <- x DIV 2\nSino\n  x <- x * 3\nFinSi\nEscribir x",
+      "options": [
+        "2",
+        "4",
+        "12"
+      ],
+      "answer": 0
+    }
+  ]
+}

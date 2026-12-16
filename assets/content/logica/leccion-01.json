@@ -1,7 +1,7 @@
 {
   "id": "logica-01",
   "title": "Qué es un algoritmo",
-  "theory": "Un algoritmo es una lista de pasos ordenados para resolver un problema. Por ejemplo, para preparar café: hervir agua, poner café en la taza, verter el agua y esperar.\n\nUn buen algoritmo es claro, tiene un orden y termina.",
+  "theory": "Un algoritmo es una lista de pasos ordenados para resolver un problema. Por ejemplo, para preparar café:\n\n```\n1. Hervir el agua\n2. Poner el café en la taza\n3. Verter el agua caliente\n4. Esperar un minuto\n5. Beber\n```\n\nUn buen algoritmo cumple tres cosas:\n\nEs claro: cada paso se entiende sin dudas.\nTiene orden: cambiar el orden cambia el resultado (no puedes beber antes de verter el agua).\nTermina: llega a un final, no se repite para siempre.\n\nUn programa de computadora es un algoritmo escrito en un lenguaje que la computadora entiende. Antes de programar, conviene pensar el algoritmo.",
   "exercises": [
     {
       "type": "multiple_choice",
@@ -15,23 +15,51 @@
     },
     {
       "type": "multiple_choice",
-      "question": "Un algoritmo para hacer café, ¿qué debe tener?",
+      "question": "Este algoritmo para hervir agua tiene un defecto. ¿Cuál?",
+      "code": "1. Poner agua en la olla\n2. Calentar la olla\n3. Volver al paso 2",
       "options": [
-        "Pasos en desorden",
-        "Pasos claros, ordenados y que terminen",
-        "Un solo paso infinito"
+        "No tiene orden",
+        "No termina nunca",
+        "Los pasos no son claros"
       ],
       "answer": 1
     },
     {
-      "type": "multiple_choice",
-      "question": "¿Cuál paso va primero para hacer café?",
-      "options": [
-        "Beber el café",
-        "Verter el agua",
-        "Hervir el agua"
+      "type": "fill_blank",
+      "question": "Completa los pasos del café.",
+      "template": "1. Hervir el ___\n2. Poner el café en la ___\n3. Verter el agua caliente\n4. ___ un minuto",
+      "tokens": [
+        "agua",
+        "taza",
+        "Esperar",
+        "Beber",
+        "olla"
       ],
-      "answer": 2
+      "answers": [
+        "agua",
+        "taza",
+        "Esperar"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena los pasos para sacar dinero de un cajero.",
+      "lines": [
+        "Insertar la tarjeta",
+        "Escribir el PIN",
+        "Elegir el monto",
+        "Tomar el dinero"
+      ]
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Cuál de estos es un buen algoritmo para cruzar la calle?",
+      "options": [
+        "1. Mirar a los lados\n2. Cruzar cuando no vengan carros\n3. Llegar a la otra acera",
+        "1. Cruzar\n2. Mirar a los lados\n3. Esperar",
+        "1. Mirar a los lados\n2. Esperar siempre"
+      ],
+      "answer": 0
     }
   ]
 }

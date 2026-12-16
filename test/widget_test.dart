@@ -23,7 +23,7 @@ void main() {
     await tester.pumpWidget(const ProgramApp());
     await pumpUntilFound(tester, find.text('Python'));
 
-    expect(find.text('Mi ruta'), findsOneWidget);
+    expect(find.text('Cursos'), findsOneWidget);
     expect(find.text('Lógica y estructuras de datos'), findsOneWidget);
     expect(find.text('Git, GitHub y consola'), findsOneWidget);
 

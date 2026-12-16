@@ -1,0 +1,66 @@
+{
+  "id": "logica-12",
+  "title": "Pilas y colas",
+  "theory": "Una pila y una cola son listas con una regla de entrada y salida.\n\nEn una pila el último que entra es el primero que sale, como una pila de platos: pones uno encima y quitas el de arriba. Con `Agregar` se apila y con `Sacar` se quita el último y se obtiene su valor:\n\n```\npila <- []\nAgregar pila, \"A\"\nAgregar pila, \"B\"\nAgregar pila, \"C\"\nEscribir Sacar(pila)\nEscribir pila\n```\n\nMuestra:\n\n```\nC\n[\"A\", \"B\"]\n```\n\nEn una cola el primero que entra es el primero que sale, como la fila de una caja de supermercado. Se agrega al final con `Agregar` y se atiende al primero con `SacarPrimero`:\n\n```\ncola <- [\"Ana\", \"Luis\", \"Eva\"]\nEscribir SacarPrimero(cola)\nEscribir cola\n```\n\nMuestra:\n\n```\nAna\n[\"Luis\", \"Eva\"]\n```\n\nLas pilas sirven para deshacer acciones (Ctrl+Z), para el botón «atrás» de un navegador o para comprobar paréntesis. Las colas sirven para turnos, impresiones pendientes y mensajes en espera.\n\nCon un ciclo `Mientras Longitud(pila) > 0` se vacía una pila, y lo mismo con una cola.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué muestra este algoritmo? Recuerda que una pila saca primero el último que entró.",
+      "code": "pila <- []\nAgregar pila, 1\nAgregar pila, 2\nAgregar pila, 3\nSacar(pila)\nSacar(pila)\nEscribir pila",
+      "options": [
+        "[3]",
+        "[1]",
+        "[1, 2]"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué muestra este algoritmo? Una cola atiende primero al primero que llegó.",
+      "code": "cola <- [\"a\", \"b\", \"c\"]\nx <- SacarPrimero(cola)\nAgregar cola, x\nEscribir cola",
+      "options": [
+        "[\"a\", \"b\", \"c\"]",
+        "[\"b\", \"c\", \"a\"]",
+        "[\"c\", \"b\", \"a\"]"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "fill_blank",
+      "question": "Completa el algoritmo que invierte un texto usando una pila.",
+      "template": "pila <- []\nPara cada letra En \"abc\" Hacer\n  ___ pila, letra\nFinPara\nresultado <- \"\"\nMientras Longitud(pila) > 0 Hacer\n  resultado <- resultado + ___(pila)\nFinMientras\nEscribir resultado",
+      "tokens": [
+        "Agregar",
+        "Sacar",
+        "SacarPrimero",
+        "Borrar"
+      ],
+      "answers": [
+        "Agregar",
+        "Sacar"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena las líneas: atiende a los clientes de la cola, uno por uno, y al final avisa.",
+      "lines": [
+        "cola <- [\"Ana\", \"Luis\", \"Eva\"]",
+        "Mientras Longitud(cola) > 0 Hacer",
+        "  Escribir \"Atiendo a \", SacarPrimero(cola)",
+        "FinMientras",
+        "Escribir \"Fin\""
+      ]
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué muestra este algoritmo? (¿están bien cerrados los paréntesis?)",
+      "code": "Funcion balanceado(texto)\n  pila <- []\n  Para cada c En texto Hacer\n    Si c = \"(\" Entonces\n      Agregar pila, c\n    Sino\n      Si c = \")\" Entonces\n        Si Longitud(pila) = 0 Entonces\n          Retornar Falso\n        FinSi\n        Sacar(pila)\n      FinSi\n    FinSi\n  FinPara\n  Retornar Longitud(pila) = 0\nFinFuncion\n\nEscribir balanceado(\"(a(b))\")\nEscribir balanceado(\"(a))(\")",
+      "options": [
+        "Falso\nFalso",
+        "Verdadero\nFalso",
+        "Verdadero\nVerdadero"
+      ],
+      "answer": 1
+    }
+  ]
+}

@@ -1,0 +1,258 @@
+{
+ "python-06": [
+  "`strip`, `split`, `join`, `replace`, `find`, `count`, `title`, `format` y cortes `[inicio:fin]`.",
+  "Cadenas y f-strings (lección 5) e `input()` (lección 3)."
+ ],
+ "python-07": [
+  "`if`, `elif`, `else`, comparaciones y `and` / `or` / `not`.",
+  "`int(input())` (lección 4) y métodos de cadenas (lección 6)."
+ ],
+ "python-08": [
+  "`for`, `range`, `while`, acumuladores, `break` y `continue`.",
+  "Condicionales (lección 7)."
+ ],
+ "python-09": [
+  "Listas, índices, `append`, `remove`, `pop`, `sort`, `sum`, `max` y copias.",
+  "Ciclos `for` (lección 8) y `split`/`join` (lección 6)."
+ ],
+ "python-10": [
+  "Tuplas, inmutabilidad, desempaquetado y `enumerate`.",
+  "Listas (lección 9)."
+ ],
+ "python-11": [
+  "Diccionarios, `get`, `in`, `items` y conteo.",
+  "Ciclos (lección 8) y tuplas (lección 10)."
+ ],
+ "python-12": [
+  "Conjuntos, `add`, unión, intersección y diferencia.",
+  "Listas (lección 9) y diccionarios (lección 11)."
+ ],
+ "python-13": [
+  "`def`, parámetros, argumentos, `return` y valores por defecto.",
+  "Ciclos, condicionales y métodos de cadenas (lecciones 6 a 8)."
+ ],
+ "python-14": [
+  "`*args`, `**kwargs`, `lambda`, recursión y funciones como valores.",
+  "Funciones (lección 13), tuplas y diccionarios (lecciones 10 y 11)."
+ ],
+ "python-15": [
+  "Variables locales y globales, `global` y por qué preferir `return`.",
+  "Funciones (lecciones 13 y 14) y listas (lección 9)."
+ ],
+ "python-16": [
+  "Comprensiones de listas, diccionarios y conjuntos con filtro.",
+  "Ciclos, listas, diccionarios y funciones (lecciones 8 a 14)."
+ ],
+ "python-17": [
+  "`try`, `except`, `else`, `finally` y `raise`.",
+  "Funciones (lección 13), diccionarios e `int(input())`."
+ ],
+ "python-18": [
+  "`open`, `with`, modos `r` `w` `a`, `read` y `write`.",
+  "Ciclos, cadenas y manejo de errores (lección 17)."
+ ],
+ "python-19": [
+  "`pathlib`, `encoding`, texto frente a binario.",
+  "Archivos (lección 18)."
+ ],
+ "python-20": [
+  "`json`, `csv` y `pickle`, con sus precauciones.",
+  "Archivos y rutas (lecciones 18 y 19), diccionarios y listas."
+ ],
+ "python-21": [
+  "Módulos propios y de la biblioteca, `import`, `from` y `as`.",
+  "Funciones (lecciones 13 y 14) y archivos."
+ ],
+ "python-22": [
+  "Paquetes, `__init__.py` y `if __name__ == \"__main__\"`.",
+  "Módulos e `import` (lección 21)."
+ ],
+ "python-23": [
+  "Entornos virtuales, `pip` y `requirements.txt`.",
+  "Consola, módulos (lección 21) y archivos."
+ ],
+ "python-24": [
+  "`datetime`, `random` y `os`.",
+  "Módulos (lección 21), archivos y `split`."
+ ],
+ "python-25": [
+  "`assert`, `unittest`, `pytest` y casos límite.",
+  "Funciones, módulos y excepciones (lecciones 13 a 22)."
+ ],
+ "python-26": [
+  "`class`, `__init__`, `self`, atributos y métodos.",
+  "Funciones (lección 13) y diccionarios."
+ ],
+ "python-27": [
+  "Clases hijas, `super().__init__` y redefinir métodos.",
+  "Clases (lección 26) y archivos (lección 18)."
+ ],
+ "python-28": [
+  "Varios padres, MRO y cómo `super()` sigue la fila.",
+  "Herencia (lección 27)."
+ ],
+ "python-29": [
+  "Misma llamada, comportamientos distintos; duck typing.",
+  "Herencia (lecciones 27 y 28)."
+ ],
+ "python-30": [
+  "Atributos con `_` y `__`, y métodos como puerta de acceso.",
+  "Clases (lección 26) y excepciones (lección 17)."
+ ],
+ "python-31": [
+  "`__str__`, `__len__`, `__eq__`, `__add__`, `__lt__` y `@property`.",
+  "Clases, herencia y encapsulamiento (lecciones 26 a 30)."
+ ],
+ "python-32": [
+  "Ventanas, `Label`, `Entry`, `Button`, `pack` y eventos.",
+  "Funciones y clases."
+ ],
+ "python-33": [
+  "`sqlite3`, `execute`, `?`, `commit` y consultas.",
+  "Tuplas, ciclos y archivos."
+ ],
+ "python-34": [
+  "`requests`, códigos de estado, `params`, `timeout` y JSON.",
+  "JSON (lección 20) y excepciones."
+ ],
+ "python-35": [
+  "Separar lógica e interfaz y manejar errores de una calculadora.",
+  "Tkinter (lección 32), funciones, diccionarios y excepciones."
+ ],
+ "python-36": [
+  "Un programa completo: datos, menú y guardado en JSON.",
+  "Listas, diccionarios, JSON y ciclos."
+ ],
+ "python-37": [
+  "Saldo, ingresos, egresos y `Decimal` para dinero.",
+  "CSV (lección 20), comprensiones y ciclos."
+ ],
+ "python-38": [
+  "Catálogo, carrito, impuesto, vuelto y validaciones.",
+  "Diccionarios, tuplas, ciclos y `get`."
+ ],
+ "python-39": [
+  "Un sistema con clases, validaciones y reportes.",
+  "Clases, excepciones, comprensiones y SQLite."
+ ],
+ "python-40": [
+  "Arreglos de NumPy, `shape`, operaciones y `@`.",
+  "Listas, comprensiones y funciones."
+ ],
+ "python-41": [
+  "Bigramas, probabilidades y generación simple.",
+  "Diccionarios, `zip`, comprensiones y NumPy."
+ ],
+ "python-42": [
+  "Vocabulario, codificar, decodificar y la idea de BPE.",
+  "Diccionarios, conjuntos y n-gramas."
+ ],
+ "python-43": [
+  "Neurona, pérdida, gradiente y ritmo de aprendizaje.",
+  "NumPy (lección 40), ciclos y funciones."
+ ],
+ "python-44": [
+  "Tensores, gradientes automáticos y ciclo de entrenamiento.",
+  "La red desde cero (lección 43)."
+ ],
+ "python-45": [
+  "Comparar gradiente manual y automático.",
+  "NumPy, la red desde cero y PyTorch."
+ ],
+ "python-46": [
+  "Vectores de significado, similitud coseno y `nn.Embedding`.",
+  "Listas, `zip`, tokenización y PyTorch."
+ ],
+ "python-47": [
+  "Consultas, claves, valores, `softmax` y máscara causal.",
+  "Embeddings (lección 46) y producto punto."
+ ],
+ "python-48": [
+  "Entrenar, medir la pérdida, generar y guardar un modelo.",
+  "Tokenización, embeddings, PyTorch y n-gramas."
+ ],
+ "python-49": [
+  "Píxeles, escala de grises y las etapas de un OCR.",
+  "Listas, ciclos y comprensiones."
+ ],
+ "python-50": [
+  "`pytesseract`, idiomas, `--psm` y confianza.",
+  "Qué es el OCR (lección 49) y cadenas."
+ ],
+ "python-51": [
+  "PaddleOCR y cómo comparar motores.",
+  "Tesseract (lección 50) y `zip`."
+ ],
+ "python-52": [
+  "Grises, binarización, rotación y escala.",
+  "Píxeles (lección 49) y NumPy (lección 40)."
+ ],
+ "python-53": [
+  "Distancia de edición, CER y WER.",
+  "Comparar motores (lección 51) y funciones."
+ ],
+ "python-54": [
+  "`pymupdf`, `python-docx` y cuándo hace falta OCR.",
+  "Rutas (lección 19) y Tesseract."
+ ],
+ "python-55": [
+  "Guardar en TXT, JSON y SQLite con su origen.",
+  "SQLite (lección 33) y JSON (lección 20)."
+ ],
+ "python-56": [
+  "Recorrer carpetas, progreso y errores por archivo.",
+  "Rutas, excepciones y guardado de resultados."
+ ],
+ "python-57": [
+  "Proyecciones para separar líneas y caracteres.",
+  "Píxeles, binarización, `zip` y ciclos."
+ ],
+ "python-58": [
+  "Comparar letras con plantillas y elegir la mejor.",
+  "Segmentación (lección 57), `max` con `key`."
+ ],
+ "python-59": [
+  "Generar datos sintéticos con texto, ruido y rotación.",
+  "PIL, `random` y preprocesamiento."
+ ],
+ "python-60": [
+  "Herramienta de etiquetado reanudable en CSV.",
+  "CSV, rutas y datos de entrenamiento (lección 59)."
+ ],
+ "python-61": [
+  "Red densa para clasificar caracteres y `argmax`.",
+  "PyTorch (lecciones 44 y 45) y datos etiquetados."
+ ],
+ "python-62": [
+  "Conjuntos de datos, sobreajuste, aumento y evaluación.",
+  "Red de caracteres (lección 61) y NumPy/PyTorch."
+ ],
+ "python-63": [
+  "CRNN, CTC y decodificación.",
+  "Redes (lecciones 61 y 62) y cadenas."
+ ],
+ "python-64": [
+  "Preentrenar, afinar, congelar capas y puntos de control.",
+  "CTC (lección 63) y CER (lección 53)."
+ ],
+ "python-65": [
+  "Recortar zonas fijas y validar con expresiones regulares.",
+  "PIL, cadenas y tu modelo de líneas (lección 64)."
+ ],
+ "python-66": [
+  "Criterios para comparar motores y elegir por caso.",
+  "CER, lotes y campos (lecciones 53 a 65)."
+ ],
+ "python-67": [
+  "Búsqueda por palabras y por similitud.",
+  "Embeddings (lección 46), conjuntos y SQLite."
+ ],
+ "python-68": [
+  "RAG: trocear, recuperar, armar la instrucción y verificar.",
+  "Búsqueda (lección 67) y LLM (bloque F)."
+ ],
+ "python-69": [
+  "Integrar extracción, almacén, búsqueda, preguntas e interfaz.",
+  "Todo el curso: módulos, SQLite, OCR, búsqueda y Tkinter."
+ ]
+}

@@ -1,0 +1,104 @@
+{
+  "id": "python-25",
+  "title": "Pruebas automáticas",
+  "theory": "Una prueba es código que comprueba que tu código hace lo que debe. Si algo se rompe, te avisa enseguida.\n\nLa forma más simple es `assert`: si la condición es falsa, da `AssertionError`.\n\n```\ndef doble(x):\n    return x * 2\n\nassert doble(2) == 4\nassert doble(0) == 0\nprint(\"Todo bien\")\n```\n\n`unittest` viene con Python:\n\n```\nimport unittest\n\nclass PruebaDoble(unittest.TestCase):\n    def test_positivo(self):\n        self.assertEqual(doble(3), 6)\n\nunittest.main()\n```\n\n`pytest` se instala con `pip` y es más corto: funciones que empiezan con `test_` y usan `assert`. Se corre con `pytest` en la consola.\n\nPrueba casos normales y casos límite: cero, negativos, lista vacía.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "try:\n    assert 2 + 2 == 5\n    print(\"pasa\")\nexcept AssertionError:\n    print(\"falla\")",
+      "options": [
+        "Nada",
+        "falla",
+        "pasa"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Cómo debe empezar el nombre de una función para que pytest la encuentre?",
+      "options": [
+        "check",
+        "prueba_",
+        "test_"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "fill_blank",
+      "question": "Completa las pruebas.",
+      "template": "def es_par(n):\n    return n % 2 == 0\n\n___ es_par(4) == ___\nassert es_par(3) == ___\nprint(\"ok\")",
+      "tokens": [
+        "False",
+        "None",
+        "True",
+        "assert",
+        "test"
+      ],
+      "answers": [
+        "assert",
+        "True",
+        "False"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Las pruebas fallan porque la función no trata bien la lista vacía. Arréglala para que devuelva 0.",
+      "language": "python",
+      "starter": "def promedio(l):\n    return sum(l) / len(l)\n\nnums = [int(x) for x in input().split()]\nprint(promedio(nums))",
+      "tests": [
+        {
+          "input": [
+            "2 4"
+          ],
+          "output": "3.0"
+        },
+        {
+          "input": [
+            ""
+          ],
+          "output": "0"
+        }
+      ],
+      "solutions": [
+        "def promedio(l):\n    if not l:\n        return 0\n    return sum(l) / len(l)\n\nnums = [int(x) for x in input().split()]\nprint(promedio(nums))"
+      ],
+      "hint": "if not l: return 0"
+    },
+    {
+      "type": "write_code",
+      "question": "Escribe es_bisiesto(a): divisible entre 4 y no entre 100, o divisible entre 400. Lee un año y muestra True o False.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "2028"
+          ],
+          "output": "True"
+        },
+        {
+          "input": [
+            "1900"
+          ],
+          "output": "False"
+        },
+        {
+          "input": [
+            "2000"
+          ],
+          "output": "True"
+        },
+        {
+          "input": [
+            "2027"
+          ],
+          "output": "False"
+        }
+      ],
+      "solutions": [
+        "def es_bisiesto(a):\n    return (a % 4 == 0 and a % 100 != 0) or a % 400 == 0\n\nprint(es_bisiesto(int(input())))"
+      ],
+      "hint": "Combina and, or y %."
+    }
+  ]
+}

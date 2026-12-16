@@ -1,0 +1,67 @@
+{
+  "id": "logica-13",
+  "title": "Listas enlazadas",
+  "theory": "Una lista enlazada es una cadena de nodos. Cada nodo guarda un valor y una flecha al nodo siguiente. El último nodo no apunta a ninguno: su `siguiente` es `Nulo`.\n\nCon `Nodo(10)` se crea un nodo; `.valor` es el dato y `.siguiente` el enlace. Esta cadena es 10 → 20 → 30:\n\n```\nc <- Nodo(30)\nb <- Nodo(20)\nb.siguiente <- c\na <- Nodo(10)\na.siguiente <- b\n```\n\nLa variable `a` es la cabeza: desde ella se llega a todos los demás. Para recorrerla hace falta un ciclo que avance de nodo en nodo hasta encontrar `Nulo`:\n\n```\nc <- Nodo(30)\nb <- Nodo(20)\nb.siguiente <- c\na <- Nodo(10)\na.siguiente <- b\nactual <- a\nMientras actual <> Nulo Hacer\n  Escribir actual.valor\n  actual <- actual.siguiente\nFinMientras\n```\n\nMuestra:\n\n```\n10\n20\n30\n```\n\nA diferencia de una lista normal, no hay posiciones: para llegar al tercer nodo hay que pasar por el primero y el segundo. A cambio, insertar al principio es muy barato, porque no se mueve ningún otro dato:\n\n```\nc <- Nodo(30)\nb <- Nodo(20)\nb.siguiente <- c\na <- Nodo(10)\na.siguiente <- b\nnuevo <- Nodo(5)\nnuevo.siguiente <- a\na <- nuevo\nEscribir a.valor\nEscribir a.siguiente.valor\n```\n\nMuestra:\n\n```\n5\n10\n```\n\nSe crea el nodo, se enlaza con la cabeza vieja y la cabeza pasa a ser el nodo nuevo.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué muestra este algoritmo?",
+      "code": "c <- Nodo(30)\nb <- Nodo(20)\nb.siguiente <- c\na <- Nodo(10)\na.siguiente <- b\nEscribir a.siguiente.valor\nEscribir a.siguiente.siguiente.valor",
+      "options": [
+        "30\n20",
+        "20\n30",
+        "10\n20"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué valor tiene `siguiente` en el último nodo de una lista enlazada?",
+      "code": "c <- Nodo(30)\nb <- Nodo(20)\nb.siguiente <- c\na <- Nodo(10)\na.siguiente <- b\nEscribir c.siguiente",
+      "options": [
+        "Verdadero",
+        "El valor del primer nodo",
+        "Nulo"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "fill_blank",
+      "question": "Completa el algoritmo que cuenta cuántos nodos tiene la lista.",
+      "template": "primero <- Nodo(7)\nprimero.siguiente <- Nodo(8)\nactual <- primero\ncont <- 0\nMientras actual ___ Nulo Hacer\n  cont <- cont + 1\n  actual <- actual.___\nFinMientras\nEscribir cont",
+      "tokens": [
+        "valor",
+        "=",
+        "<>",
+        "siguiente"
+      ],
+      "answers": [
+        "<>",
+        "siguiente"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena las líneas: pon un nodo nuevo al principio de la lista y muestra los dos primeros valores (1 y 2).",
+      "lines": [
+        "a <- Nodo(2)",
+        "nuevo <- Nodo(a.valor - 1)",
+        "nuevo.siguiente <- a",
+        "a <- nuevo",
+        "Escribir a.valor",
+        "Escribir a.siguiente.valor"
+      ]
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué muestra este algoritmo? (suma los valores de todos los nodos)",
+      "code": "Funcion sumar(inicio)\n  total <- 0\n  actual <- inicio\n  Mientras actual <> Nulo Hacer\n    total <- total + actual.valor\n    actual <- actual.siguiente\n  FinMientras\n  Retornar total\nFinFuncion\n\nc <- Nodo(5)\nb <- Nodo(3)\nb.siguiente <- c\na <- Nodo(2)\na.siguiente <- b\nEscribir sumar(a)",
+      "options": [
+        "5",
+        "8",
+        "10"
+      ],
+      "answer": 2
+    }
+  ]
+}

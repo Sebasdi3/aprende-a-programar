@@ -1,0 +1,100 @@
+{
+  "id": "python-55",
+  "title": "Guardar el resultado",
+  "theory": "Extraer texto sirve de poco si se pierde. Guarda también de dónde salió: nombre del archivo original, fecha y página.\n\n```\nimport json, sqlite3\n\nregistro = {\"archivo\": \"carta.pdf\", \"pagina\": 1,\n            \"fecha\": \"2026-12-14\", \"texto\": \"Estimados...\"}\n\nwith open(\"salida.json\", \"w\", encoding=\"utf-8\") as f:\n    json.dump(registro, f, ensure_ascii=False)\n\ncon = sqlite3.connect(\"docs.db\")\ncon.execute(\"CREATE TABLE IF NOT EXISTS docs \"\n            \"(archivo TEXT, pagina INTEGER, fecha TEXT, texto TEXT)\")\ncon.execute(\"INSERT INTO docs VALUES (:archivo, :pagina, :fecha, :texto)\",\n            registro)\ncon.commit()\n```\n\n`ensure_ascii=False` deja las tildes legibles. `.txt` es para leer, JSON para intercambiar y SQLite para buscar entre muchos.\n\nSi son documentos de personas reales, la base de datos se queda en tu equipo: no la subas a internet ni a Git.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "import json\nprint(json.dumps({\"n\": \"ñ\"}, ensure_ascii=False))",
+      "options": [
+        "{\"n\": \"\\u00f1\"}",
+        "{'n': 'ñ'}",
+        "{\"n\": \"ñ\"}"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "fill_blank",
+      "question": "Inserta el registro con nombres.",
+      "template": "import sqlite3\nc = sqlite3.connect(\":memory:\")\nc.execute(\"CREATE TABLE d (archivo TEXT, pagina INTEGER)\")\nr = {\"archivo\": \"a.pdf\", \"pagina\": 2}\nc.___(\"INSERT INTO d VALUES (___, :pagina)\", ___)\nprint(c.execute(\"SELECT * FROM d\").fetchone())",
+      "tokens": [
+        "c",
+        "archivo",
+        "add",
+        "execute",
+        "r",
+        ":archivo"
+      ],
+      "answers": [
+        "execute",
+        ":archivo",
+        "r"
+      ]
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué datos conviene guardar junto al texto extraído?",
+      "options": [
+        "El color de la imagen",
+        "Archivo original, fecha y página",
+        "Solo el texto"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "write_code",
+      "question": "Lee archivo y página y muestra el registro como JSON, con las claves archivo y pagina (número).",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "carta.pdf",
+            "1"
+          ],
+          "output": "{\"archivo\": \"carta.pdf\", \"pagina\": 1}"
+        },
+        {
+          "input": [
+            "rif.png",
+            "3"
+          ],
+          "output": "{\"archivo\": \"rif.png\", \"pagina\": 3}"
+        }
+      ],
+      "solutions": [
+        "import json\nprint(json.dumps({\"archivo\": input(), \"pagina\": int(input())}))"
+      ],
+      "hint": "json.dumps de un diccionario."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: lee 2 registros (archivo y texto en líneas seguidas), guárdalos en SQLite y muestra los archivos cuyo texto contiene \"rif\" (en minúsculas).",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "a.png",
+            "numero de rif",
+            "b.pdf",
+            "carta"
+          ],
+          "output": "a.png"
+        },
+        {
+          "input": [
+            "x",
+            "rif uno",
+            "y",
+            "otro rif"
+          ],
+          "output": "x\ny"
+        }
+      ],
+      "solutions": [
+        "import sqlite3\nc = sqlite3.connect(\":memory:\")\nc.execute(\"CREATE TABLE d (a TEXT, t TEXT)\")\nfor i in range(2):\n    c.execute(\"INSERT INTO d VALUES (?, ?)\", (input(), input()))\nfor (a,) in c.execute(\"SELECT a FROM d WHERE t LIKE ?\", (\"%rif%\",)):\n    print(a)"
+      ],
+      "hint": "LIKE con %rif% busca dentro del texto."
+    }
+  ]
+}

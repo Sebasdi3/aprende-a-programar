@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../data/models.dart';
+import '../widgets/theory_view.dart';
 import 'exercise_screen.dart';
 
-/// Pantalla 2: teoría de la lección.
+/// Teoría de la lección.
 class LessonScreen extends StatelessWidget {
   final Lesson lesson;
 
@@ -15,14 +16,11 @@ class LessonScreen extends StatelessWidget {
       appBar: AppBar(title: Text(lesson.title)),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
-        child: Text(
-          lesson.theory,
-          style: Theme.of(context).textTheme.bodyLarge,
-        ),
+        child: TheoryView(lesson.theory),
       ),
       bottomNavigationBar: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
           child: FilledButton(
             onPressed: () {
               Navigator.of(context).push(

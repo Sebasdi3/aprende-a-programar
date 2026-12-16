@@ -1,0 +1,94 @@
+{
+  "id": "python-62",
+  "title": "Entrenar, evaluar y mejorar",
+  "theory": "Divide los datos en tres grupos: entrenamiento (aprende), validación (ajustas decisiones) y prueba (examen final, se usa una vez).\n\n```\nimport random\n\ndatos = list(range(10))\nrandom.seed(0)\nrandom.shuffle(datos)\nentreno, valid, prueba = datos[:7], datos[7:8], datos[8:]\nprint(len(entreno), len(valid), len(prueba))\n```\n\nMuestra `7 1 2`.\n\nSobreajuste: el modelo memoriza el entrenamiento y falla con lo nuevo. Se combate con más datos, aumento de datos (rotar un poco, mover, añadir ruido, cambiar el brillo), `nn.Dropout` y parada temprana.\n\nAl evaluar usa `modelo.eval()` y `torch.no_grad()`; al entrenar, `modelo.train()`. Mira qué letras confunde: 0 y O, 1 y l.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "d = list(range(10))\nprint(d[:8], len(d[8:]))",
+      "options": [
+        "[1, 2, 3, 4, 5, 6, 7, 8] 2",
+        "[0, 1, 2, 3, 4, 5, 6, 7] 2",
+        "[0, 1, 2, 3, 4, 5, 6, 7, 8] 1"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "fill_blank",
+      "question": "Evalúa sin calcular gradientes.",
+      "template": "import torch\nm = torch.nn.Linear(1, 1)\nm.___()\nwith torch.___():\n    y = m(torch.ones(1))\nprint(y.___, m.training)",
+      "tokens": [
+        "grad",
+        "requires_grad",
+        "stop",
+        "train",
+        "no_grad",
+        "eval"
+      ],
+      "answers": [
+        "eval",
+        "no_grad",
+        "requires_grad"
+      ]
+    },
+    {
+      "type": "multiple_choice",
+      "question": "Entrenamiento 99 de acierto y validación 60. ¿Qué indica?",
+      "options": [
+        "Falta de memoria",
+        "Un modelo ideal",
+        "Sobreajuste"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "write_code",
+      "question": "Parada temprana: lee las pérdidas de validación y muestra el número de la mejor época (la primera es 1).",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "0.9 0.5 0.4 0.6"
+          ],
+          "output": "3"
+        },
+        {
+          "input": [
+            "0.2 0.3"
+          ],
+          "output": "1"
+        }
+      ],
+      "solutions": [
+        "v = [float(x) for x in input().split()]\nprint(v.index(min(v)) + 1)"
+      ],
+      "hint": "index(min(v)) + 1"
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: confusiones. Lee etiquetas reales y predichas; muestra el error más repetido como 0->O y cuántas veces.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "0 0 1 a",
+            "O O l a"
+          ],
+          "output": "0->O 2"
+        },
+        {
+          "input": [
+            "1 1 5",
+            "l l S"
+          ],
+          "output": "1->l 2"
+        }
+      ],
+      "solutions": [
+        "r = input().split()\np = input().split()\nc = {}\nfor a, b in zip(r, p):\n    if a != b:\n        k = f\"{a}->{b}\"\n        c[k] = c.get(k, 0) + 1\nm = max(c, key=c.get)\nprint(m, c[m])"
+      ],
+      "hint": "Cuenta solo los pares distintos."
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+# Laboratorio de escritorio. Instala con:  pip install -r requirements.txt
+numpy
+pillow
+opencv-python
+pymupdf
+python-docx
+pytesseract
+requests
+# PyTorch: en https://pytorch.org elige la versión de tu sistema (CPU basta).
+torch

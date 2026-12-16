@@ -1,0 +1,105 @@
+{
+  "id": "python-08",
+  "title": "Ciclos: while, for y range",
+  "theory": "Un ciclo repite instrucciones.\n\n`for` repite una vez por cada elemento. `range(n)` entrega los números de 0 hasta n-1:\n\n```\nfor i in range(3):\n    print(i)\n```\n\nSalida:\n\n```\n0\n1\n2\n```\n\n`range(1, 6)` va de 1 a 5. `range(0, 10, 2)` avanza de 2 en 2.\n\n`while` repite mientras la condición sea verdadera:\n\n```\nn = 3\nwhile n > 0:\n    print(n)\n    n -= 1\n```\n\n`n -= 1` es lo mismo que `n = n - 1`. Si la variable nunca cambia, el ciclo no termina.\n\nUn acumulador guarda un total que crece en cada vuelta:\n\n```\ntotal = 0\nfor i in range(1, 4):\n    total += i\nprint(total)\n```\n\n`break` sale del ciclo y `continue` salta a la siguiente vuelta. También puedes recorrer un texto letra por letra con `for letra in \"hola\":`.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "for i in range(2, 5):\n    print(i, end=\" \")",
+      "options": [
+        "0 1 2",
+        "2 3 4 5",
+        "2 3 4"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "fill_blank",
+      "question": "Suma los números del 1 al 10.",
+      "template": "total = 0\nfor n in ___(1, ___):\n    total ___ n\nprint(total)",
+      "tokens": [
+        "while",
+        "range",
+        "+=",
+        "=",
+        "11",
+        "10"
+      ],
+      "answers": [
+        "range",
+        "11",
+        "+="
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena la cuenta regresiva con while: 3, 2, 1.",
+      "lines": [
+        "n = 3",
+        "while n > 0:",
+        "    print(n)",
+        "    n -= 1",
+        "print(\"fin\")"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Lee un número n y muestra su tabla de multiplicar del 1 al 5, una línea por resultado, como: 3 x 1 = 3",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "3"
+          ],
+          "output": "3 x 1 = 3\n3 x 2 = 6\n3 x 3 = 9\n3 x 4 = 12\n3 x 5 = 15"
+        },
+        {
+          "input": [
+            "7"
+          ],
+          "output": "7 x 1 = 7\n7 x 2 = 14\n7 x 3 = 21\n7 x 4 = 28\n7 x 5 = 35"
+        }
+      ],
+      "solutions": [
+        "n = int(input())\nfor i in range(1, 6):\n    print(f\"{n} x {i} = {n * i}\")"
+      ],
+      "hint": "for i in range(1, 6) y una f-string."
+    },
+    {
+      "type": "write_code",
+      "question": "Lee números enteros hasta que se escriba 0. Luego muestra la suma de los que eran pares.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "2",
+            "3",
+            "4",
+            "0"
+          ],
+          "output": "6"
+        },
+        {
+          "input": [
+            "1",
+            "5",
+            "0"
+          ],
+          "output": "0"
+        },
+        {
+          "input": [
+            "10",
+            "0"
+          ],
+          "output": "10"
+        }
+      ],
+      "solutions": [
+        "total = 0\nwhile True:\n    n = int(input())\n    if n == 0:\n        break\n    if n % 2 == 0:\n        total += n\nprint(total)"
+      ],
+      "hint": "while True, break cuando sea 0 y un acumulador."
+    }
+  ]
+}

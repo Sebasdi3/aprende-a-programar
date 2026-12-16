@@ -1,0 +1,99 @@
+{
+  "id": "python-39",
+  "title": "Proyecto: inventario de almacén",
+  "theory": "Un almacén mayorista controla existencias: entradas, salidas, stock mínimo y valor del inventario.\n\nUna clase por producto junta datos y reglas:\n\n```\nclass Producto:\n    def __init__(self, nombre, precio, stock=0):\n        self.nombre = nombre\n        self.precio = precio\n        self.stock = stock\n\n    def entrada(self, n):\n        self.stock += n\n\n    def salida(self, n):\n        if n > self.stock:\n            raise ValueError(\"stock insuficiente\")\n        self.stock -= n\n\n    def valor(self):\n        return self.precio * self.stock\n```\n\nEl inventario es un diccionario de código a producto. Para guardarlo usa SQLite; para informes, CSV.\n\nOrganiza el proyecto en módulos: `modelos.py` (clases), `datos.py` (guardar y cargar) y `main.py` (menú).",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "stock = {\"a\": 3, \"b\": 20, \"c\": 1}\nbajos = sorted(k for k, v in stock.items() if v < 5)\nprint(bajos)",
+      "options": [
+        "['c', 'a']",
+        "['b']",
+        "['a', 'c']"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "fill_blank",
+      "question": "Impide sacar más de lo que hay.",
+      "template": "stock = 5\npedido = 8\n___:\n    if pedido > stock:\n        ___ ValueError(\"sin stock\")\n___ ValueError as e:\n    print(e)",
+      "tokens": [
+        "except",
+        "if",
+        "throw",
+        "raise",
+        "try",
+        "catch"
+      ],
+      "answers": [
+        "try",
+        "raise",
+        "except"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena la entrada y salida de mercancía.",
+      "lines": [
+        "stock = 0",
+        "stock += 10",
+        "stock *= 2",
+        "stock -= 5",
+        "print(stock)"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Lee movimientos \"entra n\" o \"sale n\" hasta fin. Si una salida supera el stock, muestra Insuficiente y no la apliques. Al final muestra el stock.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "entra 10",
+            "sale 3",
+            "fin"
+          ],
+          "output": "7"
+        },
+        {
+          "input": [
+            "entra 2",
+            "sale 5",
+            "fin"
+          ],
+          "output": "Insuficiente\n2"
+        }
+      ],
+      "solutions": [
+        "stock = 0\nwhile True:\n    t = input()\n    if t == \"fin\":\n        break\n    tipo, n = t.split()\n    n = int(n)\n    if tipo == \"entra\":\n        stock += n\n    elif n <= stock:\n        stock -= n\n    else:\n        print(\"Insuficiente\")\nprint(stock)"
+      ],
+      "hint": "Valida antes de restar."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: crea la clase Producto con un método valor() (precio por stock). Lee 2 productos como \"nombre precio stock\" y muestra el de mayor valor de inventario y el valor total.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "arroz 2 100",
+            "cafe 9 10"
+          ],
+          "output": "arroz\n290"
+        },
+        {
+          "input": [
+            "a 1 1",
+            "b 5 5"
+          ],
+          "output": "b\n26"
+        }
+      ],
+      "solutions": [
+        "class Producto:\n    def __init__(self, nombre, precio, stock):\n        self.nombre = nombre\n        self.precio = precio\n        self.stock = stock\n\n    def valor(self):\n        return self.precio * self.stock\n\nlista = []\nfor i in range(2):\n    n, p, s = input().split()\n    lista.append(Producto(n, int(p), int(s)))\nprint(max(lista, key=lambda x: x.valor()).nombre)\nprint(sum(x.valor() for x in lista))"
+      ],
+      "hint": "max con key=lambda x: x.valor()."
+    }
+  ]
+}

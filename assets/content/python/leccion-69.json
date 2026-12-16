@@ -1,0 +1,100 @@
+{
+  "id": "python-69",
+  "title": "Interfaz final: el asistente completo",
+  "theory": "El proyecto final une todo: agregar archivos, extraer texto, guardarlo, buscar y preguntar.\n\nOrganízalo en módulos:\n\n```\nasistente/\n    __init__.py\n    extraer.py     PDF, Word, texto y OCR\n    almacen.py     SQLite\n    buscar.py      palabras y similitud\n    preguntar.py   fragmentos y LLM local\nmain.py            ventana\n```\n\nEn Tkinter, `filedialog.askopenfilenames()` permite elegir archivos; arrastrar y soltar requiere una librería como `tkinterdnd2`.\n\n```\nfrom tkinter import filedialog\n\ndef agregar():\n    for ruta in filedialog.askopenfilenames():\n        texto = extraer(ruta)\n        guardar(ruta, texto)\n```\n\nProcesa en un hilo aparte para que la ventana no se congele, muestra el texto para corregirlo y prueba cada módulo por separado. Los documentos no salen de tu equipo.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Por qué procesar los archivos en un hilo aparte?",
+      "options": [
+        "Para que el OCR acierte más",
+        "Para que la ventana no se congele",
+        "Para gastar menos disco"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "fill_blank",
+      "question": "Completa la elección de archivos (se ejecuta en una computadora).",
+      "template": "from tkinter import ___\nrutas = filedialog.___()\nfor r ___ rutas:\n    print(r)",
+      "tokens": [
+        "messagebox",
+        "of",
+        "in",
+        "open",
+        "askopenfilenames",
+        "filedialog"
+      ],
+      "answers": [
+        "filedialog",
+        "askopenfilenames",
+        "in"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena el flujo: extraer, guardar y buscar.",
+      "lines": [
+        "def extraer(ruta):",
+        "    return \"texto de \" + ruta",
+        "almacen = {\"a\": extraer(\"a\")}",
+        "hallados = [k for k in almacen if \"texto\" in almacen[k]]",
+        "print(hallados)"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Escribe extraer(nombre): txt y pdf devuelven Texto directo; png y jpg, OCR; otro, No soportado. Lee 2 nombres.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "a.pdf",
+            "b.JPG"
+          ],
+          "output": "Texto directo\nOCR"
+        },
+        {
+          "input": [
+            "c.zip",
+            "d.txt"
+          ],
+          "output": "No soportado\nTexto directo"
+        }
+      ],
+      "solutions": [
+        "def extraer(n):\n    e = n.lower().split(\".\")[-1]\n    if e in (\"txt\", \"pdf\"):\n        return \"Texto directo\"\n    if e in (\"png\", \"jpg\"):\n        return \"OCR\"\n    return \"No soportado\"\n\nfor i in range(2):\n    print(extraer(input()))"
+      ],
+      "hint": "La extensión es lo que va después del último punto."
+    },
+    {
+      "type": "write_code",
+      "question": "Proyecto: lee órdenes hasta salir: \"add nombre texto\", \"buscar palabra\" (muestra los nombres que la contienen o Nada) y \"total\".",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "add a.pdf recibo de luz",
+            "add b.png carta",
+            "buscar luz",
+            "total",
+            "salir"
+          ],
+          "output": "a.pdf\n2"
+        },
+        {
+          "input": [
+            "buscar x",
+            "total",
+            "salir"
+          ],
+          "output": "Nada\n0"
+        }
+      ],
+      "solutions": [
+        "docs = {}\nwhile True:\n    p = input().split(\" \", 2)\n    if p[0] == \"salir\":\n        break\n    if p[0] == \"add\":\n        docs[p[1]] = p[2].lower()\n    elif p[0] == \"buscar\":\n        r = [n for n, t in docs.items() if p[1].lower() in t]\n        print(\" \".join(r) if r else \"Nada\")\n    elif p[0] == \"total\":\n        print(len(docs))"
+      ],
+      "hint": "split(\" \", 2) separa en tres partes como máximo."
+    }
+  ]
+}

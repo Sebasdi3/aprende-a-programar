@@ -1,0 +1,102 @@
+{
+  "id": "python-66",
+  "title": "Comparar y elegir el OCR",
+  "theory": "Con tu modelo, Tesseract y PaddleOCR, decide con datos. Usa el mismo conjunto de prueba, separado por tipo de documento.\n\nMide para cada motor: CER, porcentaje de campos exactos, tiempo por página y memoria.\n\n```\nimport time\n\ninicio = time.perf_counter()\ntexto = motor(imagen)\nsegundos = time.perf_counter() - inicio\n```\n\nUna elección razonable puede ser mixta:\n\n```\ndef elegir(tipo):\n    if tipo in (\"cedula\", \"rif\"):\n        return \"propio\"\n    return \"tesseract\"\n```\n\nUn OCR propio suele ganar en formatos fijos; en cartas libres es normal que uno ya hecho lo supere. Deja que tus medidas lo confirmen y manda a revisión humana los casos dudosos.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "Para elegir motor se debe usar…",
+      "options": [
+        "Una sola imagen bonita",
+        "El conjunto de entrenamiento",
+        "El mismo conjunto de prueba no visto"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "fill_blank",
+      "question": "Mide cuánto tarda una tarea.",
+      "template": "import ___\nini = time.___()\nsum(range(100))\nt = time.perf_counter() ___ ini\nprint(t >= 0)",
+      "tokens": [
+        "time",
+        "-",
+        "clock_ms",
+        "date",
+        "perf_counter",
+        "="
+      ],
+      "answers": [
+        "time",
+        "perf_counter",
+        "-"
+      ]
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "cer = {\"propio\": 0.02, \"tesseract\": 0.05, \"paddle\": 0.03}\nprint(min(cer, key=cer.get))",
+      "options": [
+        "0.02",
+        "propio",
+        "tesseract"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "write_code",
+      "question": "Lee 3 líneas \"motor cer\" y muestra el motor con menor CER.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "a 0.3",
+            "b 0.1",
+            "c 0.2"
+          ],
+          "output": "b"
+        },
+        {
+          "input": [
+            "x 0.01",
+            "y 0.5",
+            "z 0.02"
+          ],
+          "output": "x"
+        }
+      ],
+      "solutions": [
+        "r = {}\nfor i in range(3):\n    m, c = input().split()\n    r[m] = float(c)\nprint(min(r, key=r.get))"
+      ],
+      "hint": "min(r, key=r.get)"
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: para cada tipo de documento elige el menor CER. Lee líneas \"tipo motor cer\" hasta fin y muestra tipo: motor.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "cedula propio 0.02",
+            "cedula tess 0.09",
+            "carta propio 0.2",
+            "carta tess 0.04",
+            "fin"
+          ],
+          "output": "cedula: propio\ncarta: tess"
+        },
+        {
+          "input": [
+            "rif a 0.5",
+            "rif b 0.4",
+            "fin"
+          ],
+          "output": "rif: b"
+        }
+      ],
+      "solutions": [
+        "mejor = {}\nwhile True:\n    t = input()\n    if t == \"fin\":\n        break\n    tipo, motor, c = t.split()\n    if tipo not in mejor or float(c) < mejor[tipo][1]:\n        mejor[tipo] = (motor, float(c))\nfor tipo, (motor, c) in mejor.items():\n    print(f\"{tipo}: {motor}\")"
+      ],
+      "hint": "Guarda por tipo una tupla (motor, cer)."
+    }
+  ]
+}

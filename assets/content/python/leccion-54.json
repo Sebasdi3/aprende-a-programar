@@ -1,0 +1,109 @@
+{
+  "id": "python-54",
+  "title": "Extraer texto de PDF y Word",
+  "theory": "No todo necesita OCR. Muchos PDF y documentos de Word ya traen el texto dentro.\n\nInstala `pip install pymupdf python-docx`.\n\n```\nimport pymupdf\nimport docx\n\nwith pymupdf.open(\"carta.pdf\") as pdf:\n    for pagina in pdf:\n        print(pagina.get_text())\n\ndoc = docx.Document(\"informe.docx\")\nfor p in doc.paragraphs:\n    print(p.text)\n```\n\nLos `.txt` se leen con `open`.\n\nUn PDF escaneado son fotos: `get_text()` sale vacío. En ese caso se convierte la página en imagen con `pagina.get_pixmap(dpi=300)` y se le aplica OCR.\n\nLa extensión del archivo, `Path(r).suffix.lower()`, decide qué lector usar.",
+  "exercises": [
+    {
+      "type": "fill_blank",
+      "question": "Crea un PDF de una página y lee su texto.",
+      "template": "import pymupdf\npdf = pymupdf.open()\np = pdf.new_page()\np.insert_text((72, 72), \"Hola PDF\")\nprint(p.___().___())\nprint(___(pdf))",
+      "tokens": [
+        "get_text",
+        "split",
+        "size",
+        "len",
+        "read",
+        "strip"
+      ],
+      "answers": [
+        "get_text",
+        "strip",
+        "len"
+      ]
+    },
+    {
+      "type": "fill_blank",
+      "question": "Crea un documento de Word y recorre sus párrafos.",
+      "template": "import docx\nd = docx.___()\nd.add_paragraph(\"Acta\")\nfor p in d.___:\n    print(p.___)",
+      "tokens": [
+        "Document",
+        "text",
+        "lines",
+        "value",
+        "paragraphs",
+        "Word"
+      ],
+      "answers": [
+        "Document",
+        "paragraphs",
+        "text"
+      ]
+    },
+    {
+      "type": "multiple_choice",
+      "question": "Un PDF escaneado devuelve texto vacío. ¿Qué se hace?",
+      "options": [
+        "Abrirlo como archivo .txt",
+        "Cambiarle la extensión a .docx",
+        "Convertir la página en imagen y aplicar OCR"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "write_code",
+      "question": "Lee un nombre de archivo y muestra qué lector usar: pdf, word (.docx), texto (.txt), ocr (.png o .jpg) o no soportado. Sin importar mayúsculas.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "Carta.PDF"
+          ],
+          "output": "pdf"
+        },
+        {
+          "input": [
+            "foto.jpg"
+          ],
+          "output": "ocr"
+        },
+        {
+          "input": [
+            "a.zip"
+          ],
+          "output": "no soportado"
+        }
+      ],
+      "solutions": [
+        "from pathlib import Path\ntipos = {\".pdf\": \"pdf\", \".docx\": \"word\", \".txt\": \"texto\", \".png\": \"ocr\", \".jpg\": \"ocr\"}\nprint(tipos.get(Path(input()).suffix.lower(), \"no soportado\"))"
+      ],
+      "hint": "Un diccionario de extensión a lector."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: lee el texto extraído de 3 páginas (una línea cada una). Muestra los números de las páginas vacías que necesitan OCR, o Ninguna.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "hola",
+            "",
+            "  "
+          ],
+          "output": "2 3"
+        },
+        {
+          "input": [
+            "a",
+            "b",
+            "c"
+          ],
+          "output": "Ninguna"
+        }
+      ],
+      "solutions": [
+        "vacias = []\nfor n in range(1, 4):\n    if not input().strip():\n        vacias.append(str(n))\nprint(\" \".join(vacias) if vacias else \"Ninguna\")"
+      ],
+      "hint": "not texto.strip() detecta vacío."
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "id": "python-15",
+  "title": "Alcance de variables",
+  "theory": "El alcance es desde dónde se puede ver una variable.\n\nUna variable creada dentro de una función es local: solo existe allí. Una creada fuera es global: se puede leer desde cualquier parte.\n\n```\nx = 10\n\ndef cambiar():\n    x = 99\n    print(\"dentro\", x)\n\ncambiar()\nprint(\"fuera\", x)\n```\n\nSalida:\n\n```\ndentro 99\nfuera 10\n```\n\nAsignar dentro de la función crea otra `x`, local. Si de verdad quieres cambiar la global, se declara con `global x`, pero casi siempre es mejor recibir el dato y devolver el resultado:\n\n```\ndef sumar_uno(n):\n    return n + 1\n\nx = sumar_uno(x)\n```\n\nSi usas una variable local antes de darle valor aparece `UnboundLocalError`.\n\nCon listas hay una diferencia: modificar la lista (`append`) sí afecta a la de fuera, porque es el mismo objeto.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "n = 1\ndef f():\n    n = 2\nf()\nprint(n)",
+      "options": [
+        "2",
+        "Error",
+        "1"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "fill_blank",
+      "question": "Haz que la función cambie el contador global.",
+      "template": "contador = 0\n\ndef sumar():\n    ___ contador\n    contador ___ 1\n\nsumar()\nsumar()\nprint(contador)",
+      "tokens": [
+        "+=",
+        "local",
+        "=",
+        "global",
+        "return"
+      ],
+      "answers": [
+        "global",
+        "+="
+      ]
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "datos = []\ndef agregar():\n    datos.append(1)\nagregar()\nagregar()\nprint(len(datos))",
+      "options": [
+        "0",
+        "Error",
+        "2"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "write_code",
+      "question": "Falla con UnboundLocalError. Arréglalo sin usar global: que la función reciba el total y devuelva el nuevo.",
+      "language": "python",
+      "starter": "total = 0\ndef agregar(x):\n    total = total + x\n\nagregar(int(input()))\nagregar(int(input()))\nprint(total)",
+      "tests": [
+        {
+          "input": [
+            "2",
+            "3"
+          ],
+          "output": "5"
+        },
+        {
+          "input": [
+            "10",
+            "1"
+          ],
+          "output": "11"
+        }
+      ],
+      "solutions": [
+        "total = 0\ndef agregar(total, x):\n    return total + x\n\ntotal = agregar(total, int(input()))\ntotal = agregar(total, int(input()))\nprint(total)"
+      ],
+      "hint": "def agregar(total, x): return total + x"
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena las líneas para que muestre 16.",
+      "lines": [
+        "def cuadrado(n):",
+        "    return n * n",
+        "base = cuadrado(2)",
+        "resultado = cuadrado(base)",
+        "print(resultado)"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,99 @@
+{
+  "id": "python-52",
+  "title": "Preprocesar imágenes",
+  "theory": "Una imagen limpia se lee mucho mejor. Con Pillow y OpenCV (`pip install pillow opencv-python`) puedes prepararla.\n\n```\nimport cv2\n\nimg = cv2.imread(\"foto.jpg\")\ngris = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)\n_, bn = cv2.threshold(gris, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)\ncv2.imwrite(\"limpia.png\", bn)\n```\n\nPasos habituales:\nescala de grises: un solo número por píxel\ncontraste: separar mejor tinta y papel\nbinarización: dejar solo negro y blanco; el método de Otsu elige el umbral solo\nrotación: enderezar texto torcido\nescalar: agrandar si las letras son muy pequeñas\n\nEn Pillow: `img.convert(\"L\")`, `img.rotate(grados, expand=True)` e `img.resize((ancho, alto))`.\n\nCompara siempre el OCR antes y después: un filtro puede empeorar.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "from PIL import Image\nim = Image.new(\"RGB\", (4, 2), \"white\")\ng = im.convert(\"L\")\nprint(g.mode, g.getpixel((0, 0)))",
+      "options": [
+        "L 0",
+        "L 255",
+        "RGB 255"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "fill_blank",
+      "question": "Convierte a gris y binariza.",
+      "template": "import cv2\nimport numpy as np\nimg = np.array([ [10, 200] ], dtype=np.uint8)\n_, bn = cv2.___(img, 128, ___, cv2.___)\nprint(bn.___())",
+      "tokens": [
+        "cut",
+        "threshold",
+        "255",
+        "THRESH_BINARY",
+        "tolist",
+        "1",
+        "BINARY"
+      ],
+      "answers": [
+        "threshold",
+        "255",
+        "THRESH_BINARY",
+        "tolist"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena el preprocesamiento de una foto.",
+      "lines": [
+        "import cv2",
+        "img = cv2.imread(\"foto.jpg\")",
+        "gris = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)",
+        "_, bn = cv2.threshold(gris, 0, 255, cv2.THRESH_OTSU)",
+        "cv2.imwrite(\"limpia.png\", bn)"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Binariza a mano: lee un umbral y una fila de píxeles. Los mayores que el umbral son 255 y los demás 0.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "128",
+            "10 200 128"
+          ],
+          "output": "0 255 0"
+        },
+        {
+          "input": [
+            "5",
+            "4 6"
+          ],
+          "output": "0 255"
+        }
+      ],
+      "solutions": [
+        "u = int(input())\nprint(*[255 if int(p) > u else 0 for p in input().split()])"
+      ],
+      "hint": "print(*lista) muestra separado por espacios."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: convierte píxeles de color a gris con la fórmula (299*R + 587*G + 114*B) // 1000. Lee 2 píxeles \"R G B\" y muestra cada gris.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "255 255 255",
+            "0 0 0"
+          ],
+          "output": "255\n0"
+        },
+        {
+          "input": [
+            "255 0 0",
+            "0 255 0"
+          ],
+          "output": "76\n149"
+        }
+      ],
+      "solutions": [
+        "for i in range(2):\n    r, g, b = [int(x) for x in input().split()]\n    print((299 * r + 587 * g + 114 * b) // 1000)"
+      ],
+      "hint": "Aplica la fórmula con enteros."
+    }
+  ]
+}

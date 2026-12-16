@@ -1,0 +1,111 @@
+{
+  "id": "python-27",
+  "title": "Herencia",
+  "theory": "Un hijo hereda rasgos de sus padres y además tiene los suyos. En programación, una clase hija recibe los atributos y métodos de la clase padre, y puede agregar o cambiar lo que necesite.\n\n```\nclass Animal:\n    def __init__(self, nombre):\n        self.nombre = nombre\n\n    def comer(self):\n        return f\"{self.nombre} come\"\n\nclass Perro(Animal):\n    def ladrar(self):\n        return \"guau\"\n\np = Perro(\"Toby\")\nprint(p.comer())\nprint(p.ladrar())\n```\n\n`class Perro(Animal)` significa \"Perro es un Animal\".\n\nPara agregar datos sin repetir código, la hija llama al padre con `super()`:\n\n```\nclass Gato(Animal):\n    def __init__(self, nombre, color):\n        super().__init__(nombre)\n        self.color = color\n```\n\nTraza de `Gato(\"Misi\", \"gris\")`:\nSe crea el objeto y entra a `Gato.__init__`\n`super().__init__` ejecuta el de `Animal`, que guarda `nombre`\nSe vuelve a `Gato` y se guarda `color`\n\n`isinstance(p, Animal)` es `True`.\n\nErrores comunes:\nOlvidar `super().__init__()` da `AttributeError`: el atributo del padre nunca se creó.\nHeredar solo para reutilizar una función cuando no hay relación \"es un\".\n\nIdea clave: la hija es un caso especial del padre; hereda todo y añade lo suyo.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "class A:\n    def saluda(self):\n        return \"A\"\n    def nombre(self):\n        return \"padre\"\n\nclass B(A):\n    def saluda(self):\n        return \"B\"\n\nb = B()\nprint(b.saluda(), b.nombre())",
+      "options": [
+        "B padre",
+        "A padre",
+        "Error"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "fill_blank",
+      "question": "Haz que Alumno herede de Persona.",
+      "template": "class Persona:\n    def __init__(self, n):\n        self.n = n\n\nclass Alumno(___):\n    def __init__(self, n, curso):\n        ___.___(n)\n        self.curso = curso\n\na = Alumno(\"Ana\", 3)\nprint(a.n, a.curso)",
+      "tokens": [
+        "super()",
+        "Alumno",
+        "Persona",
+        "self",
+        "__init__",
+        "__main__"
+      ],
+      "answers": [
+        "Persona",
+        "super()",
+        "__init__"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Falla con AttributeError. La clase hija no inicializa al padre. Corrígelo.",
+      "language": "python",
+      "starter": "class Vehiculo:\n    def __init__(self, marca):\n        self.marca = marca\n\nclass Moto(Vehiculo):\n    def __init__(self, marca, cc):\n        self.cc = cc\n\nm = Moto(input(), int(input()))\nprint(m.marca, m.cc)",
+      "tests": [
+        {
+          "input": [
+            "Bera",
+            "150"
+          ],
+          "output": "Bera 150"
+        },
+        {
+          "input": [
+            "Empire",
+            "200"
+          ],
+          "output": "Empire 200"
+        }
+      ],
+      "solutions": [
+        "class Vehiculo:\n    def __init__(self, marca):\n        self.marca = marca\n\nclass Moto(Vehiculo):\n    def __init__(self, marca, cc):\n        super().__init__(marca)\n        self.cc = cc\n\nm = Moto(input(), int(input()))\nprint(m.marca, m.cc)"
+      ],
+      "hint": "Llama super().__init__(marca)."
+    },
+    {
+      "type": "write_code",
+      "question": "Gerente hereda de Empleado y su sueldo es la base más 500. Escribe la clase Gerente y muestra su sueldo a partir de nombre y base leídos.",
+      "language": "python",
+      "starter": "class Empleado:\n    def __init__(self, nombre, base):\n        self.nombre = nombre\n        self.base = base\n\n    def sueldo(self):\n        return self.base\n\n",
+      "tests": [
+        {
+          "input": [
+            "Ana",
+            "1000"
+          ],
+          "output": "Ana 1500"
+        },
+        {
+          "input": [
+            "Luis",
+            "300"
+          ],
+          "output": "Luis 800"
+        }
+      ],
+      "solutions": [
+        "class Empleado:\n    def __init__(self, nombre, base):\n        self.nombre = nombre\n        self.base = base\n\n    def sueldo(self):\n        return self.base\n\nclass Gerente(Empleado):\n    def sueldo(self):\n        return super().sueldo() + 500\n\ng = Gerente(input(), int(input()))\nprint(g.nombre, g.sueldo())"
+      ],
+      "hint": "Redefine sueldo() y usa super().sueldo()."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: Ahorro hereda de Cuenta y agrega interes(), que suma el 10 (saldo // 10). Lee el saldo inicial, aplica el interés y guarda el resultado en saldo.txt; luego léelo y muéstralo.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "100"
+          ],
+          "output": "110"
+        },
+        {
+          "input": [
+            "2500"
+          ],
+          "output": "2750"
+        }
+      ],
+      "solutions": [
+        "class Cuenta:\n    def __init__(self, saldo):\n        self.saldo = saldo\n\nclass Ahorro(Cuenta):\n    def interes(self):\n        self.saldo += self.saldo // 10\n\nc = Ahorro(int(input()))\nc.interes()\nwith open(\"saldo.txt\", \"w\") as f:\n    f.write(str(c.saldo))\nwith open(\"saldo.txt\") as f:\n    print(f.read())"
+      ],
+      "hint": "Combina herencia con open()."
+    }
+  ]
+}

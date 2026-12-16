@@ -2,8 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../data/models.dart';
 import '../data/progress_store.dart';
+import '../theme.dart';
+import '../widgets/exercise_views.dart';
 
-/// Pantalla 3: ejercicios de la lección (por ahora, opción múltiple).
+/// Ejercicios de la lección (opción múltiple, completar, ordenar y escribir).
+/// Los ejercicios fallados vuelven al final de la cola y se repiten hasta
+/// acertarlos; la lección se aprueba cuando la cola queda vacía.
 class ExerciseScreen extends StatefulWidget {
   final Lesson lesson;
 
@@ -14,94 +18,163 @@ class ExerciseScreen extends StatefulWidget {
 }
 
 class _ExerciseScreenState extends State<ExerciseScreen> {
-  int _index = 0;
-  int _correct = 0;
-  int? _selected;
-  bool _checked = false;
+  late final List<int> _queue; // índices de ejercicios pendientes
+  final Set<int> _failed = {}; // ejercicios que se fallaron alguna vez
+  int _attempt = 0; // cambia en cada intento para crear una vista nueva
+  late ExerciseController _controller;
 
   List<Exercise> get _exercises => widget.lesson.exercises;
-  bool get _finished => _index >= _exercises.length;
+  bool get _finished => _queue.isEmpty;
 
-  void _check() {
-    setState(() {
-      _checked = true;
-      if (_selected == _exercises[_index].answer) _correct++;
-    });
+  @override
+  void initState() {
+    super.initState();
+    _queue = List.generate(_exercises.length, (i) => i);
+    if (_queue.isNotEmpty) _controller = _newController();
   }
 
+  ExerciseController _newController() => ExerciseController(
+        canCheck: exerciseStartsReady(_exercises[_queue.first]),
+      );
+
   void _next() {
-    setState(() {
-      _index++;
-      _selected = null;
-      _checked = false;
-    });
-    if (_index >= _exercises.length) {
-      ProgressStore().markCompleted(widget.lesson.id);
+    final index = _queue.removeAt(0);
+    if (!_controller.correct) {
+      _failed.add(index);
+      _queue.add(index); // se repite al final
     }
+    if (_queue.isEmpty) {
+      ProgressStore().markCompleted(widget.lesson.id);
+    } else {
+      _controller = _newController();
+      _attempt++;
+    }
+    setState(() {});
   }
 
   @override
   Widget build(BuildContext context) {
-    if (_finished) {
-      return Scaffold(
-        appBar: AppBar(title: const Text('Resultado')),
-        body: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  '$_correct de ${_exercises.length} correctas',
-                  style: Theme.of(context).textTheme.headlineMedium,
-                ),
-                const SizedBox(height: 24),
-                FilledButton(
-                  onPressed: () =>
-                      Navigator.of(context).popUntil((r) => r.isFirst),
-                  child: const Text('Volver a Mi ruta'),
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-    }
+    if (_finished) return _buildResult(context);
 
-    final ex = _exercises[_index];
+    final total = _exercises.length;
+    final solved = total - _queue.length;
+    final ex = _exercises[_queue.first];
+
     return Scaffold(
       appBar: AppBar(
-        title: Text('Ejercicio ${_index + 1} de ${_exercises.length}'),
+        leading: const CloseButton(),
+        title: ClipRRect(
+          borderRadius: BorderRadius.circular(4),
+          child: LinearProgressIndicator(
+            value: solved / total,
+            minHeight: 8,
+            backgroundColor: AppColors.border,
+          ),
+        ),
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Text(ex.question, style: Theme.of(context).textTheme.titleLarge),
-          const SizedBox(height: 16),
-          for (var i = 0; i < ex.options.length; i++)
-            Card(
-              color: _checked
-                  ? (i == ex.answer
-                      ? Colors.green.withValues(alpha: 0.25)
-                      : (i == _selected
-                          ? Colors.red.withValues(alpha: 0.25)
-                          : null))
-                  : (i == _selected
-                      ? Theme.of(context).colorScheme.primaryContainer
-                      : null),
-              child: ListTile(
-                title: Text(ex.options[i]),
-                onTap: _checked ? null : () => setState(() => _selected = i),
-              ),
-            ),
+          KeyedSubtree(
+            key: ValueKey(_attempt),
+            child: buildExerciseView(ex, _controller),
+          ),
         ],
       ),
       bottomNavigationBar: SafeArea(
+        child: AnimatedBuilder(
+          animation: _controller,
+          builder: (context, _) => _buildBottomBar(),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildBottomBar() {
+    final c = _controller;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+      decoration: const BoxDecoration(
+        color: AppColors.background,
+        border: Border(top: BorderSide(color: AppColors.border)),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (c.checked) ...[
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                c.correct ? '¡Correcto!' : 'Incorrecto. Lo repetiremos al final.',
+                style: TextStyle(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 16,
+                  color: c.correct ? AppColors.accent : AppColors.error,
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
+          ],
+          FilledButton(
+            onPressed: c.checking
+                ? null
+                : (c.checked ? _next : (c.canCheck ? c.check : null)),
+            child: Text(c.checked
+                ? 'Siguiente'
+                : (c.checking ? 'Comprobando…' : 'Comprobar')),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildResult(BuildContext context) {
+    final total = _exercises.length;
+    final firstTry = total - _failed.length;
+    return Scaffold(
+      body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: FilledButton(
-            onPressed: _checked ? _next : (_selected == null ? null : _check),
-            child: Text(_checked ? 'Siguiente' : 'Comprobar'),
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            children: [
+              const Spacer(),
+              Container(
+                width: 120,
+                height: 120,
+                decoration: const BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: AppColors.accent,
+                ),
+                child: const Icon(
+                  Icons.check,
+                  size: 64,
+                  color: AppColors.onAccent,
+                ),
+              ),
+              const SizedBox(height: 24),
+              Text(
+                '¡Lección aprobada!',
+                style: Theme.of(context)
+                    .textTheme
+                    .headlineSmall
+                    ?.copyWith(fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                '$firstTry de $total a la primera',
+                style: const TextStyle(color: AppColors.muted, fontSize: 16),
+              ),
+              const Spacer(),
+              FilledButton(
+                onPressed: () {
+                  // Cierra los ejercicios y la teoría: vuelve a la ruta.
+                  final nav = Navigator.of(context);
+                  nav.pop();
+                  nav.pop();
+                },
+                child: const Text('Continuar'),
+              ),
+            ],
           ),
         ),
       ),

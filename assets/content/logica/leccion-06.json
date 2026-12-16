@@ -1,0 +1,69 @@
+{
+  "id": "logica-06",
+  "title": "Ciclos: mientras y para",
+  "theory": "A veces hay que repetir pasos: mostrar los números del 1 al 100 no se hace escribiendo cien veces `Escribir`. Para eso están los ciclos, que repiten un bloque de instrucciones.\n\n`Mientras` repite mientras la condición sea Verdadera. La condición se revisa antes de cada vuelta:\n\n```\nn <- 1\nMientras n <= 3 Hacer\n  Escribir n\n  n <- n + 1\nFinMientras\n```\n\nMuestra:\n\n```\n1\n2\n3\n```\n\nDentro del ciclo hay que cambiar algo (aquí `n`) para que algún día la condición sea Falsa. Si no cambia, el ciclo no termina nunca: es un ciclo infinito, y el algoritmo incumple una de las tres cualidades de la lección 1 (terminar).\n\n`Para` se usa cuando sabes cuántas vueltas dar. La variable cuenta sola, de uno en uno, desde el primer valor hasta el último (el último también se hace):\n\n```\nPara i <- 1 Hasta 3 Hacer\n  Escribir i\nFinPara\n```\n\nMuestra:\n\n```\n1\n2\n3\n```\n\nCon `Con Paso` cambias de cuánto en cuánto sube la variable:\n\n```\nPara i <- 2 Hasta 10 Con Paso 2 Hacer\n  Escribir i\nFinPara\n```\n\nMuestra:\n\n```\n2\n4\n6\n8\n10\n```\n\nUn acumulador es una variable que va juntando un resultado vuelta a vuelta. Empieza en 0 antes del ciclo:\n\n```\nsuma <- 0\nPara i <- 1 Hasta 4 Hacer\n  suma <- suma + i\nFinPara\nEscribir suma\n```\n\nMuestra:\n\n```\n10\n```\n\nDentro de un ciclo puedes usar condicionales y operadores, como `Si i MOD 2 = 0 Entonces` para actuar solo con los números pares.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué muestra este algoritmo?",
+      "code": "n <- 1\nMientras n <= 3 Hacer\n  Escribir n\n  n <- n + 1\nFinMientras",
+      "options": [
+        "1\n2\n3",
+        "0\n1\n2",
+        "1\n2\n3\n4"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué pasa con este algoritmo?",
+      "code": "n <- 1\nMientras n <= 3 Hacer\n  Escribir n\nFinMientras",
+      "options": [
+        "No muestra nada",
+        "Muestra 1 sin parar, porque n nunca cambia",
+        "Muestra 1, 2 y 3"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "fill_blank",
+      "question": "Completa el ciclo que suma los números del 1 al 4.",
+      "template": "suma <- 0\n___ i <- 1 ___ 4 Hacer\n  suma <- suma + i\n___\nEscribir suma",
+      "tokens": [
+        "FinPara",
+        "Mientras",
+        "FinMientras",
+        "Para",
+        "Hasta"
+      ],
+      "answers": [
+        "Para",
+        "Hasta",
+        "FinPara"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena las líneas para una cuenta regresiva: 3, 2, 1 y luego ¡Despegue!",
+      "lines": [
+        "n <- 3",
+        "Mientras n > 0 Hacer",
+        "  Escribir n",
+        "  n <- n - 1",
+        "FinMientras",
+        "Escribir \"¡Despegue!\""
+      ]
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué muestra este algoritmo? (cuenta algo con un ciclo y un condicional)",
+      "code": "cont <- 0\nPara i <- 1 Hasta 6 Hacer\n  Si i MOD 2 = 0 Entonces\n    cont <- cont + 1\n  FinSi\nFinPara\nEscribir cont",
+      "options": [
+        "6",
+        "2",
+        "3"
+      ],
+      "answer": 2
+    }
+  ]
+}

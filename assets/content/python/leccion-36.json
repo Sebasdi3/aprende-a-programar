@@ -1,0 +1,102 @@
+{
+  "id": "python-36",
+  "title": "Proyecto: lista de tareas",
+  "theory": "Una lista de tareas necesita cuatro acciones: agregar, marcar como hecha, borrar y ver. Además debe recordar las tareas al cerrar.\n\nCada tarea puede ser un diccionario:\n\n```\ntareas = [{\"texto\": \"Estudiar\", \"hecha\": False}]\n```\n\nGuardar y cargar con JSON:\n\n```\nimport json\nfrom pathlib import Path\n\nRUTA = Path(\"tareas.json\")\n\ndef guardar(tareas):\n    RUTA.write_text(json.dumps(tareas), encoding=\"utf-8\")\n\ndef cargar():\n    if RUTA.exists():\n        return json.loads(RUTA.read_text(encoding=\"utf-8\"))\n    return []\n```\n\nEl menú es un ciclo que lee una orden y llama a la función que toca. Construye y prueba una acción a la vez.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "t = [{\"x\": \"a\", \"hecha\": False}, {\"x\": \"b\", \"hecha\": True}]\nprint(len([i for i in t if not i[\"hecha\"]]))",
+      "options": [
+        "0",
+        "1",
+        "2"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "fill_blank",
+      "question": "Marca la primera tarea como hecha.",
+      "template": "t = [{\"texto\": \"a\", \"hecha\": False}]\nt[0][\"hecha\"] = ___\nfor i in t:\n    m = \"x\" ___ i[\"hecha\"] else \" \"\n    print(f\"[{m}] {i['texto']}\")",
+      "tokens": [
+        "if",
+        "False",
+        "while",
+        "true",
+        "True"
+      ],
+      "answers": [
+        "True",
+        "if"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena: convierte a JSON, recupera la lista y agrégale una tarea.",
+      "lines": [
+        "import json",
+        "texto = json.dumps([\"leer\"])",
+        "copia = json.loads(texto)",
+        "copia.append(\"correr\")",
+        "print(copia)"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Lee órdenes: \"add texto\", \"ver\" y \"fin\". Con ver, muestra las tareas numeradas.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "add leer",
+            "add correr",
+            "ver",
+            "fin"
+          ],
+          "output": "1. leer\n2. correr"
+        },
+        {
+          "input": [
+            "add a",
+            "ver",
+            "fin"
+          ],
+          "output": "1. a"
+        }
+      ],
+      "solutions": [
+        "tareas = []\nwhile True:\n    o = input()\n    if o == \"fin\":\n        break\n    if o.startswith(\"add \"):\n        tareas.append(o[4:])\n    elif o == \"ver\":\n        for n, t in enumerate(tareas, 1):\n            print(f\"{n}. {t}\")"
+      ],
+      "hint": "o[4:] quita la palabra add."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: lee 3 tareas y el número de la que se completó. Guarda en tareas.json, vuelve a cargar y muestra solo las pendientes.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "a",
+            "b",
+            "c",
+            "2"
+          ],
+          "output": "a\nc"
+        },
+        {
+          "input": [
+            "x",
+            "y",
+            "z",
+            "1"
+          ],
+          "output": "y\nz"
+        }
+      ],
+      "solutions": [
+        "import json\ntareas = [{\"texto\": input(), \"hecha\": False} for i in range(3)]\ntareas[int(input()) - 1][\"hecha\"] = True\nwith open(\"tareas.json\", \"w\") as f:\n    json.dump(tareas, f)\nwith open(\"tareas.json\") as f:\n    for t in json.load(f):\n        if not t[\"hecha\"]:\n            print(t[\"texto\"])"
+      ],
+      "hint": "La tarea n está en la posición n - 1."
+    }
+  ]
+}

@@ -4,21 +4,179 @@
       "id": "logica",
       "name": "Lógica y estructuras de datos",
       "lessons": [
-        "logica/leccion-01.json"
+        "logica/leccion-01.json",
+        "logica/leccion-02.json",
+        "logica/leccion-03.json",
+        "logica/leccion-04.json",
+        "logica/leccion-05.json",
+        "logica/leccion-06.json",
+        "logica/leccion-07.json",
+        "logica/leccion-08.json",
+        "logica/leccion-09.json",
+        "logica/leccion-10.json",
+        "logica/leccion-11.json",
+        "logica/leccion-12.json",
+        "logica/leccion-13.json",
+        "logica/leccion-14.json",
+        "logica/leccion-15.json",
+        "logica/leccion-16.json",
+        "logica/leccion-17.json",
+        "logica/leccion-18.json",
+        "logica/leccion-19.json",
+        "logica/leccion-20.json",
+        "logica/leccion-21.json"
+      ],
+      "sections": [
+        {
+          "from": 1,
+          "title": "Pensar como programador"
+        },
+        {
+          "from": 9,
+          "title": "Estructuras de datos"
+        },
+        {
+          "from": 16,
+          "title": "Algoritmos"
+        },
+        {
+          "from": 20,
+          "title": "Mini-proyectos"
+        }
       ]
     },
     {
       "id": "git-github",
       "name": "Git, GitHub y consola",
       "lessons": [
-        "git-github/leccion-01.json"
+        "git-github/leccion-01.json",
+        "git-github/leccion-02.json",
+        "git-github/leccion-03.json",
+        "git-github/leccion-04.json",
+        "git-github/leccion-05.json"
+      ],
+      "sections": [
+        {
+          "from": 1,
+          "title": "Consola Git Bash"
+        },
+        {
+          "from": 9,
+          "title": "Git"
+        },
+        {
+          "from": 21,
+          "title": "GitHub"
+        },
+        {
+          "from": 32,
+          "title": "GitHub Desktop"
+        }
       ]
     },
     {
       "id": "python",
       "name": "Python",
       "lessons": [
-        "python/leccion-01.json"
+        "python/leccion-01.json",
+        "python/leccion-02.json",
+        "python/leccion-03.json",
+        "python/leccion-04.json",
+        "python/leccion-05.json",
+        "python/leccion-06.json",
+        "python/leccion-07.json",
+        "python/leccion-08.json",
+        "python/leccion-09.json",
+        "python/leccion-10.json",
+        "python/leccion-11.json",
+        "python/leccion-12.json",
+        "python/leccion-13.json",
+        "python/leccion-14.json",
+        "python/leccion-15.json",
+        "python/leccion-16.json",
+        "python/leccion-17.json",
+        "python/leccion-18.json",
+        "python/leccion-19.json",
+        "python/leccion-20.json",
+        "python/leccion-21.json",
+        "python/leccion-22.json",
+        "python/leccion-23.json",
+        "python/leccion-24.json",
+        "python/leccion-25.json",
+        "python/leccion-26.json",
+        "python/leccion-27.json",
+        "python/leccion-28.json",
+        "python/leccion-29.json",
+        "python/leccion-30.json",
+        "python/leccion-31.json",
+        "python/leccion-32.json",
+        "python/leccion-33.json",
+        "python/leccion-34.json",
+        "python/leccion-35.json",
+        "python/leccion-36.json",
+        "python/leccion-37.json",
+        "python/leccion-38.json",
+        "python/leccion-39.json",
+        "python/leccion-40.json",
+        "python/leccion-41.json",
+        "python/leccion-42.json",
+        "python/leccion-43.json",
+        "python/leccion-44.json",
+        "python/leccion-45.json",
+        "python/leccion-46.json",
+        "python/leccion-47.json",
+        "python/leccion-48.json",
+        "python/leccion-49.json",
+        "python/leccion-50.json",
+        "python/leccion-51.json",
+        "python/leccion-52.json",
+        "python/leccion-53.json",
+        "python/leccion-54.json",
+        "python/leccion-55.json",
+        "python/leccion-56.json",
+        "python/leccion-57.json",
+        "python/leccion-58.json",
+        "python/leccion-59.json",
+        "python/leccion-60.json",
+        "python/leccion-61.json",
+        "python/leccion-62.json",
+        "python/leccion-63.json",
+        "python/leccion-64.json",
+        "python/leccion-65.json",
+        "python/leccion-66.json",
+        "python/leccion-67.json",
+        "python/leccion-68.json",
+        "python/leccion-69.json"
+      ],
+      "sections": [
+        {
+          "from": 1,
+          "title": "Fundamentos"
+        },
+        {
+          "from": 17,
+          "title": "Programas más sólidos"
+        },
+        {
+          "from": 26,
+          "title": "Programación orientada a objetos"
+        },
+        {
+          "from": 32,
+          "title": "Aplicaciones"
+        },
+        {
+          "from": 35,
+          "title": "Proyectos grandes"
+        },
+        {
+          "from": 40,
+          "title": "Crear un LLM"
+        },
+        {
+          "from": 49,
+          "title": "OCR: de imágenes a texto"
+        }
       ]
     },
     {

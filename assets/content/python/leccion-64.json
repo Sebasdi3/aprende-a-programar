@@ -1,0 +1,92 @@
+{
+  "id": "python-64",
+  "title": "Entrenar tu modelo de líneas",
+  "theory": "Primero se entrena con muchas líneas sintéticas y después se afina (fine-tuning) con pocos recortes reales.\n\nTodas las imágenes de un lote deben tener el mismo alto; el ancho se rellena con blanco.\n\n```\nimport torch\n\ntorch.save(modelo.state_dict(), \"sintetico.pt\")\n\nmodelo.load_state_dict(torch.load(\"sintetico.pt\"))\nfor p in modelo.convoluciones.parameters():\n    p.requires_grad = False\nopt = torch.optim.Adam(\n    (p for p in modelo.parameters() if p.requires_grad), lr=1e-4)\n```\n\nCongelar las primeras capas y bajar el ritmo evita que se olvide lo aprendido.\n\nGuarda un punto de control cuando mejore el CER de validación. Mide siempre con documentos reales que el modelo no haya visto.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué es afinar un modelo?",
+      "options": [
+        "Hacer las imágenes más grandes",
+        "Seguir entrenando uno ya entrenado con datos reales",
+        "Borrar sus pesos"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "fill_blank",
+      "question": "Congela una capa.",
+      "template": "import torch\ncapa = torch.nn.Linear(2, 2)\nfor p in capa.___():\n    p.___ = ___\nprint(sum(p.requires_grad for p in capa.parameters()))",
+      "tokens": [
+        "requires_grad",
+        "parameters",
+        "False",
+        "True",
+        "values",
+        "grad"
+      ],
+      "answers": [
+        "parameters",
+        "requires_grad",
+        "False"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena para guardar un tensor y volver a cargarlo.",
+      "lines": [
+        "import torch",
+        "x = torch.tensor(2.0)",
+        "torch.save(x, \"x.pt\")",
+        "y = torch.load(\"x.pt\")",
+        "print(y.item())"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Rellena anchos: lee los anchos de un lote y muestra cuánto hay que añadir a cada uno para igualar al mayor.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "100 80 120"
+          ],
+          "output": "20 40 0"
+        },
+        {
+          "input": [
+            "5 5"
+          ],
+          "output": "0 0"
+        }
+      ],
+      "solutions": [
+        "a = [int(x) for x in input().split()]\nprint(*[max(a) - x for x in a])"
+      ],
+      "hint": "max(a) - x"
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: lee el CER de cada época. Cada vez que mejore muestra Guardado época n; al final, el mejor CER.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "0.5 0.3 0.4 0.2"
+          ],
+          "output": "Guardado época 1\nGuardado época 2\nGuardado época 4\n0.2"
+        },
+        {
+          "input": [
+            "0.1 0.2"
+          ],
+          "output": "Guardado época 1\n0.1"
+        }
+      ],
+      "solutions": [
+        "mejor = None\nfor n, c in enumerate(input().split(), 1):\n    c = float(c)\n    if mejor is None or c < mejor:\n        mejor = c\n        print(\"Guardado época\", n)\nprint(mejor)"
+      ],
+      "hint": "Recuerda el mejor visto."
+    }
+  ]
+}

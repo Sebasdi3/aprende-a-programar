@@ -1,0 +1,104 @@
+{
+  "id": "python-63",
+  "title": "Leer líneas completas: CRNN y CTC",
+  "theory": "Separar letra por letra falla cuando se tocan. Mejor leer la línea entera.\n\nUna CRNN combina una parte convolucional que extrae rasgos, una parte recurrente (LSTM) que recorre la línea de izquierda a derecha y una capa que puntúa cada carácter en cada columna.\n\nCTC permite entrenar sin decir dónde está cada letra. Añade un símbolo en blanco, aquí `-`. Para decodificar se quitan las repeticiones seguidas y luego los blancos.\n\n```\ndef decodificar(secuencia):\n    salida = \"\"\n    previo = \"\"\n    for c in secuencia:\n        if c != previo and c != \"-\":\n            salida += c\n        previo = c\n    return salida\n\nprint(decodificar(\"hh-oo-ll-l-a\"))\n```\n\nMuestra `holla`: el blanco entre las dos `l` permite letras dobles.\n\nEn PyTorch la pérdida es `torch.nn.CTCLoss`.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "s = \"aa-a--b\"\nr = \"\"\np = \"\"\nfor c in s:\n    if c != p and c != \"-\":\n        r += c\n    p = c\nprint(r)",
+      "options": [
+        "aab",
+        "aaab",
+        "ab"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "fill_blank",
+      "question": "Crea la LSTM y la pérdida.",
+      "template": "import torch\nl = torch.nn.___(8, 4, batch_first=True)\nperdida = torch.nn.___(blank=0)\nsal, _ = l(torch.zeros(1, 5, 8))\nprint(sal.___)",
+      "tokens": [
+        "CTCLoss",
+        "LSTM",
+        "MSELoss",
+        "GRUx",
+        "len",
+        "shape"
+      ],
+      "answers": [
+        "LSTM",
+        "CTCLoss",
+        "shape"
+      ]
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Para qué sirve el símbolo en blanco de CTC?",
+      "options": [
+        "Para borrar la imagen",
+        "Para separar letras repetidas y marcar huecos",
+        "Para escribir espacios del texto"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "write_code",
+      "question": "Escribe el decodificador CTC: lee la secuencia y muestra el texto.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "ccaa-ss-aa"
+          ],
+          "output": "casa"
+        },
+        {
+          "input": [
+            "pe-rr-ro"
+          ],
+          "output": "perro"
+        },
+        {
+          "input": [
+            "--a"
+          ],
+          "output": "a"
+        }
+      ],
+      "solutions": [
+        "r = \"\"\np = \"\"\nfor c in input():\n    if c != p and c != \"-\":\n        r += c\n    p = c\nprint(r)"
+      ],
+      "hint": "Compara cada símbolo con el anterior."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: elige en cada columna el símbolo de mayor puntaje y decodifica. Lee el vocabulario (ej: -ab) y 3 líneas de puntajes.",
+      "language": "python",
+      "tests": [
+        {
+          "input": [
+            "-ab",
+            "0 9 1",
+            "9 0 0",
+            "0 1 8"
+          ],
+          "output": "ab"
+        },
+        {
+          "input": [
+            "-ab",
+            "0 9 0",
+            "0 8 1",
+            "0 0 7"
+          ],
+          "output": "ab"
+        }
+      ],
+      "solutions": [
+        "v = input()\nr = \"\"\np = \"\"\nfor i in range(3):\n    s = [float(x) for x in input().split()]\n    c = v[s.index(max(s))]\n    if c != p and c != \"-\":\n        r += c\n    p = c\nprint(r)"
+      ],
+      "hint": "Primero argmax, luego las reglas de CTC."
+    }
+  ]
+}

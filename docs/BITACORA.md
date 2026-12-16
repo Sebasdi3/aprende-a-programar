@@ -31,6 +31,11 @@ Dueño: Sebastiam (estudiante de Informática). Todo el texto de la app y de las
 - Quiere los 4 tipos: opción múltiple (incluye "predecir la salida"), completar el código, ordenar líneas y escribir código.
 - **No hace falta mostrar la ejecución**: basta saber si el código escrito da el resultado esperado. Desde la rama `diseno-coddy` el código de Python SÍ se ejecuta de verdad (ver «Ejecución real de Python»); mostrar la consola completa como Coddy queda para el futuro.
 
+**Flujo de trabajo con `main` (regla del dueño, 2026-12-15)**
+- Cada vez que se **termine de crear un curso y se pruebe que funciona correctamente** (compila, pasa los tests y el dueño lo prueba en el teléfono), ese trabajo **se une a la rama principal (`main`)** mediante un Pull Request, **manteniendo el orden de versiones**, y todo se sigue detallando en esta bitácora.
+- Cómo se aplica (interpretación de Claude; el dueño puede corregirla): una versión por curso terminado, en orden (`v0.3`, `v0.4`…; hoy `main` está en `v0.2`), con una etiqueta de Git en el commit de la unión y la entrada correspondiente en el historial. La bitácora y el README se actualizan en el mismo Pull Request. No se une un curso a medias ni sin probar.
+- Estado al 2026-12-15: ningún curso se ha unido aún. Python (69) y Lógica (21) están redactados y verificados por scripts, pero **sin probar en un teléfono**; Git y consola tiene 5 de 39. Como `diseno-coddy` mezcla cambios de la app con esos cursos, la primera unión llevará la app nueva más el primer curso que se dé por probado; hay que decidir cuál va primero.
+
 **Juego**
 - **Racha diaria**: cuenta mínimo 1 lección aprobada al día. El día que no se hace una lección la racha **se congela** (no se pierde) y **se descongela al hacer una lección**.
 
@@ -211,6 +216,7 @@ test/
 
 ## 6. Pendiente (en este orden sugerido)
 
+0. **Regla permanente:** al terminar y probar cada curso, unirlo a `main` con versión y bitácora (ver sección 2, "Flujo de trabajo con `main`").
 1. **Probar el APK de la rama `diseno-coddy` en un teléfono** (compila y pasa los tests) y corregir lo visual: el mapa de lecciones, que `import numpy` y `import PIL` funcionen en un ejercicio de escribir código, y si el panel de código se lee bien en las lecciones largas (Lógica 15, 17 y 21). Después **abrir el Pull Request hacia `main`**. Mientras no se haga, `main` no tiene el contenido ni esta bitácora y su README sigue en "v0.2".
 2. **Más lecciones:** Git 6 en adelante (Python y Lógica ya están completos; temario en `docs/TEMARIO.md`; las marcadas ★ llevan explicación más detallada, traza paso a paso y errores comunes). Las lecciones de Git 9 y 21 deben cubrir lo que decía la antigua lección 1.
 3. **Decisiones del dueño sin resolver:**

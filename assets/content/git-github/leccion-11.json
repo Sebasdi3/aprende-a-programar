@@ -1,0 +1,63 @@
+{
+  "id": "git-github-11",
+  "title": "Tu primer repositorio: git init y git status",
+  "theory": "Un repositorio es una carpeta común en la que Git guarda el historial. Para convertir una carpeta en repositorio, entra en ella y escribe `git init`.\n\n```\n$ git init\nInitialized empty Git repository in /c/Users/ana/proyectos/web/.git/\n$ git status\nOn branch main\n\nNo commits yet\n\nUntracked files:\n  (use \"git add <file>...\" to include in what will be committed)\n\testilos.css\n\tindex.html\n\nnothing added to commit but untracked files present (use \"git add\" to track)\n$ ls -a\n.\n..\n.git\nestilos.css\nindex.html\n```\n\n`git init` crea dentro de la carpeta una subcarpeta oculta llamada `.git`. Ahí vive todo el historial del proyecto. No la toques a mano; si la borras, pierdes el historial (los archivos del proyecto quedan, pero sin su historia). Solo se hace `git init` una vez por proyecto.\n\n`git status` es el comando que más vas a usar: te dice en qué estado está tu trabajo. Aquí aparecen dos archivos como \"Untracked files\": son archivos nuevos que Git todavía no sigue. Mientras no los agregues, no entran en ningún commit.\n\nPara una versión más corta usa `git status -s` (de short):\n\n```\n$ git status -s\n?? estilos.css\n?? index.html\n```\n\nEl `??` significa \"sin seguimiento\". Más adelante verás otros símbolos, como `A` (agregado) y `M` (modificado). Acostúmbrate a escribir `git status` antes y después de cada paso: te ahorra muchos errores.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué crea el comando git init?",
+      "options": [
+        "Una carpeta oculta .git donde Git guarda el historial",
+        "Un archivo con tu nombre y tu correo",
+        "Una copia del proyecto en GitHub"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "multiple_choice",
+      "question": "Estás en ~. ¿Qué muestra la consola?",
+      "code": "cd proyectos/web\ngit init\ngit status -s",
+      "options": [
+        "Un mensaje de que se creó el repositorio y luego los dos archivos marcados con ??",
+        "Un error, porque todavía no hay commits",
+        "Nada: git init no muestra nada"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "fill_blank",
+      "question": "Estás en ~. Crea el repositorio (sin mensajes) y muestra el estado corto.",
+      "template": "cd proyectos/web\ngit ___ -q\ngit ___ -s",
+      "tokens": [
+        "init",
+        "status",
+        "add",
+        "commit"
+      ],
+      "answers": [
+        "init",
+        "status"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Estás en ~. Ordena los pasos: entra a la carpeta web, crea el repositorio sin mensajes y mira el estado corto.",
+      "lines": [
+        "cd proyectos/web",
+        "git init -q",
+        "git status -s"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Estás en ~/proyectos/web, que todavía no es un repositorio. Escribe el comando que la convierte en repositorio de Git.",
+      "language": "shell",
+      "tests": [],
+      "solutions": [
+        "git init",
+        "git init ."
+      ],
+      "hint": "Solo son dos palabras."
+    }
+  ]
+}

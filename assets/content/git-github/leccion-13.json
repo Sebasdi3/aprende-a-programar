@@ -1,0 +1,64 @@
+{
+  "id": "git-github-13",
+  "title": "Ver el historial y los cambios: git log y git diff",
+  "theory": "`git log` muestra el historial: los commits del más reciente al más antiguo, con su autor, su fecha y su mensaje. `git diff` muestra qué cambió exactamente en los archivos.\n\n`git log` muestra el historial completo.\n`git log --oneline` muestra un commit por línea, ideal para una vista rápida.\n`git diff` muestra los cambios que todavía no preparaste con `git add`.\n`git diff --staged` muestra los cambios ya preparados (los del próximo commit).\n`git diff --stat` muestra solo un resumen: qué archivos cambiaron y cuántas líneas.\n\n```\n$ git log\ncommit 3f2a9c19aa9ae3e22dd1fdd73abd81099216345f\nAuthor: Ana Pérez <ana@correo.com>\nDate:   Mon Dec 14 10:00:00 2026 -0500\n\n    Cambia el título\n\ncommit b81d4e74325f42f04a6c9132b64bb5125842632b\nAuthor: Ana Pérez <ana@correo.com>\nDate:   Mon Dec 14 10:00:00 2026 -0500\n\n    Primer commit\n$ git log --oneline\n3f2a9c1 Cambia el título\nb81d4e7 Primer commit\n$ git diff\ndiff --git a/estilos.css b/estilos.css\nindex 7c05fa2..e4916b8 100644\n--- a/estilos.css\n+++ b/estilos.css\n@@ -1 +1 @@\n-h1 { color: red; }\n+h1 { color: blue; }\n$ git add estilos.css\n$ git diff --staged\ndiff --git a/estilos.css b/estilos.css\nindex 7c05fa2..e4916b8 100644\n--- a/estilos.css\n+++ b/estilos.css\n@@ -1 +1 @@\n-h1 { color: red; }\n+h1 { color: blue; }\n```\n\nCada commit tiene un identificador único, el hash (aquí `3f2a9c1`; los tuyos serán otros). Con las primeras 7 letras basta para nombrarlo.\n\nCómo leer `git diff`: las líneas que empiezan con `-` son las que se quitaron y las que empiezan con `+` son las que se agregaron. Cambiar una línea aparece como una resta y una suma. Las líneas con `@@` indican en qué parte del archivo ocurrió el cambio.\n\nSi la salida es larga, Git la muestra por páginas, igual que `less`: avanza con la barra espaciadora y sal con `q`.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué muestra git log --oneline?",
+      "options": [
+        "Solo el último commit",
+        "Los cambios sin preparar de los archivos",
+        "El historial de commits, uno por línea"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "multiple_choice",
+      "question": "Estás en ~/proyectos/web, un repositorio con dos commits. ¿Qué muestra este comando?",
+      "code": "git log --oneline | wc -l",
+      "options": [
+        "2",
+        "1",
+        "0"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "multiple_choice",
+      "question": "En un git diff aparece una línea que empieza con - y otra con +. ¿Qué significan?",
+      "options": [
+        "Lo que se quitó y lo que se agregó",
+        "Lo que se guardó y lo que falta guardar",
+        "El archivo viejo y el archivo nuevo completos"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "fill_blank",
+      "question": "Estás en ~/proyectos/web (dos commits y estilos.css modificado). Cuenta los commits y resume los cambios sin preparar.",
+      "template": "git ___ --oneline | wc -l\ngit ___ --stat",
+      "tokens": [
+        "log",
+        "diff",
+        "status",
+        "add"
+      ],
+      "answers": [
+        "log",
+        "diff"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Estás en ~/proyectos/web. Acabas de preparar un cambio con git add. Escribe el comando que muestra solo los cambios ya preparados (los que irán en el próximo commit).",
+      "language": "shell",
+      "tests": [],
+      "solutions": [
+        "git diff --staged",
+        "git diff --cached"
+      ],
+      "hint": "Es git diff con una opción que empieza con --s."
+    }
+  ]
+}

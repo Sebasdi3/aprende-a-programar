@@ -1,0 +1,67 @@
+{
+  "id": "git-github-18",
+  "title": "Resolver conflictos de merge",
+  "theory": "Un conflicto ocurre cuando dos ramas cambian la misma parte de un mismo archivo y Git no puede decidir cuál versión conservar. No es un error grave ni significa que hiciste algo mal: es Git pidiéndote ayuda.\n\nEjemplo: en `main` la línea del título dice \"Hola Ana\" y en la rama `saludo` dice \"Hola Luis\". Al unirlas:\n\n```\n$ git merge saludo\nAuto-merging index.html\nCONFLICT (content): Merge conflict in index.html\nAutomatic merge failed; fix conflicts and then commit the result.\n$ git status -s\nUU index.html\n$ cat index.html\n<<<<<<< HEAD\n<h1>Hola Ana</h1>\n=======\n<h1>Hola Luis</h1>\n>>>>>>> saludo\n```\n\n`UU` en el estado corto significa que el archivo tiene un conflicto sin resolver. Git escribió dentro del archivo las dos versiones, separadas por marcas:\n\n`<<<<<<< HEAD` empieza lo que hay en tu rama actual.\n`=======` separa las dos versiones.\n`>>>>>>> saludo` termina lo que viene de la otra rama.\n\nPara resolverlo:\n\n1. Abre el archivo en tu editor.\n2. Decide qué queda: una versión, la otra o una mezcla. Borra las tres líneas de marcas. El archivo debe quedar como lo quieres, sin `<<<<<<<`, `=======` ni `>>>>>>>`.\n3. Prepara el archivo con `git add archivo`.\n4. Termina el merge con `git commit` (con `--no-edit` aceptas el mensaje automático).\n\n```\n$ echo \"<h1>Hola a todos</h1>\" > index.html\n$ git add index.html\n$ git commit --no-edit\n[main 3f2a9c1] Merge branch 'saludo'\n$ git log --oneline\n3f2a9c1 Merge branch 'saludo'\nb81d4e7 Saluda a Ana\n7c05fa2 Saluda a Luis\ne4916b8 Primer commit\n```\n\nSi te asustas o prefieres empezar de nuevo, `git merge --abort` cancela el merge y deja todo como estaba antes. Siempre puedes salir.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "En un archivo en conflicto ves estas marcas. ¿Qué significan?",
+      "code": "<<<<<<< HEAD\n<h1>Hola Ana</h1>\n=======\n<h1>Hola Luis</h1>\n>>>>>>> saludo",
+      "options": [
+        "Git ya resolvió el conflicto solo",
+        "Arriba está lo de tu rama actual y abajo lo de la otra rama; tienes que elegir y borrar las marcas",
+        "El archivo está dañado y hay que borrarlo"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "multiple_choice",
+      "question": "Estás en ~/proyectos/web, en medio de un merge con conflicto. ¿Qué muestra este comando?",
+      "code": "git status -s",
+      "options": [
+        "?? index.html: el archivo es nuevo",
+        "Nada: el merge terminó bien",
+        "UU index.html: el archivo tiene un conflicto sin resolver"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "fill_blank",
+      "question": "Ya dejaste index.html como querías. Márcalo como resuelto, termina el merge y cuenta los commits.",
+      "template": "echo \"<h1>Hola a todos</h1>\" > index.html\ngit ___ index.html\ngit ___ --no-edit\ngit log --oneline | wc -l",
+      "tokens": [
+        "add",
+        "commit",
+        "merge",
+        "restore"
+      ],
+      "answers": [
+        "add",
+        "commit"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Estás en medio de un merge con conflicto. Ordena los pasos: deja el archivo como quieres, márcalo como resuelto, termina el merge (sin mensajes) y muestra cómo quedó index.html en el último commit.",
+      "lines": [
+        "echo \"<h1>Hola a todos</h1>\" > index.html",
+        "git add index.html",
+        "git commit -q --no-edit",
+        "git show HEAD:index.html"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Estás en medio de un merge con conflicto y ya dejaste index.html como querías (sin marcas). Escribe el comando que marca index.html como resuelto.",
+      "language": "shell",
+      "tests": [],
+      "solutions": [
+        "git add index.html",
+        "git add .",
+        "git add -A",
+        "git add --all"
+      ],
+      "hint": "Resolver un conflicto termina con git add sobre el archivo."
+    }
+  ]
+}

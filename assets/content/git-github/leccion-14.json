@@ -1,0 +1,63 @@
+{
+  "id": "git-github-14",
+  "title": "Ignorar archivos: .gitignore",
+  "theory": "No todo lo que hay en una carpeta debe entrar al historial. Hay archivos que no conviene guardar:\n\nContraseñas, claves y datos privados (por ejemplo un archivo `.env`). Si los subes a internet, cualquiera los puede ver.\nArchivos temporales y registros (`*.log`).\nCarpetas enormes que se pueden volver a generar (`node_modules`, `build`).\nArchivos de tu editor o de tu sistema (`.DS_Store`, `Thumbs.db`).\n\nEl archivo `.gitignore` es una lista de lo que Git debe ignorar. Se crea en la carpeta principal del repositorio, con un patrón por línea:\n\n`*.log` ignora todos los archivos que terminan en .log.\n`secretos.env` ignora ese archivo.\n`carpeta/` ignora una carpeta completa.\n`# texto` es un comentario.\n`!importante.log` es una excepción: ese sí se guarda.\n\n```\n$ git status -s\n?? debug.log\n?? secretos.env\n$ echo \"*.log\" > .gitignore\n$ git status -s\n?? .gitignore\n?? secretos.env\n$ echo \"*.env\" >> .gitignore\n$ git status -s\n?? .gitignore\n$ cat .gitignore\n*.log\n*.env\n```\n\nFíjate: los archivos ignorados desaparecen de `git status`. Y el propio `.gitignore` sí aparece, porque conviene guardarlo en el repositorio para que todo el equipo ignore lo mismo.\n\nImportante: `.gitignore` solo afecta a archivos que Git todavía no sigue. Si un archivo ya estaba en un commit, ignorarlo después no lo quita del historial. Por eso conviene crear el `.gitignore` al empezar el proyecto, antes del primer commit.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Cuál de estos archivos NO deberías guardar en un repositorio que vas a subir a internet?",
+      "options": [
+        "La página index.html",
+        "El archivo README con la descripción",
+        "Un archivo con tus contraseñas"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "multiple_choice",
+      "question": "Estás en ~/proyectos/web (con un commit y los archivos sueltos debug.log y secretos.env). ¿Qué muestra este código?",
+      "code": "echo \"*.log\" > .gitignore\ngit status -s",
+      "options": [
+        "Solo .gitignore: debug.log queda ignorado, pero secretos.env sigue visible",
+        "Nada: todo queda ignorado",
+        "debug.log y secretos.env, pero no .gitignore"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "fill_blank",
+      "question": "Ignora todos los archivos .env y comprueba el estado.",
+      "template": "echo \"___\" > .gitignore\ngit status -s",
+      "tokens": [
+        "*.env",
+        "*.log",
+        "env",
+        "*.css"
+      ],
+      "answers": [
+        "*.env"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Estás en ~/proyectos/web. Ordena los pasos: crea el .gitignore, prepáralo, guarda el commit y cuenta los commits.",
+      "lines": [
+        "echo \"*.log\" > .gitignore",
+        "git add .gitignore",
+        "git commit -q -m \"Ignora los logs\"",
+        "git log --oneline | wc -l"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Estás en ~/proyectos/web. Hay un archivo secretos.env que no debe subirse nunca, ni este ni otros .env. Escribe el comando que crea .gitignore ignorando todos los archivos que terminan en .env",
+      "language": "shell",
+      "tests": [],
+      "solutions": [
+        "echo \"*.env\" > .gitignore",
+        "echo \"*.env\" >> .gitignore"
+      ],
+      "hint": "El patrón empieza con un asterisco; ponlo entre comillas."
+    }
+  ]
+}

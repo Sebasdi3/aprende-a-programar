@@ -1,0 +1,65 @@
+{
+  "id": "git-github-06",
+  "title": "Ver y escribir archivos: cat, less, echo y >",
+  "theory": "Hasta ahora creaste archivos vacíos con `touch`. Ahora vas a ver lo que tienen dentro y a escribirles texto.\n\n`cat archivo` muestra todo el contenido de un archivo en la consola.\n`less archivo` sirve para archivos largos: los muestra por páginas. Avanzas con la barra espaciadora y sales con la tecla `q`.\n\n`echo` ya lo conoces: muestra un texto. Si le agregas una redirección, el texto se guarda en un archivo en lugar de mostrarse:\n\n`echo \"texto\" > archivo.txt` crea el archivo, o lo reemplaza por completo si ya existía.\n`echo \"texto\" >> archivo.txt` agrega el texto al final, sin borrar lo que ya había.\n\n```\n$ cat notas.txt\nideas\n$ echo \"comprar pan\" >> notas.txt\n$ cat notas.txt\nideas\ncomprar pan\n$ echo \"lista nueva\" > notas.txt\n$ cat notas.txt\nlista nueva\n```\n\nCuidado: `>` sobrescribe sin preguntar y sin papelera, igual que `rm`. Si quieres conservar lo que ya hay, usa `>>`.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "Estás en ~. ¿Qué muestra la consola al final?",
+      "code": "cd proyectos\necho \"uno\" > datos.txt\necho \"dos\" >> datos.txt\ncat datos.txt",
+      "options": [
+        "uno y dos, cada uno en su línea",
+        "Solo dos",
+        "Solo uno"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué diferencia hay entre > y >> al escribir en un archivo?",
+      "options": [
+        "No hay ninguna diferencia",
+        ">> reemplaza el contenido y > agrega al final",
+        "> reemplaza el contenido y >> agrega al final"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "fill_blank",
+      "question": "Estás en ~. Guarda \"hola\" y luego agrega \"adiós\" sin borrar lo anterior.",
+      "template": "cd proyectos\necho \"hola\" ___ saludo.txt\necho \"adiós\" ___ saludo.txt\ncat saludo.txt",
+      "tokens": [
+        ">",
+        ">>",
+        "cat",
+        "less"
+      ],
+      "answers": [
+        ">",
+        ">>"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Estás en ~/proyectos. Ordena los pasos: mira qué hay en la carpeta, escribe \"hola\" en saludo.txt, agrega \"adiós\" y muestra el archivo.",
+      "lines": [
+        "ls",
+        "echo \"hola\" > saludo.txt",
+        "echo \"adiós\" >> saludo.txt",
+        "cat saludo.txt"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Estás en ~/proyectos. notas.txt ya tiene una línea. Escribe el comando que agrega al final la línea: terminar tarea (sin borrar lo que ya había).",
+      "language": "shell",
+      "tests": [],
+      "solutions": [
+        "echo \"terminar tarea\" >> notas.txt",
+        "echo 'terminar tarea' >> notas.txt",
+        "echo terminar tarea >> notas.txt"
+      ],
+      "hint": "Para agregar sin borrar se usan dos signos: >>"
+    }
+  ]
+}

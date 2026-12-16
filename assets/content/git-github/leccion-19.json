@@ -1,0 +1,65 @@
+{
+  "id": "git-github-19",
+  "title": "Guardar trabajo a medias: git stash",
+  "theory": "Estás a mitad de un cambio, sin terminar, y de pronto necesitas arreglar algo urgente en otra rama. No quieres hacer un commit de algo incompleto. Para eso existe `git stash`: guarda tus cambios en un cajón aparte y deja la carpeta limpia, como en el último commit.\n\n`git stash push -m \"mensaje\"` guarda los cambios (con un mensaje para reconocerlos).\n`git stash list` muestra lo que tienes guardado.\n`git stash pop` recupera el último guardado y lo saca del cajón.\n`git stash apply` lo recupera pero lo deja también en el cajón.\n`git stash drop` borra el último guardado sin recuperarlo.\n\n```\n$ git status -s\n M index.html\n$ git stash push -m \"cambio a medias\"\nSaved working directory and index state On main: cambio a medias\n$ git status -s\n$ git stash list\nstash@{0}: On main: cambio a medias\n$ git stash pop -q\n$ git status -s\n M index.html\n$ git stash list\n```\n\nFíjate en el segundo `git status -s`: no muestra nada, la carpeta está limpia. Los cambios estaban en el stash, y `pop` los devolvió.\n\nDetalles útiles:\n\nPor defecto, `stash` solo guarda archivos que Git ya seguía. Si tienes archivos nuevos sin seguimiento, agrega la opción `-u`.\nLos cambios guardados con stash son locales: no viajan a GitHub.\nNo uses el stash como archivo de largo plazo. Si algo importa, haz un commit en una rama.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Para qué sirve git stash?",
+      "options": [
+        "Para guardar temporalmente cambios sin hacer commit y dejar la carpeta limpia",
+        "Para borrar un commit",
+        "Para subir el proyecto a GitHub"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "multiple_choice",
+      "question": "Estás en ~/proyectos/web con index.html modificado. ¿Qué muestra al final este código?",
+      "code": "git stash push -m \"borrador\"\ngit status -s\ngit stash list",
+      "options": [
+        "Un error, porque falta hacer commit",
+        "index.html sigue como modificado",
+        "Nada en el estado (la carpeta está limpia) y una entrada guardada en la lista del stash"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "fill_blank",
+      "question": "Estás en ~/proyectos/web con index.html modificado. Guarda el cambio en el stash, recupéralo y muestra el estado.",
+      "template": "git stash ___ -m \"pausa\"\ngit stash ___ -q\ngit status -s",
+      "tokens": [
+        "push",
+        "pop",
+        "drop",
+        "list"
+      ],
+      "answers": [
+        "push",
+        "pop"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Estás en ~/proyectos/web con index.html modificado. Ordena los pasos: guarda el cambio en el stash, cuenta cuántas entradas tiene el stash, recupera el cambio y vuelve a contar.",
+      "lines": [
+        "git stash push -q -m \"pausa\"",
+        "git stash list | wc -l",
+        "git stash pop -q",
+        "git stash list | wc -l"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Estás en ~/proyectos/web con cambios sin guardar en index.html. Escribe el comando que los guarda en el stash con el mensaje: cambio a medias",
+      "language": "shell",
+      "tests": [],
+      "solutions": [
+        "git stash push -m \"cambio a medias\"",
+        "git stash save \"cambio a medias\"",
+        "git stash -m \"cambio a medias\""
+      ],
+      "hint": "git stash push con la opción -m."
+    }
+  ]
+}

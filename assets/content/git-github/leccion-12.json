@@ -1,0 +1,68 @@
+{
+  "id": "git-github-12",
+  "title": "Guardar cambios: git add y git commit",
+  "theory": "Guardar en Git son dos pasos. Primero eliges qué cambios van en la próxima versión (`git add`). Después los guardas con un mensaje (`git commit`). Hay una zona intermedia, llamada área de preparación (staging), donde esperan los cambios que ya elegiste.\n\n`git add archivo` prepara ese archivo.\n`git add .` prepara todo lo que cambió en la carpeta (el punto significa \"la carpeta actual\").\n`git commit -m \"mensaje\"` guarda un commit con lo que está preparado.\n\n```\n$ git status -s\n?? estilos.css\n?? index.html\n$ git add index.html\n$ git status -s\nA  index.html\n?? estilos.css\n$ git commit -m \"Agrega la página inicial\"\n[main (root-commit) 3f2a9c1] Agrega la página inicial\n 1 file changed, 1 insertion(+)\n create mode 100644 index.html\n$ git add .\n$ git status -s\nA  estilos.css\n$ git commit -m \"Agrega los estilos\"\n[main b81d4e7] Agrega los estilos\n 1 file changed, 1 insertion(+)\n create mode 100644 estilos.css\n$ git status\nOn branch main\nnothing to commit, working tree clean\n```\n\nLee el estado corto: `A ` significa \"agregado, listo para el commit\" y `??` significa \"sin seguimiento\". Después del commit, `git status` dice \"working tree clean\": no queda nada pendiente.\n\nPor qué dos pasos: puedes cambiar cinco archivos y guardar en un commit solo los dos que tratan de lo mismo. Cada commit debería contar una sola cosa.\n\nEl mensaje se escribe en presente y explica qué hace el cambio: \"Agrega los estilos\", \"Corrige el título\". Evita mensajes como \"cambios\" o \"asdf\": dentro de un mes no sabrás qué contienen.\n\nUn atajo: `git commit -am \"mensaje\"` prepara y guarda de una vez los archivos que Git ya seguía y que modificaste. No incluye archivos nuevos.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué hace git add?",
+      "options": [
+        "Crea el repositorio",
+        "Prepara los cambios elegidos para el próximo commit",
+        "Guarda el commit en GitHub"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "multiple_choice",
+      "question": "Estás en ~. ¿Qué muestra este código al final?",
+      "code": "cd proyectos/web\ngit init -q\ngit add index.html\ngit status -s",
+      "options": [
+        "index.html está preparado para el commit y estilos.css sigue sin seguimiento",
+        "index.html está guardado y estilos.css está preparado",
+        "Los dos archivos ya están guardados en el historial"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "fill_blank",
+      "question": "Estás en ~. Crea el repositorio, prepara todo, guarda el primer commit y cuenta los commits del historial.",
+      "template": "cd proyectos/web\ngit init -q\ngit ___ .\ngit ___ -q -m \"Primer commit\"\ngit log --oneline | wc -l",
+      "tokens": [
+        "add",
+        "commit",
+        "init",
+        "status"
+      ],
+      "answers": [
+        "add",
+        "commit"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Estás en ~/proyectos/web. Ordena los pasos: crea el repositorio, prepara todo, guarda el commit y cuenta los commits del historial.",
+      "lines": [
+        "git init -q",
+        "git add .",
+        "git commit -q -m \"Primer commit\"",
+        "git log --oneline | wc -l"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Estás en ~/proyectos/web, un repositorio recién creado con dos archivos sin seguimiento. Escribe los dos comandos que guardan todo en un commit con el mensaje: Primer commit",
+      "language": "shell",
+      "tests": [],
+      "solutions": [
+        "git add .\ngit commit -m \"Primer commit\"",
+        "git add -A\ngit commit -m \"Primer commit\"",
+        "git add --all\ngit commit -m \"Primer commit\"",
+        "git add *\ngit commit -m \"Primer commit\"",
+        "git add index.html estilos.css\ngit commit -m \"Primer commit\"",
+        "git add estilos.css index.html\ngit commit -m \"Primer commit\""
+      ],
+      "hint": "Primero git add, después git commit con -m y el mensaje entre comillas."
+    }
+  ]
+}

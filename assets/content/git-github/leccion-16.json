@@ -1,0 +1,66 @@
+{
+  "id": "git-github-16",
+  "title": "Ramas: branch y switch",
+  "theory": "Una rama es una línea de trabajo independiente. Imagina que quieres probar una idea sin arriesgar lo que ya funciona: creas una rama, trabajas ahí, y si sale bien la unes al proyecto principal; si sale mal, la borras y nada se dañó.\n\nLa rama principal se llama `main`. Todos los repositorios empiezan con ella.\n\n`git branch` lista las ramas; la que tiene un asterisco es en la que estás.\n`git branch nombre` crea una rama nueva (pero no cambia a ella).\n`git switch nombre` cambia a esa rama.\n`git switch -c nombre` crea la rama y cambia a ella de una vez.\n`git branch -d nombre` borra una rama que ya se unió. Con `-D` la borra aunque tenga trabajo sin unir.\n\n```\n$ git branch\n* main\n$ git branch luz\n$ git branch\n  luz\n* main\n$ git switch luz\nSwitched to branch 'luz'\n$ git branch\n* luz\n  main\n$ echo \"luz\" > luz.txt\n$ git add luz.txt\n$ git commit -q -m \"Agrega luz\"\n$ ls\nestilos.css\nindex.html\nluz.txt\n$ git switch main\nSwitched to branch 'main'\n$ ls\nestilos.css\nindex.html\n```\n\nMira el final: al cambiar de rama, los archivos de la carpeta cambian solos. En `luz` existe `luz.txt`; al volver a `main`, desaparece (sigue guardado en la rama luz). Cada rama tiene su propia versión del proyecto.\n\nUn nombre claro ayuda: `login`, `corrige-menu`, `pagina-contacto`. Sin espacios ni tildes.\n\nAntes de cambiar de rama, guarda tus cambios con un commit (o con `git stash`, que verás pronto).",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "En la lista que muestra git branch, ¿qué significa el asterisco?",
+      "options": [
+        "Que esa rama tiene errores",
+        "Que esa es la rama en la que estás",
+        "Que esa rama está en GitHub"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "multiple_choice",
+      "question": "Estás en ~/proyectos/web. ¿Cuál es el resultado de este código?",
+      "code": "git switch -c luz\ngit branch",
+      "options": [
+        "Se borra main y queda solo luz",
+        "Quedas en la rama luz y main sigue existiendo",
+        "Se crea luz pero sigues en main"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "multiple_choice",
+      "question": "Estás en ~/proyectos/web. Creas la rama luz, agregas luz.txt con un commit y vuelves a main. ¿Qué archivos muestra ls al final?",
+      "code": "git switch -c luz\necho \"luz\" > luz.txt\ngit add luz.txt\ngit commit -q -m \"Agrega luz\"\ngit switch main\nls",
+      "options": [
+        "Ninguno, la carpeta queda vacía",
+        "estilos.css e index.html (luz.txt está solo en la rama luz)",
+        "estilos.css, index.html y luz.txt"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "fill_blank",
+      "question": "Estás en ~/proyectos/web. Crea la rama login, cambia a ella y muestra en qué rama estás.",
+      "template": "git ___ ___ login\ngit branch --show-current",
+      "tokens": [
+        "switch",
+        "-c",
+        "branch",
+        "-d"
+      ],
+      "answers": [
+        "switch",
+        "-c"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Estás en ~/proyectos/web. Escribe el comando que crea la rama login y cambia a ella.",
+      "language": "shell",
+      "tests": [],
+      "solutions": [
+        "git switch -c login",
+        "git switch --create login",
+        "git checkout -b login"
+      ],
+      "hint": "git switch con una opción para crear la rama."
+    }
+  ]
+}

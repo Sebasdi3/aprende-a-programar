@@ -1,0 +1,74 @@
+{
+  "id": "git-github-08",
+  "title": "Atajos y trucos de la consola",
+  "theory": "Con unos pocos atajos escribes mucho menos y cometes menos errores.\n\nTab: autocompleta el nombre de un archivo o carpeta. Escribe `cd proy`, pulsa Tab y la consola completa `cd proyectos/`. Si hay varias opciones, pulsa Tab dos veces para verlas.\nFlecha arriba y flecha abajo: recorren los comandos que ya escribiste. Así repites uno sin volver a teclearlo.\n`history`: muestra la lista de comandos anteriores, numerados.\nCtrl+R: busca en el historial mientras escribes una parte del comando.\nCtrl+C: cancela el comando que se está ejecutando o la línea que escribes. Úsalo cuando algo se quede \"colgado\".\n`clear` o Ctrl+L: limpia la pantalla (no borra nada, solo la deja en blanco).\nCtrl+A y Ctrl+E: llevan el cursor al principio y al final de la línea.\nPegar en Git Bash: Shift+Insert, o clic derecho (el Ctrl+V de siempre no funciona ahí).\n\nCuando no recuerdes cómo se usa un comando, pídele ayuda con `--help`. Combinado con una tubería puedes ver solo el principio:\n\n```\n$ ls --help | head -n 1\nUsage: ls [OPTION]... [FILE]...\n$ cd proyectos\n$ ls | grep w\nweb\n```\n\n`head -n 1` muestra solo la primera línea de lo que recibe. En la segunda parte, `ls | grep w` muestra únicamente los nombres que contienen la letra w.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "Escribes `cd proy` y pulsas Tab. ¿Qué pasa?",
+      "options": [
+        "Se ejecuta el comando cd sin carpeta",
+        "Se borra la línea",
+        "La consola completa el nombre, por ejemplo cd proyectos/"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "multiple_choice",
+      "question": "Un comando se quedó ejecutando sin terminar. ¿Qué atajo lo cancela?",
+      "options": [
+        "Ctrl+C",
+        "Ctrl+L",
+        "Tab"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "fill_blank",
+      "question": "Une cada atajo con lo que hace.",
+      "template": "___ completa el nombre de un archivo o carpeta\n___ trae el comando anterior\n___ cancela un comando que se está ejecutando",
+      "tokens": [
+        "Tab",
+        "Flecha arriba",
+        "Ctrl+C",
+        "Ctrl+L"
+      ],
+      "answers": [
+        "Tab",
+        "Flecha arriba",
+        "Ctrl+C"
+      ]
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué muestra este comando?",
+      "code": "ls --help | head -n 1",
+      "options": [
+        "Los archivos de una carpeta llamada ayuda",
+        "Un error, porque --help no existe",
+        "La primera línea de la ayuda del comando ls"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "write_code",
+      "question": "Estás en ~/proyectos. Escribe el comando que muestra solo los nombres de esta carpeta que contienen la letra w (usa una tubería).",
+      "language": "shell",
+      "tests": [
+        {
+          "input": [],
+          "output": "web"
+        }
+      ],
+      "solutions": [
+        "ls | grep w",
+        "ls | grep \"w\"",
+        "ls | grep 'w'",
+        "ls -1 | grep w",
+        "ls -1 | grep \"w\"",
+        "ls -1 | grep 'w'"
+      ],
+      "hint": "Combina ls y grep con una tubería."
+    }
+  ]
+}

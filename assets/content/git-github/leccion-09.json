@@ -1,0 +1,65 @@
+{
+  "id": "git-github-09",
+  "title": "Qué es el control de versiones",
+  "theory": "Seguro has visto archivos con nombres como `trabajo_final.docx`, `trabajo_final2.docx` y `trabajo_final_AHORA_SI.docx`. Es una forma manual de guardar versiones, y se vuelve un caos cuando el proyecto crece o trabajan varias personas.\n\nUn sistema de control de versiones guarda la historia de un proyecto: qué cambió, cuándo y quién lo cambió. Con él puedes:\n\nVolver a una versión anterior si algo se rompe.\nVer exactamente qué cambió entre una versión y otra.\nProbar ideas nuevas sin arriesgar lo que ya funciona.\nTrabajar en equipo sin pisarse los archivos.\n\nGit es el sistema de control de versiones más usado del mundo. Es distribuido: cada persona tiene en su computador una copia completa del proyecto con todo su historial, y por eso puede trabajar sin internet.\n\nEstas palabras te acompañarán todo el curso:\n\nRepositorio: la carpeta del proyecto junto con todo su historial.\nCommit: una versión guardada del proyecto, como una foto de ese momento. Lleva un mensaje que explica qué cambió.\nHistorial: la lista de todos los commits.\nRama: una línea de trabajo paralela (la veremos más adelante).\nRemoto: una copia del repositorio en otro lugar, por ejemplo en GitHub.\n\nGit y GitHub no son lo mismo. Git es el programa que usas en tu computador. GitHub es un sitio web donde puedes guardar repositorios de Git en internet y compartirlos.\n\nEl ciclo de trabajo siempre es el mismo: modificas archivos, eliges qué cambios quieres guardar y los guardas en un commit con un mensaje. Cuando quieras, puedes volver a cualquier commit.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué problema resuelve el control de versiones?",
+      "options": [
+        "Guardar la historia de los cambios para poder revisarlos y volver atrás",
+        "Hacer que el programa se ejecute más rápido",
+        "Conectar el computador a internet"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué es un commit?",
+      "options": [
+        "Una carpeta oculta del sistema",
+        "Un sitio web para compartir código",
+        "Una versión guardada del proyecto, con un mensaje que explica el cambio"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "fill_blank",
+      "question": "Completa las definiciones.",
+      "template": "Un ___ es la carpeta del proyecto con todo su historial.\nCada versión guardada se llama ___.\nLa lista de todas las versiones es el ___.",
+      "tokens": [
+        "repositorio",
+        "commit",
+        "historial",
+        "archivo",
+        "remoto"
+      ],
+      "answers": [
+        "repositorio",
+        "commit",
+        "historial"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena el ciclo de trabajo con Git.",
+      "lines": [
+        "Modificas los archivos del proyecto",
+        "Eliges qué cambios quieres guardar",
+        "Guardas una versión con un mensaje",
+        "Puedes volver a esa versión cuando quieras"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Escribe el comando que muestra qué versión de Git tienes instalada.",
+      "language": "shell",
+      "tests": [],
+      "solutions": [
+        "git --version",
+        "git version"
+      ],
+      "hint": "Es git seguido de --version."
+    }
+  ]
+}

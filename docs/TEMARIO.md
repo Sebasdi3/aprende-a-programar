@@ -13,7 +13,7 @@ Documento de referencia para el contenido de la app. Cualquier lección nueva de
 - La dificultad sube de forma gradual. Cada curso sigue la ruta estándar del lenguaje, desde "hola mundo" hasta proyectos grandes.
 - Cada curso cierra con un mini-proyecto y trae una **referencia rápida** que se puede consultar sin internet.
 - La teoría puede incluir videos descargados para uso personal.
-- **Estado actual:** Python está completo (lecciones 1–69); Lógica está completa (lecciones 1–21: 19 temas más 2 mini-proyectos); Git tiene redactadas las lecciones 1–5. Las redactadas se marcan con ✅ en las listas de abajo. Se redactaron con 5 ejercicios cada una (el formato admite de 3 a 5); si se prefiere seguir al pie de la letra la regla de arriba (3 en teoría, 4 en práctica), se pueden recortar. El detalle de cada lección redactada (temas, estructura y descripción de sus ejercicios) está en la sección «Lecciones ya redactadas» al final de este documento.
+- **Estado actual:** Python está completo (lecciones 1–69); Lógica está completa (lecciones 1–21: 19 temas más 2 mini-proyectos); Git tiene redactadas las lecciones 1–20 (consola y Git local; faltan GitHub y GitHub Desktop, 21–39). Las redactadas se marcan con ✅ en las listas de abajo. Se redactaron con 5 ejercicios cada una (el formato admite de 3 a 5); si se prefiere seguir al pie de la letra la regla de arriba (3 en teoría, 4 en práctica), se pueden recortar. El detalle de cada lección redactada (temas, estructura y descripción de sus ejercicios) está en la sección «Lecciones ya redactadas» al final de este documento.
 - Orden de cursos: Lógica y estructuras de datos → Git, GitHub y consola → Python → PHP → SQL → HTML y CSS → JavaScript → Laravel → Java → COBOL → Fortran.
 
 ---
@@ -59,23 +59,23 @@ Documento de referencia para el contenido de la app. Cualquier lección nueva de
 3. Rutas absolutas y relativas ✅
 4. Crear y organizar: `mkdir`, `touch`, `cp`, `mv` ✅
 5. Borrar con cuidado: `rm` ✅
-6. Ver y escribir archivos: `cat`, `less`, `echo`, redirección `>`
-7. Tuberías y búsqueda básica: `|`, `grep`
-8. Atajos y trucos (tabulador, historial, `clear`)
+6. Ver y escribir archivos: `cat`, `less`, `echo`, redirección `>` ✅
+7. Tuberías y búsqueda básica: `|`, `grep` ✅
+8. Atajos y trucos (tabulador, historial, `clear`) ✅
 
 **Bloque B: Git**
-9. Qué es el control de versiones
-10. Instalar y configurar Git (nombre y correo)
-11. Primer repositorio: `git init`, `git status`
-12. Guardar cambios: `git add`, `git commit`
-13. Ver el historial: `git log`, `git diff`
-14. Ignorar archivos con `.gitignore`
-15. Deshacer cambios: `restore`, `reset`, `revert`
-16. Ramas: `branch`, `switch`
-17. Unir ramas: `merge`
-18. Resolver conflictos
-19. Guardar trabajo a medias: `stash`
-20. Etiquetas y versiones (`tag`)
+9. Qué es el control de versiones ✅
+10. Instalar y configurar Git (nombre y correo) ✅
+11. Primer repositorio: `git init`, `git status` ✅
+12. Guardar cambios: `git add`, `git commit` ✅
+13. Ver el historial: `git log`, `git diff` ✅
+14. Ignorar archivos con `.gitignore` ✅
+15. Deshacer cambios: `restore`, `reset`, `revert` ✅
+16. Ramas: `branch`, `switch` ✅
+17. Unir ramas: `merge` ✅
+18. Resolver conflictos ✅
+19. Guardar trabajo a medias: `stash` ✅
+20. Etiquetas y versiones (`tag`) ✅
 
 **Bloque C: GitHub**
 21. Qué es GitHub y crear una cuenta
@@ -431,7 +431,7 @@ El lenguaje de bancos, seguros y gobierno: sigue moviendo millones de transaccio
 Estructura de cada lección redactada: teoría corta con ejemplos y 5 ejercicios. En los cursos de lenguajes el orden habitual es: 1) predecir la salida (opción múltiple), 2) completar con fichas, 3) ordenar líneas, 4) escribir código sencillo, 5) escribir código que mezcla lo anterior. El curso de Lógica usa opción múltiple, completar y ordenar (sin escribir código, porque el pseudocódigo no se puede comprobar). El detalle de cada tipo está en `docs/FORMATO-LECCIONES.md`.
 
 <!-- DETALLE-LECCIONES:INICIO -->
-**Resumen:** Lógica y estructuras de datos: 21 lecciones, Git, GitHub y consola: 5 lecciones, Python: 69 lecciones (total 95).
+**Resumen:** Lógica y estructuras de datos: 21 lecciones, Git, GitHub y consola: 20 lecciones, Python: 69 lecciones (total 110).
 
 
 Generado con `python3 tools/resumen_lecciones.py` a partir de los JSON de `assets/content/`. Las líneas «Qué enseña» y «Retoma» salen de las notas escritas a mano en ese script.
@@ -777,6 +777,201 @@ Generado con `python3 tools/resumen_lecciones.py` a partir de los JSON de `asset
   3. **Completar** (2 huecos, 4 fichas): Estás en ~. Borra todos los archivos .txt de proyectos con un comodín y comprueba el resultado.
   4. **Ordenar líneas** (5 líneas): Estás en ~. Ordena el hábito seguro: entra a proyectos, mira dónde estás, mira qué hay, borra notas.txt y vuelve a mirar qué hay.
   5. **Escribir código** (7 soluciones aceptadas, 0 ejemplos): Estás en ~/proyectos. Escribe el comando que borra la carpeta web con todo su contenido.
+
+#### Git, GitHub y consola · lección 6: Ver y escribir archivos: cat, less, echo y >
+
+- Identificador y archivo: `git-github-06` · `assets/content/git-github/leccion-06.json`
+- Qué enseña: `cat`, `less`, `echo` con redirección `>` (crea o reemplaza) y `>>` (agrega al final); `>` sobrescribe sin avisar.
+- Retoma de antes: `echo`, `touch` y las rutas relativas (lecciones 1 a 4).
+- Teoría: 154 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): Estás en ~. ¿Qué muestra la consola al final?
+  2. **Opción múltiple** (3 opciones): ¿Qué diferencia hay entre > y >> al escribir en un archivo?
+  3. **Completar** (2 huecos, 4 fichas): Estás en ~. Guarda "hola" y luego agrega "adiós" sin borrar lo anterior.
+  4. **Ordenar líneas** (4 líneas): Estás en ~/proyectos. Ordena los pasos: mira qué hay en la carpeta, escribe "hola" en saludo.txt, agrega "adiós" y muestra el archivo.
+  5. **Escribir código** (3 soluciones aceptadas, 0 ejemplos): Estás en ~/proyectos. notas.txt ya tiene una línea. Escribe el comando que agrega al final la línea: terminar tarea (sin borrar lo que ya había).
+
+#### Git, GitHub y consola · lección 7: Tuberías y búsqueda básica: | y grep
+
+- Identificador y archivo: `git-github-07` · `assets/content/git-github/leccion-07.json`
+- Qué enseña: Tubería `|`, `grep` (con `-i`, `-n`, `-c`, `-r`) y `wc -l`; combinar comandos.
+- Retoma de antes: `cat`, `echo` y la redirección (lección 6).
+- Teoría: 166 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): tareas.txt tiene 4 líneas: comprar pan, llamar a Luis, comprar leche y estudiar Git. ¿Qué muestra este comando?
+  2. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): Con ese mismo archivo, ¿qué muestra este comando?
+  3. **Completar** (2 huecos, 4 fichas): Cuenta cuántas líneas de tareas.txt contienen "comprar".
+  4. **Ordenar líneas** (4 líneas): Estás en ~/proyectos. Ordena los pasos: escribe uno en nums.txt, agrega dos, cuenta cuántas líneas tiene el archivo y comprueba con ls que existe (filtrando por nums).
+  5. **Escribir código** (9 soluciones aceptadas, 1 ejemplos): Estás en ~/proyectos, donde está tareas.txt (4 líneas, 2 con "comprar"). Escribe el comando que muestra cuántas líneas de tareas.txt contienen la palabra comprar.
+
+#### Git, GitHub y consola · lección 8: Atajos y trucos de la consola
+
+- Identificador y archivo: `git-github-08` · `assets/content/git-github/leccion-08.json`
+- Qué enseña: Tabulador, flechas, `history`, Ctrl+R, Ctrl+C, `clear`/Ctrl+L, pegar en Git Bash y `--help` con `head`.
+- Retoma de antes: Tuberías y `grep` (lección 7), `ls` (lección 2).
+- Teoría: 212 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple** (3 opciones): Escribes `cd proy` y pulsas Tab. ¿Qué pasa?
+  2. **Opción múltiple** (3 opciones): Un comando se quedó ejecutando sin terminar. ¿Qué atajo lo cancela?
+  3. **Completar** (3 huecos, 4 fichas): Une cada atajo con lo que hace.
+  4. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué muestra este comando?
+  5. **Escribir código** (6 soluciones aceptadas, 1 ejemplos): Estás en ~/proyectos. Escribe el comando que muestra solo los nombres de esta carpeta que contienen la letra w (usa una tubería).
+
+#### Git, GitHub y consola · lección 9: Qué es el control de versiones
+
+- Identificador y archivo: `git-github-09` · `assets/content/git-github/leccion-09.json`
+- Qué enseña: Qué es el control de versiones y por qué existe; repositorio, commit, historial, rama y remoto; Git no es GitHub; el ciclo de trabajo.
+- Retoma de antes: Es el inicio del bloque de Git; solo usa `git --version` en la consola.
+- Teoría: 250 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple** (3 opciones): ¿Qué problema resuelve el control de versiones?
+  2. **Opción múltiple** (3 opciones): ¿Qué es un commit?
+  3. **Completar** (3 huecos, 5 fichas): Completa las definiciones.
+  4. **Ordenar líneas** (4 líneas): Ordena el ciclo de trabajo con Git.
+  5. **Escribir código** (2 soluciones aceptadas, 0 ejemplos): Escribe el comando que muestra qué versión de Git tienes instalada.
+
+#### Git, GitHub y consola · lección 10: Instalar y configurar Git
+
+- Identificador y archivo: `git-github-10` · `assets/content/git-github/leccion-10.json`
+- Qué enseña: Instalar Git, `git --version` y configurar `user.name`, `user.email` e `init.defaultBranch` con `git config --global`.
+- Retoma de antes: Qué es un commit y quién lo firma (lección 9).
+- Teoría: 223 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple** (3 opciones): ¿Para qué se configuran user.name y user.email?
+  2. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué muestra la consola al final?
+  3. **Completar** (3 huecos, 5 fichas): Configura tu nombre y tu correo y muestra todo lo configurado.
+  4. **Ordenar líneas** (3 líneas): Ordena los comandos: configura el nombre, configura el correo y muestra la configuración.
+  5. **Escribir código** (2 soluciones aceptadas, 0 ejemplos): Escribe el comando que configura tu correo como ana@correo.com para todos tus repositorios.
+
+#### Git, GitHub y consola · lección 11: Tu primer repositorio: git init y git status
+
+- Identificador y archivo: `git-github-11` · `assets/content/git-github/leccion-11.json`
+- Qué enseña: `git init` (carpeta oculta `.git`), `git status` y `git status -s` (`??`).
+- Retoma de antes: Configuración (lección 10) y `ls -a` (lección 2).
+- Teoría: 224 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple** (3 opciones): ¿Qué crea el comando git init?
+  2. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): Estás en ~. ¿Qué muestra la consola?
+  3. **Completar** (2 huecos, 4 fichas): Estás en ~. Crea el repositorio (sin mensajes) y muestra el estado corto.
+  4. **Ordenar líneas** (3 líneas): Estás en ~. Ordena los pasos: entra a la carpeta web, crea el repositorio sin mensajes y mira el estado corto.
+  5. **Escribir código** (2 soluciones aceptadas, 0 ejemplos): Estás en ~/proyectos/web, que todavía no es un repositorio. Escribe el comando que la convierte en repositorio de Git.
+
+#### Git, GitHub y consola · lección 12: Guardar cambios: git add y git commit
+
+- Identificador y archivo: `git-github-12` · `assets/content/git-github/leccion-12.json`
+- Qué enseña: Área de preparación; `git add` (archivo o `.`), `git commit -m`, buenos mensajes y `git commit -am`.
+- Retoma de antes: `git init` y `git status -s` (lección 11); tuberías con `wc -l` (lección 7).
+- Teoría: 280 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple** (3 opciones): ¿Qué hace git add?
+  2. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): Estás en ~. ¿Qué muestra este código al final?
+  3. **Completar** (2 huecos, 4 fichas): Estás en ~. Crea el repositorio, prepara todo, guarda el primer commit y cuenta los commits del historial.
+  4. **Ordenar líneas** (4 líneas): Estás en ~/proyectos/web. Ordena los pasos: crea el repositorio, prepara todo, guarda el commit y cuenta los commits del historial.
+  5. **Escribir código** (6 soluciones aceptadas, 0 ejemplos): Estás en ~/proyectos/web, un repositorio recién creado con dos archivos sin seguimiento. Escribe los dos comandos que guardan todo en un commit con el mensaje: Primer commit
+
+#### Git, GitHub y consola · lección 13: Ver el historial y los cambios: git log y git diff
+
+- Identificador y archivo: `git-github-13` · `assets/content/git-github/leccion-13.json`
+- Qué enseña: `git log` y `git log --oneline`; `git diff`, `--staged` y `--stat`; cómo leer líneas con `+` y `-`.
+- Retoma de antes: Commits y `git status` (lecciones 11 y 12); `wc -l` (lección 7).
+- Teoría: 287 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple** (3 opciones): ¿Qué muestra git log --oneline?
+  2. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): Estás en ~/proyectos/web, un repositorio con dos commits. ¿Qué muestra este comando?
+  3. **Opción múltiple** (3 opciones): En un git diff aparece una línea que empieza con - y otra con +. ¿Qué significan?
+  4. **Completar** (2 huecos, 4 fichas): Estás en ~/proyectos/web (dos commits y estilos.css modificado). Cuenta los commits y resume los cambios sin preparar.
+  5. **Escribir código** (2 soluciones aceptadas, 0 ejemplos): Estás en ~/proyectos/web. Acabas de preparar un cambio con git add. Escribe el comando que muestra solo los cambios ya preparados (los que irán en el próximo commit).
+
+#### Git, GitHub y consola · lección 14: Ignorar archivos: .gitignore
+
+- Identificador y archivo: `git-github-14` · `assets/content/git-github/leccion-14.json`
+- Qué enseña: `.gitignore`: qué no guardar, patrones (`*.log`, `carpeta/`, `#`, `!`) y por qué crearlo antes del primer commit.
+- Retoma de antes: `echo` con `>`/`>>` (lección 6), `git add` y `git commit` (lección 12).
+- Teoría: 225 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple** (3 opciones): ¿Cuál de estos archivos NO deberías guardar en un repositorio que vas a subir a internet?
+  2. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): Estás en ~/proyectos/web (con un commit y los archivos sueltos debug.log y secretos.env). ¿Qué muestra este código?
+  3. **Completar** (1 huecos, 4 fichas): Ignora todos los archivos .env y comprueba el estado.
+  4. **Ordenar líneas** (4 líneas): Estás en ~/proyectos/web. Ordena los pasos: crea el .gitignore, prepáralo, guarda el commit y cuenta los commits.
+  5. **Escribir código** (2 soluciones aceptadas, 0 ejemplos): Estás en ~/proyectos/web. Hay un archivo secretos.env que no debe subirse nunca, ni este ni otros .env. Escribe el comando que crea .gitignore ignorando todos los archivos que terminan en .env
+
+#### Git, GitHub y consola · lección 15: Deshacer cambios: restore, reset y revert
+
+- Identificador y archivo: `git-github-15` · `assets/content/git-github/leccion-15.json`
+- Qué enseña: `git restore` (descartar y `--staged`), `git reset --soft/--hard HEAD~1` y `git revert --no-edit`; cuál es seguro al compartir.
+- Retoma de antes: `git status`, `git diff` y los commits (lecciones 11 a 13).
+- Teoría: 316 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple** (3 opciones): El último commit ya se compartió con tu equipo y tiene un error. ¿Qué comando es el más seguro para deshacerlo?
+  2. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): Estás en ~/proyectos/web: dos commits y estilos.css modificado sin preparar. ¿Qué muestra este código?
+  3. **Ordenar líneas** (3 líneas): Estás en ~/proyectos/web con estilos.css modificado y preparado. Ordena los pasos: sácalo del área de preparación, descarta el cambio y comprueba el estado.
+  4. **Completar** (2 huecos, 4 fichas): Estás en ~/proyectos/web con dos commits. Deshace el último commit dejando sus cambios preparados.
+  5. **Escribir código** (2 soluciones aceptadas, 0 ejemplos): Estás en ~/proyectos/web con dos commits. Escribe el comando que crea un commit nuevo que deshace el último, aceptando el mensaje automático (sin abrir el editor).
+
+#### Git, GitHub y consola · lección 16: Ramas: branch y switch
+
+- Identificador y archivo: `git-github-16` · `assets/content/git-github/leccion-16.json`
+- Qué enseña: Ramas: `git branch`, `git switch` y `-c`, `branch -d`, `--show-current`; cada rama tiene sus archivos.
+- Retoma de antes: Commits y el historial (lecciones 12 y 13).
+- Teoría: 253 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple** (3 opciones): En la lista que muestra git branch, ¿qué significa el asterisco?
+  2. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): Estás en ~/proyectos/web. ¿Cuál es el resultado de este código?
+  3. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): Estás en ~/proyectos/web. Creas la rama luz, agregas luz.txt con un commit y vuelves a main. ¿Qué archivos muestra ls al final?
+  4. **Completar** (2 huecos, 4 fichas): Estás en ~/proyectos/web. Crea la rama login, cambia a ella y muestra en qué rama estás.
+  5. **Escribir código** (3 soluciones aceptadas, 0 ejemplos): Estás en ~/proyectos/web. Escribe el comando que crea la rama login y cambia a ella.
+
+#### Git, GitHub y consola · lección 17: Unir ramas: git merge
+
+- Identificador y archivo: `git-github-17` · `assets/content/git-github/leccion-17.json`
+- Qué enseña: `git merge`: estar en la rama que recibe, fast-forward, commit de merge y `--graph`.
+- Retoma de antes: Ramas (lección 16).
+- Teoría: 297 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple** (3 opciones): Quieres traer los cambios de la rama luz a main. ¿En qué rama debes estar antes de escribir git merge luz?
+  2. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): Estás en la rama luz (que tiene luz.txt). ¿Qué muestra ls al final de este código?
+  3. **Completar** (2 huecos, 4 fichas): Estás en la rama luz. Pasa a main y trae los cambios de luz.
+  4. **Ordenar líneas** (4 líneas): Estás en la rama luz. Ordena los pasos: cambia a main, cuenta cuántos archivos tiene, trae los cambios de luz (sin mensajes) y muestra los archivos.
+  5. **Escribir código** (2 soluciones aceptadas, 0 ejemplos): Estás en la rama luz, con un commit que main no tiene. Escribe los dos comandos que cambian a main y traen los cambios de luz.
+
+#### Git, GitHub y consola · lección 18: Resolver conflictos de merge
+
+- Identificador y archivo: `git-github-18` · `assets/content/git-github/leccion-18.json`
+- Qué enseña: Conflictos: marcas `<<<<<<<`, `=======`, `>>>>>>>`, estado `UU`, resolver con `git add` y `git commit`, y `git merge --abort`.
+- Retoma de antes: `merge` y ramas (lecciones 16 y 17), `git add`/`commit` (lección 12).
+- Teoría: 272 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): En un archivo en conflicto ves estas marcas. ¿Qué significan?
+  2. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): Estás en ~/proyectos/web, en medio de un merge con conflicto. ¿Qué muestra este comando?
+  3. **Completar** (2 huecos, 4 fichas): Ya dejaste index.html como querías. Márcalo como resuelto, termina el merge y cuenta los commits.
+  4. **Ordenar líneas** (4 líneas): Estás en medio de un merge con conflicto. Ordena los pasos: deja el archivo como quieres, márcalo como resuelto, termina el merge (sin mensajes) y muestra cómo quedó index.html en el último commit.
+  5. **Escribir código** (4 soluciones aceptadas, 0 ejemplos): Estás en medio de un merge con conflicto y ya dejaste index.html como querías (sin marcas). Escribe el comando que marca index.html como resuelto.
+
+#### Git, GitHub y consola · lección 19: Guardar trabajo a medias: git stash
+
+- Identificador y archivo: `git-github-19` · `assets/content/git-github/leccion-19.json`
+- Qué enseña: `git stash push -m`, `list`, `pop`, `apply`, `drop` y `-u`; guardar trabajo a medias antes de cambiar de rama.
+- Retoma de antes: Ramas (lección 16) y `git status` (lección 11).
+- Teoría: 233 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple** (3 opciones): ¿Para qué sirve git stash?
+  2. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): Estás en ~/proyectos/web con index.html modificado. ¿Qué muestra al final este código?
+  3. **Completar** (2 huecos, 4 fichas): Estás en ~/proyectos/web con index.html modificado. Guarda el cambio en el stash, recupéralo y muestra el estado.
+  4. **Ordenar líneas** (4 líneas): Estás en ~/proyectos/web con index.html modificado. Ordena los pasos: guarda el cambio en el stash, cuenta cuántas entradas tiene el stash, recupera el cambio y vuelve a contar.
+  5. **Escribir código** (3 soluciones aceptadas, 0 ejemplos): Estás en ~/proyectos/web con cambios sin guardar en index.html. Escribe el comando que los guarda en el stash con el mensaje: cambio a medias
+
+#### Git, GitHub y consola · lección 20: Etiquetas y versiones: git tag
+
+- Identificador y archivo: `git-github-20` · `assets/content/git-github/leccion-20.json`
+- Qué enseña: Etiquetas simples y anotadas (`git tag`, `-a`, `-m`, `-n`, `-d`) y versiones `vMAYOR.MENOR.PARCHE`.
+- Retoma de antes: Commits y el historial (lecciones 12 y 13).
+- Teoría: 212 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple** (3 opciones): ¿Para qué sirve una etiqueta (tag)?
+  2. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): Estás en ~/proyectos/web. ¿Qué muestra este código?
+  3. **Opción múltiple** (3 opciones): En la versión v2.1.3 corriges un error pequeño sin agregar nada nuevo. ¿Cuál será la nueva versión?
+  4. **Completar** (2 huecos, 4 fichas): Estás en ~/proyectos/web. Crea una etiqueta anotada y muéstrala junto con su mensaje.
+  5. **Escribir código** (3 soluciones aceptadas, 0 ejemplos): Estás en ~/proyectos/web. Escribe el comando que crea la etiqueta anotada v2.0 con el mensaje: Gran cambio
 
 ### Python
 

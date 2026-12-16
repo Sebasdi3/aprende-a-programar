@@ -1,0 +1,65 @@
+{
+  "id": "git-github-20",
+  "title": "Etiquetas y versiones: git tag",
+  "theory": "Una etiqueta (tag) es un nombre fijo para un commit importante. Se usa para marcar versiones: \"este commit es la versión 1.0\". A diferencia de una rama, una etiqueta no se mueve.\n\n`git tag v1.0` crea una etiqueta simple en el commit actual.\n`git tag -a v1.1 -m \"mensaje\"` crea una etiqueta anotada, con mensaje, autor y fecha. Es la recomendada para versiones.\n`git tag` lista las etiquetas.\n`git tag -n` las lista junto con su mensaje.\n`git tag -d v1.0` borra una etiqueta.\n\n```\n$ git tag v1.0\n$ git tag -a v1.1 -m \"Agrega estilos\"\n$ git tag\nv1.0\nv1.1\n$ git tag -n\nv1.0            Cambia el título\nv1.1            Agrega estilos\n$ git tag -d v1.0\nDeleted tag 'v1.0' (was 3f2a9c1)\n$ git tag\nv1.1\n```\n\nPara etiquetar un commit anterior, agrega su hash al final: `git tag v0.9 3f2a9c1`.\n\nLas versiones suelen escribirse con tres números, `v2.1.3`:\n\nEl primero (mayor) sube cuando haces cambios grandes que rompen cosas anteriores.\nEl segundo (menor) sube cuando agregas algo nuevo sin romper lo anterior.\nEl tercero (parche) sube cuando corriges un error pequeño.\n\nLas etiquetas se quedan en tu computador hasta que las envías a GitHub (con `git push origin v1.0`, que verás más adelante). Allí GitHub las convierte en versiones descargables.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Para qué sirve una etiqueta (tag)?",
+      "options": [
+        "Para crear una línea de trabajo paralela",
+        "Para ponerle un nombre fijo a un commit importante, como una versión",
+        "Para ignorar archivos"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "multiple_choice",
+      "question": "Estás en ~/proyectos/web. ¿Qué muestra este código?",
+      "code": "git tag v1.0\ngit tag v0.1\ngit tag",
+      "options": [
+        "v0.1 y v1.0, una por línea",
+        "Solo v1.0",
+        "Un error: falta el mensaje"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "multiple_choice",
+      "question": "En la versión v2.1.3 corriges un error pequeño sin agregar nada nuevo. ¿Cuál será la nueva versión?",
+      "options": [
+        "v2.2.3",
+        "v2.1.4",
+        "v3.1.3"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "fill_blank",
+      "question": "Estás en ~/proyectos/web. Crea una etiqueta anotada y muéstrala junto con su mensaje.",
+      "template": "git tag ___ v1.0 -m \"Primera versión\"\ngit tag ___",
+      "tokens": [
+        "-a",
+        "-n",
+        "-d",
+        "-m"
+      ],
+      "answers": [
+        "-a",
+        "-n"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Estás en ~/proyectos/web. Escribe el comando que crea la etiqueta anotada v2.0 con el mensaje: Gran cambio",
+      "language": "shell",
+      "tests": [],
+      "solutions": [
+        "git tag -a v2.0 -m \"Gran cambio\"",
+        "git tag -a -m \"Gran cambio\" v2.0",
+        "git tag -m \"Gran cambio\" -a v2.0"
+      ],
+      "hint": "Una etiqueta con mensaje usa -a y -m."
+    }
+  ]
+}

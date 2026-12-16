@@ -1,0 +1,63 @@
+{
+  "id": "git-github-15",
+  "title": "Deshacer cambios: restore, reset y revert",
+  "theory": "Git casi siempre te deja volver atrás. Qué comando usar depende de dónde esté el cambio que quieres deshacer.\n\n1. Cambiaste un archivo y todavía no lo preparas: `git restore archivo` lo deja como estaba en el último commit. Cuidado: ese cambio se pierde para siempre, porque nunca se guardó.\n\n```\n$ git status -s\n M estilos.css\n$ git restore estilos.css\n$ git status -s\n```\n\n2. Ya lo preparaste con `git add` y te arrepentiste: `git restore --staged archivo` lo saca del área de preparación, pero conserva el cambio en el archivo.\n\n```\n$ git status -s\nM  estilos.css\n$ git restore --staged estilos.css\n$ git status -s\n M estilos.css\n```\n\n3. Ya hiciste el commit y quieres deshacerlo:\n\n`git reset --soft HEAD~1` elimina el último commit pero deja sus cambios preparados, para que los corrijas y vuelvas a guardar. `HEAD` es el commit actual y `~1` significa \"uno antes\".\n`git reset --hard HEAD~1` elimina el último commit y también sus cambios en los archivos. Es peligroso: no hay vuelta atrás.\n\n```\n$ git log --oneline\n3f2a9c1 Cambia el título\nb81d4e7 Primer commit\n$ git reset --soft HEAD~1\n$ git status -s\nM  index.html\n$ git log --oneline\nb81d4e7 Primer commit\n```\n\n4. Si el commit ya lo compartiste con otras personas, no reescribas la historia. Usa `git revert`, que crea un commit nuevo que deshace al anterior. El historial se conserva completo, y por eso es la opción segura. La opción `--no-edit` acepta el mensaje automático sin abrir el editor.\n\n```\n$ git revert --no-edit HEAD\n[main 3f2a9c1] Revert \"Cambia el título\"\n Date: Mon Dec 14 10:00:00 2026 -0500\n 1 file changed, 1 insertion(+), 1 deletion(-)\n$ git log --oneline\n3f2a9c1 Revert \"Cambia el título\"\nb81d4e7 Cambia el título\n7c05fa2 Primer commit\n```\n\nRegla práctica: antes de cualquier `--hard` o `restore`, mira `git status` y `git diff` para saber exactamente qué vas a perder.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "El último commit ya se compartió con tu equipo y tiene un error. ¿Qué comando es el más seguro para deshacerlo?",
+      "options": [
+        "git reset --hard HEAD~1, que lo borra del historial",
+        "git revert, que crea un commit nuevo que lo deshace",
+        "git restore, que borra el archivo"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "multiple_choice",
+      "question": "Estás en ~/proyectos/web: dos commits y estilos.css modificado sin preparar. ¿Qué muestra este código?",
+      "code": "git restore estilos.css\ngit status -s",
+      "options": [
+        "Nada: el cambio se descartó y no queda nada pendiente",
+        "Un error, porque el archivo no está preparado",
+        "estilos.css sigue modificado"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "order_lines",
+      "question": "Estás en ~/proyectos/web con estilos.css modificado y preparado. Ordena los pasos: sácalo del área de preparación, descarta el cambio y comprueba el estado.",
+      "lines": [
+        "git restore --staged estilos.css",
+        "git restore estilos.css",
+        "git status -s"
+      ]
+    },
+    {
+      "type": "fill_blank",
+      "question": "Estás en ~/proyectos/web con dos commits. Deshace el último commit dejando sus cambios preparados.",
+      "template": "git ___ --soft HEAD~1\ngit ___ -s",
+      "tokens": [
+        "reset",
+        "status",
+        "revert",
+        "restore"
+      ],
+      "answers": [
+        "reset",
+        "status"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Estás en ~/proyectos/web con dos commits. Escribe el comando que crea un commit nuevo que deshace el último, aceptando el mensaje automático (sin abrir el editor).",
+      "language": "shell",
+      "tests": [],
+      "solutions": [
+        "git revert --no-edit HEAD",
+        "git revert HEAD --no-edit"
+      ],
+      "hint": "git revert, la opción --no-edit y HEAD."
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "id": "git-github-07",
+  "title": "Tuberías y búsqueda básica: | y grep",
+  "theory": "La tubería `|` toma lo que muestra un comando y se lo entrega como entrada al siguiente. Así combinas comandos pequeños para resolver problemas más grandes.\n\n`grep palabra archivo` muestra solo las líneas del archivo que contienen esa palabra.\n`grep -i` ignora mayúsculas y minúsculas.\n`grep -n` muestra además el número de cada línea.\n`grep -c` cuenta las líneas que coinciden en lugar de mostrarlas.\n`grep -r palabra carpeta` busca en todos los archivos de una carpeta.\n`wc -l` cuenta cuántas líneas recibe.\n\nSupón que `tareas.txt` tiene cuatro líneas: comprar pan, llamar a Luis, comprar leche y estudiar Git.\n\n```\n$ cd proyectos\n$ grep comprar tareas.txt\ncomprar pan\ncomprar leche\n$ grep -c comprar tareas.txt\n2\n$ cat tareas.txt | wc -l\n4\n$ grep comprar tareas.txt | wc -l\n2\n```\n\nLa última orden une dos comandos: `grep` filtra las líneas con \"comprar\" y `wc -l` cuenta cuántas quedaron. También sirve con `ls`: `ls | wc -l` cuenta cuántos archivos hay en la carpeta.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "tareas.txt tiene 4 líneas: comprar pan, llamar a Luis, comprar leche y estudiar Git. ¿Qué muestra este comando?",
+      "code": "grep comprar tareas.txt",
+      "options": [
+        "Las cuatro líneas",
+        "Las dos líneas que contienen \"comprar\"",
+        "Solo la primera línea del archivo"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "multiple_choice",
+      "question": "Con ese mismo archivo, ¿qué muestra este comando?",
+      "code": "cat tareas.txt | wc -l",
+      "options": [
+        "4",
+        "1",
+        "tareas.txt"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "fill_blank",
+      "question": "Cuenta cuántas líneas de tareas.txt contienen \"comprar\".",
+      "template": "grep ___ tareas.txt ___ wc -l",
+      "tokens": [
+        "comprar",
+        "|",
+        ">",
+        "estudiar"
+      ],
+      "answers": [
+        "comprar",
+        "|"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Estás en ~/proyectos. Ordena los pasos: escribe uno en nums.txt, agrega dos, cuenta cuántas líneas tiene el archivo y comprueba con ls que existe (filtrando por nums).",
+      "lines": [
+        "echo \"uno\" > nums.txt",
+        "echo \"dos\" >> nums.txt",
+        "cat nums.txt | wc -l",
+        "ls | grep nums"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Estás en ~/proyectos, donde está tareas.txt (4 líneas, 2 con \"comprar\"). Escribe el comando que muestra cuántas líneas de tareas.txt contienen la palabra comprar.",
+      "language": "shell",
+      "tests": [
+        {
+          "input": [],
+          "output": "2"
+        }
+      ],
+      "solutions": [
+        "grep comprar tareas.txt | wc -l",
+        "cat tareas.txt | grep comprar | wc -l",
+        "grep \"comprar\" tareas.txt | wc -l",
+        "grep 'comprar' tareas.txt | wc -l",
+        "cat tareas.txt | grep \"comprar\" | wc -l",
+        "cat tareas.txt | grep 'comprar' | wc -l",
+        "grep -c comprar tareas.txt",
+        "grep -c \"comprar\" tareas.txt",
+        "grep -c 'comprar' tareas.txt"
+      ],
+      "hint": "Une grep y wc -l con una tubería, o usa la opción -c de grep."
+    }
+  ]
+}

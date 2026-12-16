@@ -1,0 +1,64 @@
+{
+  "id": "git-github-17",
+  "title": "Unir ramas: git merge",
+  "theory": "Cuando el trabajo de una rama está listo, se une a otra con `git merge`. Regla clave: te colocas en la rama que va a recibir los cambios y le dices cuál traer.\n\n```\ngit switch main\ngit merge luz\n```\n\nEso trae los commits de `luz` hacia `main`. La rama `luz` no se modifica.\n\nCaso 1: `main` no cambió mientras trabajabas en `luz`. Git solo tiene que avanzar `main` hasta el último commit de `luz`. Se llama fast-forward (avance rápido).\n\n```\n$ git switch main\nSwitched to branch 'main'\n$ git merge luz\nUpdating 3f2a9c1..b81d4e7\nFast-forward\n luz.txt | 1 +\n 1 file changed, 1 insertion(+)\n create mode 100644 luz.txt\n$ ls\nestilos.css\nindex.html\nluz.txt\n$ git log --oneline\nb81d4e7 Agrega luz\n3f2a9c1 Cambia el título\n7c05fa2 Primer commit\n```\n\nCaso 2: las dos ramas avanzaron por separado. Git crea un commit especial, el commit de merge, que junta ambas historias. Si se abre un editor pidiendo el mensaje, guarda y cierra (en el editor vim: Esc, luego `:wq` y Enter); con `--no-edit` aceptas el mensaje automático.\n\n```\n$ git merge luz --no-edit\nMerge made by the 'ort' strategy.\n luz.txt | 1 +\n 1 file changed, 1 insertion(+)\n create mode 100644 luz.txt\n$ git log --oneline --graph\n*   3f2a9c1 Merge branch 'luz'\n|\\  \n| * b81d4e7 Agrega luz\n* | 7c05fa2 Cambia el color\n|/  \n* e4916b8 Cambia el título\n* 19ad3c6 Primer commit\n```\n\nEn el dibujo de `--graph` se ve cómo las dos líneas se juntan en el commit de merge.\n\nCuando una rama ya se unió, puedes borrarla con `git branch -d luz`: sus commits ya están en `main`. Si dos ramas cambiaron la misma línea de un archivo, Git no sabe cuál elegir y aparece un conflicto. De eso trata la próxima lección.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "Quieres traer los cambios de la rama luz a main. ¿En qué rama debes estar antes de escribir git merge luz?",
+      "options": [
+        "Da igual, en cualquiera",
+        "En luz, que es la que los tiene",
+        "En main, que es la que recibe los cambios"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "multiple_choice",
+      "question": "Estás en la rama luz (que tiene luz.txt). ¿Qué muestra ls al final de este código?",
+      "code": "git switch main\ngit merge luz\nls",
+      "options": [
+        "Un error: no se puede unir una rama a main",
+        "estilos.css, index.html y luz.txt",
+        "Solo estilos.css e index.html"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "fill_blank",
+      "question": "Estás en la rama luz. Pasa a main y trae los cambios de luz.",
+      "template": "git ___ main\ngit ___ luz\nls",
+      "tokens": [
+        "switch",
+        "merge",
+        "branch",
+        "commit"
+      ],
+      "answers": [
+        "switch",
+        "merge"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Estás en la rama luz. Ordena los pasos: cambia a main, cuenta cuántos archivos tiene, trae los cambios de luz (sin mensajes) y muestra los archivos.",
+      "lines": [
+        "git switch -q main",
+        "ls | wc -l",
+        "git merge -q luz",
+        "ls"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Estás en la rama luz, con un commit que main no tiene. Escribe los dos comandos que cambian a main y traen los cambios de luz.",
+      "language": "shell",
+      "tests": [],
+      "solutions": [
+        "git switch main\ngit merge luz",
+        "git checkout main\ngit merge luz"
+      ],
+      "hint": "Primero cambia de rama, después merge."
+    }
+  ]
+}

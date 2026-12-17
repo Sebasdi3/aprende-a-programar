@@ -1,0 +1,62 @@
+{
+  "id": "git-github-33",
+  "title": "GitHub Desktop: clonar y crear repositorios",
+  "theory": "Con GitHub Desktop todo parte del menú File. Estas son las tres acciones principales, junto a lo que harías en la consola.\n\nClonar un repositorio de GitHub: File, Clone repository. En la ventana hay pestañas: GitHub.com (muestra tus repositorios para elegir uno), GitHub Enterprise y URL (para pegar una dirección). Elige el repositorio, revisa la carpeta de destino en Local path y pulsa Clone. Es lo mismo que `git clone URL`:\n\n```\n$ git clone https://github.com/ana/tienda.git\nCloning into 'tienda'...\ndone.\n```\n\nCrear un repositorio nuevo: File, New repository. Escribes el nombre (Name), una descripción, la carpeta donde se creará (Local path) y opciones como Initialize this repository with a README, un `.gitignore` (Git ignore) y una licencia (License). Al pulsar Create repository se hace el equivalente a crear la carpeta y escribir `git init`, y los archivos que elegiste.\n\nSubirlo a GitHub: un repositorio nuevo solo existe en tu computador. Pulsa el botón Publish repository de la parte superior; se abre una ventana con el nombre, la descripción y una casilla Keep this code private. Al confirmar, Desktop crea el repositorio vacío en GitHub y sube tus commits. Es lo mismo que los pasos de la lección 22: `git remote add origin URL` y `git push -u origin main`.\n\nUsar una carpeta que ya tienes: File, Add local repository. Eliges la carpeta y Desktop la agrega a su lista. Si la carpeta todavía no es un repositorio, te avisa y te ofrece crear uno ahí mismo (como `git init`).\n\nCambiar de repositorio es rápido: el botón Current Repository, arriba a la izquierda, lista todos los que tienes.\n\nLas pantallas de GitHub Desktop cambian con las versiones: los nombres exactos pueden variar un poco, pero las ideas son las mismas.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué opción de GitHub Desktop descarga a tu computador un repositorio que está en GitHub?",
+      "options": [
+        "File, Clone repository",
+        "Branch, New branch",
+        "File, New repository"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "multiple_choice",
+      "question": "Tienes la carpeta ~/proyectos/web con archivos, pero sin Git. ¿Qué haces en GitHub Desktop?",
+      "options": [
+        "File, Add local repository, y aceptas que Desktop cree el repositorio ahí",
+        "No se puede: Desktop solo trabaja con repositorios clonados",
+        "Hay que borrar la carpeta y empezar de nuevo"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "fill_blank",
+      "question": "Relaciona cada acción de Desktop con su comando de consola.",
+      "template": "Clone repository equivale a git ___.\nPublish repository equivale a git remote add origin y git ___ -u.",
+      "tokens": [
+        "clone",
+        "push",
+        "init",
+        "pull"
+      ],
+      "answers": [
+        "clone",
+        "push"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena los pasos en GitHub Desktop para crear un proyecto nuevo y subirlo a GitHub.",
+      "lines": [
+        "File, New repository",
+        "Escribir el nombre, elegir la carpeta y pulsar Create repository",
+        "Hacer el primer commit en la pestaña Changes",
+        "Pulsar Publish repository"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Estás en ~/proyectos. Escribe el comando equivalente a File, Clone repository para el repositorio https://github.com/ana/tienda.git",
+      "language": "shell",
+      "tests": [],
+      "solutions": [
+        "git clone https://github.com/ana/tienda.git"
+      ],
+      "hint": "git clone y la dirección."
+    }
+  ]
+}

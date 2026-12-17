@@ -1,0 +1,64 @@
+{
+  "id": "git-github-26",
+  "title": "Issues: tareas, errores e ideas",
+  "theory": "Un issue es una nota dentro del repositorio para anotar algo pendiente: un error, una idea, una pregunta o una tarea. Está en la pestaña Issues. Cada issue recibe un número (#1, #2, #3…) y se usa en proyectos de una sola persona o de cientos.\n\nPara crear uno: Issues, New issue. Un buen issue tiene:\n\nUn título corto y claro: \"El menú no se ve en el celular\" y no \"Error\".\nUna descripción: qué pasa, cómo repetirlo y qué esperabas que pasara. Puedes usar Markdown.\nEtiquetas (labels): `bug` para errores, `enhancement` para mejoras, `documentation`, `good first issue` para tareas fáciles de empezar.\nAsignada (assignee): la persona que se encarga.\nMilestone: una meta con fecha a la que pertenece (por ejemplo, la versión 1.0).\n\nLa gente comenta en el issue para discutir, y al terminar se cierra. Lo útil es que Git y GitHub se conectan: si en un commit o en la descripción de un Pull Request escribes una palabra clave seguida del número, el issue se cierra solo cuando ese trabajo llega a la rama principal. Las palabras que funcionan son `close`, `closes`, `closed`, `fix`, `fixes`, `fixed`, `resolve`, `resolves` y `resolved`.\n\n```\n$ git commit -q -am \"Corrige el menú, closes #3\"\n$ git log --oneline --grep=\"#3\"\n3f2a9c1 Corrige el menú, closes #3\n```\n\nCon `#3` en el mensaje, GitHub enlaza el commit con el issue 3. Con `closes #3` en un commit (o Pull Request) que llegue a `main`, lo cierra. Si solo escribes `#3` sin palabra clave, el enlace se crea, pero el issue sigue abierto.\n\n`git log --grep=\"texto\"` filtra el historial por el texto del mensaje: aquí encuentra el commit que menciona el issue 3.\n\nConsejo: un issue por tema y un commit o Pull Request por issue. Así el historial cuenta qué se hizo y por qué.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Para qué sirven los issues de GitHub?",
+      "options": [
+        "Para subir archivos grandes",
+        "Para cambiar el nombre del repositorio",
+        "Para anotar errores, ideas y tareas pendientes del proyecto y conversar sobre ellos"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "multiple_choice",
+      "question": "Escribes \"closes #3\" en un Pull Request que se une a la rama principal. ¿Qué pasa?",
+      "options": [
+        "El issue número 3 se cierra automáticamente",
+        "Se borra la rama",
+        "No pasa nada: GitHub ignora el texto"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "multiple_choice",
+      "question": "Estás en ~/proyectos/web. ¿Cuántas líneas muestra este comando?",
+      "code": "git log --oneline | grep -c \"#\"",
+      "options": [
+        "1",
+        "2",
+        "3"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "fill_blank",
+      "question": "Estás en ~/proyectos/web con index.html modificado. Guarda un commit que cierre el issue 3 y muestra el último mensaje.",
+      "template": "git commit -q -am \"Corrige el menú, ___ #3\"\ngit log --format=%s -1",
+      "tokens": [
+        "closes",
+        "opens",
+        "reads",
+        "sees"
+      ],
+      "answers": [
+        "closes"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Estás en ~/proyectos/web con index.html modificado. Escribe el comando que guarda un commit (preparando el archivo modificado con -a) con el mensaje: Arregla el título, fixes #5",
+      "language": "shell",
+      "tests": [],
+      "solutions": [
+        "git commit -am \"Arregla el título, fixes #5\"",
+        "git commit -a -m \"Arregla el título, fixes #5\"",
+        "git commit -m \"Arregla el título, fixes #5\" -a"
+      ],
+      "hint": "git commit con -a y -m; el # va dentro de las comillas."
+    }
+  ]
+}

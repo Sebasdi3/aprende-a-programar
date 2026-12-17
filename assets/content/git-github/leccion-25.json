@@ -1,0 +1,62 @@
+{
+  "id": "git-github-25",
+  "title": "README y Markdown",
+  "theory": "El README es el primer archivo que ve la gente al entrar a tu repositorio: GitHub lo muestra debajo de la lista de archivos. Se llama `README.md` y se escribe en Markdown, un formato de texto que usa símbolos sencillos en lugar de botones de formato.\n\nUn buen README responde en pocas líneas: cómo se llama el proyecto, qué hace, cómo se instala o se usa y quién lo hizo (o bajo qué licencia está).\n\nLo básico de Markdown:\n\n`# Título` es un título grande; `## Subtítulo` uno más pequeño (hasta seis `#`).\n`**texto**` pone el texto en negrita y `*texto*` en cursiva.\n`- elemento` crea una lista con viñetas; `1. paso` una lista numerada.\n`[texto](https://sitio.com)` crea un enlace.\n`![descripción](imagen.png)` inserta una imagen.\n`` `código` `` muestra código dentro de una línea, y tres comillas invertidas seguidas abren y cierran un bloque de código.\n`> texto` marca una cita.\nUna línea en blanco separa párrafos.\n\nPuedes escribir un README con tu editor, o desde la consola con lo que ya sabes:\n\n```\n$ echo \"# Mi tienda\" > README.md\n$ echo \"Vende **ropa** y accesorios.\" >> README.md\n$ echo \"- Camisetas\" >> README.md\n$ echo \"- Gorras\" >> README.md\n$ cat README.md\n# Mi tienda\nVende **ropa** y accesorios.\n- Camisetas\n- Gorras\n```\n\nEn GitHub ese archivo se vería así: \"Mi tienda\" como título grande, la palabra \"ropa\" en negrita y una lista de dos viñetas. Mientras escribes, el botón Preview de GitHub te deja ver el resultado antes de guardar.\n\nRecuerda hacer commit y push del README para que aparezca en GitHub. Markdown se usa en muchos más lugares: issues, pull requests y documentación.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "Este texto está en un README.md. ¿Cómo se ve en GitHub?",
+      "code": "# Mi tienda\n\nVende **ropa** y *accesorios*.",
+      "options": [
+        "Un título grande \"Mi tienda\" y un párrafo con \"ropa\" en negrita y \"accesorios\" en cursiva",
+        "Solo la palabra ropa",
+        "Todo el texto tal cual, con los símbolos # y *"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Cuál de estas líneas crea un enlace en Markdown?",
+      "options": [
+        "<GitHub>(https://github.com)",
+        "[GitHub](https://github.com)",
+        "(GitHub)[https://github.com]"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "fill_blank",
+      "question": "Completa el Markdown: un título principal y un elemento de lista.",
+      "template": "___ Mi proyecto\n\nPasos:\n___ Primer paso",
+      "tokens": [
+        "#",
+        "-",
+        "**",
+        ">"
+      ],
+      "answers": [
+        "#",
+        "-"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Estás en ~/proyectos/web. Ordena los pasos: crea README.md con un título, agrega una línea de texto y muestra el archivo.",
+      "lines": [
+        "echo \"# Mi tienda\" > README.md",
+        "echo \"Vende ropa.\" >> README.md",
+        "cat README.md"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Estás en ~/proyectos/web. Escribe el comando que crea README.md con el título: # Mi tienda (un solo # delante).",
+      "language": "shell",
+      "tests": [],
+      "solutions": [
+        "echo \"# Mi tienda\" > README.md"
+      ],
+      "hint": "Pon el texto entre comillas para que el # no se tome como comentario."
+    }
+  ]
+}

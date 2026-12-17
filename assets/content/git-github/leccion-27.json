@@ -1,0 +1,65 @@
+{
+  "id": "git-github-27",
+  "title": "Ramas y Pull Requests",
+  "theory": "Un Pull Request (PR) es una solicitud para unir los cambios de una rama con otra, por ejemplo con `main`. Antes de unirlos, otras personas pueden revisar el código, comentar y aprobar. Se hace en GitHub, no en la consola. Es la forma habitual de trabajar en equipo.\n\nEl camino completo:\n\n1. Crea una rama para el cambio (nunca trabajes directo en `main`) y haz tus commits.\n2. Súbela a GitHub:\n\n```\n$ git switch -c cambia-color\nSwitched to a new branch 'cambia-color'\n$ echo \"h1 { color: blue; }\" > estilos.css\n$ git add estilos.css\n$ git commit -q -m \"Cambia el color\"\n$ git push -u origin cambia-color\nTo https://github.com/ana/tienda.git\n * [new branch]      cambia-color -> cambia-color\nbranch 'cambia-color' set up to track 'origin/cambia-color'.\n```\n\n`git push -u origin cambia-color` crea la rama también en GitHub. Fíjate en `[new branch]`. Tu consola mostrará además unas líneas de progreso (por ejemplo `Enumerating objects`). Aquí las omitimos para que se vea lo importante. Además GitHub te devuelve una línea con un enlace para abrir el Pull Request.\n\n3. En GitHub, en la página del repositorio, aparece un aviso amarillo con el botón Compare & pull request. Púlsalo.\n4. Completa el formulario: arriba verás `base: main` (a dónde van los cambios) y `compare: cambia-color` (la rama con los cambios). Escribe un título claro y una descripción de qué cambiaste y por qué. Si resuelve un issue, escribe `Closes #3`. Pulsa Create pull request.\n5. Se revisa: en la pestaña Files changed se ven las diferencias (como `git diff`), se dejan comentarios y quien revisa puede aprobar o pedir cambios. Si pides cambios, no abres otro PR: haces más commits en la misma rama y los subes con `git push`; el PR se actualiza solo.\n6. Cuando está aprobado, se pulsa Merge pull request. GitHub ofrece tres formas: Create a merge commit (conserva todos los commits), Squash and merge (junta todos en uno solo) y Rebase and merge (los reordena en línea recta). Después puedes pulsar Delete branch: la rama ya cumplió su trabajo.\n7. De vuelta en tu computador, actualiza `main` y limpia:\n\n```\n$ git switch main\nSwitched to branch 'main'\nYour branch is up to date with 'origin/main'.\n$ git pull\nFrom https://github.com/ana/tienda\n   3f2a9c1..b81d4e7  main       -> origin/main\nUpdating 3f2a9c1..b81d4e7\nFast-forward\n estilos.css | 1 +\n 1 file changed, 1 insertion(+)\n create mode 100644 estilos.css\n$ git branch -d cambia-color\nDeleted branch cambia-color (was 7c05fa2).\n$ git branch\n* main\n```\n\nTu `main` local avanzó con lo que se unió en GitHub y ya puedes borrar la rama local con `-d`. (Si el PR se unió con Squash and merge, `-d` se queja de que la rama no está unida: confirma en GitHub que sí lo está y usa `-D`.)\n\nUn PR pequeño y con un solo propósito se revisa más rápido que uno gigante.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué es un Pull Request?",
+      "options": [
+        "Un archivo con la lista de colaboradores",
+        "Un comando para descargar un repositorio",
+        "Una solicitud para unir los cambios de una rama con otra, con revisión de otras personas"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "multiple_choice",
+      "question": "Estás en ~/proyectos/tienda, en la rama cambia-color (con un commit sin subir). ¿Qué muestra la última línea de este código?",
+      "code": "git push -u origin cambia-color\ngit status -sb",
+      "options": [
+        "La rama main enlazada con origin/main",
+        "La rama local cambia-color enlazada con origin/cambia-color",
+        "Un error, porque la rama no existe en GitHub"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "fill_blank",
+      "question": "Estás en ~/proyectos/tienda, en la rama cambia-color. Sube la rama a GitHub dejando el seguimiento configurado.",
+      "template": "git ___ ___ origin cambia-color",
+      "tokens": [
+        "push",
+        "-u",
+        "pull",
+        "-d"
+      ],
+      "answers": [
+        "push",
+        "-u"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "El Pull Request ya se unió en GitHub. Ordena los pasos en tu computador: vuelve a main, trae lo nuevo, borra la rama local y mira las ramas.",
+      "lines": [
+        "git switch -q main",
+        "git pull -q",
+        "git branch -d -q cambia-color",
+        "git branch"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Estás en ~/proyectos/tienda, en la rama cambia-color, con un commit sin subir. Escribe el comando que sube la rama a GitHub y deja configurado el seguimiento.",
+      "language": "shell",
+      "tests": [],
+      "solutions": [
+        "git push -u origin cambia-color",
+        "git push --set-upstream origin cambia-color",
+        "git push -u origin HEAD"
+      ],
+      "hint": "git push con -u, el remoto origin y el nombre de la rama."
+    }
+  ]
+}

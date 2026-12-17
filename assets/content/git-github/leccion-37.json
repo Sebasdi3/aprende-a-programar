@@ -1,0 +1,63 @@
+{
+  "id": "git-github-37",
+  "title": "GitHub Desktop: historial y deshacer cambios",
+  "theory": "La pestaña History, junto a Changes, es el `git log` de GitHub Desktop: lista los commits del más reciente al más antiguo, con su mensaje, su autor y su fecha. Al hacer clic en uno ves qué archivos tocó y sus diferencias, como `git show`. También puedes ver el historial de una rama distinta eligiéndola primero.\n\nPara deshacer, según el caso (las mismas ideas de la lección 15):\n\nDescartar cambios sin guardar: en Changes, clic derecho sobre el archivo, Discard Changes. Es `git restore archivo`. Desktop pide confirmación y manda lo descartado a la papelera.\n\nDeshacer el último commit que aún no subiste: es la acción Undo. El commit desaparece del historial y sus cambios vuelven a tus archivos como cambios sin guardar, listos para corregirlos y volver a guardar. Equivale a `git reset HEAD~1`:\n\n```\n$ git log --oneline\n3f2a9c1 Cambia el título\nb81d4e7 Primer commit\n$ git reset HEAD~1\nUnstaged changes after reset:\nM\tindex.html\n$ git status -s\n M index.html\n```\n\nDesktop solo permite deshacer commits que todavía no están en GitHub.\n\nVolver a un commit anterior: clic derecho sobre el commit en History, Reset to Commit. Quita los commits posteriores y deja sus cambios en tus archivos. También solo hasta el último commit subido.\n\nDeshacer un commit que ya subiste: clic derecho, Revert Changes in Commit. Crea un commit nuevo que invierte los cambios de aquel. Es `git revert` y es la opción segura para commits compartidos, porque no reescribe la historia.\n\nOtras opciones del mismo menú: Amend (corregir el mensaje o agregar cambios al último commit), Cherry-pick (copiar un commit a otra rama), Squash (juntar varios commits en uno) y Create Branch from Commit (nacer una rama desde un commit viejo).\n\nRegla de la lección 15 que sigue valiendo: no reescribas commits que ya están en GitHub y que otras personas pueden haber usado.\n\nLas pantallas de GitHub Desktop cambian con las versiones: los nombres exactos pueden variar un poco, pero las ideas son las mismas.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué pestaña de GitHub Desktop muestra la lista de commits del repositorio?",
+      "options": [
+        "Current Repository",
+        "History",
+        "Changes"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "multiple_choice",
+      "question": "El commit ya está en GitHub y quieres deshacerlo sin reescribir la historia compartida. ¿Qué eliges en GitHub Desktop?",
+      "options": [
+        "Undo, que borra el commit",
+        "Discard Changes",
+        "Revert Changes in Commit, que crea un commit nuevo que lo invierte"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "multiple_choice",
+      "question": "Estás en ~/proyectos/web con dos commits. Este comando equivale a Undo sobre el último commit. ¿Qué pasa con sus cambios?",
+      "code": "git reset HEAD~1\ngit status -s",
+      "options": [
+        "Se pierden para siempre",
+        "Quedan en la carpeta como cambios sin guardar",
+        "Quedan guardados en otra rama"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "fill_blank",
+      "question": "Relaciona cada acción de Desktop con su comando de consola.",
+      "template": "Revert Changes in Commit equivale a git ___.\nDiscard Changes sobre un archivo equivale a git ___.",
+      "tokens": [
+        "revert",
+        "restore",
+        "push",
+        "stash"
+      ],
+      "answers": [
+        "revert",
+        "restore"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Estás en ~/proyectos/web con index.html modificado y sin guardar. Escribe el comando equivalente a Discard Changes sobre index.html.",
+      "language": "shell",
+      "tests": [],
+      "solutions": [
+        "git restore index.html"
+      ],
+      "hint": "Es el comando de la lección 15 para descartar cambios de un archivo."
+    }
+  ]
+}

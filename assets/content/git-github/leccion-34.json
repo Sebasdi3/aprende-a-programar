@@ -1,0 +1,67 @@
+{
+  "id": "git-github-34",
+  "title": "GitHub Desktop: hacer commits desde la interfaz",
+  "theory": "Cuando modificas archivos del repositorio abierto, GitHub Desktop los muestra en la pestaña Changes, en la barra de la izquierda. Es el `git status` y el `git diff` en una sola pantalla.\n\nLa lista de archivos cambiados tiene un icono de color por cada uno: amarillo para modificado, verde para agregado y rojo para eliminado. Al lado hay una casilla: los archivos marcados entrarán en el próximo commit. Es el equivalente a `git add`: marcas lo que quieres guardar y desmarcas lo que no. La casilla de arriba marca o desmarca todos (como `git add .`).\n\nAl hacer clic en un archivo, el panel derecho muestra sus diferencias: las líneas en verde son las agregadas y las rojas las quitadas, igual que `+` y `-` en `git diff`.\n\nPara guardar el commit, abajo a la izquierda:\n\n1. Escribe el mensaje en el campo Summary (es obligatorio). Aplican las mismas reglas de siempre: corto, en presente, claro.\n2. Opcionalmente, agrega más detalle en Description.\n3. Pulsa el botón azul Commit to main (el nombre de la rama aparece en el botón). Es `git commit -m \"mensaje\"`.\n\nPara que llegue a GitHub todavía falta subirlo con Push origin (lección 36).\n\nDos funciones que en la consola son más trabajosas:\n\nCommit parcial: si en un archivo hay varios cambios y solo quieres guardar algunos, haz clic en las líneas del panel de diferencias para desmarcarlas. Las que quedan resaltadas en azul entran en el commit; el resto se queda en Changes para otro commit. En la consola se hace con `git add -p`.\n\nDescartar cambios: clic derecho sobre un archivo, Discard Changes. Es como `git restore archivo`, pero con una red de seguridad: Desktop te pide confirmación y manda lo descartado a la papelera, de donde se puede recuperar mientras no la vacíes.\n\nSi trabajas con commits que mencionan issues, escribe `closes #3` en el Summary o en la Description, igual que en la lección 26.\n\nLas pantallas de GitHub Desktop cambian con las versiones: los nombres exactos pueden variar un poco, pero las ideas son las mismas.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "En la pestaña Changes de GitHub Desktop, ¿qué campo es obligatorio para poder hacer el commit?",
+      "options": [
+        "Description",
+        "Summary, el mensaje del commit",
+        "Ninguno: se puede hacer el commit sin mensaje"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "multiple_choice",
+      "question": "Hay dos archivos cambiados (index.html y estilos.css) y dejas marcado solo estilos.css. Esto es lo que harías en consola. ¿Qué muestra al final?",
+      "code": "git add estilos.css\ngit commit -q -m \"Cambia el color\"\ngit status -s",
+      "options": [
+        "Un error: no se puede guardar un solo archivo",
+        "index.html sigue con cambios sin guardar, y estilos.css ya quedó guardado",
+        "Los dos archivos quedaron guardados"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "multiple_choice",
+      "question": "Un archivo tiene tres cambios, pero solo quieres guardar uno en este commit. ¿Cómo lo haces en GitHub Desktop?",
+      "options": [
+        "Es imposible: se guarda todo el archivo",
+        "Borras los otros dos cambios a mano",
+        "Haces clic en las líneas del panel de diferencias para desmarcar las que no quieres"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "fill_blank",
+      "question": "Completa cómo se relaciona Desktop con la consola.",
+      "template": "El campo ___ es el mensaje del commit.\nMarcar la casilla de un archivo equivale a git ___ de ese archivo.",
+      "tokens": [
+        "Summary",
+        "add",
+        "push",
+        "Description"
+      ],
+      "answers": [
+        "Summary",
+        "add"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Estás en ~/proyectos/web con dos archivos modificados. Escribe los dos comandos equivalentes a dejar marcados todos los archivos, escribir en Summary: Agrega estilos y pulsar Commit to main.",
+      "language": "shell",
+      "tests": [],
+      "solutions": [
+        "git add .\ngit commit -m \"Agrega estilos\"",
+        "git add -A\ngit commit -m \"Agrega estilos\"",
+        "git add --all\ngit commit -m \"Agrega estilos\"",
+        "git add index.html estilos.css\ngit commit -m \"Agrega estilos\"",
+        "git add estilos.css index.html\ngit commit -m \"Agrega estilos\""
+      ],
+      "hint": "git add y después git commit con -m."
+    }
+  ]
+}

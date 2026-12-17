@@ -1,0 +1,63 @@
+{
+  "id": "git-github-21",
+  "title": "Qué es GitHub y cómo crear una cuenta",
+  "theory": "Git guarda la historia de tu proyecto en tu computador. GitHub es un sitio web donde puedes guardar copias de tus repositorios de Git en internet. Son cosas distintas: Git es la herramienta y GitHub es un servicio que usa esa herramienta. Existen otros servicios parecidos (GitLab, Bitbucket) y todos funcionan con los mismos comandos de Git.\n\nPara qué sirve GitHub:\n\nCopia de seguridad: si tu computador falla, tu proyecto sigue en internet.\nCompartir: cualquiera con el enlace puede ver un proyecto público.\nColaborar: varias personas trabajan en el mismo proyecto con ramas, issues y pull requests (los verás en este bloque).\nPortafolio: tu perfil muestra lo que has construido.\n\nPara crear una cuenta:\n\n1. Entra a github.com y elige Sign up.\n2. Escribe tu correo, una contraseña y un nombre de usuario. El usuario aparecerá en las direcciones de tus proyectos (github.com/usuario/proyecto), así que elige uno que no te dé pena enseñar en una hoja de vida.\n3. Verifica tu correo con el código que te envían.\n4. Activa la verificación en dos pasos desde la configuración de seguridad de tu cuenta. GitHub la pide a quienes contribuyen código y protege tu cuenta si alguien descubre tu contraseña.\n\nEl plan gratuito (Free) alcanza para todo este curso: permite repositorios públicos y privados.\n\nUn detalle importante: usa en Git (`git config --global user.email`, lección 10) el mismo correo de tu cuenta. Así GitHub reconoce que tus commits son tuyos y los muestra en tu perfil. Si prefieres no mostrar tu correo, en la configuración de GitHub hay una opción para usar un correo privado de GitHub en su lugar.\n\nLas pantallas de GitHub cambian de vez en cuando: los nombres de los botones pueden variar un poco, pero los pasos son los mismos.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Cuál es la diferencia entre Git y GitHub?",
+      "options": [
+        "Son dos nombres del mismo programa",
+        "Git es la herramienta que guarda el historial en tu computador y GitHub es un sitio web que aloja repositorios de Git",
+        "Git es un sitio web y GitHub es un programa de la consola"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Por qué conviene usar en Git el mismo correo de tu cuenta de GitHub?",
+      "options": [
+        "Para que GitHub reconozca tus commits como tuyos",
+        "Porque GitHub borra los commits de otros correos",
+        "Para que Git funcione sin internet"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "fill_blank",
+      "question": "Completa las frases.",
+      "template": "GitHub guarda ___ de Git en internet.\nTu nombre de ___ aparece en la dirección de tus proyectos.",
+      "tokens": [
+        "repositorios",
+        "usuario",
+        "commits",
+        "contraseña"
+      ],
+      "answers": [
+        "repositorios",
+        "usuario"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena los pasos para crear tu cuenta de GitHub.",
+      "lines": [
+        "Entrar a github.com y elegir Sign up",
+        "Escribir correo, contraseña y nombre de usuario",
+        "Verificar el correo con el código que llega",
+        "Activar la verificación en dos pasos"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Escribe el comando que configura en Git el correo ana@correo.com (el mismo de tu cuenta de GitHub) para todos tus repositorios.",
+      "language": "shell",
+      "tests": [],
+      "solutions": [
+        "git config --global user.email \"ana@correo.com\"",
+        "git config --global user.email ana@correo.com"
+      ],
+      "hint": "Es el mismo comando de la lección 10."
+    }
+  ]
+}

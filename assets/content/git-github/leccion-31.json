@@ -1,0 +1,62 @@
+{
+  "id": "git-github-31",
+  "title": "GitHub Actions: introducción",
+  "theory": "GitHub Actions es un servicio de GitHub que ejecuta tareas automáticamente cuando pasa algo en tu repositorio: por ejemplo, correr las pruebas cada vez que subes código, o compilar tu app y dejar el resultado listo para descargar. Esta app tiene uno de esos flujos: compila la APK desde GitHub.\n\nCada automatización se llama workflow y es un archivo de texto escrito en YAML dentro de la carpeta `.github/workflows/` del repositorio. Un ejemplo mínimo:\n\n```\nname: Revisar\non: [push, pull_request]\njobs:\n  revisar:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v6\n      - name: Saludar\n        run: echo \"Hola desde Actions\"\n```\n\nCómo se lee:\n\n`name` es el nombre que verás en la pestaña Actions.\n`on` dice cuándo se ejecuta: `push` (cada vez que subes commits), `pull_request` (al abrir o actualizar un PR) o `workflow_dispatch` (a mano, con un botón Run workflow).\n`jobs` es la lista de trabajos; aquí hay uno, `revisar`.\n`runs-on` elige la máquina virtual donde corre; `ubuntu-latest` es un Linux que GitHub te presta.\n`steps` son los pasos, en orden. `uses` ejecuta una acción ya hecha por otras personas (`actions/checkout@v6` descarga tu código en esa máquina). `run` ejecuta un comando de consola.\n\nYAML se guía por la sangría: usa espacios (nunca tabulaciones) y mantén la alineación exacta. Un espacio de más o de menos rompe el archivo.\n\nPara crear el archivo desde la consola:\n\n```\n$ mkdir -p .github/workflows\n$ echo \"name: Revisar\" > .github/workflows/revisar.yml\n$ ls .github/workflows\nrevisar.yml\n```\n\nDespués haces commit y push. En GitHub, en la pestaña Actions, verás cada ejecución con una marca verde si salió bien o roja si falló, y puedes abrirla para leer el registro paso a paso.\n\nCostos: en repositorios públicos Actions es gratis con las máquinas estándar. En repositorios privados, el plan Free incluye 2.000 minutos al mes; si te pasas se cobra o se detiene según la configuración de tu cuenta.\n\nSecretos: si un workflow necesita una clave, no la escribas en el archivo. Guárdala en Settings, Secrets and variables, Actions, y úsala como `${{ secrets.NOMBRE }}`. (Lección 30: nunca subas secretos al repositorio.)",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿En qué carpeta del repositorio se guardan los workflows de GitHub Actions?",
+      "options": [
+        ".git/workflows/",
+        ".github/workflows/",
+        "actions/"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "multiple_choice",
+      "question": "En un workflow aparece la línea `on: push`. ¿Qué significa?",
+      "options": [
+        "El workflow se ejecuta solo una vez al día",
+        "El workflow se ejecuta cada vez que subes commits al repositorio",
+        "El workflow sube los archivos a GitHub"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "fill_blank",
+      "question": "Completa el workflow para que se ejecute al hacer push, en un Linux de GitHub, descargando primero el código del repositorio.",
+      "template": "on: ___\njobs:\n  probar:\n    runs-on: ___\n    steps:\n      - uses: actions/___@v6\n      - run: echo \"Hola\"",
+      "tokens": [
+        "push",
+        "ubuntu-latest",
+        "checkout",
+        "clone"
+      ],
+      "answers": [
+        "push",
+        "ubuntu-latest",
+        "checkout"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Estás en ~/proyectos/web. Ordena los pasos: crea la carpeta de workflows, escribe un archivo dentro y comprueba con ls que está.",
+      "lines": [
+        "mkdir -p .github/workflows",
+        "echo \"name: Probar\" > .github/workflows/probar.yml",
+        "ls .github/workflows"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Estás en ~/proyectos/web. Escribe el comando que crea la carpeta .github/workflows (y la carpeta .github, si no existe) en un solo paso.",
+      "language": "shell",
+      "tests": [],
+      "solutions": [
+        "mkdir -p .github/workflows"
+      ],
+      "hint": "mkdir con la opción -p crea también las carpetas intermedias."
+    }
+  ]
+}

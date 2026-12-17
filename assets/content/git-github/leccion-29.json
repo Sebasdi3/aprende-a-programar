@@ -1,0 +1,71 @@
+{
+  "id": "git-github-29",
+  "title": "Licencias: qué pueden hacer otros con tu código",
+  "theory": "Cuando publicas código en un repositorio público, mucha gente lo puede ver. Pero ver no es lo mismo que poder usarlo. Si tu repositorio no tiene licencia, por defecto quedan reservados todos los derechos de autor: otras personas pueden leerlo y, dentro de GitHub, hacer un fork, pero no tienen permiso para copiarlo, modificarlo ni usarlo en sus propios proyectos sin preguntarte. Si quieres que se pueda reutilizar, necesitas una licencia.\n\nUna licencia es un archivo de texto en la raíz del repositorio, normalmente llamado `LICENSE`, que dice qué pueden hacer los demás con tu trabajo. Las más comunes para código:\n\nMIT: muy corta y permisiva. Cualquiera puede usar, copiar, modificar y distribuir tu código, incluso en productos comerciales, siempre que conserve tu aviso de copyright. Es la más usada en proyectos pequeños y de aprendizaje.\nApache 2.0: parecida a MIT, pero además incluye una concesión explícita de patentes y pide indicar los cambios hechos.\nGPL v3: copyleft. Quien use y distribuya tu código en otro programa debe publicar ese programa también con licencia GPL.\nDominio público (por ejemplo CC0 o Unlicense): renuncias a los derechos; cualquiera puede hacer lo que quiera.\n\nPara textos, imágenes y documentación (no código) existen las licencias Creative Commons, como CC BY, que pide dar crédito al autor.\n\nCómo agregarla: al crear el repositorio hay un menú Choose a license. Si ya existe, en GitHub usa Add file, Create new file, escribe `LICENSE` como nombre y aparece el botón Choose a license template. El sitio choosealicense.com explica cada una en lenguaje sencillo. Dentro del archivo irá tu nombre y el año:\n\n```\n$ ls\nLICENSE\nestilos.css\nindex.html\n$ head -n 3 LICENSE\nMIT License\n\nCopyright (c) 2026 Ana Pérez\n```\n\nAntes de copiar código ajeno a tu proyecto, mira su licencia: algunas piden mantener el aviso, otras te obligan a usar la misma licencia.\n\nEsto es información general, no asesoría legal. Para proyectos de empresa o con dinero de por medio, consulta a una persona experta.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "Tu repositorio es público y no tiene licencia. ¿Qué pasa con tu código?",
+      "options": [
+        "GitHub lo borra a los 30 días",
+        "Cualquiera puede usarlo libremente, porque es público",
+        "Otros pueden verlo, pero no tienen permiso para copiarlo ni usarlo en sus proyectos sin preguntarte"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué licencia exige que los programas que usen tu código se publiquen también con la misma licencia?",
+      "options": [
+        "MIT",
+        "GPL",
+        "Ninguna: todas son iguales"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "multiple_choice",
+      "question": "Quieres una licencia corta y permisiva para un proyecto de aprendizaje. ¿Cuál es una opción habitual?",
+      "options": [
+        "No poner ninguna",
+        "GPL v3",
+        "MIT"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "fill_blank",
+      "question": "Completa las frases.",
+      "template": "El archivo de licencia se llama ___ y se guarda en la ___ del repositorio.",
+      "tokens": [
+        "LICENSE",
+        "raíz",
+        "README",
+        "carpeta .git"
+      ],
+      "answers": [
+        "LICENSE",
+        "raíz"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Estás en ~/proyectos/web, donde existe un archivo LICENSE. Escribe el comando que muestra solo su primera línea.",
+      "language": "shell",
+      "tests": [
+        {
+          "input": [],
+          "output": "MIT License"
+        }
+      ],
+      "solutions": [
+        "head -n 1 LICENSE",
+        "head -1 LICENSE",
+        "head -n1 LICENSE",
+        "cat LICENSE | head -n 1",
+        "cat LICENSE | head -1"
+      ],
+      "hint": "head -n 1 muestra el principio de un archivo."
+    }
+  ]
+}

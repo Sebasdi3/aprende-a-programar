@@ -1,0 +1,62 @@
+{
+  "id": "git-github-30",
+  "title": "Seguridad: no subir contraseñas ni llaves",
+  "theory": "Uno de los errores más comunes y más caros: subir a GitHub una contraseña, un token o una llave por descuido. Hay programas que recorren GitHub todo el día buscando justo eso, y un secreto público puede ser usado en minutos.\n\nQué nunca debe entrar a un repositorio:\n\nContraseñas, tokens y claves de servicios (las claves de una API, por ejemplo).\nLlaves privadas, como `id_ed25519` (la lección 24). Solo la pública, `.pub`, se comparte.\nArchivos de configuración con datos reales, como `.env`.\nDatos personales de otras personas o bases de datos reales.\n\nCómo evitarlo:\n\nCrea el `.gitignore` al empezar, antes del primer commit (lección 14), e incluye `.env` y similares.\nSi el proyecto necesita configuración, sube un archivo de ejemplo con valores falsos, por ejemplo `.env.example`, y deja el real fuera del repositorio.\nRevisa lo que vas a guardar: `git status` y `git diff --staged` antes de cada commit.\nGitHub tiene detección de secretos (secret scanning), y puede bloquear un push que contenga claves de servicios conocidos. Ayuda, pero no es infalible: no dependas de ella.\n\nQué hacer si ya subiste un secreto. Lo primero, y lo más importante: revócalo o cámbialo en el servicio donde lo creaste (genera una contraseña, token o llave nueva). Considéralo comprometido aunque lo borres enseguida. La razón es que Git guarda toda la historia: borrar el archivo en un commit nuevo no lo quita de los commits anteriores. Mira cómo:\n\n```\n$ git rm --cached .env\nrm '.env'\n$ echo \".env\" >> .gitignore\n$ git add .gitignore\n$ git commit -q -m \"Deja de seguir .env\"\n$ git status -s\n$ ls -a\n.\n..\n.env\n.git\n.gitignore\nestilos.css\nindex.html\n$ git show HEAD~1:.env\nAPI_KEY=abc123\n```\n\nLo que hicimos: `git rm --cached .env` le dice a Git que deje de seguir el archivo pero lo conserva en tu carpeta (el `ls -a` lo sigue mostrando). Luego se ignora con `.gitignore` y se hace commit. Pero el último comando demuestra el problema: `git show HEAD~1:.env` aún muestra la clave guardada en el commit anterior. Limpiar el historial se puede hacer con herramientas como `git filter-repo`, pero es un trabajo delicado; por eso primero se cambia la clave.\n\nRegla de oro: si un secreto estuvo en un commit que salió de tu computador, trátalo como robado.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Cuál de estas cosas NO debes subir nunca a un repositorio?",
+      "options": [
+        "La carpeta con tu página index.html",
+        "El archivo README.md",
+        "Un archivo .env con las claves reales de tu proyecto"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "multiple_choice",
+      "question": "Subiste por error la clave de una API a un repositorio público. ¿Qué haces primero?",
+      "options": [
+        "Revocar o cambiar la clave en el servicio, porque ya debe considerarse comprometida",
+        "Borrar el archivo y hacer otro commit",
+        "Esperar a ver si alguien la usa"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "multiple_choice",
+      "question": "Estás en ~/proyectos/web, donde .env ya está en un commit. ¿Qué pasa con el archivo .env de tu carpeta?",
+      "code": "git rm --cached .env\nls -a",
+      "options": [
+        "Sigue en tu carpeta, pero Git deja de seguirlo",
+        "Se borra de GitHub y de todo el historial",
+        "Se borra de tu carpeta"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "fill_blank",
+      "question": "Estás en ~/proyectos/web, donde .env ya está en un commit. Haz que Git deje de seguirlo (sin borrarlo de tu carpeta) y mira el estado corto: verás que .env aparece como borrado del seguimiento (D) y, a la vez, como archivo sin seguimiento (??), porque sigue en tu carpeta.",
+      "template": "git ___ --cached .env\ngit status -s",
+      "tokens": [
+        "rm",
+        "add",
+        "restore",
+        "commit"
+      ],
+      "answers": [
+        "rm"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Estás en ~/proyectos/web y .env ya está en un commit. Escribe el comando que le dice a Git que deje de seguir .env sin borrar el archivo de tu carpeta.",
+      "language": "shell",
+      "tests": [],
+      "solutions": [
+        "git rm --cached .env"
+      ],
+      "hint": "git rm con una opción que empieza con --c."
+    }
+  ]
+}

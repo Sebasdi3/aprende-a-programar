@@ -1,0 +1,71 @@
+{
+  "id": "git-github-39",
+  "title": "Cuándo usar la consola y cuándo GitHub Desktop",
+  "theory": "No tienes que elegir una para siempre. Las dos usan el mismo Git por debajo y trabajan sobre las mismas carpetas: lo que haces en una lo ves en la otra. Puedes empezar un cambio en Desktop y terminarlo en la consola.\n\nGitHub Desktop es mejor cuando:\n\nQuieres ver los cambios antes de guardar. Las diferencias en color de la pestaña Changes son más claras que un `git diff`.\nHaces commits parciales: elegir líneas con un clic es más cómodo que `git add -p`.\nEstás aprendiendo y te ayuda ver las ramas y el historial de forma gráfica.\nQuieres evitar errores de tecleo: no puedes escribir mal un nombre de rama.\nHaces las tareas del día a día: clonar, commit, push, pull y cambiar de rama.\n\nLa consola es mejor cuando:\n\nNecesitas algo que Desktop no ofrece: buscar en el historial (`git log --grep`), `git stash` a fondo, rebase interactivo, `git bisect` para encontrar un error, limpiar el historial.\nTrabajas en un servidor o en una máquina sin pantalla, por ejemplo por SSH.\nQuieres automatizar con scripts y repetir una secuencia de comandos.\nNecesitas entender exactamente qué hace cada paso (la consola no oculta nada).\nAlgo falla y quieres leer el mensaje de error completo de Git.\n\nUna combinación frecuente: Desktop para el trabajo diario y la consola para lo especial. Si en Desktop aparece un error que no entiendes, abre la carpeta en la consola (en Desktop hay una opción para abrir el repositorio en tu consola, en el menú Repository) y mira `git status`.\n\nLo más importante es que las ideas son las mismas: commits, ramas, merge, remotos, Pull Requests. Si las entiendes, puedes usar cualquier herramienta, incluidos los editores de código, que casi todos traen Git integrado.\n\nY para trabajar en equipo recuerda lo de este bloque: ramas pequeñas, Pull Requests con revisión, issues para las tareas, nada de secretos en el repositorio y una licencia clara.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "Quieres guardar solo algunas líneas de un archivo en un commit, sin teclear comandos. ¿Qué te conviene?",
+      "options": [
+        "Solo se puede con la consola, no con Desktop",
+        "GitHub Desktop, haciendo clic en las líneas del panel de diferencias",
+        "No se puede hacer nunca"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "multiple_choice",
+      "question": "Necesitas trabajar con Git en un servidor remoto al que entras por SSH, sin pantalla gráfica. ¿Qué usas?",
+      "options": [
+        "Ninguna de las dos",
+        "GitHub Desktop",
+        "La consola"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "multiple_choice",
+      "question": "Haces un cambio en GitHub Desktop y luego escribes git status en la consola, en la misma carpeta. ¿Qué ves?",
+      "options": [
+        "Un error de Git",
+        "Nada, porque son repositorios distintos",
+        "Los mismos cambios, porque las dos herramientas trabajan sobre el mismo repositorio"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "fill_blank",
+      "question": "Completa las frases.",
+      "template": "Para buscar en el historial por el texto del mensaje conviene la ___.\nPara ver los cambios en colores antes de guardar conviene GitHub ___.",
+      "tokens": [
+        "consola",
+        "Desktop",
+        "Actions",
+        "Issues"
+      ],
+      "answers": [
+        "consola",
+        "Desktop"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Estás en ~/proyectos/web. Escribe el comando que cuenta cuántos commits del historial tienen la palabra closes en su mensaje.",
+      "language": "shell",
+      "tests": [
+        {
+          "input": [],
+          "output": "1"
+        }
+      ],
+      "solutions": [
+        "git log --oneline --grep=closes | wc -l",
+        "git log --oneline --grep=\"closes\" | wc -l",
+        "git log --oneline --grep closes | wc -l",
+        "git log --grep=closes --oneline | wc -l",
+        "git log --grep=\"closes\" --oneline | wc -l"
+      ],
+      "hint": "git log --oneline --grep=palabra, y cuenta las líneas con wc -l."
+    }
+  ]
+}

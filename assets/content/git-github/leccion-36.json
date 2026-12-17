@@ -1,0 +1,59 @@
+{
+  "id": "git-github-36",
+  "title": "GitHub Desktop: push, pull y sincronizar",
+  "theory": "Sincronizar es mantener tu copia y la de GitHub al día. En GitHub Desktop se hace con un único botón grande, en el centro de la barra de arriba, que cambia de nombre según la situación. Léelo siempre: te dice lo que va a pasar.\n\nFetch origin: no hay nada nuevo que hacer, o aún no sabe si hay novedades. Al pulsarlo, Desktop pregunta a GitHub si hay commits nuevos, sin tocar tus archivos. Es `git fetch`. Desktop también lo revisa por su cuenta cada cierto tiempo.\nPull origin: en GitHub hay commits que tú no tienes. Al pulsarlo se descargan y se unen con tu rama. Es `git pull`. Hay una variante, Pull origin with rebase, para quien prefiera ese método.\nPush origin: tienes commits locales que GitHub no tiene. Al pulsarlo se suben. Es `git push`. Si hay una flecha con un número, es la cantidad de commits pendientes de subir.\nPublish repository o Publish branch: el repositorio o la rama todavía no existe en GitHub. Es el primer `git push -u origin ...`.\nForce push origin: aparece tras cambiar la historia que ya estaba en GitHub (por ejemplo con rebase). Es un push forzado que sobrescribe lo remoto: úsalo solo si sabes bien por qué.\n\nUn ritmo sano de trabajo:\n\n1. Al empezar: pulsa Fetch origin y, si el botón cambia a Pull origin, púlsalo.\n2. Trabaja y haz commits (lección 34).\n3. Al terminar: pulsa Push origin.\n\nEsto es lo mismo que el hábito de la lección 23: `git pull` antes de trabajar y `git push` al terminar. Si Desktop avisa de conflictos al hacer pull, se resuelven como en la lección 38.\n\nUn detalle: pull baja las novedades a tu computador, pero no sube nada. Para actualizar GitHub con tus commits hay que pulsar Push origin.\n\nLas pantallas de GitHub Desktop cambian con las versiones: los nombres exactos pueden variar un poco, pero las ideas son las mismas.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "En la barra de GitHub Desktop aparece el botón Pull origin. ¿Qué significa?",
+      "options": [
+        "Que en GitHub hay commits nuevos que todavía no tienes",
+        "Que tienes commits sin subir",
+        "Que el repositorio es nuevo"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Cuándo aparece el botón Push origin?",
+      "options": [
+        "Cuando alguien más subió cambios",
+        "Cuando tienes commits locales que GitHub todavía no tiene",
+        "Cuando no hay conexión a internet"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "multiple_choice",
+      "question": "Estás en ~/proyectos/tienda y alguien subió un commit a GitHub. Haces lo equivalente a Pull origin. ¿Cuál es el último mensaje de tu historial?",
+      "code": "git pull -q\ngit log --format=%s -1",
+      "options": [
+        "Agrega contacto, el commit que llegó de GitHub",
+        "Primer commit",
+        "Ninguno: pull no cambia el historial"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena un buen ritmo de trabajo con GitHub Desktop.",
+      "lines": [
+        "Pulsar Fetch origin al empezar",
+        "Pulsar Pull origin si hay novedades",
+        "Trabajar y hacer commits",
+        "Pulsar Push origin al terminar"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Estás en ~/proyectos/tienda. Escribe el comando equivalente al botón Fetch origin: descarga las novedades de origin sin tocar tus archivos.",
+      "language": "shell",
+      "tests": [],
+      "solutions": [
+        "git fetch",
+        "git fetch origin"
+      ],
+      "hint": "Es una sola palabra después de git."
+    }
+  ]
+}

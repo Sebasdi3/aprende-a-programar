@@ -1,0 +1,66 @@
+{
+  "id": "git-github-40",
+  "title": "Mini-proyecto: sube tu proyecto a GitHub y colabora con un Pull Request",
+  "theory": "Es hora de unir todo el curso. Vas a llevar un proyecto tuyo desde una carpeta en tu computador hasta GitHub, y a cambiarlo con una rama y un Pull Request, como se trabaja de verdad en equipo.\n\nElige un proyecto pequeño: la carpeta `web` de las lecciones (con `index.html` y `estilos.css`) o cualquier cosa tuya.\n\nParte 1: preparar y subir tu proyecto.\n\n1. En la carpeta, crea un `README.md` con el nombre del proyecto y una frase (lección 25). Crea un `.gitignore` con lo que no debe subirse (lección 14 y 30).\n2. Inicia el repositorio, prepara los archivos y haz el primer commit (lecciones 11 y 12).\n3. En GitHub, crea un repositorio vacío con el mismo nombre (lección 22). Elige público o privado.\n4. Conecta y sube (lecciones 22 y 24; usa HTTPS con el administrador de credenciales, o SSH si ya lo configuraste):\n\n```\n$ echo \"# Mi tienda\" > README.md\n$ echo \".env\" > .gitignore\n$ git init\nInitialized empty Git repository in /c/Users/ana/proyectos/web/.git/\n$ git add .\n$ git commit -q -m \"Primer commit\"\n$ git remote add origin https://github.com/ana/web.git\n$ git push -u origin main\nTo https://github.com/ana/web.git\n * [new branch]      main -> main\nbranch 'main' set up to track 'origin/main'.\n```\n\nParte 2: un cambio con rama y Pull Request (lección 27).\n\n1. Crea una rama, haz un cambio y súbela.\n2. En GitHub, abre el Pull Request desde esa rama hacia `main`, con un título claro y una descripción. Si tienes un issue de esta tarea (lección 26), escribe `Closes #1`.\n3. Revisa la pestaña Files changed y pulsa Merge pull request. Borra la rama.\n4. De vuelta en la consola, actualiza `main` y limpia:\n\n```\n$ git switch -c mejora-readme\nSwitched to a new branch 'mejora-readme'\n$ echo \"Hecho con Git y GitHub.\" >> README.md\n$ git commit -q -am \"Mejora el README\"\n$ git push -u origin mejora-readme\nTo https://github.com/ana/web.git\n * [new branch]      mejora-readme -> mejora-readme\nbranch 'mejora-readme' set up to track 'origin/mejora-readme'.\n# En GitHub: abres el Pull Request, lo revisas y pulsas Merge pull request\n$ git switch main\nSwitched to branch 'main'\nYour branch is up to date with 'origin/main'.\n$ git pull\nFrom https://github.com/ana/web\n   3f2a9c1..b81d4e7  main       -> origin/main\nUpdating 3f2a9c1..b81d4e7\nFast-forward\n README.md | 1 +\n 1 file changed, 1 insertion(+)\n$ git branch -d mejora-readme\nDeleted branch mejora-readme (was 7c05fa2).\n$ git log --oneline\nb81d4e7 Merge pull request #1 from ana/mejora-readme\n7c05fa2 Mejora el README\n3f2a9c1 Primer commit\n```\n\nEl `# En GitHub` es lo único que haces fuera de la consola: el resto es lo que ya sabes.\n\nPara cerrar con broche de oro, haz uno o más de estos retos opcionales:\n\nAgrega una licencia (lección 29) y una etiqueta `v1.0` (lección 20), y súbela con `git push origin v1.0`.\nCrea un workflow de GitHub Actions sencillo (lección 31).\nPídele a una persona que haga un fork, cambie algo y te envíe un Pull Request (lección 28).\nRepite una parte del proyecto usando GitHub Desktop (lecciones 32 a 38).\n\nCuando termines, comparte el enlace de tu repositorio: ya tienes un proyecto real en tu portafolio.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "Vas a subir un proyecto que ya tienes en tu computador. ¿Por qué se crea el repositorio de GitHub vacío, sin README ni licencia?",
+      "options": [
+        "Porque un repositorio vacío es más rápido",
+        "Porque GitHub no permite crear README al inicio",
+        "Para que no tenga commits propios que choquen con los de tu proyecto local"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "multiple_choice",
+      "question": "Estás en ~/proyectos/web, que no es repositorio, y ya creaste ana/web vacío en GitHub. ¿Qué muestra la última línea de este código?",
+      "code": "git init\ngit add .\ngit commit -m \"Primer commit\"\ngit remote add origin https://github.com/ana/web.git\ngit push -u origin main\ngit status -sb",
+      "options": [
+        "Un error, porque falta crear la rama",
+        "Nada: el comando no muestra información",
+        "La rama main enlazada con origin/main"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "fill_blank",
+      "question": "Estás en ~/proyectos/web, que ya está en GitHub. Crea una rama de trabajo y súbela con seguimiento.",
+      "template": "git ___ -c mejora-readme\n(haces un cambio y un commit)\ngit ___ -u origin mejora-readme",
+      "tokens": [
+        "switch",
+        "push",
+        "pull",
+        "merge"
+      ],
+      "answers": [
+        "switch",
+        "push"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena el flujo completo del mini-proyecto.",
+      "lines": [
+        "Crear README.md y .gitignore, y hacer el primer commit",
+        "Crear en GitHub un repositorio vacío",
+        "Conectar origin y subir main con git push -u",
+        "Crear una rama, hacer un cambio y subirla",
+        "Abrir el Pull Request en GitHub y unirlo",
+        "Volver a main, hacer git pull y borrar la rama"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "El Pull Request ya se unió en GitHub. Estás en ~/proyectos/web, en la rama mejora-readme. Escribe los tres comandos para volver a main, traer lo nuevo y borrar la rama local.",
+      "language": "shell",
+      "tests": [],
+      "solutions": [
+        "git switch main\ngit pull\ngit branch -d mejora-readme",
+        "git checkout main\ngit pull\ngit branch -d mejora-readme"
+      ],
+      "hint": "Cambia de rama, haz pull y borra la rama con -d."
+    }
+  ]
+}

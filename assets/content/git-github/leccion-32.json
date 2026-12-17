@@ -1,0 +1,62 @@
+{
+  "id": "git-github-32",
+  "title": "GitHub Desktop: instalar e iniciar sesión",
+  "theory": "GitHub Desktop es un programa gratuito de GitHub que te deja usar Git con ventanas y botones, sin escribir comandos. Está disponible para Windows y para macOS. Hace lo mismo que hiciste en la consola (commits, ramas, push, pull), pero de forma visual. Desde esta lección y hasta la 39 lo conocerás, y al final sabrás cuándo conviene cada herramienta.\n\nInstalarlo:\n\n1. Entra a desktop.github.com y descarga el instalador para tu sistema.\n2. Ábrelo y espera a que termine. Se instala solo y se abre.\n\nGitHub Desktop trae su propia copia de Git, así que funciona aunque no tengas Git instalado. Tú ya tienes Git Bash, y eso no estorba: los dos programas pueden trabajar sobre las mismas carpetas y repositorios. Lo que hagas en uno lo ves en el otro.\n\nAl abrirlo por primera vez:\n\n1. Elige Sign in to GitHub.com. Se abre el navegador, donde inicias sesión (con tu verificación en dos pasos) y pulsas el botón para autorizar a GitHub Desktop. No necesitas crear tokens ni llaves: la autorización se guarda sola.\n2. En la pantalla Configure Git revisa tu nombre y tu correo. Son los que aparecerán en tus commits, igual que con `git config --global user.name` y `user.email`. Si usas tu cuenta de GitHub, se completan solos.\n3. Pulsa Finish. Verás la lista de tus repositorios de GitHub, que puedes clonar con un clic.\n\nDespués, las opciones están en el menú File, Options (en Windows) o GitHub Desktop, Settings (en Mac). Ahí puedes:\n\nCambiar tu nombre y correo de Git y la rama inicial por defecto.\nElegir tu editor de código (por ejemplo Visual Studio Code) y tu consola (por ejemplo Git Bash), para abrirlos con un clic desde cualquier repositorio.\nVer las cuentas conectadas, o cerrar sesión.\n\nLas pantallas de GitHub Desktop cambian con las versiones: los nombres exactos pueden variar un poco, pero las ideas son las mismas.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Necesitas tener Git instalado por separado para usar GitHub Desktop?",
+      "options": [
+        "No, GitHub Desktop trae su propia copia de Git",
+        "Solo si usas un repositorio privado",
+        "Sí, no abre sin Git Bash"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "multiple_choice",
+      "question": "Al elegir Sign in to GitHub.com, ¿dónde inicias sesión?",
+      "options": [
+        "Pegando una llave SSH en el programa",
+        "En el navegador, donde autorizas a GitHub Desktop",
+        "Escribiendo tu contraseña en la consola"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "fill_blank",
+      "question": "Completa la frase sobre la pantalla Configure Git.",
+      "template": "Tus commits se firman con el ___ y el ___ que configuras ahí.",
+      "tokens": [
+        "nombre",
+        "correo",
+        "token",
+        "contraseña"
+      ],
+      "answers": [
+        "nombre",
+        "correo"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena los pasos para empezar con GitHub Desktop.",
+      "lines": [
+        "Descargar GitHub Desktop desde desktop.github.com e instalarlo",
+        "Abrirlo y elegir Sign in to GitHub.com",
+        "Autorizar el acceso en el navegador",
+        "Revisar el nombre y el correo en Configure Git"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "GitHub Desktop usa el mismo nombre de Git que la consola. Escribe el comando que muestra el nombre configurado en Git para todos tus repositorios.",
+      "language": "shell",
+      "tests": [],
+      "solutions": [
+        "git config --global user.name"
+      ],
+      "hint": "Lo configuraste en la lección 10 con git config --global."
+    }
+  ]
+}

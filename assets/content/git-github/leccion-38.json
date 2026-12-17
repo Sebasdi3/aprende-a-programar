@@ -1,0 +1,67 @@
+{
+  "id": "git-github-38",
+  "title": "GitHub Desktop: resolver conflictos con la interfaz",
+  "theory": "Un conflicto (lección 18) ocurre en Desktop igual que en la consola: al hacer Pull origin o al unir ramas con Merge, dos ramas cambiaron la misma parte de un archivo. Lo que cambia es cómo te lo muestran.\n\nAntes de unir, si Desktop detecta que habrá conflictos, lo avisa por encima del botón de merge. Si igual lo haces (o el conflicto aparece en un pull), se abre una ventana con la lista de los archivos en conflicto y cuántos conflictos tiene cada uno. Desktop no tiene su propio editor de conflictos: te manda a tu editor de código. Esa lista tiene una opción para abrir cada archivo en tu editor (el que elegiste en las opciones de Desktop, por ejemplo Visual Studio Code).\n\nDentro del editor ves las mismas marcas de siempre:\n\n<<<<<<< HEAD\n<h1>Hola Ana</h1>\n=======\n<h1>Hola Luis</h1>\n>>>>>>> saludo\n\nTu tarea es la de la lección 18: decidir qué queda, borrar las tres líneas de marcas y guardar el archivo. Al volver a Desktop, la ventana se actualiza y el número de conflictos baja a medida que resuelves. Cuando ya no queda ninguno, aparece el botón Commit merge, que guarda el commit de unión. Eso equivale a `git add` del archivo y `git commit`.\n\nSi te asustas, hay un botón Abort merge que cancela todo y deja el repositorio como estaba antes. Es `git merge --abort`. Puedes usarlo en cualquier momento; si ya habías resuelto algo, Desktop te pide confirmar que lo vas a perder.\n\nPara escoger entre una versión u otra sin tocar el texto, algunos conflictos ofrecen opciones rápidas para quedarte con la tuya o con la de la otra rama, pero en archivos de texto lo normal es abrirlos en el editor.\n\nEl resultado final es idéntico al de la consola. Usa la que te resulte más cómoda.\n\nLas pantallas de GitHub Desktop cambian con las versiones: los nombres exactos pueden variar un poco, pero las ideas son las mismas.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "Abres en tu editor un archivo en conflicto y ves estas marcas. ¿Qué debes hacer?",
+      "code": "<<<<<<< HEAD\n<h1>Hola Ana</h1>\n=======\n<h1>Hola Luis</h1>\n>>>>>>> saludo",
+      "options": [
+        "Elegir qué versión queda (o mezclarlas), borrar las marcas y guardar",
+        "Borrar el archivo",
+        "Dejar las marcas, porque Git las necesita"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "multiple_choice",
+      "question": "Estás en ~/proyectos/web, en medio de un merge con conflicto. Este comando equivale al botón Abort merge. ¿Cómo queda el repositorio?",
+      "code": "git merge --abort\ngit status -s",
+      "options": [
+        "Con el archivo borrado",
+        "Con el conflicto resuelto a favor de tu rama",
+        "Limpio, sin conflictos y como antes de empezar el merge"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "fill_blank",
+      "question": "Relaciona cada botón de Desktop con su comando de consola.",
+      "template": "Abort merge equivale a git merge ___.\nCommit merge equivale a git ___ (después de git add).",
+      "tokens": [
+        "--abort",
+        "commit",
+        "push",
+        "--continue"
+      ],
+      "answers": [
+        "--abort",
+        "commit"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena los pasos para resolver un conflicto en GitHub Desktop.",
+      "lines": [
+        "Hacer el merge o el pull y ver la ventana de conflictos",
+        "Abrir cada archivo en conflicto en tu editor",
+        "Elegir qué queda, borrar las marcas y guardar",
+        "Pulsar Commit merge"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Estás en medio de un merge con conflicto y ya dejaste index.html como querías. Escribe los dos comandos equivalentes a marcarlo como resuelto y pulsar Commit merge (acepta el mensaje automático con --no-edit).",
+      "language": "shell",
+      "tests": [],
+      "solutions": [
+        "git add index.html\ngit commit --no-edit",
+        "git add .\ngit commit --no-edit",
+        "git add -A\ngit commit --no-edit",
+        "git add --all\ngit commit --no-edit"
+      ],
+      "hint": "Primero git add del archivo, después git commit --no-edit."
+    }
+  ]
+}

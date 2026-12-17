@@ -1,0 +1,63 @@
+{
+  "id": "git-github-22",
+  "title": "Crear un repositorio en GitHub: público y privado",
+  "theory": "Un repositorio de GitHub es la copia de tu proyecto que vive en internet. Se llama remoto, para distinguirlo del repositorio local de tu computador.\n\nPara crearlo, en GitHub pulsa el botón `+` de la parte de arriba y elige New repository. El formulario pide:\n\nRepository name: el nombre, sin espacios (usa guiones: `mi-tienda`). Debe ser único en tu cuenta.\nDescription: una frase que explique de qué trata (opcional).\nPublic o Private: en uno público cualquiera puede ver el código; en uno privado solo lo ves tú y las personas que invites. Aunque sea público, solo quien tenga permiso puede cambiarlo. Puedes cambiar esto después en la configuración del repositorio.\nAdd a README file, `.gitignore` y License: opciones para crear esos archivos de una vez.\n\nSi ya tienes un proyecto en tu computador, crea el repositorio vacío (sin README ni licencia): así no tendrá commits propios que choquen con los tuyos. GitHub muestra entonces tres comandos para conectar tu proyecto, que son los que usarás siempre:\n\n```\n$ git remote add origin https://github.com/ana/web.git\n$ git remote -v\norigin\thttps://github.com/ana/web.git (fetch)\norigin\thttps://github.com/ana/web.git (push)\n$ git branch -M main\n$ git push -u origin main\nTo https://github.com/ana/web.git\n * [new branch]      main -> main\nbranch 'main' set up to track 'origin/main'.\n$ git status -sb\n## main...origin/main\n```\n\n`git remote add origin URL` guarda la dirección del repositorio remoto con el apodo `origin` (es el apodo habitual).\n`git remote -v` lista los remotos que tiene el repositorio.\n`git branch -M main` asegura que tu rama principal se llame `main`.\n`git push -u origin main` sube la rama `main` a `origin`. La opción `-u` deja anotado el seguimiento (`main` con `origin/main`), así que desde entonces basta escribir `git push` y `git pull`. Fíjate en el `git status -sb`: la línea `## main...origin/main` confirma que quedaron enlazadas.\n\nTu consola mostrará además unas líneas de progreso (por ejemplo `Enumerating objects` y `Counting objects`). Aquí las omitimos para que se vea lo importante.\n\nSi el repositorio se llama distinto en tu cuenta, cambia la dirección: siempre es `https://github.com/TU-USUARIO/NOMBRE.git`.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué diferencia hay entre un repositorio público y uno privado?",
+      "options": [
+        "En el público cualquiera puede ver el código y en el privado solo quienes invites",
+        "El público se borra a los 30 días",
+        "El privado no puede tener commits"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "multiple_choice",
+      "question": "Estás en ~/proyectos/web (repositorio con un commit). ¿Qué muestra este código?",
+      "code": "git remote add origin https://github.com/ana/web.git\ngit remote -v",
+      "options": [
+        "Un error: falta hacer push",
+        "origin queda asociado a la dirección del repositorio de GitHub, para bajar (fetch) y para subir (push)",
+        "Nada: el comando no muestra información"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "fill_blank",
+      "question": "Conecta tu repositorio con GitHub y sube main dejando el seguimiento configurado.",
+      "template": "git remote ___ origin https://github.com/ana/web.git\ngit push ___ origin main",
+      "tokens": [
+        "add",
+        "-u",
+        "remove",
+        "-f"
+      ],
+      "answers": [
+        "add",
+        "-u"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Estás en ~/proyectos/web. Ordena los pasos: conecta origin, sube main con seguimiento y comprueba con el estado corto que quedó enlazada.",
+      "lines": [
+        "git remote add origin https://github.com/ana/web.git",
+        "git push -q -u origin main",
+        "git status -sb"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Estás en ~/proyectos/web (repositorio con un commit). Acabas de crear en GitHub el repositorio vacío ana/web. Escribe los dos comandos que lo conectan como origin y suben main dejando el seguimiento configurado.",
+      "language": "shell",
+      "tests": [],
+      "solutions": [
+        "git remote add origin https://github.com/ana/web.git\ngit push -u origin main",
+        "git remote add origin https://github.com/ana/web.git\ngit push --set-upstream origin main"
+      ],
+      "hint": "Primero git remote add origin con la dirección; después git push con -u."
+    }
+  ]
+}

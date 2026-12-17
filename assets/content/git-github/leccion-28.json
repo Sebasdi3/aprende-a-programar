@@ -1,0 +1,63 @@
+{
+  "id": "git-github-28",
+  "title": "Forks: colaborar en proyectos ajenos",
+  "theory": "No puedes subir cambios directamente al repositorio de otra persona: no tienes permiso. Para colaborar con proyectos ajenos se usa un fork: una copia del repositorio en tu propia cuenta, sobre la que sí tienes todos los permisos.\n\nEl flujo, con un proyecto de Luis llamado `recetas` (luis/recetas):\n\n1. En GitHub, en la página del repositorio original, pulsa Fork. GitHub crea ana/recetas, tu copia.\n2. Clona tu fork (no el original): `git clone https://github.com/ana/recetas.git`.\n3. Agrega el repositorio original como un segundo remoto, por convención llamado `upstream`:\n\n```\n$ git remote -v\norigin\thttps://github.com/ana/recetas.git (fetch)\norigin\thttps://github.com/ana/recetas.git (push)\n$ git remote add upstream https://github.com/luis/recetas.git\n$ git remote -v\norigin\thttps://github.com/ana/recetas.git (fetch)\norigin\thttps://github.com/ana/recetas.git (push)\nupstream\thttps://github.com/luis/recetas.git (fetch)\nupstream\thttps://github.com/luis/recetas.git (push)\n```\n\n`origin` es tu fork (donde puedes subir) y `upstream` es el original (de donde traes las novedades).\n\n4. Trabaja en una rama, haz commits y súbela a tu fork: `git push -u origin mi-cambio`.\n5. En GitHub abre un Pull Request desde tu fork hacia el original (base repository: luis/recetas). Luis lo revisa y, si le gusta, lo une.\n6. Mientras tanto el original sigue cambiando. Para mantener tu fork al día:\n\n```\n$ git fetch upstream\nFrom https://github.com/luis/recetas\n * [new branch]      main       -> upstream/main\n$ git switch main\nAlready on 'main'\nYour branch is up to date with 'origin/main'.\n$ git merge upstream/main\nUpdating 3f2a9c1..b81d4e7\nFast-forward\n README.md | 1 +\n 1 file changed, 1 insertion(+)\n$ git push\nTo https://github.com/ana/recetas.git\n   3f2a9c1..b81d4e7  main -> main\n$ git status -sb\n## main...origin/main\n```\n\n`git fetch upstream` descarga las novedades del original, `git merge upstream/main` las une con tu `main` y `git push` actualiza tu fork en GitHub. En la página de tu fork también existe un botón Sync fork que hace lo mismo desde la web.\n\nBuenas costumbres al colaborar con proyectos de otras personas: lee el archivo `CONTRIBUTING.md` si existe (explica cómo quieren recibir ayuda), mira los issues abiertos, y si el cambio es grande, escribe un issue antes para preguntar si lo quieren.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Por qué haces un fork en lugar de clonar directamente el repositorio de otra persona y subir tus cambios?",
+      "options": [
+        "Porque un fork descarga más rápido",
+        "Porque clonar está prohibido en GitHub",
+        "Porque no tienes permiso para subir al repositorio original; en tu fork sí"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "multiple_choice",
+      "question": "Estás en ~/proyectos/recetas, clon de tu fork con upstream configurado. ¿Qué muestra este comando?",
+      "code": "git remote -v",
+      "options": [
+        "Un error: no se pueden tener dos remotos",
+        "Solo origin",
+        "Dos remotos: origin (tu fork) y upstream (el repositorio original), cada uno para bajar y para subir"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "fill_blank",
+      "question": "Estás en ~/proyectos/recetas. Agrega el repositorio original como upstream y descarga sus novedades.",
+      "template": "git remote ___ upstream https://github.com/luis/recetas.git\ngit ___ upstream",
+      "tokens": [
+        "add",
+        "fetch",
+        "push",
+        "clone"
+      ],
+      "answers": [
+        "add",
+        "fetch"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Luis subió novedades al original. Ordena los pasos para actualizar tu fork: descarga lo nuevo de upstream, únelo a main, súbelo a tu fork y cuenta cuántos commits tiene ya tu fork en GitHub (origin/main).",
+      "lines": [
+        "git fetch -q upstream",
+        "git merge -q upstream/main",
+        "git push -q",
+        "git log --oneline origin/main | wc -l"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Estás en ~/proyectos/recetas (clon de tu fork ana/recetas). Escribe el comando que agrega el repositorio original https://github.com/luis/recetas.git como remoto llamado upstream.",
+      "language": "shell",
+      "tests": [],
+      "solutions": [
+        "git remote add upstream https://github.com/luis/recetas.git"
+      ],
+      "hint": "git remote add, el nombre y la dirección."
+    }
+  ]
+}

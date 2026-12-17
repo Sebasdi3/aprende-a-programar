@@ -13,7 +13,7 @@ Documento de referencia para el contenido de la app. Cualquier lección nueva de
 - La dificultad sube de forma gradual. Cada curso sigue la ruta estándar del lenguaje, desde "hola mundo" hasta proyectos grandes.
 - Cada curso cierra con un mini-proyecto y trae una **referencia rápida** que se puede consultar sin internet.
 - La teoría puede incluir videos descargados para uso personal.
-- **Estado actual:** Python está completo (lecciones 1–69); Lógica está completa (lecciones 1–21: 19 temas más 2 mini-proyectos); Git tiene redactadas las lecciones 1–20 (consola y Git local; faltan GitHub y GitHub Desktop, 21–39). Las redactadas se marcan con ✅ en las listas de abajo. Se redactaron con 5 ejercicios cada una (el formato admite de 3 a 5); si se prefiere seguir al pie de la letra la regla de arriba (3 en teoría, 4 en práctica), se pueden recortar. El detalle de cada lección redactada (temas, estructura y descripción de sus ejercicios) está en la sección «Lecciones ya redactadas» al final de este documento.
+- **Estado actual:** Python está completo (lecciones 1–69); Lógica está completa (lecciones 1–21: 19 temas más 2 mini-proyectos); Git, GitHub y consola está completo (lecciones 1–40: consola, Git local, GitHub, GitHub Desktop y el mini-proyecto). Las redactadas se marcan con ✅ en las listas de abajo. Se redactaron con 5 ejercicios cada una (el formato admite de 3 a 5); si se prefiere seguir al pie de la letra la regla de arriba (3 en teoría, 4 en práctica), se pueden recortar. El detalle de cada lección redactada (temas, estructura y descripción de sus ejercicios) está en la sección «Lecciones ya redactadas» al final de este documento.
 - Orden de cursos: Lógica y estructuras de datos → Git, GitHub y consola → Python → PHP → SQL → HTML y CSS → JavaScript → Laravel → Java → COBOL → Fortran.
 
 ---
@@ -78,29 +78,29 @@ Documento de referencia para el contenido de la app. Cualquier lección nueva de
 20. Etiquetas y versiones (`tag`) ✅
 
 **Bloque C: GitHub**
-21. Qué es GitHub y crear una cuenta
-22. Crear un repositorio (público y privado)
-23. `clone`, `remote`, `push`, `pull`, `fetch`
-24. Autenticación: HTTPS con token y llaves SSH
-25. README y Markdown
-26. Issues
-27. Ramas y Pull Requests
-28. Forks y colaborar en proyectos ajenos
-29. Licencias
-30. Seguridad: no subir contraseñas ni llaves
-31. GitHub Actions (introducción)
+21. Qué es GitHub y crear una cuenta ✅
+22. Crear un repositorio (público y privado) ✅
+23. `clone`, `remote`, `push`, `pull`, `fetch` ✅
+24. Autenticación: HTTPS con token y llaves SSH ✅
+25. README y Markdown ✅
+26. Issues ✅
+27. Ramas y Pull Requests ✅
+28. Forks y colaborar en proyectos ajenos ✅
+29. Licencias ✅
+30. Seguridad: no subir contraseñas ni llaves ✅
+31. GitHub Actions (introducción) ✅
 
 **Bloque D: GitHub Desktop**
-32. Instalar e iniciar sesión
-33. Clonar y crear repositorios
-34. Hacer commits desde la interfaz
-35. Ramas y Pull Requests desde la interfaz
-36. Push, pull y sincronizar
-37. Historial y deshacer cambios
-38. Resolver conflictos con la interfaz
-39. Cuándo usar consola y cuándo usar Desktop
+32. Instalar e iniciar sesión ✅
+33. Clonar y crear repositorios ✅
+34. Hacer commits desde la interfaz ✅
+35. Ramas y Pull Requests desde la interfaz ✅
+36. Push, pull y sincronizar ✅
+37. Historial y deshacer cambios ✅
+38. Resolver conflictos con la interfaz ✅
+39. Cuándo usar consola y cuándo usar Desktop ✅
 
-**Mini-proyecto:** subir un proyecto propio a GitHub, crear una rama, hacer un Pull Request y unirlo.
+40. **Mini-proyecto:** subir un proyecto propio a GitHub, crear una rama, hacer un Pull Request y unirlo ✅
 
 ---
 
@@ -431,7 +431,7 @@ El lenguaje de bancos, seguros y gobierno: sigue moviendo millones de transaccio
 Estructura de cada lección redactada: teoría corta con ejemplos y 5 ejercicios. En los cursos de lenguajes el orden habitual es: 1) predecir la salida (opción múltiple), 2) completar con fichas, 3) ordenar líneas, 4) escribir código sencillo, 5) escribir código que mezcla lo anterior. El curso de Lógica usa opción múltiple, completar y ordenar (sin escribir código, porque el pseudocódigo no se puede comprobar). El detalle de cada tipo está en `docs/FORMATO-LECCIONES.md`.
 
 <!-- DETALLE-LECCIONES:INICIO -->
-**Resumen:** Lógica y estructuras de datos: 21 lecciones, Git, GitHub y consola: 20 lecciones, Python: 69 lecciones (total 110).
+**Resumen:** Lógica y estructuras de datos: 21 lecciones, Git, GitHub y consola: 40 lecciones, Python: 69 lecciones (total 130).
 
 
 Generado con `python3 tools/resumen_lecciones.py` a partir de los JSON de `assets/content/`. Las líneas «Qué enseña» y «Retoma» salen de las notas escritas a mano en ese script.
@@ -972,6 +972,266 @@ Generado con `python3 tools/resumen_lecciones.py` a partir de los JSON de `asset
   3. **Opción múltiple** (3 opciones): En la versión v2.1.3 corriges un error pequeño sin agregar nada nuevo. ¿Cuál será la nueva versión?
   4. **Completar** (2 huecos, 4 fichas): Estás en ~/proyectos/web. Crea una etiqueta anotada y muéstrala junto con su mensaje.
   5. **Escribir código** (3 soluciones aceptadas, 0 ejemplos): Estás en ~/proyectos/web. Escribe el comando que crea la etiqueta anotada v2.0 con el mensaje: Gran cambio
+
+#### Git, GitHub y consola · lección 21: Qué es GitHub y cómo crear una cuenta
+
+- Identificador y archivo: `git-github-21` · `assets/content/git-github/leccion-21.json`
+- Qué enseña: Qué es GitHub y en qué se diferencia de Git; para qué sirve; crear la cuenta (usuario, correo, verificación en dos pasos) y usar el mismo correo en Git.
+- Retoma de antes: `git config --global user.email` (lección 10) y qué es un repositorio (lección 9).
+- Teoría: 293 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple** (3 opciones): ¿Cuál es la diferencia entre Git y GitHub?
+  2. **Opción múltiple** (3 opciones): ¿Por qué conviene usar en Git el mismo correo de tu cuenta de GitHub?
+  3. **Completar** (2 huecos, 4 fichas): Completa las frases.
+  4. **Ordenar líneas** (4 líneas): Ordena los pasos para crear tu cuenta de GitHub.
+  5. **Escribir código** (2 soluciones aceptadas, 0 ejemplos): Escribe el comando que configura en Git el correo ana@correo.com (el mismo de tu cuenta de GitHub) para todos tus repositorios.
+
+#### Git, GitHub y consola · lección 22: Crear un repositorio en GitHub: público y privado
+
+- Identificador y archivo: `git-github-22` · `assets/content/git-github/leccion-22.json`
+- Qué enseña: Repositorio remoto: crear uno público o privado (nombre, descripción, README, `.gitignore`, licencia); `git remote add origin`, `git remote -v`, `git branch -M main`, `git push -u origin main`.
+- Retoma de antes: `init`, `add`, `commit` (lecciones 11 y 12) y `git status` (lección 11).
+- Teoría: 342 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple** (3 opciones): ¿Qué diferencia hay entre un repositorio público y uno privado?
+  2. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): Estás en ~/proyectos/web (repositorio con un commit). ¿Qué muestra este código?
+  3. **Completar** (2 huecos, 4 fichas): Conecta tu repositorio con GitHub y sube main dejando el seguimiento configurado.
+  4. **Ordenar líneas** (3 líneas): Estás en ~/proyectos/web. Ordena los pasos: conecta origin, sube main con seguimiento y comprueba con el estado corto que quedó enlazada.
+  5. **Escribir código** (2 soluciones aceptadas, 0 ejemplos): Estás en ~/proyectos/web (repositorio con un commit). Acabas de crear en GitHub el repositorio vacío ana/web. Escribe los dos comandos que lo conectan como origin y suben main dejando el seguimiento configurado.
+
+#### Git, GitHub y consola · lección 23: clone, remote, push, pull y fetch
+
+- Identificador y archivo: `git-github-23` · `assets/content/git-github/leccion-23.json`
+- Qué enseña: `git clone`, `git push`, `git fetch` y `git pull`; `origin/main`; `[ahead]` y `[behind]` en `git status -sb`.
+- Retoma de antes: Remotos y `push -u` (lección 22), `git log` (lección 13).
+- Teoría: 344 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple** (3 opciones): ¿Cuál es la diferencia entre git fetch y git pull?
+  2. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): Estás en ~/proyectos/tienda y alguien subió un commit a GitHub. ¿Qué muestra al final este código?
+  3. **Completar** (2 huecos, 4 fichas): Estás en ~/proyectos. Descarga el repositorio ana/tienda de GitHub, entra en él y lista sus remotos.
+  4. **Ordenar líneas** (4 líneas): Estás en ~/proyectos/tienda con index.html modificado. Ordena los pasos: prepara todo, guarda el commit, súbelo a GitHub y comprueba el estado.
+  5. **Escribir código** (2 soluciones aceptadas, 0 ejemplos): Estás en ~/proyectos/tienda y alguien subió un cambio a GitHub. Escribe el comando que descarga ese cambio y lo une con tu rama main en un solo paso.
+
+#### Git, GitHub y consola · lección 24: Autenticación: HTTPS con token y llaves SSH
+
+- Identificador y archivo: `git-github-24` · `assets/content/git-github/leccion-24.json`
+- Qué enseña: Autenticación: HTTPS con administrador de credenciales y token de acceso personal (fine-grained), y llaves SSH (`ssh-keygen`, llave pública y privada, `ssh -T`); `git remote set-url`.
+- Retoma de antes: `git remote` (lección 22) y no compartir secretos.
+- Teoría: 457 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple** (3 opciones): De las dos llaves SSH que creaste, ¿cuál se pega en GitHub?
+  2. **Opción múltiple** (3 opciones): La consola te pide una contraseña al hacer push por HTTPS. ¿Qué debes escribir?
+  3. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): Ya creaste tu par de llaves. ¿Qué muestra este comando desde ~?
+  4. **Completar** (1 huecos, 4 fichas): Estás en ~/proyectos/tienda, clonado por HTTPS. Cambia la dirección de origin a la versión SSH y compruébalo.
+  5. **Escribir código** (1 soluciones aceptadas, 0 ejemplos): Estás en ~/proyectos/tienda, clonado por HTTPS. Escribe el comando que cambia la dirección de origin a la versión SSH: git@github.com:ana/tienda.git
+
+#### Git, GitHub y consola · lección 25: README y Markdown
+
+- Identificador y archivo: `git-github-25` · `assets/content/git-github/leccion-25.json`
+- Qué enseña: README.md y Markdown (títulos, negrita, cursiva, listas, enlaces, imágenes, código, citas); crear un README con `echo`.
+- Retoma de antes: `echo` con `>` y `>>` y `cat` (lección 6); subir cambios (lección 23).
+- Teoría: 276 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): Este texto está en un README.md. ¿Cómo se ve en GitHub?
+  2. **Opción múltiple** (3 opciones): ¿Cuál de estas líneas crea un enlace en Markdown?
+  3. **Completar** (2 huecos, 4 fichas): Completa el Markdown: un título principal y un elemento de lista.
+  4. **Ordenar líneas** (3 líneas): Estás en ~/proyectos/web. Ordena los pasos: crea README.md con un título, agrega una línea de texto y muestra el archivo.
+  5. **Escribir código** (1 soluciones aceptadas, 0 ejemplos): Estás en ~/proyectos/web. Escribe el comando que crea README.md con el título: # Mi tienda (un solo # delante).
+
+#### Git, GitHub y consola · lección 26: Issues: tareas, errores e ideas
+
+- Identificador y archivo: `git-github-26` · `assets/content/git-github/leccion-26.json`
+- Qué enseña: Issues: título, descripción, etiquetas, asignación y milestones; cerrar issues con `closes #N` en un commit o Pull Request; `git log --grep`.
+- Retoma de antes: `git commit -am` (lección 12), `grep` y tuberías (lección 7).
+- Teoría: 303 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple** (3 opciones): ¿Para qué sirven los issues de GitHub?
+  2. **Opción múltiple** (3 opciones): Escribes "closes #3" en un Pull Request que se une a la rama principal. ¿Qué pasa?
+  3. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): Estás en ~/proyectos/web. ¿Cuántas líneas muestra este comando?
+  4. **Completar** (1 huecos, 4 fichas): Estás en ~/proyectos/web con index.html modificado. Guarda un commit que cierre el issue 3 y muestra el último mensaje.
+  5. **Escribir código** (3 soluciones aceptadas, 0 ejemplos): Estás en ~/proyectos/web con index.html modificado. Escribe el comando que guarda un commit (preparando el archivo modificado con -a) con el mensaje: Arregla el título, fixes #5
+
+#### Git, GitHub y consola · lección 27: Ramas y Pull Requests
+
+- Identificador y archivo: `git-github-27` · `assets/content/git-github/leccion-27.json`
+- Qué enseña: Pull Requests: rama, `git push -u origin rama`, Compare & pull request, revisión, formas de unir (merge commit, squash, rebase), borrar la rama y actualizar `main` con `git pull` y `git branch -d`.
+- Retoma de antes: Ramas y `merge` (lecciones 16 y 17), `push`/`pull` (lección 23) e issues (lección 26).
+- Teoría: 473 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple** (3 opciones): ¿Qué es un Pull Request?
+  2. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): Estás en ~/proyectos/tienda, en la rama cambia-color (con un commit sin subir). ¿Qué muestra la última línea de este código?
+  3. **Completar** (2 huecos, 4 fichas): Estás en ~/proyectos/tienda, en la rama cambia-color. Sube la rama a GitHub dejando el seguimiento configurado.
+  4. **Ordenar líneas** (4 líneas): El Pull Request ya se unió en GitHub. Ordena los pasos en tu computador: vuelve a main, trae lo nuevo, borra la rama local y mira las ramas.
+  5. **Escribir código** (3 soluciones aceptadas, 0 ejemplos): Estás en ~/proyectos/tienda, en la rama cambia-color, con un commit sin subir. Escribe el comando que sube la rama a GitHub y deja configurado el seguimiento.
+
+#### Git, GitHub y consola · lección 28: Forks: colaborar en proyectos ajenos
+
+- Identificador y archivo: `git-github-28` · `assets/content/git-github/leccion-28.json`
+- Qué enseña: Forks: copiar un repositorio ajeno, clonar tu fork, remoto `upstream`, `git fetch upstream` y `git merge upstream/main`, y abrir un Pull Request desde tu fork.
+- Retoma de antes: Remotos, `clone`, `push` y `pull` (lecciones 22 y 23) y Pull Requests (lección 27).
+- Teoría: 335 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple** (3 opciones): ¿Por qué haces un fork en lugar de clonar directamente el repositorio de otra persona y subir tus cambios?
+  2. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): Estás en ~/proyectos/recetas, clon de tu fork con upstream configurado. ¿Qué muestra este comando?
+  3. **Completar** (2 huecos, 4 fichas): Estás en ~/proyectos/recetas. Agrega el repositorio original como upstream y descarga sus novedades.
+  4. **Ordenar líneas** (4 líneas): Luis subió novedades al original. Ordena los pasos para actualizar tu fork: descarga lo nuevo de upstream, únelo a main, súbelo a tu fork y cuenta cuántos commits tiene ya tu fork en GitHub (origin/main).
+  5. **Escribir código** (1 soluciones aceptadas, 0 ejemplos): Estás en ~/proyectos/recetas (clon de tu fork ana/recetas). Escribe el comando que agrega el repositorio original https://github.com/luis/recetas.git como remoto llamado upstream.
+
+#### Git, GitHub y consola · lección 29: Licencias: qué pueden hacer otros con tu código
+
+- Identificador y archivo: `git-github-29` · `assets/content/git-github/leccion-29.json`
+- Qué enseña: Licencias: sin licencia no hay permiso de reutilización; MIT, Apache 2.0, GPL v3, dominio público y Creative Commons; archivo `LICENSE` y choosealicense.com.
+- Retoma de antes: Repositorios públicos y privados (lección 22) y `head` (lección 8).
+- Teoría: 331 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple** (3 opciones): Tu repositorio es público y no tiene licencia. ¿Qué pasa con tu código?
+  2. **Opción múltiple** (3 opciones): ¿Qué licencia exige que los programas que usen tu código se publiquen también con la misma licencia?
+  3. **Opción múltiple** (3 opciones): Quieres una licencia corta y permisiva para un proyecto de aprendizaje. ¿Cuál es una opción habitual?
+  4. **Completar** (2 huecos, 4 fichas): Completa las frases.
+  5. **Escribir código** (5 soluciones aceptadas, 1 ejemplos): Estás en ~/proyectos/web, donde existe un archivo LICENSE. Escribe el comando que muestra solo su primera línea.
+
+#### Git, GitHub y consola · lección 30: Seguridad: no subir contraseñas ni llaves
+
+- Identificador y archivo: `git-github-30` · `assets/content/git-github/leccion-30.json`
+- Qué enseña: Seguridad: qué no subir (contraseñas, tokens, llaves privadas, `.env`), cómo evitarlo, qué hacer si se filtra un secreto (revocarlo primero) y `git rm --cached`; el historial conserva lo borrado.
+- Retoma de antes: `.gitignore` (lección 14), llaves SSH y tokens (lección 24) y `git show`.
+- Teoría: 380 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple** (3 opciones): ¿Cuál de estas cosas NO debes subir nunca a un repositorio?
+  2. **Opción múltiple** (3 opciones): Subiste por error la clave de una API a un repositorio público. ¿Qué haces primero?
+  3. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): Estás en ~/proyectos/web, donde .env ya está en un commit. ¿Qué pasa con el archivo .env de tu carpeta?
+  4. **Completar** (1 huecos, 4 fichas): Estás en ~/proyectos/web, donde .env ya está en un commit. Haz que Git deje de seguirlo (sin borrarlo de tu carpeta) y mira el estado corto: verás que .env aparece como borrado del seguimiento (D) y, a la vez, como archivo sin seguimiento (??), porque sigue en tu carpeta.
+  5. **Escribir código** (1 soluciones aceptadas, 0 ejemplos): Estás en ~/proyectos/web y .env ya está en un commit. Escribe el comando que le dice a Git que deje de seguir .env sin borrar el archivo de tu carpeta.
+
+#### Git, GitHub y consola · lección 31: GitHub Actions: introducción
+
+- Identificador y archivo: `git-github-31` · `assets/content/git-github/leccion-31.json`
+- Qué enseña: GitHub Actions: workflows en `.github/workflows/`, YAML con `on`, `jobs`, `runs-on`, `steps`, `uses` y `run`; pestaña Actions, minutos gratuitos y secretos.
+- Retoma de antes: Push y Pull Requests (lecciones 23 y 27), secretos (lección 30) y `mkdir -p` (lección 4).
+- Teoría: 342 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple** (3 opciones): ¿En qué carpeta del repositorio se guardan los workflows de GitHub Actions?
+  2. **Opción múltiple** (3 opciones): En un workflow aparece la línea `on: push`. ¿Qué significa?
+  3. **Completar** (3 huecos, 4 fichas): Completa el workflow para que se ejecute al hacer push, en un Linux de GitHub, descargando primero el código del repositorio.
+  4. **Ordenar líneas** (3 líneas): Estás en ~/proyectos/web. Ordena los pasos: crea la carpeta de workflows, escribe un archivo dentro y comprueba con ls que está.
+  5. **Escribir código** (1 soluciones aceptadas, 0 ejemplos): Estás en ~/proyectos/web. Escribe el comando que crea la carpeta .github/workflows (y la carpeta .github, si no existe) en un solo paso.
+
+#### Git, GitHub y consola · lección 32: GitHub Desktop: instalar e iniciar sesión
+
+- Identificador y archivo: `git-github-32` · `assets/content/git-github/leccion-32.json`
+- Qué enseña: GitHub Desktop: descargarlo e instalarlo, iniciar sesión por el navegador, Configure Git (nombre y correo) y las opciones (editor y consola).
+- Retoma de antes: Configuración de Git (lección 10) y cuenta de GitHub (lección 21).
+- Teoría: 315 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple** (3 opciones): ¿Necesitas tener Git instalado por separado para usar GitHub Desktop?
+  2. **Opción múltiple** (3 opciones): Al elegir Sign in to GitHub.com, ¿dónde inicias sesión?
+  3. **Completar** (2 huecos, 4 fichas): Completa la frase sobre la pantalla Configure Git.
+  4. **Ordenar líneas** (4 líneas): Ordena los pasos para empezar con GitHub Desktop.
+  5. **Escribir código** (1 soluciones aceptadas, 0 ejemplos): GitHub Desktop usa el mismo nombre de Git que la consola. Escribe el comando que muestra el nombre configurado en Git para todos tus repositorios.
+
+#### Git, GitHub y consola · lección 33: GitHub Desktop: clonar y crear repositorios
+
+- Identificador y archivo: `git-github-33` · `assets/content/git-github/leccion-33.json`
+- Qué enseña: GitHub Desktop: File, Clone repository; File, New repository; Publish repository; Add local repository; equivalencias con `clone`, `init` y `push -u`.
+- Retoma de antes: `clone` (lección 23) y crear repositorios en GitHub (lección 22).
+- Teoría: 289 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple** (3 opciones): ¿Qué opción de GitHub Desktop descarga a tu computador un repositorio que está en GitHub?
+  2. **Opción múltiple** (3 opciones): Tienes la carpeta ~/proyectos/web con archivos, pero sin Git. ¿Qué haces en GitHub Desktop?
+  3. **Completar** (2 huecos, 4 fichas): Relaciona cada acción de Desktop con su comando de consola.
+  4. **Ordenar líneas** (4 líneas): Ordena los pasos en GitHub Desktop para crear un proyecto nuevo y subirlo a GitHub.
+  5. **Escribir código** (1 soluciones aceptadas, 0 ejemplos): Estás en ~/proyectos. Escribe el comando equivalente a File, Clone repository para el repositorio https://github.com/ana/tienda.git
+
+#### Git, GitHub y consola · lección 34: GitHub Desktop: hacer commits desde la interfaz
+
+- Identificador y archivo: `git-github-34` · `assets/content/git-github/leccion-34.json`
+- Qué enseña: GitHub Desktop: pestaña Changes, casillas de archivos, Summary y Description, Commit to main, commit parcial por líneas y Discard Changes.
+- Retoma de antes: `add`, `commit` y `git diff` (lecciones 12 y 13).
+- Teoría: 345 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple** (3 opciones): En la pestaña Changes de GitHub Desktop, ¿qué campo es obligatorio para poder hacer el commit?
+  2. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): Hay dos archivos cambiados (index.html y estilos.css) y dejas marcado solo estilos.css. Esto es lo que harías en consola. ¿Qué muestra al final?
+  3. **Opción múltiple** (3 opciones): Un archivo tiene tres cambios, pero solo quieres guardar uno en este commit. ¿Cómo lo haces en GitHub Desktop?
+  4. **Completar** (2 huecos, 4 fichas): Completa cómo se relaciona Desktop con la consola.
+  5. **Escribir código** (5 soluciones aceptadas, 0 ejemplos): Estás en ~/proyectos/web con dos archivos modificados. Escribe los dos comandos equivalentes a dejar marcados todos los archivos, escribir en Summary: Agrega estilos y pulsar Commit to main.
+
+#### Git, GitHub y consola · lección 35: GitHub Desktop: ramas y Pull Requests
+
+- Identificador y archivo: `git-github-35` · `assets/content/git-github/leccion-35.json`
+- Qué enseña: GitHub Desktop: Current Branch, New Branch, Publish branch, Create Pull Request y unir ramas con Choose a branch to merge.
+- Retoma de antes: Ramas, `merge` y Pull Requests (lecciones 16, 17 y 27).
+- Teoría: 372 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple** (3 opciones): ¿Dónde creas una rama nueva en GitHub Desktop?
+  2. **Opción múltiple** (3 opciones): ¿Qué hace el botón Publish branch?
+  3. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): Estás en ~/proyectos/tienda. Estos dos comandos equivalen a New Branch y Publish branch. ¿Qué muestra la última línea?
+  4. **Completar** (2 huecos, 4 fichas): Completa cómo unir ramas, en Desktop y en la consola.
+  5. **Escribir código** (4 soluciones aceptadas, 0 ejemplos): Estás en ~/proyectos/tienda. Escribe los dos comandos equivalentes a crear la rama login con New Branch y subirla con Publish branch.
+
+#### Git, GitHub y consola · lección 36: GitHub Desktop: push, pull y sincronizar
+
+- Identificador y archivo: `git-github-36` · `assets/content/git-github/leccion-36.json`
+- Qué enseña: GitHub Desktop: el botón de sincronización (Fetch origin, Pull origin, Push origin, Publish, Force push origin) y su equivalencia con `fetch`, `pull` y `push`.
+- Retoma de antes: `fetch`, `pull` y `push` (lección 23).
+- Teoría: 323 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple** (3 opciones): En la barra de GitHub Desktop aparece el botón Pull origin. ¿Qué significa?
+  2. **Opción múltiple** (3 opciones): ¿Cuándo aparece el botón Push origin?
+  3. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): Estás en ~/proyectos/tienda y alguien subió un commit a GitHub. Haces lo equivalente a Pull origin. ¿Cuál es el último mensaje de tu historial?
+  4. **Ordenar líneas** (4 líneas): Ordena un buen ritmo de trabajo con GitHub Desktop.
+  5. **Escribir código** (2 soluciones aceptadas, 0 ejemplos): Estás en ~/proyectos/tienda. Escribe el comando equivalente al botón Fetch origin: descarga las novedades de origin sin tocar tus archivos.
+
+#### Git, GitHub y consola · lección 37: GitHub Desktop: historial y deshacer cambios
+
+- Identificador y archivo: `git-github-37` · `assets/content/git-github/leccion-37.json`
+- Qué enseña: GitHub Desktop: pestaña History, Undo, Reset to Commit, Revert Changes in Commit, Discard Changes, Amend, Cherry-pick y Squash; equivalencias con `reset`, `revert` y `restore`.
+- Retoma de antes: Deshacer cambios (lección 15) y `git log` (lección 13).
+- Teoría: 331 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple** (3 opciones): ¿Qué pestaña de GitHub Desktop muestra la lista de commits del repositorio?
+  2. **Opción múltiple** (3 opciones): El commit ya está en GitHub y quieres deshacerlo sin reescribir la historia compartida. ¿Qué eliges en GitHub Desktop?
+  3. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): Estás en ~/proyectos/web con dos commits. Este comando equivale a Undo sobre el último commit. ¿Qué pasa con sus cambios?
+  4. **Completar** (2 huecos, 4 fichas): Relaciona cada acción de Desktop con su comando de consola.
+  5. **Escribir código** (1 soluciones aceptadas, 0 ejemplos): Estás en ~/proyectos/web con index.html modificado y sin guardar. Escribe el comando equivalente a Discard Changes sobre index.html.
+
+#### Git, GitHub y consola · lección 38: GitHub Desktop: resolver conflictos con la interfaz
+
+- Identificador y archivo: `git-github-38` · `assets/content/git-github/leccion-38.json`
+- Qué enseña: GitHub Desktop: conflictos de merge con la ventana de conflictos, editor externo, Commit merge y Abort merge; equivalencias con `git add`, `git commit` y `git merge --abort`.
+- Retoma de antes: Conflictos (lección 18) y unir ramas (lecciones 17 y 35).
+- Teoría: 327 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): Abres en tu editor un archivo en conflicto y ves estas marcas. ¿Qué debes hacer?
+  2. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): Estás en ~/proyectos/web, en medio de un merge con conflicto. Este comando equivale al botón Abort merge. ¿Cómo queda el repositorio?
+  3. **Completar** (2 huecos, 4 fichas): Relaciona cada botón de Desktop con su comando de consola.
+  4. **Ordenar líneas** (4 líneas): Ordena los pasos para resolver un conflicto en GitHub Desktop.
+  5. **Escribir código** (4 soluciones aceptadas, 0 ejemplos): Estás en medio de un merge con conflicto y ya dejaste index.html como querías. Escribe los dos comandos equivalentes a marcarlo como resuelto y pulsar Commit merge (acepta el mensaje automático con --no-edit).
+
+#### Git, GitHub y consola · lección 39: Cuándo usar la consola y cuándo GitHub Desktop
+
+- Identificador y archivo: `git-github-39` · `assets/content/git-github/leccion-39.json`
+- Qué enseña: Cuándo usar la consola y cuándo GitHub Desktop; las dos trabajan sobre el mismo repositorio; qué hace mejor cada una.
+- Retoma de antes: Todo el curso: consola (lecciones 1 a 8), Git (9 a 20), GitHub (21 a 31) y Desktop (32 a 38).
+- Teoría: 320 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple** (3 opciones): Quieres guardar solo algunas líneas de un archivo en un commit, sin teclear comandos. ¿Qué te conviene?
+  2. **Opción múltiple** (3 opciones): Necesitas trabajar con Git en un servidor remoto al que entras por SSH, sin pantalla gráfica. ¿Qué usas?
+  3. **Opción múltiple** (3 opciones): Haces un cambio en GitHub Desktop y luego escribes git status en la consola, en la misma carpeta. ¿Qué ves?
+  4. **Completar** (2 huecos, 4 fichas): Completa las frases.
+  5. **Escribir código** (5 soluciones aceptadas, 1 ejemplos): Estás en ~/proyectos/web. Escribe el comando que cuenta cuántos commits del historial tienen la palabra closes en su mensaje.
+
+#### Git, GitHub y consola · lección 40: Mini-proyecto: sube tu proyecto a GitHub y colabora con un Pull Request
+
+- Identificador y archivo: `git-github-40` · `assets/content/git-github/leccion-40.json`
+- Qué enseña: Mini-proyecto: subir un proyecto propio a GitHub (README, `.gitignore`, commit, repositorio vacío, `push -u`), crear una rama, abrir un Pull Request, unirlo y actualizar `main`.
+- Retoma de antes: Todo el bloque de GitHub; usa las lecciones 11, 12, 14, 22, 25, 26 y 27.
+- Teoría: 520 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple** (3 opciones): Vas a subir un proyecto que ya tienes en tu computador. ¿Por qué se crea el repositorio de GitHub vacío, sin README ni licencia?
+  2. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): Estás en ~/proyectos/web, que no es repositorio, y ya creaste ana/web vacío en GitHub. ¿Qué muestra la última línea de este código?
+  3. **Completar** (2 huecos, 4 fichas): Estás en ~/proyectos/web, que ya está en GitHub. Crea una rama de trabajo y súbela con seguimiento.
+  4. **Ordenar líneas** (6 líneas): Ordena el flujo completo del mini-proyecto.
+  5. **Escribir código** (2 soluciones aceptadas, 0 ejemplos): El Pull Request ya se unió en GitHub. Estás en ~/proyectos/web, en la rama mejora-readme. Escribe los tres comandos para volver a main, traer lo nuevo y borrar la rama local.
 
 ### Python
 

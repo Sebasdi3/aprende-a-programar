@@ -1,0 +1,64 @@
+{
+  "id": "git-github-23",
+  "title": "clone, remote, push, pull y fetch",
+  "theory": "Cinco comandos te permiten llevar y traer proyectos entre tu computador y GitHub.\n\n`git clone URL` descarga una copia completa de un repositorio de GitHub (con todo su historial) en una carpeta nueva, y deja configurado `origin` apuntando a él. Se hace una sola vez por computador.\n\n```\n$ git clone https://github.com/ana/tienda.git\nCloning into 'tienda'...\ndone.\n$ cd tienda\n$ git remote -v\norigin\thttps://github.com/ana/tienda.git (fetch)\norigin\thttps://github.com/ana/tienda.git (push)\n$ git status -sb\n## main...origin/main\n```\n\nAhora trabajas con dos copias: la tuya (local) y la de GitHub (remota). Git recuerda cómo va la remota en una rama de solo lectura llamada `origin/main`.\n\n`git push` sube a GitHub los commits que tienes y GitHub todavía no:\n\n```\n$ git status -sb\n## main...origin/main [ahead 1]\n$ git push\nTo https://github.com/ana/tienda.git\n   3f2a9c1..b81d4e7  main -> main\n$ git status -sb\n## main...origin/main\n```\n\n`git status -sb` muestra la rama con su estado respecto a la remota: `[ahead 1]` significa \"tienes 1 commit que no has subido\". Después del push desaparece.\n\nCuando otra persona (o tú desde otro computador) sube commits, tu copia no se entera sola. Hay dos formas de actualizarla:\n\n`git fetch` descarga las novedades pero no toca tus archivos. Es seguro: solo te informa.\n`git pull` hace fetch y además une los cambios con tu rama (equivale a `git fetch` seguido de `git merge`).\n\n```\n$ git fetch\nFrom https://github.com/ana/tienda\n   3f2a9c1..b81d4e7  main       -> origin/main\n$ git status -sb\n## main...origin/main [behind 1]\n$ git pull\nUpdating 3f2a9c1..b81d4e7\nFast-forward\n index.html | 1 +\n 1 file changed, 1 insertion(+)\n$ git log --oneline\nb81d4e7 Agrega contacto\n3f2a9c1 Primer commit\n```\n\nTras el `fetch`, el estado dice `[behind 1]`: GitHub tiene un commit que tú no. El `pull` lo trae y avanza tu rama.\n\nHábito sano: haz `git pull` antes de empezar a trabajar y `git push` al terminar. Si hay conflicto al hacer pull, se resuelve igual que en la lección 18.\n\nTu consola mostrará además unas líneas de progreso (por ejemplo `Enumerating objects` y `Counting objects`). Aquí las omitimos para que se vea lo importante.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Cuál es la diferencia entre git fetch y git pull?",
+      "options": [
+        "fetch solo descarga las novedades; pull las descarga y además las une con tu rama",
+        "No hay diferencia",
+        "fetch sube tus commits y pull los baja"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "multiple_choice",
+      "question": "Estás en ~/proyectos/tienda y alguien subió un commit a GitHub. ¿Qué muestra al final este código?",
+      "code": "git fetch -q\ngit status -sb",
+      "options": [
+        "Que tu rama main va un commit por detrás de origin/main",
+        "Un error, porque fetch no se puede usar con main",
+        "Que tu rama tiene un commit sin subir"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "fill_blank",
+      "question": "Estás en ~/proyectos. Descarga el repositorio ana/tienda de GitHub, entra en él y lista sus remotos.",
+      "template": "git ___ https://github.com/ana/tienda.git\ncd tienda\ngit ___ -v",
+      "tokens": [
+        "clone",
+        "remote",
+        "pull",
+        "push"
+      ],
+      "answers": [
+        "clone",
+        "remote"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Estás en ~/proyectos/tienda con index.html modificado. Ordena los pasos: prepara todo, guarda el commit, súbelo a GitHub y comprueba el estado.",
+      "lines": [
+        "git add .",
+        "git commit -q -m \"Agrega ofertas\"",
+        "git push -q",
+        "git status -sb"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Estás en ~/proyectos/tienda y alguien subió un cambio a GitHub. Escribe el comando que descarga ese cambio y lo une con tu rama main en un solo paso.",
+      "language": "shell",
+      "tests": [],
+      "solutions": [
+        "git pull",
+        "git pull origin main"
+      ],
+      "hint": "Una sola palabra después de git."
+    }
+  ]
+}

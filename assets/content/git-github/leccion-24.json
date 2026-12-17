@@ -1,0 +1,62 @@
+{
+  "id": "git-github-24",
+  "title": "Autenticación: HTTPS con token y llaves SSH",
+  "theory": "GitHub necesita saber que eres tú quien sube cambios a tus repositorios. Ya no acepta la contraseña de tu cuenta en la consola. Hay dos caminos.\n\nCamino 1: HTTPS (direcciones que empiezan con `https://`). Es el más fácil.\n\nGit para Windows trae el Git Credential Manager. La primera vez que haces `git push`, se abre una ventana del navegador para iniciar sesión en GitHub, y las credenciales quedan guardadas. Si en cambio la consola te pide una contraseña, no uses la de tu cuenta: usa un token de acceso personal. Para crear uno: en GitHub, tu foto de perfil, Settings, Developer settings, Personal access tokens, Fine-grained tokens, Generate new token. Elige solo el repositorio que necesitas, el permiso Contents con acceso de lectura y escritura, y una fecha de vencimiento. GitHub te muestra el token una sola vez: cópialo y pégalo cuando la consola pida la contraseña.\n\nUn token funciona como una contraseña: quien lo tenga puede actuar en tu nombre. Nunca lo escribas en el código ni lo compartas. Si se filtra, revócalo en la misma pantalla.\n\nCamino 2: SSH (direcciones que empiezan con `git@github.com:`). Usa un par de llaves: una privada que se queda en tu computador y una pública que le das a GitHub. Después no tendrás que escribir nada para subir cambios.\n\n1. Crea el par de llaves (pulsa Enter para aceptar la carpeta que propone; la contraseña de la llave es opcional pero recomendable):\n\n```\n$ ssh-keygen -t ed25519 -C \"ana@correo.com\"\nGenerating public/private ed25519 key pair.\nEnter file in which to save the key (/c/Users/ana/.ssh/id_ed25519):\nEnter passphrase (empty for no passphrase):\nEnter same passphrase again:\nYour identification has been saved in /c/Users/ana/.ssh/id_ed25519\nYour public key has been saved in /c/Users/ana/.ssh/id_ed25519.pub\n```\n\n2. Mira qué se creó:\n\n```\n$ ls .ssh\nid_ed25519\nid_ed25519.pub\n$ cut -d' ' -f1,3 .ssh/id_ed25519.pub\nssh-3f2a9c1 ana@correo.com\n$ head -n 1 .ssh/id_ed25519\n-----BEGIN OPENSSH PRIVATE KEY-----\n```\n\n`id_ed25519` es la llave privada: no la compartas con nadie, ni la subas a ningún repositorio. `id_ed25519.pub` es la pública, y es la única que se entrega.\n\n3. Copia el contenido de la pública (`cat .ssh/id_ed25519.pub`) y pégalo en GitHub: Settings, SSH and GPG keys, New SSH key.\n4. Comprueba que funciona con `ssh -T git@github.com`. Si todo está bien responde algo como: Hi ana! You've successfully authenticated, but GitHub does not provide shell access.\n\nUn repositorio clonado por HTTPS se puede pasar a SSH cambiando la dirección de `origin`:\n\n```\n$ git remote -v\norigin\thttps://github.com/ana/tienda.git (fetch)\norigin\thttps://github.com/ana/tienda.git (push)\n$ git remote set-url origin git@github.com:ana/tienda.git\n$ git remote -v\norigin\tgit@github.com:ana/tienda.git (fetch)\norigin\tgit@github.com:ana/tienda.git (push)\n```\n\nCuál elegir: HTTPS con el administrador de credenciales es lo más sencillo para empezar. SSH es muy cómodo si trabajas mucho desde la consola.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "De las dos llaves SSH que creaste, ¿cuál se pega en GitHub?",
+      "options": [
+        "Las dos, juntas",
+        "La privada, id_ed25519",
+        "La pública, id_ed25519.pub"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "multiple_choice",
+      "question": "La consola te pide una contraseña al hacer push por HTTPS. ¿Qué debes escribir?",
+      "options": [
+        "El nombre del repositorio",
+        "Un token de acceso personal (o iniciar sesión por el navegador), no la contraseña de la cuenta",
+        "La contraseña de tu cuenta de GitHub"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "multiple_choice",
+      "question": "Ya creaste tu par de llaves. ¿Qué muestra este comando desde ~?",
+      "code": "ls .ssh",
+      "options": [
+        "Nada: las llaves se guardan fuera del computador",
+        "Solo la llave pública",
+        "La llave privada id_ed25519 y la pública id_ed25519.pub"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "fill_blank",
+      "question": "Estás en ~/proyectos/tienda, clonado por HTTPS. Cambia la dirección de origin a la versión SSH y compruébalo.",
+      "template": "git remote ___ origin git@github.com:ana/tienda.git\ngit remote -v",
+      "tokens": [
+        "set-url",
+        "add",
+        "remove",
+        "rename"
+      ],
+      "answers": [
+        "set-url"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Estás en ~/proyectos/tienda, clonado por HTTPS. Escribe el comando que cambia la dirección de origin a la versión SSH: git@github.com:ana/tienda.git",
+      "language": "shell",
+      "tests": [],
+      "solutions": [
+        "git remote set-url origin git@github.com:ana/tienda.git"
+      ],
+      "hint": "git remote set-url, el nombre origin y la nueva dirección."
+    }
+  ]
+}

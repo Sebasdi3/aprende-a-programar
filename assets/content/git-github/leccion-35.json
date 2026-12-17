@@ -1,0 +1,66 @@
+{
+  "id": "git-github-35",
+  "title": "GitHub Desktop: ramas y Pull Requests",
+  "theory": "Las ramas y los Pull Requests (lecciones 16, 17 y 27) también se manejan con botones.\n\nVer y cambiar de rama: el botón Current Branch, en la barra de arriba, muestra en qué rama estás y, al pulsarlo, la lista de todas. Hacer clic en una rama te cambia a ella, como `git switch`. Los archivos de la carpeta cambian solos, igual que en la consola.\n\nCrear una rama: Current Branch, New Branch. Escribes el nombre (sin espacios), Desktop te pregunta de cuál partir (normalmente `main`) y pulsas Create Branch. Es `git switch -c nombre`. Desde ese momento todos los commits se guardan en la rama nueva.\n\nSubir la rama: una rama nueva solo existe en tu computador. Aparece un botón Publish branch, que la sube a GitHub por primera vez. Equivale a `git push -u origin rama`:\n\n```\n$ git switch -c login\nSwitched to a new branch 'login'\n$ git commit -q --allow-empty -m \"Empieza el login\"\n$ git push -u origin login\nTo https://github.com/ana/tienda.git\n * [new branch]      login -> login\nbranch 'login' set up to track 'origin/login'.\n$ git status -sb\n## login...origin/login\n```\n\n(El commit vacío del ejemplo solo sirve para tener algo que mostrar; en tu trabajo real harías cambios en los archivos.) Cuando ya está publicada, el mismo botón pasa a llamarse Push origin.\n\nAbrir el Pull Request: con la rama publicada, abre el menú Branch y elige Create Pull Request. Desktop abre GitHub en tu navegador con el formulario ya apuntando a tu rama; ahí escribes el título y la descripción, y el resto es como en la lección 27 (la revisión y el Merge pull request se hacen en GitHub, no en Desktop).\n\nUnir ramas en tu computador: pasa a la rama que va a recibir los cambios (por ejemplo `main`), pulsa Current Branch, luego Choose a branch to merge into main, elige la rama y pulsa Merge ... into main. Es `git merge`. Si hay conflictos, Desktop te avisa antes de unir (lección 38).\n\nCuando la rama ya se unió, la puedes borrar: clic derecho sobre ella en la lista, Delete.\n\nLas pantallas de GitHub Desktop cambian con las versiones: los nombres exactos pueden variar un poco, pero las ideas son las mismas.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Dónde creas una rama nueva en GitHub Desktop?",
+      "options": [
+        "History, Create branch",
+        "File, New repository",
+        "Current Branch, New Branch"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué hace el botón Publish branch?",
+      "options": [
+        "Une la rama con main",
+        "Borra la rama de tu computador",
+        "Sube la rama a GitHub por primera vez, igual que git push -u origin rama"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "multiple_choice",
+      "question": "Estás en ~/proyectos/tienda. Estos dos comandos equivalen a New Branch y Publish branch. ¿Qué muestra la última línea?",
+      "code": "git switch -c login\ngit push -u origin login\ngit status -sb",
+      "options": [
+        "Un error, porque falta el Pull Request",
+        "La rama main sin cambios",
+        "La rama login enlazada con origin/login"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "fill_blank",
+      "question": "Completa cómo unir ramas, en Desktop y en la consola.",
+      "template": "En Desktop eliges Choose a branch to ___ into main.\nEn la consola, para estar en main primero escribes git ___ main.",
+      "tokens": [
+        "merge",
+        "switch",
+        "push",
+        "branch"
+      ],
+      "answers": [
+        "merge",
+        "switch"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Estás en ~/proyectos/tienda. Escribe los dos comandos equivalentes a crear la rama login con New Branch y subirla con Publish branch.",
+      "language": "shell",
+      "tests": [],
+      "solutions": [
+        "git switch -c login\ngit push -u origin login",
+        "git switch --create login\ngit push -u origin login",
+        "git checkout -b login\ngit push -u origin login",
+        "git switch -c login\ngit push --set-upstream origin login"
+      ],
+      "hint": "Crear y cambiar de rama, y luego subirla con seguimiento."
+    }
+  ]
+}

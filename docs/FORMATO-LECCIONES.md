@@ -69,9 +69,10 @@ Cada `___` de `template` es un hueco. `answers` trae la ficha correcta de cada h
   "hint": "opcional: una pista" }
 ```
 
-- **`language`**: `"python"` (por defecto) o `"shell"`.
+- **`language`**: `"python"` (por defecto), `"shell"` o `"sql"`.
   - `python` con `tests`: la app **EJECUTA** el código de verdad (Pyodide, sin internet), le da las `input` de cada ejemplo y compara la salida con `output` (ignora espacios al final de línea, líneas vacías en los extremos y, salvo que alguna solución use `upper/lower/title/capitalize/swapcase/casefold`, mayúsculas y minúsculas; y salvo que usen `sep=`, `end=`, `ljust`, `rjust`, `center`, `zfill`, `expandtabs` o `\t`, también el número de espacios dentro de cada línea). Pasa si **todos** los ejemplos coinciden. Por tanto cualquier solución válida sirve (otros nombres de variables, otra forma de resolverlo).
   - `shell` (Git y consola): no se ejecuta; se compara con las `solutions` (ver `lib/data/code_matcher.dart`). La comparación ignora líneas en blanco, comentarios, espacios alrededor de operadores y signos y comillas simples/dobles; **no** ignora la sangría, los nombres ni los espacios dentro de un texto. Hay que escribir **todas las formas razonables**.
+  - `sql` (curso de SQL): no se ejecuta en la app; se compara con las `solutions` usando `normalizeSql` (`lib/data/code_matcher.dart`), que **ignora** mayúsculas y minúsculas (salvo dentro de textos entre comillas simples), saltos de línea, espacios repetidos o alrededor de signos, comentarios `--` y `/* */`, el `;` final y la diferencia entre `!=` y `<>`; **no** ignora nombres de columnas o alias, el orden de las condiciones ni `AS`/`INNER` opcionales, así que hay que listar **todas las formas razonables**. Los `tests` llevan un solo elemento con `"input": []` y en `output` el **resultado esperado** (la tabla que devuelve la consulta, o el estado de las tablas después de ejecutarla), que la app muestra bajo el título «RESULTADO ESPERADO». Todas las soluciones de un ejercicio se ejecutan con PostgreSQL y MySQL reales al generar la lección y deben dar el mismo resultado.
   - Si el ejecutor no está disponible en el dispositivo, Python también se comprueba con `solutions`, así que `solutions` es obligatorio y debe ser correcto en ambos casos.
 - Escribe **al menos 2 ejemplos** distintos en `tests` para que no se pueda pasar imprimiendo la respuesta a mano. `input` son las líneas que se escribirían con `input()` (por eso el enunciado dice "sin texto dentro" si hace falta; el texto de `input("...")` sí se imprime).
 - El enunciado ya no necesita fijar nombres de variables (aunque puede hacerlo si ayuda a enseñar). Los `tests` se muestran como ejemplos y el botón «Probar» los ejecuta.
@@ -81,6 +82,7 @@ Cada `___` de `template` es un hueco. `answers` trae la ficha correcta de cada h
 
 - **Lenguajes reales (Python, etc.):** los cuatro tipos; el último ejercicio suele ser `write_code`.
 - **Git, GitHub y consola:** los cuatro tipos. En `write_code` se escriben comandos de consola (por ejemplo `cd proyectos/web`); no se ejecutan, se comparan con una lista de formas válidas (`cd proyectos/web`, `cd proyectos/web/`, `cd ~/proyectos/web`…). Los enunciados indican siempre desde qué carpeta se parte.
+- **SQL:** los cuatro tipos. Los ejercicios de predecir se calculan ejecutando la consulta; los de escribir se comparan con una lista de soluciones (ver `language: "sql"`). Las lecciones ★ llevan un ejercicio de **corregir el error** (`starter` con una consulta rota que da un resultado distinto o un error).
 - **Lógica (pseudocódigo):** solo `multiple_choice`, `fill_blank` y `order_lines`. No usar `write_code`: el pseudocódigo no se puede comprobar de forma fiable. Convenciones del pseudocódigo en `docs/BITACORA.md`.
 
 ## Cómo se verifican las lecciones
@@ -101,3 +103,12 @@ python3 bloque_a1.py
 Los bloques F y G necesitan `numpy`, `torch`, `pillow`, `opencv-python-headless`, `pymupdf`, `python-docx` y `pytesseract` (con Tesseract instalado) para verificar.
 
 Las de Git y consola 6 a 40 con `tools/git_curso/` (`bloque_a2.py`, `bloque_b1.py`, `bloque_b2.py`, `bloque_c1.py`, `bloque_c2.py` y `bloque_d.py`; utilidades en `comun.py`, que simula GitHub con repositorios locales; ejecutan Git de verdad y fijan autor y fecha para que los resultados sean reproducibles). Las de Git y consola 1 a 5 con `tools/git_lessons.py`, que ejecuta cada comando en bash dentro de una carpeta temporal con la estructura del curso (comprueba salidas, orden único y que todas las soluciones dejen el mismo resultado). Las de Lógica 1 a 5 con `tools/logica_lessons.py` y las de la 6 a la 21 con `tools/logica_curso/` (`bloque_a.py`, `bloque_b.py`, `bloque_c.py`, con el intérprete en `comun.py`); traducen el pseudocódigo a Python para ejecutarlo. Para agregar lecciones se añade otra entrada al script (o se copia el script para otro curso). Regla general: nunca publicar un ejercicio sin comprobarlo con el lenguaje real.
+
+El curso de SQL (28 lecciones) está en `tools/sql_curso/` (un script por bloque, `bloque_a.py` … `bloque_g.py`, con utilidades en `comun.py`). Necesita PostgreSQL 16, MySQL 8.0 y `pip install psycopg2-binary pymysql`. `verificar.sh` arranca los dos servidores en carpetas temporales, ejecuta los bloques (genera `assets/content/sql/leccion-NN.json`) y los apaga (se ejecuta como root, desde cualquier carpeta):
+
+```
+tools/sql_curso/verificar.sh              # todos los bloques
+tools/sql_curso/verificar.sh bloque_c.py  # solo uno
+```
+
+Qué comprueba: cada ejemplo de la teoría (`ej`, `ej_error`, `ej_sonda`, `ej_cont`, `ej_oculto`) se ejecuta y muestra la respuesta real del motor; las opciones correctas de «predecir» coinciden con lo que devuelve el motor; las soluciones de «escribir» dan todas el mismo resultado (o dejan las tablas en el mismo estado) y, salvo `ambos=False`, también en el otro motor; el código inicial roto de las lecciones ★ falla; y el orden de los ejercicios de «ordenar» es único (prueba todas las permutaciones). Cada prueba corre en un estado limpio de la base `tienda` (se deshace con ROLLBACK; en MySQL, ante DDL o transacciones, se reconstruye la base).

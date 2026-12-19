@@ -4,7 +4,7 @@ App para aprender a programar con lecciones y ejercicios de dificultad creciente
 
 ## Estado
 
-Prototipo en desarrollo. Diseño estilo Coddy.tech (oscuro, acento verde), 4 tipos de ejercicio (opción múltiple, completar, ordenar, escribir código) y lecciones estrictas. Las lecciones se leen de `assets/content/` (JSON) y el progreso se guarda en el teléfono. Python (69) y Lógica y estructuras de datos (21) están completos; Git, GitHub y consola tiene 5 de 39 lecciones. El código de Python se ejecuta de verdad, sin internet (Pyodide). El historial detallado está en [docs/BITACORA.md](docs/BITACORA.md).
+Prototipo en desarrollo. Diseño estilo Coddy.tech (oscuro, acento verde), 4 tipos de ejercicio (opción múltiple, completar, ordenar, escribir código) y lecciones estrictas. Las lecciones se leen de `assets/content/` (JSON) y el progreso se guarda en el teléfono. Python (69), Lógica y estructuras de datos (21), Git, GitHub y consola (40) y SQL con PostgreSQL y MySQL (28) están redactados y verificados por scripts (aún sin probar en un teléfono). El código de Python se ejecuta de verdad, sin internet (Pyodide). El historial detallado está en [docs/BITACORA.md](docs/BITACORA.md).
 
 ## Ruta de cursos
 

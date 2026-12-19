@@ -108,7 +108,7 @@ class CodeTest {
 /// En los demás casos (p. ej. 'shell') lo compara con las [solutions] válidas
 /// (lib/data/code_matcher.dart).
 class WriteCodeExercise extends Exercise {
-  final String language; // 'python' | 'shell'
+  final String language; // 'python' | 'shell' | 'sql'
   final String? starter;
   final String? hint;
   final List<String> solutions;

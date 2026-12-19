@@ -624,7 +624,8 @@ class _WriteCodeViewState extends State<WriteCodeView>
         // sin ejecutor: se compara con las soluciones listadas
       }
     }
-    return matchesSolution(_text.text, widget.exercise.solutions);
+    return matchesSolution(_text.text, widget.exercise.solutions,
+        language: widget.exercise.language);
   }
 
   Future<void> _probar() async {
@@ -701,8 +702,8 @@ class _WriteCodeViewState extends State<WriteCodeView>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'EJEMPLOS',
+          Text(
+            widget.exercise.language == 'sql' ? 'RESULTADO ESPERADO' : 'EJEMPLOS',
             style: TextStyle(
               color: AppColors.muted,
               fontSize: 12,
@@ -714,7 +715,9 @@ class _WriteCodeViewState extends State<WriteCodeView>
             if (t.inputs.isNotEmpty)
               Text('Se escribe: ${t.inputs.join(' · ')}',
                   style: const TextStyle(color: AppColors.muted, fontSize: 13)),
-            Text('Muestra:', style: codeStyle(color: AppColors.muted, size: 13)),
+            if (widget.exercise.language != 'sql')
+              Text('Muestra:',
+                  style: codeStyle(color: AppColors.muted, size: 13)),
             Text(t.output, style: codeStyle(size: 13)),
           ],
         ],
@@ -852,7 +855,9 @@ class _WriteCodeViewState extends State<WriteCodeView>
                     ? AppColors.accentSoft
                     : AppColors.errorSoft)
                 : AppColors.panel,
-            hintText: '# Escribe tu código aquí',
+            hintText: widget.exercise.language == 'sql'
+                ? '-- Escribe tu consulta aquí'
+                : '# Escribe tu código aquí',
             hintStyle: codeStyle(color: AppColors.muted),
             contentPadding: const EdgeInsets.all(14),
             border: OutlineInputBorder(
@@ -884,14 +889,23 @@ class _WriteCodeViewState extends State<WriteCodeView>
         if (!checked) ...[
           const SizedBox(height: 10),
           Row(
-            children: [
-              _symbolKey('( )', '()', back: 1),
-              _symbolKey('" "', '""', back: 1),
-              _symbolKey(':', ':'),
-              _symbolKey('=', ' = '),
-              _symbolKey('[ ]', '[]', back: 1),
-              _symbolKey('⇥', '    '),
-            ],
+            children: widget.exercise.language == 'sql'
+                ? [
+                    _symbolKey('( )', '()', back: 1),
+                    _symbolKey("' '", "''", back: 1),
+                    _symbolKey(',', ', '),
+                    _symbolKey(';', ';'),
+                    _symbolKey('*', '*'),
+                    _symbolKey('=', ' = '),
+                  ]
+                : [
+                    _symbolKey('( )', '()', back: 1),
+                    _symbolKey('" "', '""', back: 1),
+                    _symbolKey(':', ':'),
+                    _symbolKey('=', ' = '),
+                    _symbolKey('[ ]', '[]', back: 1),
+                    _symbolKey('⇥', '    '),
+                  ],
           ),
         ],
         if (checked && !controller.correct) ...[

@@ -29,4 +29,52 @@ void main() {
     const b = 'print(n + n)';
     expect(matchesSolution('print(n+n)', [a, b]), isTrue);
   });
+
+  group('SQL', () {
+    const q = "SELECT nombre, precio FROM productos WHERE categoria = 'Muebles';";
+
+    test('ignora mayúsculas, saltos de línea, espacios, comentarios y el ; final', () {
+      const typed =
+          "-- muebles\nselect nombre,precio\nfrom   productos\nwhere categoria='Muebles'";
+      expect(matchesSolution(typed, [q], language: 'sql'), isTrue);
+    });
+
+    test('dentro de un texto sí distingue mayúsculas y espacios', () {
+      expect(
+          matchesSolution(
+              "select nombre, precio from productos where categoria = 'muebles'",
+              [q],
+              language: 'sql'),
+          isFalse);
+    });
+
+    test('!= y <> son lo mismo, y los operadores no necesitan espacios', () {
+      expect(
+          matchesSolution('SELECT * FROM t WHERE a<>1 AND b>=2;',
+              ['select * from t where a != 1 and b >= 2'],
+              language: 'sql'),
+          isTrue);
+    });
+
+    test('distingue columnas, tablas y condiciones distintas', () {
+      expect(
+          matchesSolution("SELECT nombre FROM productos WHERE categoria = 'Muebles'",
+              [q],
+              language: 'sql'),
+          isFalse);
+      expect(
+          matchesSolution(
+              "SELECT nombre, precio FROM productos WHERE categoria <> 'Muebles'",
+              [q],
+              language: 'sql'),
+          isFalse);
+    });
+
+    test('un -- dentro de un texto no es un comentario', () {
+      expect(
+          matchesSolution("SELECT 'a--b' AS x; -- fin", ["select 'a--b' as x"],
+              language: 'sql'),
+          isTrue);
+    });
+  });
 }

@@ -1,0 +1,71 @@
+{
+  "id": "sql-21",
+  "title": "Índices y EXPLAIN",
+  "theory": "Imagina buscar la palabra «pingüino» en un libro de 800 páginas sin índice: tendrías que leer página por página. Con el índice alfabético del final, vas directo a la página. Un índice de base de datos es exactamente eso: una estructura ordenada, aparte de la tabla, que le permite al motor encontrar filas sin leer toda la tabla.\n\nSin índice, ante un `WHERE cliente = 77` el motor revisa fila por fila de toda la tabla (un recorrido completo, full scan). En una tabla de 10 filas ni se nota; en una de 50 millones, es la diferencia entre milisegundos y minutos. Para ver cómo piensa el motor existe EXPLAIN, que muestra el plan sin ejecutar la consulta. Probemos con una tabla de 50.000 filas llamada registros:\n\n```\nEXPLAIN SELECT * FROM registros WHERE cliente = 77;\n```\n\nPlan sin índice:\n\n```\nSeq Scan on registros  (cost=0.00..945.00 rows=50 width=12)\n  Filter: (cliente = 77)\n```\n\n«Seq Scan» significa recorrido secuencial: lee toda la tabla y descarta lo que no cumple. Ahora creamos un índice sobre esa columna. La sintaxis es igual en PostgreSQL y en MySQL:\n\n```\nCREATE INDEX idx_registros_cliente ON registros(cliente);\n```\n\n```\nEXPLAIN SELECT * FROM registros WHERE cliente = 77;\n```\n\nPlan con índice:\n\n```\nBitmap Heap Scan on registros  (cost=4.68..139.27 rows=50 width=12)\n  Recheck Cond: (cliente = 77)\n  ->  Bitmap Index Scan on idx_registros_cliente  (cost=0.00..4.67 rows=50 width=0)\n        Index Cond: (cliente = 77)\n```\n\nAhora usa el índice (la línea «Index Scan» o «Bitmap Index Scan») y estima leer unas 50 filas en lugar de 50.000. Tus números exactos serán distintos, pero la forma del plan será parecida. En MySQL el mismo experimento se ve así (usando `EXPLAIN FORMAT=TREE`, que muestra el plan como un árbol):\n\nEn MySQL:\n\n```\nEXPLAIN FORMAT=TREE SELECT * FROM registros WHERE cliente = 77;\n```\n\nPlan sin índice:\n\n```\n-> Filter: (registros.cliente = 77)  (cost=4944 rows=4904)\n    -> Table scan on registros  (cost=4944 rows=49035)\n```\n\n```\nEXPLAIN FORMAT=TREE SELECT * FROM registros WHERE cliente = 77;\n```\n\nPlan con índice:\n\n```\n-> Index lookup on registros using idx_registros_cliente (cliente=77)  (cost=17.5 rows=50)\n```\n\nLos índices no son gratis. Cada INSERT, UPDATE y DELETE tiene que mantener los índices al día, así que demasiados índices vuelven lentas las escrituras, y además ocupan espacio. La regla práctica: indexa lo que se busca, une y ordena mucho (columnas de WHERE, claves foráneas usadas en JOIN, columnas de ORDER BY), y no indexes a ciegas.\n\nAlgunos detalles que conviene conocer:\nLa clave primaria y las columnas UNIQUE ya tienen un índice automático.\nUn índice puede ser único: `CREATE UNIQUE INDEX idx_correo ON clientes(correo)` además impide repetidos.\nUn índice compuesto cubre varias columnas, `CREATE INDEX idx ON pedidos(cliente_id, fecha)`, y sirve para búsquedas que usen la primera columna sola o la primera y la segunda; no sirve si solo buscas por la segunda (importa el orden).\nUn índice normal no ayuda si aplicas una función a la columna (`WHERE LOWER(nombre) = 'ana'`) ni con un comodín al inicio (`LIKE '%ana'`): no hay forma de ir «directo» a un texto que puede empezar por cualquier cosa.\nSi la columna casi siempre tiene el mismo valor (por ejemplo, tiene solo dos valores distintos), el índice casi no ayuda.\n\nPara borrar un índice la sintaxis cambia: PostgreSQL usa solo el nombre del índice; MySQL necesita decir de qué tabla es.\n\nEn PostgreSQL:\n\n```\nDROP INDEX idx_clientes_ciudad;\n```\n\nEn MySQL:\n\n```\nDROP INDEX idx_clientes_ciudad ON clientes;\n```",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Sobre qué columna conviene crear un índice?",
+      "options": [
+        "Una columna que casi nunca se consulta",
+        "pedidos.cliente_id, porque se usa constantemente en JOIN y en WHERE",
+        "Una columna que solo se escribe y nunca se lee",
+        "Todas las columnas de todas las tablas, por si acaso"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Cuál de estas condiciones NO puede aprovechar un índice normal sobre la columna nombre?",
+      "options": [
+        "WHERE nombre >= 'M'",
+        "WHERE nombre = 'Ana'",
+        "WHERE nombre LIKE '%ana'",
+        "ORDER BY nombre LIMIT 10"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "fill_blank",
+      "question": "Crea un índice sobre la columna cliente_id de la tabla pedidos.",
+      "template": "CREATE ___ idx_pedidos_cliente ON pedidos(___);",
+      "tokens": [
+        "VIEW",
+        "INDEX",
+        "cliente_id",
+        "TABLE",
+        "id"
+      ],
+      "answers": [
+        "INDEX",
+        "cliente_id"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena: crear una tabla, crearle un índice, borrar el índice y por último borrar la tabla.",
+      "lines": [
+        "CREATE TABLE logs (id INT PRIMARY KEY, nivel VARCHAR(10));",
+        "CREATE INDEX idx_logs_nivel ON logs(nivel);",
+        "DROP INDEX idx_logs_nivel;",
+        "DROP TABLE logs;"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Las consultas buscan pedidos por cliente y luego por fecha. Crea un índice compuesto llamado idx_pedidos_cliente_fecha sobre pedidos con las columnas cliente_id y fecha (en ese orden).",
+      "language": "sql",
+      "tests": [
+        {
+          "input": [],
+          "output": "Después de ejecutarla, consultar el índice en pg_indexes debe mostrar:\n\nindexdef\n----------------------------------------------------------------------------------------\nCREATE INDEX idx_pedidos_cliente_fecha ON public.pedidos USING btree (cliente_id, fecha)\n(1 fila)"
+        }
+      ],
+      "solutions": [
+        "CREATE INDEX idx_pedidos_cliente_fecha ON pedidos(cliente_id, fecha);",
+        "CREATE INDEX idx_pedidos_cliente_fecha ON pedidos USING btree (cliente_id, fecha);"
+      ],
+      "hint": "Las columnas van entre paréntesis, en el orden en que se buscan."
+    }
+  ]
+}

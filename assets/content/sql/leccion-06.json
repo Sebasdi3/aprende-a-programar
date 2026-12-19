@@ -1,0 +1,71 @@
+{
+  "id": "sql-06",
+  "title": "ORDER BY, LIMIT, OFFSET y DISTINCT",
+  "theory": "Si no pides un orden, el motor te devuelve las filas como le resulte más cómodo, y ese orden puede cambiar. Cuando el orden importa, hay que pedirlo con ORDER BY, que va casi al final de la consulta. Por defecto ordena de menor a mayor (ASC); con DESC, de mayor a menor.\n\n```\nSELECT nombre, precio FROM productos ORDER BY precio DESC;\n```\n\nResultado:\n\n```\nnombre     | precio\n-----------+-------\nMonitor    | 180.00\nEscritorio | 140.00\nSilla      | 95.00\nAudífonos  | 35.00\nTeclado    | 25.00\nMouse      | 12.50\nCuaderno   | 3.20\nLápiz      | 0.80\n(8 filas)\n```\n\nPuedes ordenar por varias columnas: se usa la primera y, solo si hay empates, la segunda, y así. También puedes ordenar por un alias o por una expresión:\n\n```\nSELECT nombre, categoria, precio FROM productos ORDER BY categoria, precio DESC;\n```\n\nResultado:\n\n```\nnombre     | categoria  | precio\n-----------+------------+-------\nEscritorio | Muebles    | 140.00\nSilla      | Muebles    | 95.00\nCuaderno   | Papelería  | 3.20\nLápiz      | Papelería  | 0.80\nMonitor    | Tecnología | 180.00\nAudífonos  | Tecnología | 35.00\nTeclado    | Tecnología | 25.00\nMouse      | Tecnología | 12.50\n(8 filas)\n```\n\n```\nSELECT nombre, precio * stock AS valor FROM productos ORDER BY valor DESC;\n```\n\nResultado:\n\n```\nnombre     | valor\n-----------+--------\nMonitor    | 2160.00\nMouse      | 1062.50\nTeclado    | 1000.00\nEscritorio | 980.00\nAudífonos  | 875.00\nCuaderno   | 640.00\nLápiz      | 400.00\nSilla      | 0.00\n(8 filas)\n```\n\nLIMIT recorta el resultado a las primeras n filas. Junto con ORDER BY responde preguntas como «¿cuál es el producto más caro?» o «los 3 más baratos». Con OFFSET saltas filas al comienzo: es la base de la paginación («página 2 de a 3 resultados»).\n\n```\nSELECT nombre, precio FROM productos ORDER BY precio DESC LIMIT 3;\n```\n\nResultado:\n\n```\nnombre     | precio\n-----------+-------\nMonitor    | 180.00\nEscritorio | 140.00\nSilla      | 95.00\n(3 filas)\n```\n\n```\nSELECT nombre, precio FROM productos ORDER BY precio DESC LIMIT 3 OFFSET 3;\n```\n\nResultado:\n\n```\nnombre    | precio\n----------+-------\nAudífonos | 35.00\nTeclado   | 25.00\nMouse     | 12.50\n(3 filas)\n```\n\n`LIMIT 3 OFFSET 3` funciona igual en PostgreSQL y en MySQL. MySQL además acepta una forma abreviada, `LIMIT 3, 3`, donde el primer número es el salto y el segundo la cantidad (¡al revés de como suena!). Es mejor usar siempre OFFSET, que es más claro y portable.\n\nDISTINCT elimina las filas repetidas del resultado. Muy útil para preguntar «¿qué valores distintos existen?»:\n\n```\nSELECT DISTINCT ciudad FROM clientes ORDER BY ciudad;\n```\n\nResultado:\n\n```\nciudad\n------------\nBarranquilla\nBogotá\nCali\nMedellín\n(4 filas)\n```\n\nAhora una diferencia que sorprende: dónde van los NULL al ordenar. MySQL los considera los más pequeños (primero en ASC); PostgreSQL los considera los más grandes (al final en ASC):\n\nEn MySQL:\n\n```\nSELECT nombre, correo FROM clientes ORDER BY correo, nombre;\n```\n\nResultado:\n\n```\nnombre       | correo\n-------------+------------------\nMaría Ruiz   | NULL\nSofía Torres | NULL\nAna Gómez    | ana@correo.com\nCarlos Díaz  | carlos@correo.com\nLuis Pérez   | luis@correo.com\nPedro Nieto  | pedro@correo.com\n(6 filas)\n```\n\nEn PostgreSQL:\n\n```\nSELECT nombre, correo FROM clientes ORDER BY correo, nombre;\n```\n\nResultado:\n\n```\nnombre       | correo\n-------------+------------------\nAna Gómez    | ana@correo.com\nCarlos Díaz  | carlos@correo.com\nLuis Pérez   | luis@correo.com\nPedro Nieto  | pedro@correo.com\nMaría Ruiz   | NULL\nSofía Torres | NULL\n(6 filas)\n```\n\nEn PostgreSQL puedes decidirlo con NULLS FIRST o NULLS LAST (`ORDER BY correo NULLS FIRST`). MySQL no lo tiene, pero se logra con un truco: ordenar primero por `correo IS NULL`, que vale 0 si hay correo y 1 si no.\n\n```\nSELECT nombre, correo FROM clientes ORDER BY correo IS NULL, correo, nombre;\n```\n\nResultado:\n\n```\nnombre       | correo\n-------------+------------------\nAna Gómez    | ana@correo.com\nCarlos Díaz  | carlos@correo.com\nLuis Pérez   | luis@correo.com\nPedro Nieto  | pedro@correo.com\nMaría Ruiz   | NULL\nSofía Torres | NULL\n(6 filas)\n```\n\nPor último, el orden de los textos depende de la collation: no todos los entornos ordenan igual las tildes ni las mayúsculas. Si tu orden debe ser idéntico en todas partes, prueba siempre con tus datos reales.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué producto muestra esta consulta?",
+      "code": "SELECT nombre FROM productos\nORDER BY precio DESC\nLIMIT 1;",
+      "options": [
+        "Silla",
+        "Monitor",
+        "Lápiz",
+        "Escritorio"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Cuántas filas devuelve esta consulta?",
+      "code": "SELECT DISTINCT ciudad FROM clientes;",
+      "options": [
+        "6",
+        "2",
+        "4",
+        "3"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "multiple_choice",
+      "question": "En MySQL, ¿qué cliente aparece primero con esta consulta? (Recuerda dónde van los NULL.)",
+      "code": "SELECT nombre FROM clientes\nORDER BY correo, nombre\nLIMIT 1;",
+      "options": [
+        "Carlos Díaz",
+        "Pedro Nieto",
+        "Ana Gómez",
+        "María Ruiz"
+      ],
+      "answer": 3
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena la consulta de los 3 productos más caros.",
+      "lines": [
+        "SELECT nombre, precio",
+        "FROM productos",
+        "ORDER BY precio DESC",
+        "LIMIT 3;"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Un sitio web muestra los productos de a 3 por página, del más barato al más caro. Escribe la consulta de la página 2: nombre y precio.",
+      "language": "sql",
+      "tests": [
+        {
+          "input": [],
+          "output": "nombre    | precio\n----------+-------\nTeclado   | 25.00\nAudífonos | 35.00\nSilla     | 95.00\n(3 filas)"
+        }
+      ],
+      "solutions": [
+        "SELECT nombre, precio FROM productos ORDER BY precio LIMIT 3 OFFSET 3;",
+        "SELECT nombre, precio FROM productos ORDER BY precio ASC LIMIT 3 OFFSET 3;",
+        "SELECT nombre, precio FROM productos ORDER BY precio LIMIT 3, 3;",
+        "SELECT nombre, precio FROM productos ORDER BY precio ASC LIMIT 3, 3;"
+      ],
+      "hint": "La página 2 se salta las 3 primeras filas y muestra las 3 siguientes."
+    }
+  ]
+}

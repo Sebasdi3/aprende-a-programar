@@ -1,0 +1,73 @@
+{
+  "id": "sql-03",
+  "title": "SELECT: elegir y calcular columnas",
+  "theory": "SELECT es la sentencia que más vas a escribir: sirve para consultar datos. No cambia nada en la base; solo lee y te devuelve una tabla de resultados. Su forma básica es «elige estas columnas FROM esta tabla».\n\n```\nSELECT nombre, precio FROM productos;\n```\n\nResultado:\n\n```\nnombre     | precio\n-----------+-------\nTeclado    | 25.00\nMouse      | 12.50\nMonitor    | 180.00\nCuaderno   | 3.20\nLápiz      | 0.80\nSilla      | 95.00\nEscritorio | 140.00\nAudífonos  | 35.00\n(8 filas)\n```\n\nLas columnas salen en el orden en que las escribes, no en el orden en que están guardadas. Si quieres todas, usas el asterisco: `SELECT * FROM productos`. En pruebas rápidas es cómodo, pero en programas reales conviene nombrar las columnas: es más claro y no se rompe si luego alguien agrega una.\n\nPuedes calcular valores nuevos con operadores (`+ - * /`) sobre las columnas. El resultado es una columna calculada y le pones nombre con un alias (`AS`). Si el alias tiene espacios o tildes, va entre comillas dobles en PostgreSQL (en MySQL se usan acentos graves: `` `precio final` ``):\n\n```\nSELECT nombre, precio * stock AS valor_en_bodega FROM productos;\n```\n\nResultado:\n\n```\nnombre     | valor_en_bodega\n-----------+----------------\nTeclado    | 1000.00\nMouse      | 1062.50\nMonitor    | 2160.00\nCuaderno   | 640.00\nLápiz      | 400.00\nSilla      | 0.00\nEscritorio | 980.00\nAudífonos  | 875.00\n(8 filas)\n```\n\n```\nSELECT nombre, precio * 1.19 AS \"Precio con IVA\" FROM productos;\n```\n\nResultado:\n\n```\nnombre     | Precio con IVA\n-----------+---------------\nTeclado    | 29.7500\nMouse      | 14.8750\nMonitor    | 214.2000\nCuaderno   | 3.8080\nLápiz      | 0.9520\nSilla      | 113.0500\nEscritorio | 166.6000\nAudífonos  | 41.6500\n(8 filas)\n```\n\nOjo con un error muy común: olvidar la coma entre dos columnas. No da error: el motor entiende que la segunda palabra es el alias de la primera.\n\n```\nSELECT nombre precio FROM productos;\n```\n\nResultado:\n\n```\nprecio\n----------\nTeclado\nMouse\nMonitor\nCuaderno\nLápiz\nSilla\nEscritorio\nAudífonos\n(8 filas)\n```\n\nAquí sale una sola columna, que contiene los nombres pero se llama «precio». Si el resultado tiene menos columnas de las que esperabas, revisa las comas.\n\nPara unir textos hay dos caminos. `CONCAT(a, b)` funciona en PostgreSQL y en MySQL. El operador `||` es el estándar en PostgreSQL, pero en MySQL significa OR, así que da un resultado absurdo:\n\nEn PostgreSQL:\n\n```\nSELECT 'Hola' || ' ' || 'SQL' AS texto;\n```\n\nResultado:\n\n```\ntexto\n--------\nHola SQL\n(1 fila)\n```\n\nEn MySQL:\n\n```\nSELECT 'Hola' || ' ' || 'SQL' AS texto;\n```\n\nResultado:\n\n```\ntexto\n-----\n0\n(1 fila)\n```\n\nRegla práctica: usa `CONCAT` si quieres que tu código sirva en los dos motores.\n\nOtra diferencia importante son las divisiones entre números enteros. PostgreSQL devuelve un entero (descarta los decimales); MySQL devuelve el resultado con decimales:\n\nEn PostgreSQL:\n\n```\nSELECT 7 / 2 AS resultado;\n```\n\nResultado:\n\n```\nresultado\n---------\n3\n(1 fila)\n```\n\nEn MySQL:\n\n```\nSELECT 7 / 2 AS resultado;\n```\n\nResultado:\n\n```\nresultado\n---------\n3.5000\n(1 fila)\n```\n\nSi quieres decimales en PostgreSQL, haz que uno de los números lo sea: `7 / 2.0`. Y puedes ejecutar un SELECT sin FROM cuando solo quieres calcular, como hiciste en la primera lección.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué muestra esta consulta en PostgreSQL?",
+      "code": "SELECT 7 / 2;",
+      "options": [
+        "3.5",
+        "3",
+        "2",
+        "4"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Cuántas columnas devuelve esta consulta (¡mira bien las comas!)?",
+      "code": "SELECT nombre precio FROM productos;",
+      "options": [
+        "Da un error",
+        "2",
+        "1",
+        "0"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "fill_blank",
+      "question": "Muestra el nombre de cada producto y su precio con IVA del 19 % en una columna llamada con_iva.",
+      "template": "SELECT ___, precio * ___ AS con_iva FROM productos;",
+      "tokens": [
+        "1.19",
+        "precio",
+        "0.19",
+        "nombre",
+        "iva"
+      ],
+      "answers": [
+        "nombre",
+        "1.19"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena la consulta que muestra el nombre y el valor total del stock de cada producto.",
+      "lines": [
+        "SELECT nombre,",
+        "precio * stock AS valor_total",
+        "FROM productos;"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Muestra el nombre de cada producto y su precio con un 10 % de descuento (precio * 0.9) en una columna llamada precio_final.",
+      "language": "sql",
+      "tests": [
+        {
+          "input": [],
+          "output": "nombre     | precio_final\n-----------+-------------\nTeclado    | 22.500\nMouse      | 11.250\nMonitor    | 162.000\nCuaderno   | 2.880\nLápiz      | 0.720\nSilla      | 85.500\nEscritorio | 126.000\nAudífonos  | 31.500\n(8 filas)"
+        }
+      ],
+      "solutions": [
+        "SELECT nombre, precio * 0.9 AS precio_final FROM productos;",
+        "SELECT nombre, precio * 0.90 AS precio_final FROM productos;",
+        "SELECT nombre, precio * 0.9 precio_final FROM productos;"
+      ],
+      "hint": "Multiplica la columna precio por 0.9 y ponle alias con AS."
+    }
+  ]
+}

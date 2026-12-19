@@ -1,0 +1,71 @@
+{
+  "id": "sql-15",
+  "title": "HAVING: filtrar grupos",
+  "theory": "Ya sabes filtrar filas con WHERE y formar grupos con GROUP BY. ¿Y si quieres filtrar grupos? Por ejemplo, «las categorías que tienen más de 2 productos». Esa condición se calcula sobre el resultado de una agregación (COUNT), que aún no existe cuando se evalúa el WHERE. Por eso hay otra cláusula, HAVING, que se escribe después de GROUP BY y filtra los grupos ya formados.\n\n```\nSELECT categoria, COUNT(*) AS productos\nFROM productos\nGROUP BY categoria\nHAVING COUNT(*) > 2;\n```\n\nResultado:\n\n```\ncategoria  | productos\n-----------+----------\nTecnología | 4\n(1 fila)\n```\n\nLa regla para no confundirse: WHERE filtra filas (antes de agrupar) y HAVING filtra grupos (después). El orden completo en que el motor trabaja es: FROM / JOIN, WHERE, GROUP BY, HAVING, SELECT, ORDER BY, LIMIT. Y se pueden usar ambos en la misma consulta. Veamos las categorías que tienen al menos dos productos de más de 20:\n\n```\nSELECT categoria, COUNT(*) AS n\nFROM productos\nWHERE precio > 20\nGROUP BY categoria\nHAVING COUNT(*) >= 2\nORDER BY categoria;\n```\n\nResultado:\n\n```\ncategoria  | n\n-----------+--\nMuebles    | 2\nTecnología | 3\n(2 filas)\n```\n\nPrimero el WHERE se queda con los productos caros; luego se agrupan por categoría; luego HAVING descarta los grupos con menos de dos. Papelería desapareció en el primer paso porque ninguno de sus productos cuesta más de 20.\n\nHAVING puede usar cualquier agregación, no solo la que muestras. Y con JOIN sirve para preguntas como «clientes con 2 o más pedidos»:\n\n```\nSELECT c.nombre, COUNT(*) AS pedidos\nFROM clientes c\nJOIN pedidos p ON p.cliente_id = c.id\nGROUP BY c.id, c.nombre\nHAVING COUNT(*) >= 2\nORDER BY c.nombre;\n```\n\nResultado:\n\n```\nnombre     | pedidos\n-----------+--------\nAna Gómez  | 2\nLuis Pérez | 2\n(2 filas)\n```\n\nUna diferencia entre motores: MySQL permite usar el alias del SELECT dentro del HAVING (`HAVING pedidos >= 2`). PostgreSQL no, porque HAVING se evalúa antes que el SELECT; ahí hay que repetir la expresión. Repetir la expresión funciona en los dos, así que es la forma recomendable.\n\nEn PostgreSQL:\n\n```\nSELECT categoria, COUNT(*) AS n FROM productos GROUP BY categoria HAVING n > 2;\n```\n\nError:\n\n```\nERROR:  column \"n\" does not exist\n```\n\nEn MySQL:\n\n```\nSELECT categoria, COUNT(*) AS n FROM productos GROUP BY categoria HAVING n > 2;\n```\n\nResultado:\n\n```\ncategoria  | n\n-----------+--\nTecnología | 4\n(1 fila)\n```",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué cláusula se usa para filtrar grupos ya formados por GROUP BY?",
+      "options": [
+        "LIMIT",
+        "WHERE",
+        "ORDER BY",
+        "HAVING"
+      ],
+      "answer": 3
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué ciudades devuelve esta consulta?",
+      "code": "SELECT ciudad\nFROM clientes\nGROUP BY ciudad\nHAVING COUNT(*) >= 2\nORDER BY ciudad;",
+      "options": [
+        "Bogotá, Cali",
+        "Medellín, Cali",
+        "Cali, Barranquilla",
+        "Bogotá, Medellín"
+      ],
+      "answer": 3
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué devuelve esta consulta? (Primero WHERE, luego GROUP BY, luego HAVING.)",
+      "code": "SELECT categoria, COUNT(*) AS n\nFROM productos\nWHERE precio > 20\nGROUP BY categoria\nHAVING COUNT(*) > 1\nORDER BY categoria;",
+      "options": [
+        "Tecnología, 4",
+        "Muebles, 2 | Tecnología, 3",
+        "Muebles, 2 | Papelería, 2 | Tecnología, 4",
+        "Muebles, 2"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena la consulta de las categorías con más de 100 unidades en stock, de mayor a menor.",
+      "lines": [
+        "SELECT categoria, SUM(stock) AS unidades",
+        "FROM productos",
+        "GROUP BY categoria",
+        "HAVING SUM(stock) > 100",
+        "ORDER BY unidades DESC;"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Muestra los clientes con 2 o más pedidos: nombre y cantidad de pedidos (alias pedidos), ordenados por nombre. Usa los alias c y p, y agrupa por c.id y c.nombre.",
+      "language": "sql",
+      "tests": [
+        {
+          "input": [],
+          "output": "nombre     | pedidos\n-----------+--------\nAna Gómez  | 2\nLuis Pérez | 2\n(2 filas)"
+        }
+      ],
+      "solutions": [
+        "SELECT c.nombre, COUNT(*) AS pedidos FROM clientes c JOIN pedidos p ON p.cliente_id = c.id GROUP BY c.id, c.nombre HAVING COUNT(*) >= 2 ORDER BY c.nombre;",
+        "SELECT c.nombre, COUNT(*) AS pedidos FROM clientes c JOIN pedidos p ON p.cliente_id = c.id GROUP BY c.id, c.nombre HAVING COUNT(*) > 1 ORDER BY c.nombre;",
+        "SELECT c.nombre, COUNT(p.id) AS pedidos FROM clientes c JOIN pedidos p ON p.cliente_id = c.id GROUP BY c.id, c.nombre HAVING COUNT(p.id) >= 2 ORDER BY c.nombre;",
+        "SELECT c.nombre, COUNT(p.id) AS pedidos FROM clientes c JOIN pedidos p ON p.cliente_id = c.id GROUP BY c.id, c.nombre HAVING COUNT(p.id) > 1 ORDER BY c.nombre;"
+      ],
+      "hint": "Une clientes con pedidos, agrupa, y filtra los grupos con HAVING COUNT(*) >= 2."
+    }
+  ]
+}

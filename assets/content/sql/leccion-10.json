@@ -1,0 +1,72 @@
+{
+  "id": "sql-10",
+  "title": "Claves foráneas y relaciones 1:N",
+  "theory": "En la lección 2 viste que pedidos guarda cliente_id en lugar del nombre del cliente. Pero hasta ahora nada impide escribir un pedido para un cliente que no existe. Una clave foránea (FOREIGN KEY) cierra ese hueco: es una columna que obliga a que su valor exista en la clave primaria de otra tabla. Es la regla «no puedes inventar clientes».\n\nA esto se le llama una relación uno a muchos (1:N): un cliente puede tener muchos pedidos, pero cada pedido pertenece a un solo cliente. La tabla del lado «muchos» (pedidos) lleva la clave foránea. La añadimos con ALTER TABLE; la sintaxis es la misma en MySQL y en PostgreSQL:\n\n```\nALTER TABLE pedidos\n  ADD CONSTRAINT fk_pedidos_cliente\n  FOREIGN KEY (cliente_id) REFERENCES clientes(id);\n```\n\nCONSTRAINT fk_pedidos_cliente es un nombre que tú eliges para la regla; si el motor la rechaza, lo usará en el mensaje de error. Ahora intentemos meter un pedido del cliente 99, que no existe:\n\nEn MySQL:\n\n```\nINSERT INTO pedidos VALUES (8, 99, '2026-05-01', 'pendiente');\n```\n\nError:\n\n```\nERROR 1452: Cannot add or update a child row: a foreign key constraint fails (`tienda`.`pedidos`, CONSTRAINT `fk_pedidos_cliente` FOREIGN KEY (`cliente_id`) REFERENCES `clientes` (`id`))\n```\n\nEn PostgreSQL:\n\n```\nINSERT INTO pedidos VALUES (8, 99, '2026-05-01', 'pendiente');\n```\n\nError:\n\n```\nERROR:  insert or update on table \"pedidos\" violates foreign key constraint \"fk_pedidos_cliente\"\n```\n\nLa regla también protege en sentido contrario: no puedes borrar un cliente que aún tiene pedidos, porque dejarías pedidos huérfanos.\n\n```\nDELETE FROM clientes WHERE id = 1;\n```\n\nError:\n\n```\nERROR 1451: Cannot delete or update a parent row: a foreign key constraint fails (`tienda`.`pedidos`, CONSTRAINT `fk_pedidos_cliente` FOREIGN KEY (`cliente_id`) REFERENCES `clientes` (`id`))\n```\n\nDe ahí salen dos reglas de orden: al insertar se crea primero el lado «uno» (el cliente) y después el «muchos» (el pedido); al borrar se hace al revés.\n\nSi prefieres que el motor se encargue, puedes elegir qué pasa con los hijos al borrar al padre:\nON DELETE RESTRICT (el valor por defecto): rechaza el borrado.\nON DELETE CASCADE: borra también las filas hijas.\nON DELETE SET NULL: deja la columna hija en NULL (debe admitirlo).\n\nVeamos CASCADE: al borrar el pedido 1, se borran solas sus líneas de detalle_pedido.\n\n```\nALTER TABLE detalle_pedido\n  ADD FOREIGN KEY (pedido_id) REFERENCES pedidos(id) ON DELETE CASCADE;\nDELETE FROM pedidos WHERE id = 1;\n```\n\nAntes había 2 líneas del pedido 1; ahora:\n\n```\nlineas_del_pedido_1\n-------------------\n0\n(1 fila)\n```\n\nCASCADE es cómodo pero peligroso: un solo DELETE puede borrar cientos de filas. Úsalo solo cuando los hijos no tengan sentido sin el padre, como las líneas de un pedido.\n\nDos detalles técnicos para evitar dolores de cabeza: la columna y la clave a la que apunta deben ser del mismo tipo (INT con INT, no INT con BIGINT), y en MySQL la forma corta `columna INT REFERENCES otra(id)` dentro de CREATE TABLE se acepta pero se ignora en silencio, así que usa siempre la forma `FOREIGN KEY (...) REFERENCES ...`. Desde ahora asumiremos que las tablas de la tienda tienen sus claves foráneas.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Para qué sirve una clave foránea?",
+      "options": [
+        "Para exigir que un valor exista en la clave primaria de otra tabla",
+        "Para hacer que una columna se numere sola",
+        "Para impedir que una columna tenga NULL",
+        "Para que una consulta se ejecute más rápido"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "multiple_choice",
+      "question": "Con la clave foránea ya creada, ¿qué pasa al ejecutar este INSERT en MySQL?",
+      "code": "ALTER TABLE pedidos\n  ADD CONSTRAINT fk_pedidos_cliente\n  FOREIGN KEY (cliente_id) REFERENCES clientes(id);\nINSERT INTO pedidos VALUES (8, 99, '2026-05-01', 'pendiente');",
+      "options": [
+        "Inserta el pedido y crea el cliente 99",
+        "Inserta el pedido con cliente_id en NULL",
+        "Inserta el pedido sin problema",
+        "Da error: el cliente 99 no existe"
+      ],
+      "answer": 3
+    },
+    {
+      "type": "fill_blank",
+      "question": "Agrega a detalle_pedido una clave foránea de producto_id hacia productos.",
+      "template": "ALTER TABLE detalle_pedido ADD ___ KEY (producto_id) ___ productos(id);",
+      "tokens": [
+        "UNIQUE",
+        "FOREIGN",
+        "LINKS",
+        "REFERENCES",
+        "PRIMARY"
+      ],
+      "answers": [
+        "FOREIGN",
+        "REFERENCES"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Con las claves foráneas ya creadas, ordena las sentencias para borrar al cliente 1 sin que el motor las rechace.",
+      "lines": [
+        "DELETE FROM detalle_pedido WHERE pedido_id IN (1, 2);",
+        "DELETE FROM pedidos WHERE cliente_id = 1;",
+        "DELETE FROM clientes WHERE id = 1;"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Crea la tabla resenas con: id entero y clave primaria, producto_id entero que no admita NULL, comentario de hasta 100 caracteres, y una clave foránea de producto_id hacia productos(id). Usa la forma FOREIGN KEY (...) REFERENCES ....",
+      "language": "sql",
+      "tests": [
+        {
+          "input": [],
+          "output": "Después de ejecutarla, contar las claves foráneas de resenas debe dar:\n\nclaves_foraneas\n---------------\n1\n(1 fila)"
+        }
+      ],
+      "solutions": [
+        "CREATE TABLE resenas (id INT PRIMARY KEY, producto_id INT NOT NULL, comentario VARCHAR(100), FOREIGN KEY (producto_id) REFERENCES productos(id));",
+        "CREATE TABLE resenas (id INT PRIMARY KEY, producto_id INT NOT NULL, comentario VARCHAR(100), CONSTRAINT fk_resenas_producto FOREIGN KEY (producto_id) REFERENCES productos(id));",
+        "CREATE TABLE resenas (id INT PRIMARY KEY, comentario VARCHAR(100), producto_id INT NOT NULL, FOREIGN KEY (producto_id) REFERENCES productos(id));"
+      ],
+      "hint": "Las columnas van primero y la restricción FOREIGN KEY al final, dentro del mismo paréntesis."
+    }
+  ]
+}

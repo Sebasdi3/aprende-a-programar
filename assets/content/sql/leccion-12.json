@@ -1,0 +1,82 @@
+{
+  "id": "sql-12",
+  "title": "LEFT, RIGHT, FULL, CROSS y auto-JOIN",
+  "theory": "El JOIN de la lección anterior descarta las filas sin pareja. Pero a veces justamente quieres verlas: «todos los clientes, hayan comprado o no». Para eso están los JOIN externos. LEFT JOIN conserva todas las filas de la tabla de la izquierda (la que escribes antes de JOIN); si no encuentra pareja, rellena con NULL las columnas de la derecha.\n\n```\nSELECT c.nombre, p.id AS pedido\nFROM clientes c\nLEFT JOIN pedidos p ON p.cliente_id = c.id\nORDER BY c.id, p.id;\n```\n\nResultado:\n\n```\nnombre       | pedido\n-------------+-------\nAna Gómez    | 1\nAna Gómez    | 2\nLuis Pérez   | 3\nLuis Pérez   | 6\nMaría Ruiz   | 4\nCarlos Díaz  | 5\nSofía Torres | 7\nPedro Nieto  | NULL\n(8 filas)\n```\n\nObserva a Pedro Nieto: no tiene pedidos, pero sigue en el resultado con NULL en la columna del pedido. Con un INNER JOIN habría desaparecido. Y de aquí sale una de las consultas más útiles de SQL: filtrar por esos NULL para encontrar lo que NO tiene relación, es decir, los clientes que nunca compraron.\n\n```\nSELECT c.nombre\nFROM clientes c\nLEFT JOIN pedidos p ON p.cliente_id = c.id\nWHERE p.id IS NULL;\n```\n\nResultado:\n\n```\nnombre\n-----------\nPedro Nieto\n(1 fila)\n```\n\nUn detalle sutil: dónde pones un filtro cambia el significado. Si la condición va en el ON, se aplica al emparejar y los clientes sin coincidencia se conservan. Si va en el WHERE, se aplica al final y borra esas filas con NULL, ¡dejando un INNER JOIN disfrazado!\n\n```\nSELECT c.nombre, p.fecha\nFROM clientes c\nLEFT JOIN pedidos p ON p.cliente_id = c.id AND p.estado = 'pendiente'\nORDER BY c.id, p.fecha;\n```\n\nCon el filtro en ON (todos los clientes):\n\n```\nnombre       | fecha\n-------------+-----------\nAna Gómez    | NULL\nLuis Pérez   | 2026-04-02\nMaría Ruiz   | 2026-03-05\nCarlos Díaz  | NULL\nSofía Torres | NULL\nPedro Nieto  | NULL\n(6 filas)\n```\n\n```\nSELECT c.nombre, p.fecha\nFROM clientes c\nLEFT JOIN pedidos p ON p.cliente_id = c.id\nWHERE p.estado = 'pendiente'\nORDER BY c.id, p.fecha;\n```\n\nCon el filtro en WHERE (solo los que tienen pedido pendiente):\n\n```\nnombre     | fecha\n-----------+-----------\nLuis Pérez | 2026-04-02\nMaría Ruiz | 2026-03-05\n(2 filas)\n```\n\nRIGHT JOIN es el espejo: conserva todas las filas de la tabla de la derecha. En la práctica casi nadie lo usa, porque `A RIGHT JOIN B` es lo mismo que `B LEFT JOIN A`; basta con cambiar el orden de las tablas.\n\nFULL JOIN (o FULL OUTER JOIN) conserva las filas sin pareja de ambos lados. PostgreSQL lo tiene; MySQL no lo tiene y da error de sintaxis (se imita uniendo un LEFT JOIN con un RIGHT JOIN usando UNION, que verás más adelante).\n\n```\nSELECT c.nombre, p.id AS pedido\nFROM clientes c\nFULL JOIN pedidos p ON p.cliente_id = c.id\nORDER BY c.id, p.id;\n```\n\n```\nSELECT c.nombre, p.id AS pedido\nFROM clientes c\nFULL JOIN pedidos p ON p.cliente_id = c.id;\n```\n\nError:\n\n```\nERROR 1064: You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'FULL JOIN pedidos p ON p.cliente_id = c.id' at line 3\n```\n\nCROSS JOIN no lleva ON: empareja cada fila de una tabla con cada fila de la otra. Sirve para generar todas las combinaciones posibles (talla por color, día por turno). Con n y m filas da n × m, así que ten cuidado con las tablas grandes.\n\n```\nSELECT c.nombre, pr.nombre AS producto\nFROM clientes c\nCROSS JOIN productos pr\nWHERE c.id <= 2 AND pr.id <= 2\nORDER BY c.id, pr.id;\n```\n\nResultado:\n\n```\nnombre     | producto\n-----------+---------\nAna Gómez  | Teclado\nAna Gómez  | Mouse\nLuis Pérez | Teclado\nLuis Pérez | Mouse\n(4 filas)\n```\n\nPor último, una tabla también se puede unir consigo misma (auto-JOIN), usando dos alias distintos como si fueran dos copias. Por ejemplo, para formar parejas de clientes de la misma ciudad (la condición a.id < b.id evita repetir la pareja al revés y emparejar a alguien consigo mismo):\n\n```\nSELECT a.nombre AS cliente, b.nombre AS vecino, a.ciudad\nFROM clientes a\nJOIN clientes b ON a.ciudad = b.ciudad AND a.id < b.id\nORDER BY a.id, b.id;\n```\n\nResultado:\n\n```\ncliente    | vecino       | ciudad\n-----------+--------------+---------\nAna Gómez  | María Ruiz   | Bogotá\nLuis Pérez | Sofía Torres | Medellín\n(2 filas)\n```\n\nPaso a paso con `c LEFT JOIN p`: para Ana el motor encuentra dos pedidos y produce dos filas. Para Pedro no encuentra ninguno, y en lugar de descartarlo produce una fila con su nombre y NULL en todas las columnas de p. Después, `WHERE p.id IS NULL` se queda justo con esas filas «sin pareja».\n\nErrores comunes:\nPoner en el WHERE un filtro sobre la tabla de la derecha (`WHERE p.estado = 'pendiente'`): elimina las filas con NULL y el LEFT JOIN se comporta como un INNER JOIN.\nBuscar los «sin pareja» con `p.id = NULL`: nunca encuentra nada; se usa IS NULL.\nUsar FULL JOIN en MySQL: no existe.\nUn CROSS JOIN sin querer (un JOIN de MySQL sin ON) en tablas grandes: millones de filas.\n\nIdea clave: LEFT JOIN conserva todo lo de la izquierda y rellena con NULL lo que no tiene pareja; el filtro sobre la derecha va en el ON, y el WHERE ... IS NULL encuentra lo que falta.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué cliente devuelve esta consulta?",
+      "code": "SELECT c.nombre\nFROM clientes c\nLEFT JOIN pedidos p ON p.cliente_id = c.id\nWHERE p.id IS NULL;",
+      "options": [
+        "Ninguno",
+        "Sofía Torres",
+        "Ana Gómez",
+        "Pedro Nieto"
+      ],
+      "answer": 3
+    },
+    {
+      "type": "fill_blank",
+      "question": "Muestra solo los clientes que no tienen ningún pedido.",
+      "template": "SELECT c.nombre FROM clientes c ___ JOIN pedidos p ON p.cliente_id = c.id WHERE p.id ___ NULL;",
+      "tokens": [
+        "=",
+        "LEFT",
+        "CROSS",
+        "IS",
+        "INNER"
+      ],
+      "answers": [
+        "LEFT",
+        "IS"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena la consulta de los clientes sin pedidos.",
+      "lines": [
+        "SELECT c.nombre",
+        "FROM clientes c",
+        "LEFT JOIN pedidos p ON p.cliente_id = c.id",
+        "WHERE p.id IS NULL;"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Esta consulta debería mostrar TODOS los clientes y la fecha de sus pedidos pendientes (NULL si no tienen), pero solo aparecen los que tienen un pedido pendiente. Corrígela cambiando de lugar el filtro.",
+      "language": "sql",
+      "tests": [
+        {
+          "input": [],
+          "output": "nombre       | fecha\n-------------+-----------\nAna Gómez    | NULL\nLuis Pérez   | 2026-04-02\nMaría Ruiz   | 2026-03-05\nCarlos Díaz  | NULL\nSofía Torres | NULL\nPedro Nieto  | NULL\n(6 filas)"
+        }
+      ],
+      "solutions": [
+        "SELECT c.nombre, p.fecha FROM clientes c LEFT JOIN pedidos p ON p.cliente_id = c.id AND p.estado = 'pendiente' ORDER BY c.id, p.fecha;",
+        "SELECT c.nombre, p.fecha FROM clientes c LEFT OUTER JOIN pedidos p ON p.cliente_id = c.id AND p.estado = 'pendiente' ORDER BY c.id, p.fecha;",
+        "SELECT c.nombre, p.fecha FROM clientes c LEFT JOIN pedidos p ON c.id = p.cliente_id AND p.estado = 'pendiente' ORDER BY c.id, p.fecha;",
+        "SELECT c.nombre, p.fecha FROM clientes c LEFT JOIN pedidos p ON p.estado = 'pendiente' AND p.cliente_id = c.id ORDER BY c.id, p.fecha;"
+      ],
+      "starter": "SELECT c.nombre, p.fecha\nFROM clientes c\nLEFT JOIN pedidos p ON p.cliente_id = c.id\nWHERE p.estado = 'pendiente'\nORDER BY c.id, p.fecha;",
+      "hint": "La condición p.estado = 'pendiente' va en el ON, junto a la de emparejamiento, no en el WHERE."
+    },
+    {
+      "type": "write_code",
+      "question": "Muestra el nombre de los clientes que NO tienen ningún pedido entregado (aunque tengan pedidos en otros estados), ordenados por id. Usa los alias c y p y un LEFT JOIN.",
+      "language": "sql",
+      "tests": [
+        {
+          "input": [],
+          "output": "nombre\n------------\nLuis Pérez\nMaría Ruiz\nSofía Torres\nPedro Nieto\n(4 filas)"
+        }
+      ],
+      "solutions": [
+        "SELECT c.nombre FROM clientes c LEFT JOIN pedidos p ON p.cliente_id = c.id AND p.estado = 'entregado' WHERE p.id IS NULL ORDER BY c.id;",
+        "SELECT c.nombre FROM clientes c LEFT OUTER JOIN pedidos p ON p.cliente_id = c.id AND p.estado = 'entregado' WHERE p.id IS NULL ORDER BY c.id;",
+        "SELECT c.nombre FROM clientes c LEFT JOIN pedidos p ON c.id = p.cliente_id AND p.estado = 'entregado' WHERE p.id IS NULL ORDER BY c.id;",
+        "SELECT c.nombre FROM clientes c LEFT JOIN pedidos p ON p.estado = 'entregado' AND p.cliente_id = c.id WHERE p.id IS NULL ORDER BY c.id;"
+      ],
+      "hint": "El estado va en el ON (para que los clientes sin pedidos entregados se conserven) y el IS NULL en el WHERE."
+    }
+  ]
+}

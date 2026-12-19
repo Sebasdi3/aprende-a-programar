@@ -1,0 +1,75 @@
+{
+  "id": "sql-05",
+  "title": "IN, BETWEEN, LIKE y NULL",
+  "theory": "Cuando las condiciones se vuelven largas, SQL ofrece atajos. Los verás todo el tiempo.\n\nIN comprueba si un valor está en una lista. Equivale a varios OR:\n\n```\nSELECT nombre, ciudad FROM clientes WHERE ciudad IN ('Cali', 'Barranquilla');\n```\n\nResultado:\n\n```\nnombre      | ciudad\n------------+-------------\nCarlos Díaz | Cali\nPedro Nieto | Barranquilla\n(2 filas)\n```\n\nBETWEEN comprueba si un valor está en un rango, con los dos extremos incluidos:\n\n```\nSELECT nombre, precio FROM productos WHERE precio BETWEEN 10 AND 40;\n```\n\nResultado:\n\n```\nnombre    | precio\n----------+-------\nTeclado   | 25.00\nMouse     | 12.50\nAudífonos | 35.00\n(3 filas)\n```\n\nLIKE busca patrones de texto. El signo `%` reemplaza cualquier cantidad de caracteres (incluso ninguno) y `_` reemplaza exactamente uno:\n\n```\nSELECT nombre FROM productos WHERE nombre LIKE 'M%';\n```\n\nResultado:\n\n```\nnombre\n-------\nMouse\nMonitor\n(2 filas)\n```\n\n```\nSELECT nombre FROM clientes WHERE nombre LIKE '_a%';\n```\n\nResultado:\n\n```\nnombre\n-----------\nMaría Ruiz\nCarlos Díaz\n(2 filas)\n```\n\nEl primero busca los que empiezan por M; el segundo, los de segunda letra «a». Aquí otra diferencia: en PostgreSQL, LIKE distingue mayúsculas, y existe ILIKE para ignorarlas. En MySQL, LIKE ya ignora mayúsculas (por la collation de la lección anterior) y ILIKE no existe.\n\n```\nSELECT nombre FROM productos WHERE nombre ILIKE 'm%';\n```\n\nResultado:\n\n```\nnombre\n-------\nMouse\nMonitor\n(2 filas)\n```\n\nAhora el concepto que más tropieza a quien empieza: NULL. Significa «dato desconocido», y cualquier comparación con algo desconocido no es ni verdadera ni falsa, sino desconocida; y WHERE solo deja pasar las filas verdaderas. Por eso `= NULL` nunca encuentra nada, ni siquiera las filas que sí tienen NULL:\n\n```\nSELECT nombre FROM clientes WHERE correo = NULL;\n```\n\nResultado:\n\n```\nnombre\n------\n(0 filas)\n```\n\nPara preguntar por NULL existe una forma especial: IS NULL o IS NOT NULL.\n\n```\nSELECT nombre FROM clientes WHERE correo IS NULL;\n```\n\nResultado:\n\n```\nnombre\n------------\nMaría Ruiz\nSofía Torres\n(2 filas)\n```\n\nY si quieres mostrar un valor por defecto cuando algo es NULL, COALESCE devuelve el primero de sus argumentos que no sea NULL (funciona igual en los dos motores):\n\n```\nSELECT nombre, COALESCE(correo, 'sin correo') AS contacto FROM clientes;\n```\n\nResultado:\n\n```\nnombre       | contacto\n-------------+------------------\nAna Gómez    | ana@correo.com\nLuis Pérez   | luis@correo.com\nMaría Ruiz   | sin correo\nCarlos Díaz  | carlos@correo.com\nSofía Torres | sin correo\nPedro Nieto  | pedro@correo.com\n(6 filas)\n```\n\nRecuerda: NULL en una suma o en un texto contagia: `precio + NULL` es NULL. Más adelante veremos cómo se comportan los NULL en las funciones de agregación.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Cuántas filas devuelve esta consulta?",
+      "code": "SELECT nombre FROM clientes WHERE correo = NULL;",
+      "options": [
+        "2",
+        "Da un error",
+        "0",
+        "4"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Cuántas filas devuelve esta consulta en PostgreSQL?",
+      "code": "SELECT nombre FROM clientes WHERE nombre LIKE '_a%';",
+      "options": [
+        "2",
+        "3",
+        "1",
+        "6"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "fill_blank",
+      "question": "Muestra el nombre de los clientes que sí tienen correo registrado.",
+      "template": "SELECT nombre FROM clientes WHERE correo ___ ___ NULL;",
+      "tokens": [
+        "IS",
+        "<>",
+        "=",
+        "LIKE",
+        "NOT"
+      ],
+      "answers": [
+        "IS",
+        "NOT"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena la consulta de los productos de papelería o muebles que cuestan entre 1 y 100, del más barato al más caro.",
+      "lines": [
+        "SELECT nombre, precio",
+        "FROM productos",
+        "WHERE categoria IN ('Muebles', 'Papelería')",
+        "AND precio BETWEEN 1 AND 100",
+        "ORDER BY precio;"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Muestra el nombre de los clientes que no son de Bogotá y su correo en una columna llamada contacto; si no tienen correo, debe aparecer sin correo.",
+      "language": "sql",
+      "tests": [
+        {
+          "input": [],
+          "output": "nombre       | contacto\n-------------+------------------\nLuis Pérez   | luis@correo.com\nCarlos Díaz  | carlos@correo.com\nSofía Torres | sin correo\nPedro Nieto  | pedro@correo.com\n(4 filas)"
+        }
+      ],
+      "solutions": [
+        "SELECT nombre, COALESCE(correo, 'sin correo') AS contacto FROM clientes WHERE ciudad <> 'Bogotá';",
+        "SELECT nombre, COALESCE(correo, 'sin correo') contacto FROM clientes WHERE ciudad <> 'Bogotá';",
+        "SELECT nombre, COALESCE(correo, 'sin correo') AS contacto FROM clientes WHERE NOT ciudad = 'Bogotá';"
+      ],
+      "hint": "COALESCE(correo, 'sin correo') reemplaza los NULL."
+    }
+  ]
+}

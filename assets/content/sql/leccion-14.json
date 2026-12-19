@@ -1,0 +1,82 @@
+{
+  "id": "sql-14",
+  "title": "GROUP BY: agrupar filas",
+  "theory": "Las agregaciones de la lección anterior resumen toda la tabla en una fila. Pero lo habitual es preguntar por grupos: «¿cuántos productos hay en cada categoría?», «¿cuánto ha gastado cada cliente?». Para eso existe GROUP BY. Imagina que tienes las fichas de los productos sobre la mesa: las separas en montones, un montón por categoría, y luego cuentas cada montón. GROUP BY forma los montones y la función de agregación se calcula una vez por cada uno.\n\n```\nSELECT categoria, COUNT(*) AS productos, ROUND(AVG(precio), 2) AS precio_promedio\nFROM productos\nGROUP BY categoria\nORDER BY categoria;\n```\n\nResultado:\n\n```\ncategoria  | productos | precio_promedio\n-----------+-----------+----------------\nMuebles    | 2         | 117.50\nPapelería  | 2         | 2.00\nTecnología | 4         | 63.13\n(3 filas)\n```\n\nHay tres montones (Muebles, Papelería, Tecnología) y por eso salen tres filas: una por grupo, no una por producto. Dentro de cada grupo, COUNT(*) cuenta cuántas fichas hay y AVG promedia sus precios.\n\nEsto lleva a la regla de oro de GROUP BY: en el SELECT solo puedes poner dos cosas, las columnas por las que agrupas y funciones de agregación. Cualquier otra columna no tiene un valor único por grupo (¿qué nombre mostrar si en el montón de Muebles hay dos?), y los motores modernos lo prohíben con un error:\n\nEn MySQL:\n\n```\nSELECT categoria, nombre, COUNT(*) FROM productos GROUP BY categoria;\n```\n\nError:\n\n```\nERROR 1055: Expression #2 of SELECT list is not in GROUP BY clause and contains nonaggregated column 'tienda.productos.nombre' which is not functionally dependent on columns in GROUP BY clause; this is incompatible with sql_mode=only_full_group_by\n```\n\nEn PostgreSQL:\n\n```\nSELECT categoria, nombre, COUNT(*) FROM productos GROUP BY categoria;\n```\n\nError:\n\n```\nERROR:  column \"productos.nombre\" must appear in the GROUP BY clause or be used in an aggregate function\n```\n\nMucha gente se pregunta en qué momento se hace cada cosa. El motor sigue este orden: primero FROM y JOIN (juntar las tablas), luego WHERE (descartar filas), luego GROUP BY (formar los montones), luego calcula el SELECT y por último ORDER BY y LIMIT. Por eso el WHERE filtra filas antes de agrupar:\n\n```\nSELECT categoria, COUNT(*) AS caros\nFROM productos\nWHERE precio > 30\nGROUP BY categoria\nORDER BY categoria;\n```\n\nResultado:\n\n```\ncategoria  | caros\n-----------+------\nMuebles    | 2\nTecnología | 2\n(2 filas)\n```\n\nPuedes agrupar por varias columnas; cada combinación distinta es un grupo. Y GROUP BY combina de maravilla con JOIN. Aquí, cuántos pedidos ha hecho cada cliente. Fíjate en una sutileza con LEFT JOIN: Pedro no tiene pedidos. COUNT(*) contaría su fila con NULL como 1; COUNT(p.id) cuenta solo los pedidos reales y le da el 0 correcto.\n\n```\nSELECT c.nombre, COUNT(*) AS cuenta_filas, COUNT(p.id) AS pedidos\nFROM clientes c\nLEFT JOIN pedidos p ON p.cliente_id = c.id\nGROUP BY c.id, c.nombre\nORDER BY c.id;\n```\n\nResultado:\n\n```\nnombre       | cuenta_filas | pedidos\n-------------+--------------+--------\nAna Gómez    | 2            | 2\nLuis Pérez   | 2            | 2\nMaría Ruiz   | 1            | 1\nCarlos Díaz  | 1            | 1\nSofía Torres | 1            | 1\nPedro Nieto  | 1            | 0\n(6 filas)\n```\n\nSe agrupa por c.id y c.nombre juntos: el id garantiza que dos clientes homónimos no se mezclen, y el nombre se incluye porque aparece en el SELECT. (Algunos motores permiten omitirlo si agrupas por la clave primaria, pero escribirlo siempre funciona en ambos.)\n\nPaso a paso con `GROUP BY categoria`: el motor recorre las 8 filas y las reparte (Tecnología: 4 filas, Papelería: 2, Muebles: 2). Luego calcula COUNT y AVG dentro de cada reparto y devuelve una sola fila por reparto.\n\nErrores comunes:\nPonerle al SELECT una columna que no está en el GROUP BY ni dentro de una agregación: error.\nUsar WHERE para filtrar por el resultado de una agregación (`WHERE COUNT(*) > 2`): no se puede; eso es trabajo de HAVING (siguiente lección).\nContar con COUNT(*) después de un LEFT JOIN y obtener 1 donde debería haber 0: cuenta una columna de la tabla de la derecha, como COUNT(p.id).\n\nIdea clave: GROUP BY forma un grupo por cada valor distinto y devuelve una fila por grupo; en el SELECT solo caben las columnas del grupo y las agregaciones.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Cuántas filas devuelve esta consulta?",
+      "code": "SELECT categoria, COUNT(*)\nFROM productos\nGROUP BY categoria;",
+      "options": [
+        "8",
+        "2",
+        "3",
+        "1"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "fill_blank",
+      "question": "Muestra cuántas unidades en stock hay en cada categoría.",
+      "template": "SELECT categoria, SUM(stock) AS unidades FROM productos ___ ___ categoria;",
+      "tokens": [
+        "SORT",
+        "WHERE",
+        "BY",
+        "GROUP",
+        "ORDER"
+      ],
+      "answers": [
+        "GROUP",
+        "BY"
+      ]
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué ocurre al ejecutar esta consulta en MySQL?",
+      "code": "SELECT categoria, nombre\nFROM productos\nGROUP BY categoria;",
+      "options": [
+        "Muestra el primer nombre de cada categoría",
+        "Muestra todos los nombres de cada categoría",
+        "Da error: nombre no está en el GROUP BY ni dentro de una función de agregación",
+        "Muestra NULL en la columna nombre"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "write_code",
+      "question": "Esta consulta debería mostrar cuántos productos hay en cada categoría, pero da error. Corrígela.",
+      "language": "sql",
+      "tests": [
+        {
+          "input": [],
+          "output": "categoria  | productos\n-----------+----------\nTecnología | 4\nPapelería  | 2\nMuebles    | 2\n(3 filas)"
+        }
+      ],
+      "solutions": [
+        "SELECT categoria, COUNT(*) AS productos FROM productos GROUP BY categoria;"
+      ],
+      "starter": "SELECT categoria, COUNT(*) AS productos\nFROM productos;",
+      "hint": "Falta decirle al motor por qué columna formar los grupos."
+    },
+    {
+      "type": "write_code",
+      "question": "Muestra cada cliente (aunque no tenga pedidos) con la cantidad de sus pedidos. Columnas: nombre y pedidos. Ordena por id del cliente. Usa los alias c y p y agrupa por c.id y c.nombre.",
+      "language": "sql",
+      "tests": [
+        {
+          "input": [],
+          "output": "nombre       | pedidos\n-------------+--------\nAna Gómez    | 2\nLuis Pérez   | 2\nMaría Ruiz   | 1\nCarlos Díaz  | 1\nSofía Torres | 1\nPedro Nieto  | 0\n(6 filas)"
+        }
+      ],
+      "solutions": [
+        "SELECT c.nombre, COUNT(p.id) AS pedidos FROM clientes c LEFT JOIN pedidos p ON p.cliente_id = c.id GROUP BY c.id, c.nombre ORDER BY c.id;",
+        "SELECT c.nombre, COUNT(p.id) AS pedidos FROM clientes c LEFT JOIN pedidos p ON p.cliente_id = c.id GROUP BY c.nombre, c.id ORDER BY c.id;",
+        "SELECT c.nombre, COUNT(p.cliente_id) AS pedidos FROM clientes c LEFT JOIN pedidos p ON p.cliente_id = c.id GROUP BY c.id, c.nombre ORDER BY c.id;",
+        "SELECT c.nombre, COUNT(p.id) AS pedidos FROM clientes c LEFT OUTER JOIN pedidos p ON p.cliente_id = c.id GROUP BY c.id, c.nombre ORDER BY c.id;",
+        "SELECT c.nombre, COUNT(p.id) AS pedidos FROM clientes c LEFT JOIN pedidos p ON c.id = p.cliente_id GROUP BY c.id, c.nombre ORDER BY c.id;"
+      ],
+      "hint": "Con LEFT JOIN, usa COUNT(p.id) (no COUNT(*)) para que Pedro dé 0."
+    }
+  ]
+}

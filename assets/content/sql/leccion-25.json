@@ -1,0 +1,73 @@
+{
+  "id": "sql-25",
+  "title": "Lo propio de PostgreSQL",
+  "theory": "Ya conoces el 90 % del SQL que es común a los dos motores. En esta lección y la siguiente verás lo que cada uno hace a su manera, para que puedas aprovechar sus ventajas y, sobre todo, para que sepas qué no se puede copiar de uno al otro. Empezamos con PostgreSQL.\n\nConversión con `::`. Además de CAST, PostgreSQL permite convertir con dos puntos dobles. Es una abreviatura muy usada:\n\n```\nSELECT '42'::int + 1 AS suma, '2026-03-15'::date AS fecha;\n```\n\nResultado:\n\n```\nsuma | fecha\n-----+-----------\n43   | 2026-03-15\n(1 fila)\n```\n\nUPSERT con ON CONFLICT. Insertar una fila y, si ya existe una con esa clave, actualizarla, en una sola sentencia. EXCLUDED es la fila que intentabas insertar. Existe también `ON CONFLICT DO NOTHING` para ignorar el duplicado:\n\n```\nINSERT INTO productos (id, nombre, categoria, precio, stock)\nVALUES (1, 'Teclado', 'Tecnología', 30.00, 10)\nON CONFLICT (id) DO UPDATE\n  SET precio = EXCLUDED.precio, stock = EXCLUDED.stock;\n```\n\nDespués, la tabla queda así:\n\n```\nid | nombre  | precio | stock\n---+---------+--------+------\n1  | Teclado | 30.00  | 10\n(1 fila)\n```\n\nEn MySQL lo mismo se hace con ON DUPLICATE KEY UPDATE (lo practicarás en la siguiente lección):\n\nEn MySQL:\n\n```\nINSERT INTO productos (id, nombre, categoria, precio, stock)\nVALUES (1, 'Teclado', 'Tecnología', 30.00, 10) AS nuevo\nON DUPLICATE KEY UPDATE\n  precio = nuevo.precio, stock = nuevo.stock;\n```\n\nDISTINCT ON. Un atajo muy cómodo para «la primera fila de cada grupo». Aquí, el producto más caro de cada categoría (el ORDER BY define cuál es «el primero»). Es exclusivo de PostgreSQL; en MySQL se resuelve con funciones de ventana, como viste en la lección 24:\n\n```\nSELECT DISTINCT ON (categoria) categoria, nombre, precio\nFROM productos\nORDER BY categoria, precio DESC;\n```\n\nResultado:\n\n```\ncategoria  | nombre     | precio\n-----------+------------+-------\nMuebles    | Escritorio | 140.00\nPapelería  | Cuaderno   | 3.20\nTecnología | Monitor    | 180.00\n(3 filas)\n```\n\nSTRING_AGG une los textos de un grupo en uno solo (MySQL tiene GROUP_CONCAT para esto):\n\n```\nSELECT categoria, STRING_AGG(nombre, ', ' ORDER BY nombre) AS productos\nFROM productos\nGROUP BY categoria\nORDER BY categoria;\n```\n\nResultado:\n\n```\ncategoria  | productos\n-----------+-----------------------------------\nMuebles    | Escritorio, Silla\nPapelería  | Cuaderno, Lápiz\nTecnología | Audífonos, Monitor, Mouse, Teclado\n(3 filas)\n```\n\nGENERATE_SERIES genera una serie de números o fechas como si fuera una tabla. Es ideal para rellenar huecos: aquí queremos todos los días entre el 3 y el 7 de marzo, aunque ese día no haya habido pedidos (un LEFT JOIN con la serie):\n\n```\nSELECT d::date AS dia, COUNT(p.id) AS pedidos\nFROM generate_series('2026-03-03'::date, '2026-03-07'::date, '1 day'::interval) AS d\nLEFT JOIN pedidos p ON p.fecha = d::date\nGROUP BY d\nORDER BY d;\n```\n\nResultado:\n\n```\ndia        | pedidos\n-----------+--------\n2026-03-03 | 0\n2026-03-04 | 0\n2026-03-05 | 1\n2026-03-06 | 0\n2026-03-07 | 0\n(5 filas)\n```\n\nJSONB guarda documentos JSON en una columna, con la posibilidad de consultarlos e indexarlos. `->` obtiene una parte como JSON, `->>` la obtiene como texto, y `@>` pregunta si el documento contiene cierto fragmento:\n\n```\nCREATE TABLE fichas (id INT PRIMARY KEY, datos JSONB);\nINSERT INTO fichas VALUES\n (1, '{\"marca\": \"Acme\", \"specs\": {\"peso\": 450}, \"colores\": [\"negro\", \"gris\"]}'),\n (2, '{\"marca\": \"Zeta\", \"specs\": {\"peso\": 900}, \"colores\": [\"rojo\"]}');\n```\n\n```\nCREATE TABLE fichas (id INT PRIMARY KEY, datos JSONB);\nINSERT INTO fichas VALUES\n (1, '{\"marca\": \"Acme\", \"specs\": {\"peso\": 450}, \"colores\": [\"negro\", \"gris\"]}'),\n (2, '{\"marca\": \"Zeta\", \"specs\": {\"peso\": 900}, \"colores\": [\"rojo\"]}');\n```\n\nLas fichas con color negro:\n\n```\nid | marca | peso\n---+-------+-----\n1  | Acme  | 450\n(1 fila)\n```\n\nMySQL también tiene un tipo JSON, pero se consulta distinto: no existe `@>` ni `->` encadenado igual; se usan rutas con `$`, como `datos->>'$.marca'` o `JSON_EXTRACT`:\n\nEn MySQL:\n\n```\nCREATE TABLE fichas (id INT PRIMARY KEY, datos JSON);\nINSERT INTO fichas VALUES\n (1, '{\"marca\": \"Acme\", \"specs\": {\"peso\": 450}, \"colores\": [\"negro\", \"gris\"]}'),\n (2, '{\"marca\": \"Zeta\", \"specs\": {\"peso\": 900}, \"colores\": [\"rojo\"]}');\nSELECT id, datos->>'$.marca' AS marca, datos->>'$.specs.peso' AS peso FROM fichas;\n```\n\nTodo lo demás que ya viste (RETURNING, ILIKE, IDENTITY, transacciones en el DDL, vistas materializadas) completa el kit de PostgreSQL. Cuando uses un proyecto con PostgreSQL (por ejemplo, Supabase), estas funciones te ahorrarán mucho código.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué devuelve esta consulta?",
+      "code": "SELECT '42'::int + 1;",
+      "options": [
+        "4243",
+        "42",
+        "43",
+        "Da un error"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué devuelve esta consulta?",
+      "code": "SELECT STRING_AGG(nombre, ', ' ORDER BY nombre)\nFROM productos\nWHERE categoria = 'Muebles';",
+      "options": [
+        "Silla, Escritorio",
+        "Escritorio",
+        "Escritorio, Silla",
+        "Escritorio Silla"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "fill_blank",
+      "question": "Inserta el producto 8 y, si ya existe, actualiza su precio y su stock.",
+      "template": "INSERT INTO productos VALUES (8, 'Audífonos', 'Tecnología', 40.00, 30)\nON ___ (id) DO ___ SET precio = 40.00, stock = 30;",
+      "tokens": [
+        "NOTHING",
+        "UPDATE",
+        "DUPLICATE",
+        "CONFLICT",
+        "KEY"
+      ],
+      "answers": [
+        "CONFLICT",
+        "UPDATE"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena la consulta que muestra el producto más caro de cada categoría con DISTINCT ON.",
+      "lines": [
+        "SELECT DISTINCT ON (categoria)",
+        "categoria, nombre, precio",
+        "FROM productos",
+        "ORDER BY categoria, precio DESC;"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Sube un 10 % el precio de los productos de la categoría Papelería (precio * 1.1) y haz que la misma sentencia devuelva id, nombre y el precio nuevo con RETURNING.",
+      "language": "sql",
+      "tests": [
+        {
+          "input": [],
+          "output": "id | nombre   | precio\n---+----------+-------\n4  | Cuaderno | 3.52\n5  | Lápiz    | 0.88\n(2 filas)"
+        }
+      ],
+      "solutions": [
+        "UPDATE productos SET precio = precio * 1.1 WHERE categoria = 'Papelería' RETURNING id, nombre, precio;",
+        "UPDATE productos SET precio = precio * 1.10 WHERE categoria = 'Papelería' RETURNING id, nombre, precio;"
+      ],
+      "hint": "RETURNING va al final de la sentencia, con las columnas que quieres ver."
+    }
+  ]
+}

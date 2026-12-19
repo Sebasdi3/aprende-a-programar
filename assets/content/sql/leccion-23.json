@@ -1,0 +1,71 @@
+{
+  "id": "sql-23",
+  "title": "Transacciones",
+  "theory": "Piensa en una transferencia bancaria: se resta dinero de una cuenta y se suma a otra. Son dos sentencias. ¿Qué pasa si el sistema se cae entre las dos? El dinero desaparecería. Una transacción agrupa varias sentencias para que se cumplan todas o ninguna. Se abre con BEGIN, se confirma con COMMIT y, si algo sale mal, se deshace todo con ROLLBACK.\n\nSe suele explicar con la sigla ACID: Atomicidad (todo o nada), Consistencia (la base pasa de un estado válido a otro válido, respetando las restricciones), Aislamiento (varias transacciones a la vez no se estorban) y Durabilidad (lo confirmado no se pierde aunque se apague el servidor). Para los ejemplos usaremos dos cuentas:\n\n```\nCREATE TABLE cuentas (\n  id INT PRIMARY KEY,\n  titular VARCHAR(30) NOT NULL,\n  saldo NUMERIC(10,2) NOT NULL CHECK (saldo >= 0)\n);\nINSERT INTO cuentas VALUES (1, 'Ana', 500.00), (2, 'Luis', 100.00);\n```\n\n```\nBEGIN;\nUPDATE cuentas SET saldo = saldo - 200 WHERE id = 1;\nUPDATE cuentas SET saldo = saldo + 200 WHERE id = 2;\nCOMMIT;\nSELECT * FROM cuentas ORDER BY id;\n```\n\nCon COMMIT, la transferencia queda guardada:\n\n```\nid | titular | saldo\n---+---------+-------\n1  | Ana     | 300.00\n2  | Luis    | 300.00\n(2 filas)\n```\n\n```\nBEGIN;\nUPDATE cuentas SET saldo = saldo - 200 WHERE id = 1;\nROLLBACK;\nSELECT * FROM cuentas ORDER BY id;\n```\n\nCon ROLLBACK, es como si nada hubiera pasado:\n\n```\nid | titular | saldo\n---+---------+-------\n1  | Ana     | 500.00\n2  | Luis    | 100.00\n(2 filas)\n```\n\nHasta ahora cada sentencia se guardaba sola (modo autocommit). Dentro de BEGIN ... COMMIT los cambios no son definitivos ni visibles para otros hasta el COMMIT. Se puede escribir START TRANSACTION en vez de BEGIN y funciona en los dos motores.\n\nAhora el caso que importa: ¿qué pasa si una sentencia falla en medio? Intentemos pasarle 900 a Luis sacándolos de la cuenta de Ana, que solo tiene 500 (la regla CHECK lo prohíbe, así que el segundo UPDATE falla). Fíjate cómo reaccionan los dos motores:\n\nEn PostgreSQL:\n\n```\nBEGIN;\nUPDATE cuentas SET saldo = saldo + 900 WHERE id = 2;\nUPDATE cuentas SET saldo = saldo - 900 WHERE id = 1;\nSELECT * FROM cuentas ORDER BY id;\nCOMMIT;\nSELECT * FROM cuentas ORDER BY id;\n```\n\nQué respondió el motor en cada paso:\n\n```\n1. BEGIN\n   ok\n2. UPDATE cuentas SET saldo = saldo + 900 WHERE i…\n   ok\n3. UPDATE cuentas SET saldo = saldo - 900 WHERE i…\n   ERROR:  new row for relation \"cuentas\" violates check constraint \"cuentas_saldo_check\"\n4. SELECT * FROM cuentas ORDER BY id\n   ERROR:  current transaction is aborted, commands ignored until end of transaction block\n5. COMMIT\n   ok\n6. SELECT * FROM cuentas ORDER BY id\n   id | titular | saldo\n   ---+---------+-------\n   1  | Ana     | 500.00\n   2  | Luis    | 100.00\n   (2 filas)\n```\n\nEn MySQL:\n\n```\nBEGIN;\nUPDATE cuentas SET saldo = saldo + 900 WHERE id = 2;\nUPDATE cuentas SET saldo = saldo - 900 WHERE id = 1;\nSELECT * FROM cuentas ORDER BY id;\nCOMMIT;\nSELECT * FROM cuentas ORDER BY id;\n```\n\nQué respondió el motor en cada paso:\n\n```\n1. BEGIN\n   ok\n2. UPDATE cuentas SET saldo = saldo + 900 WHERE i…\n   ok\n3. UPDATE cuentas SET saldo = saldo - 900 WHERE i…\n   ERROR 3819: Check constraint 'cuentas_chk_1' is violated.\n4. SELECT * FROM cuentas ORDER BY id\n   id | titular | saldo\n   ---+---------+--------\n   1  | Ana     | 500.00\n   2  | Luis    | 1000.00\n   (2 filas)\n5. COMMIT\n   ok\n6. SELECT * FROM cuentas ORDER BY id\n   id | titular | saldo\n   ---+---------+--------\n   1  | Ana     | 500.00\n   2  | Luis    | 1000.00\n   (2 filas)\n```\n\nPostgreSQL marca la transacción como abortada: rechaza todo lo que siga hasta que termines, y el COMMIT en realidad hace ROLLBACK, así que no se pierde nada. MySQL solo rechaza la sentencia que falló y deja la transacción abierta: el COMMIT confirma los 900 que ya se habían sumado a Luis y deja a Ana sin descontar. La base queda inconsistente. Moraleja: tu programa siempre debe revisar si hubo error y, si lo hubo, ejecutar ROLLBACK.\n\nOtra diferencia importante: la estructura de la base. En PostgreSQL hasta CREATE TABLE y ALTER TABLE forman parte de la transacción y se pueden deshacer. En MySQL, cualquier sentencia que cambia la estructura confirma la transacción en curso por su cuenta (commit implícito):\n\nEn PostgreSQL:\n\n```\nBEGIN;\nCREATE TABLE temporal (x INT);\nROLLBACK;\nSELECT * FROM temporal;\n```\n\nQué respondió el motor en cada paso:\n\n```\n1. BEGIN\n   ok\n2. CREATE TABLE temporal (x INT)\n   ok\n3. ROLLBACK\n   ok\n4. SELECT * FROM temporal\n   ERROR:  relation \"temporal\" does not exist\n```\n\nEn MySQL:\n\n```\nBEGIN;\nCREATE TABLE temporal (x INT);\nROLLBACK;\nSELECT * FROM temporal;\n```\n\nQué respondió el motor en cada paso:\n\n```\n1. BEGIN\n   ok\n2. CREATE TABLE temporal (x INT)\n   ok\n3. ROLLBACK\n   ok\n4. SELECT * FROM temporal\n   x\n   -\n   (0 filas)\n```\n\nPara terminar, dos ideas más. SAVEPOINT marca un punto intermedio al que puedes volver con ROLLBACK TO sin cancelar toda la transacción. Y el aislamiento tiene niveles: por defecto PostgreSQL usa READ COMMITTED y MySQL (InnoDB) usa REPEATABLE READ, así que dos transacciones simultáneas pueden «ver» cosas distintas según el motor. Cuando necesites reservar una fila mientras decides qué hacer con ella, `SELECT ... FOR UPDATE` la bloquea para los demás hasta que termine tu transacción.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué hace ROLLBACK?",
+      "options": [
+        "Repite la última sentencia",
+        "Confirma los cambios para que otros los vean",
+        "Borra la tabla en la que se trabajaba",
+        "Deshace todos los cambios hechos desde el BEGIN"
+      ],
+      "answer": 3
+    },
+    {
+      "type": "multiple_choice",
+      "question": "La tabla cuentas tiene a Ana (id 1) con saldo 500 y a Luis (id 2) con 100. ¿Qué muestra la última consulta?",
+      "code": "BEGIN;\nUPDATE cuentas SET saldo = saldo - 100 WHERE id = 1;\nROLLBACK;\nSELECT saldo FROM cuentas WHERE id = 1;",
+      "options": [
+        "500",
+        "0",
+        "600",
+        "400"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "fill_blank",
+      "question": "Confirma la transferencia de 100 de Ana a Luis.",
+      "template": "BEGIN;\nUPDATE cuentas SET saldo = saldo - 100 WHERE id = 1;\nUPDATE cuentas SET saldo = saldo + 100 WHERE id = 2;\n___;",
+      "tokens": [
+        "SAVEPOINT",
+        "ROLLBACK",
+        "COMMIT",
+        "DELETE"
+      ],
+      "answers": [
+        "COMMIT"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena para probar un cambio en la cuenta de Ana y deshacerlo, dejando su saldo intacto.",
+      "lines": [
+        "BEGIN;",
+        "UPDATE cuentas SET saldo = saldo - 100 WHERE id = 1;",
+        "ROLLBACK;"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Transfiere 150 de la cuenta 1 a la cuenta 2 como una sola transacción confirmada (primero resta a la cuenta 1 y después suma a la cuenta 2).",
+      "language": "sql",
+      "tests": [
+        {
+          "input": [],
+          "output": "Con las cuentas del ejemplo (Ana 500, Luis 100), después de ejecutarla SELECT id, saldo FROM cuentas ORDER BY id debe mostrar:\n\nid | saldo\n---+-------\n1  | 350.00\n2  | 250.00\n(2 filas)"
+        }
+      ],
+      "solutions": [
+        "BEGIN; UPDATE cuentas SET saldo = saldo - 150 WHERE id = 1; UPDATE cuentas SET saldo = saldo + 150 WHERE id = 2; COMMIT;",
+        "START TRANSACTION; UPDATE cuentas SET saldo = saldo - 150 WHERE id = 1; UPDATE cuentas SET saldo = saldo + 150 WHERE id = 2; COMMIT;",
+        "BEGIN; UPDATE cuentas SET saldo = saldo + 150 WHERE id = 2; UPDATE cuentas SET saldo = saldo - 150 WHERE id = 1; COMMIT;",
+        "START TRANSACTION; UPDATE cuentas SET saldo = saldo + 150 WHERE id = 2; UPDATE cuentas SET saldo = saldo - 150 WHERE id = 1; COMMIT;"
+      ],
+      "hint": "BEGIN, dos UPDATE y COMMIT."
+    }
+  ]
+}

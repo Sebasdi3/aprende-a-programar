@@ -1,0 +1,72 @@
+{
+  "id": "sql-26",
+  "title": "Lo propio de MySQL",
+  "theory": "Ahora el turno de MySQL. Cada una de estas funciones tiene su equivalente en PostgreSQL, que verás indicado.\n\nAUTO_INCREMENT y LAST_INSERT_ID(). Una columna AUTO_INCREMENT se numera sola (en PostgreSQL es GENERATED ... AS IDENTITY, o SERIAL). Justo después de insertar, LAST_INSERT_ID() te dice qué número se asignó a esa conexión, muy útil para guardar después filas relacionadas (en PostgreSQL esto se hace con RETURNING id):\n\n```\nCREATE TABLE visitas (\n  id INT AUTO_INCREMENT PRIMARY KEY,\n  pagina VARCHAR(30) NOT NULL\n);\nINSERT INTO visitas (pagina) VALUES ('inicio');\nINSERT INTO visitas (pagina) VALUES ('contacto');\n```\n\nSe numeran solos; el último id asignado fue el 2:\n\n```\nid | pagina   | ultimo_id\n---+----------+----------\n1  | inicio   | 2\n2  | contacto | 2\n(2 filas)\n```\n\nINSERT IGNORE. Si una fila viola una clave única, en vez de dar error se omite en silencio (queda solo un aviso). Equivale a `ON CONFLICT DO NOTHING` de PostgreSQL. Cuidado: «ignorar» también oculta otros errores que quizá sí querías ver.\n\n```\nINSERT IGNORE INTO productos VALUES (1, 'Otro', 'Otra', 1.00, 1)\n```\n\nNo dio error y la fila original quedó intacta:\n\n```\nid | nombre\n---+--------\n1  | Teclado\n(1 fila)\n```\n\nON DUPLICATE KEY UPDATE. El UPSERT de MySQL: si la clave ya existe, actualiza.\n\n```\nINSERT INTO productos VALUES (1, 'Teclado', 'Tecnología', 30.00, 10) AS nuevo\nON DUPLICATE KEY UPDATE precio = nuevo.precio, stock = nuevo.stock\n```\n\nDespués, la tabla queda así:\n\n```\nid | nombre  | precio | stock\n---+---------+--------+------\n1  | Teclado | 30.00  | 10\n(1 fila)\n```\n\nMySQL tiene también REPLACE INTO: borra la fila vieja y la inserta de nuevo. Suena parecido, pero es peligroso: si hay claves foráneas puede fallar o borrar en cascada, y las columnas que no escribas vuelven a su valor por defecto, no conservan el que tenían. Casi siempre es mejor ON DUPLICATE KEY UPDATE.\n\nGROUP_CONCAT junta los valores de un grupo en un solo texto (equivale a STRING_AGG de PostgreSQL). Admite ORDER BY y SEPARATOR dentro de los paréntesis. Ojo: por defecto corta el resultado en 1024 caracteres:\n\n```\nSELECT ciudad, GROUP_CONCAT(nombre ORDER BY nombre SEPARATOR ', ') AS clientes\nFROM clientes\nGROUP BY ciudad\nORDER BY ciudad;\n```\n\nResultado:\n\n```\nciudad       | clientes\n-------------+-------------------------\nBarranquilla | Pedro Nieto\nBogotá       | Ana Gómez, María Ruiz\nCali         | Carlos Díaz\nMedellín     | Luis Pérez, Sofía Torres\n(4 filas)\n```\n\nUPDATE y DELETE con ORDER BY y LIMIT. MySQL permite limitar cuántas filas se afectan, por ejemplo «borra el pedido más antiguo». PostgreSQL no lo permite directamente (se hace con una subconsulta):\n\n```\nDELETE FROM pedidos ORDER BY fecha LIMIT 1\n```\n\nSe borró el pedido 1 (el más antiguo); ahora los más antiguos son:\n\n```\nid | fecha\n---+-----------\n2  | 2026-02-14\n3  | 2026-02-20\n4  | 2026-03-05\n(3 filas)\n```\n\nOtros detalles útiles del día a día:\nIFNULL(a, b) y IF(condición, si, no) son atajos propios de MySQL; COALESCE y CASE funcionan en los dos y son más portables.\nLos nombres con espacios o palabras reservadas se escriben entre acentos graves: `` `orden` ``. En PostgreSQL se usan comillas dobles.\nENUM('pendiente', 'enviado') es un tipo que solo acepta esos valores; en PostgreSQL se logra con CHECK o con un tipo ENUM propio.\nSHOW TABLES, DESCRIBE, SHOW CREATE TABLE y SHOW INDEX FROM tabla consultan la estructura (en PostgreSQL: `\\dt`, `\\d` y las vistas de information_schema).\n\n```\nCREATE TABLE pedidos_web (id INT PRIMARY KEY, estado ENUM('pendiente', 'enviado', 'entregado') NOT NULL DEFAULT 'pendiente');\nINSERT INTO pedidos_web (id) VALUES (1);\nSHOW CREATE TABLE pedidos_web;\n```\n\nUna última costumbre importante: MySQL cambió varias cosas de una versión a otra (por ejemplo, CTE, funciones de ventana e INTERSECT solo existen desde la 8.0). Antes de usar algo nuevo, comprueba tu versión con `SELECT VERSION();`.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué devuelve esta consulta?",
+      "code": "SELECT GROUP_CONCAT(nombre ORDER BY nombre SEPARATOR ', ')\nFROM productos\nWHERE categoria = 'Muebles';",
+      "options": [
+        "Silla, Escritorio",
+        "Escritorio",
+        "Escritorio, Silla",
+        "Escritorio,Silla"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué muestra la última consulta? (El producto 1 ya existe.)",
+      "code": "INSERT IGNORE INTO productos VALUES (1, 'Otro', 'X', 1.00, 1);\nSELECT nombre FROM productos WHERE id = 1;",
+      "options": [
+        "Teclado",
+        "Otro",
+        "NULL",
+        "Da un error"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "fill_blank",
+      "question": "Inserta el producto 8 y, si ya existe, actualiza su precio y su stock.",
+      "template": "INSERT INTO productos VALUES (8, 'Audífonos', 'Tecnología', 40.00, 30)\nON ___ KEY ___ precio = 40.00, stock = 30;",
+      "tokens": [
+        "NOTHING",
+        "UPDATE",
+        "CONFLICT",
+        "DUPLICATE",
+        "IGNORE"
+      ],
+      "answers": [
+        "DUPLICATE",
+        "UPDATE"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena para crear la tabla de visitas y registrar primero «inicio» y después «contacto».",
+      "lines": [
+        "CREATE TABLE visitas (id INT AUTO_INCREMENT PRIMARY KEY, pagina VARCHAR(30));",
+        "INSERT INTO visitas (pagina) VALUES ('inicio');",
+        "INSERT INTO visitas (pagina) VALUES ('contacto');"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Muestra cada ciudad con los nombres de sus clientes en una sola celda, separados por coma y espacio y en orden alfabético. Columnas: ciudad y clientes. Ordena por ciudad.",
+      "language": "sql",
+      "tests": [
+        {
+          "input": [],
+          "output": "ciudad       | clientes\n-------------+-------------------------\nBarranquilla | Pedro Nieto\nBogotá       | Ana Gómez, María Ruiz\nCali         | Carlos Díaz\nMedellín     | Luis Pérez, Sofía Torres\n(4 filas)"
+        }
+      ],
+      "solutions": [
+        "SELECT ciudad, GROUP_CONCAT(nombre ORDER BY nombre SEPARATOR ', ') AS clientes FROM clientes GROUP BY ciudad ORDER BY ciudad;",
+        "SELECT ciudad, GROUP_CONCAT(nombre ORDER BY nombre ASC SEPARATOR ', ') AS clientes FROM clientes GROUP BY ciudad ORDER BY ciudad;"
+      ],
+      "hint": "GROUP_CONCAT(columna ORDER BY ... SEPARATOR ', ') junto a un GROUP BY."
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "id": "sql-18",
+  "title": "Funciones de texto",
+  "theory": "Las funciones de texto transforman y analizan cadenas. La mayoría funciona igual en PostgreSQL y en MySQL. Estas son las más útiles:\n\n```\nSELECT nombre,\n       UPPER(nombre) AS mayusculas,\n       LOWER(ciudad) AS ciudad_min,\n       CHAR_LENGTH(nombre) AS letras\nFROM clientes\nORDER BY id;\n```\n\nResultado:\n\n```\nnombre       | mayusculas   | ciudad_min   | letras\n-------------+--------------+--------------+-------\nAna Gómez    | ANA GÓMEZ    | bogotá       | 9\nLuis Pérez   | LUIS PÉREZ   | medellín     | 10\nMaría Ruiz   | MARÍA RUIZ   | bogotá       | 10\nCarlos Díaz  | CARLOS DÍAZ  | cali         | 11\nSofía Torres | SOFÍA TORRES | medellín     | 12\nPedro Nieto  | PEDRO NIETO  | barranquilla | 11\n(6 filas)\n```\n\nUPPER y LOWER cambian mayúsculas y minúsculas. CHAR_LENGTH cuenta caracteres. Cuidado con LENGTH: en PostgreSQL cuenta caracteres, pero en MySQL cuenta bytes, y una letra con tilde ocupa 2 bytes. Con «María», el resultado cambia según el motor:\n\nEn MySQL:\n\n```\nSELECT LENGTH('María') AS length, CHAR_LENGTH('María') AS char_length;\n```\n\nResultado:\n\n```\nlength | char_length\n-------+------------\n6      | 5\n(1 fila)\n```\n\nEn PostgreSQL:\n\n```\nSELECT LENGTH('María') AS length, CHAR_LENGTH('María') AS char_length;\n```\n\nResultado:\n\n```\nlength | char_length\n-------+------------\n5      | 5\n(1 fila)\n```\n\nPara extraer pedazos: LEFT(texto, n) y RIGHT(texto, n) toman los n primeros o últimos caracteres; SUBSTRING(texto, inicio, cantidad) toma un trozo (la primera posición es 1). POSITION('x' IN texto) dice en qué posición está el texto buscado (0 si no está). Con esto se puede sacar el dominio de un correo:\n\n```\nSELECT correo,\n       LEFT(correo, POSITION('@' IN correo) - 1) AS usuario,\n       SUBSTRING(correo, POSITION('@' IN correo) + 1) AS dominio\nFROM clientes\nWHERE correo IS NOT NULL\nORDER BY id;\n```\n\nResultado:\n\n```\ncorreo            | usuario | dominio\n------------------+---------+-----------\nana@correo.com    | ana     | correo.com\nluis@correo.com   | luis    | correo.com\ncarlos@correo.com | carlos  | correo.com\npedro@correo.com  | pedro   | correo.com\n(4 filas)\n```\n\nREPLACE(texto, buscar, nuevo) sustituye todas las apariciones; TRIM quita los espacios de los extremos; LPAD(texto, largo, relleno) completa a la izquierda, útil para códigos con ceros:\n\n```\nSELECT REPLACE(ciudad, 'í', 'i') AS sin_tilde,\n       TRIM('   hola   ') AS recortado,\n       LPAD(CAST(id AS CHAR), 5, '0') AS codigo\nFROM clientes\nWHERE id <= 2;\n```\n\nResultado:\n\n```\nsin_tilde | recortado | codigo\n----------+-----------+-------\nBogotá    | hola      | 00001\nMedellin  | hola      | 00002\n(2 filas)\n```\n\nPara unir textos usa CONCAT, y recuerda cómo reacciona a NULL: en MySQL, si cualquier argumento es NULL el resultado entero es NULL; en PostgreSQL, CONCAT ignora los NULL. CONCAT_WS (con separador) ignora los NULL en los dos motores y suele ser la opción más segura:\n\nEn MySQL:\n\n```\nSELECT CONCAT('a', NULL, 'b') AS concat, CONCAT_WS('-', 'a', NULL, 'b') AS concat_ws;\n```\n\nResultado:\n\n```\nconcat | concat_ws\n-------+----------\nNULL   | a-b\n(1 fila)\n```\n\nEn PostgreSQL:\n\n```\nSELECT CONCAT('a', NULL, 'b') AS concat, CONCAT_WS('-', 'a', NULL, 'b') AS concat_ws;\n```\n\nResultado:\n\n```\nconcat | concat_ws\n-------+----------\nab     | a-b\n(1 fila)\n```\n\nUn último aviso: lo que viste de mayúsculas (MySQL ignora mayúsculas al comparar, PostgreSQL no) vale para todo, incluido LIKE. Si quieres que dé igual en los dos motores, convierte ambos lados con LOWER: `WHERE LOWER(ciudad) = 'cali'`.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué devuelve esta consulta?",
+      "code": "SELECT CHAR_LENGTH('SQL fácil');",
+      "options": [
+        "8",
+        "10",
+        "9",
+        "7"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué devuelve esta consulta en MySQL?",
+      "code": "SELECT CONCAT('a', NULL, 'b');",
+      "options": [
+        "Da un error",
+        "NULL",
+        "ab",
+        "a b"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "fill_blank",
+      "question": "Muestra cada cliente en mayúsculas y la cantidad de caracteres de su nombre.",
+      "template": "SELECT ___(nombre) AS grito, ___(nombre) AS tamano FROM clientes;",
+      "tokens": [
+        "CHAR_LENGTH",
+        "REVERSE",
+        "LOWER",
+        "UPPER",
+        "TRIM"
+      ],
+      "answers": [
+        "UPPER",
+        "CHAR_LENGTH"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena la consulta que cuenta cuántos clientes hay por ciudad escrita en mayúsculas.",
+      "lines": [
+        "SELECT UPPER(ciudad) AS ciudad,",
+        "COUNT(*) AS clientes",
+        "FROM clientes",
+        "GROUP BY UPPER(ciudad)",
+        "ORDER BY ciudad;"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Muestra el nombre en mayúsculas (alias nombre_mayus) y las 3 primeras letras de la ciudad en minúsculas (alias ciudad_corta) de los clientes cuyo nombre tiene más de 9 caracteres. Ordena por id.",
+      "language": "sql",
+      "tests": [
+        {
+          "input": [],
+          "output": "nombre_mayus | ciudad_corta\n-------------+-------------\nLUIS PÉREZ   | med\nMARÍA RUIZ   | bog\nCARLOS DÍAZ  | cal\nSOFÍA TORRES | med\nPEDRO NIETO  | bar\n(5 filas)"
+        }
+      ],
+      "solutions": [
+        "SELECT UPPER(nombre) AS nombre_mayus, LOWER(LEFT(ciudad, 3)) AS ciudad_corta FROM clientes WHERE CHAR_LENGTH(nombre) > 9 ORDER BY id;",
+        "SELECT UPPER(nombre) AS nombre_mayus, LOWER(SUBSTRING(ciudad, 1, 3)) AS ciudad_corta FROM clientes WHERE CHAR_LENGTH(nombre) > 9 ORDER BY id;",
+        "SELECT UPPER(nombre) AS nombre_mayus, LEFT(LOWER(ciudad), 3) AS ciudad_corta FROM clientes WHERE CHAR_LENGTH(nombre) > 9 ORDER BY id;",
+        "SELECT UPPER(nombre) AS nombre_mayus, LOWER(LEFT(ciudad, 3)) AS ciudad_corta FROM clientes WHERE CHAR_LENGTH(nombre) >= 10 ORDER BY id;",
+        "SELECT UPPER(nombre) AS nombre_mayus, LOWER(SUBSTRING(ciudad, 1, 3)) AS ciudad_corta FROM clientes WHERE CHAR_LENGTH(nombre) >= 10 ORDER BY id;"
+      ],
+      "hint": "Combina UPPER, LOWER, LEFT (o SUBSTRING) y CHAR_LENGTH en el WHERE."
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "id": "sql-22",
+  "title": "Vistas",
+  "theory": "En la lección 11 escribiste una consulta con cuatro JOIN. Imagina tener que repetirla en cada reporte. Una vista es una consulta con nombre: la guardas una vez y después la usas como si fuera una tabla. Es como un atajo en el escritorio que, al abrirlo, ejecuta la consulta.\n\n```\nCREATE VIEW v_detalle AS\nSELECT p.id AS pedido, c.nombre AS cliente, pr.nombre AS producto,\n       d.cantidad, d.cantidad * pr.precio AS subtotal\nFROM pedidos p\nJOIN clientes c ON c.id = p.cliente_id\nJOIN detalle_pedido d ON d.pedido_id = p.id\nJOIN productos pr ON pr.id = d.producto_id;\n```\n\nY ahora se consulta como cualquier tabla, filtrando, ordenando o agrupando:\n\n```\nCREATE VIEW v_detalle AS\nSELECT p.id AS pedido, c.nombre AS cliente, pr.nombre AS producto,\n       d.cantidad, d.cantidad * pr.precio AS subtotal\nFROM pedidos p\nJOIN clientes c ON c.id = p.cliente_id\nJOIN detalle_pedido d ON d.pedido_id = p.id\nJOIN productos pr ON pr.id = d.producto_id;\n```\n\nResultado:\n\n```\ncliente      | total\n-------------+-------\nAna Gómez    | 242.50\nLuis Pérez   | 225.50\nSofía Torres | 180.00\nMaría Ruiz   | 95.00\nCarlos Díaz  | 95.00\n(5 filas)\n```\n\nAlgo importante: una vista normal no guarda datos, solo la consulta. Cada vez que la usas, el motor la ejecuta con los datos de ese momento. Si cambian las tablas de origen, la vista cambia sola:\n\n```\nCREATE VIEW caros AS SELECT * FROM productos WHERE precio > 100;\nUPDATE productos SET precio = 150 WHERE id = 6\n```\n\nCon la silla subida a 150, la vista incluye tres productos:\n\n```\nnombre     | precio\n-----------+-------\nEscritorio | 140.00\nMonitor    | 180.00\nSilla      | 150.00\n(3 filas)\n```\n\nPara qué sirven: simplifican consultas complejas, dan un nombre claro a una lógica de negocio y permiten esconder columnas (por ejemplo, mostrar clientes sin su correo). Una vista simple, sobre una sola tabla y sin agrupaciones, incluso se puede actualizar: los cambios van a la tabla original. WITH CHECK OPTION añade una protección: impide cambios que dejarían una fila fuera de la vista.\n\nEn MySQL:\n\n```\nUPDATE caros SET precio = 50 WHERE id = 3;\n```\n\nError:\n\n```\nERROR 1369: CHECK OPTION failed 'tienda.caros'\n```\n\nEn PostgreSQL:\n\n```\nUPDATE caros SET precio = 50 WHERE id = 3;\n```\n\nError:\n\n```\nERROR:  new row violates check option for view \"caros\"\n```\n\nOtras sentencias que debes conocer, iguales en los dos motores: `CREATE OR REPLACE VIEW` cambia la definición de una vista existente y `DROP VIEW nombre` la borra (sin tocar los datos de las tablas).\n\nUna diferencia: PostgreSQL tiene vistas materializadas, que sí guardan el resultado en disco y se actualizan cuando tú lo pides. Son útiles para reportes pesados. MySQL no las tiene (se imitan con una tabla de resumen que se recarga periódicamente).\n\nEn PostgreSQL:\n\n```\nCREATE MATERIALIZED VIEW mv_ventas AS SELECT categoria, SUM(precio * stock) AS valor FROM productos GROUP BY categoria;\nREFRESH MATERIALIZED VIEW mv_ventas;\n```",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué guarda una vista normal?",
+      "options": [
+        "Solo los índices de la tabla",
+        "La consulta, no los datos",
+        "Una copia de seguridad de la tabla",
+        "Una copia de los datos en el momento de crearla"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Cuántas filas tiene la vista al final? (La vista se evalúa cada vez que se usa.)",
+      "code": "CREATE VIEW caros AS\nSELECT * FROM productos WHERE precio > 100;\nUPDATE productos SET precio = 150 WHERE id = 6;\nSELECT COUNT(*) FROM caros;",
+      "options": [
+        "3",
+        "2",
+        "6",
+        "1"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "fill_blank",
+      "question": "Crea una vista con los pedidos pendientes.",
+      "template": "CREATE ___ v_pendientes ___ SELECT * FROM pedidos WHERE estado = 'pendiente';",
+      "tokens": [
+        "INDEX",
+        "FROM",
+        "AS",
+        "VIEW",
+        "TABLE"
+      ],
+      "answers": [
+        "VIEW",
+        "AS"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena: crear una vista con el valor de inventario por categoría y luego consultarla.",
+      "lines": [
+        "CREATE VIEW v_valor AS",
+        "SELECT categoria, SUM(precio * stock) AS valor",
+        "FROM productos",
+        "GROUP BY categoria;",
+        "SELECT * FROM v_valor ORDER BY categoria;"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Crea una vista llamada v_resumen_clientes con dos columnas: nombre del cliente y pedidos (cuántos pedidos tiene; los clientes sin pedidos deben aparecer con 0). Usa los alias c y p.",
+      "language": "sql",
+      "tests": [
+        {
+          "input": [],
+          "output": "Después de ejecutarla, SELECT * FROM v_resumen_clientes ORDER BY nombre debe mostrar:\n\nnombre       | pedidos\n-------------+--------\nAna Gómez    | 2\nCarlos Díaz  | 1\nLuis Pérez   | 2\nMaría Ruiz   | 1\nPedro Nieto  | 0\nSofía Torres | 1\n(6 filas)"
+        }
+      ],
+      "solutions": [
+        "CREATE VIEW v_resumen_clientes AS SELECT c.nombre, COUNT(p.id) AS pedidos FROM clientes c LEFT JOIN pedidos p ON p.cliente_id = c.id GROUP BY c.id, c.nombre;",
+        "CREATE OR REPLACE VIEW v_resumen_clientes AS SELECT c.nombre, COUNT(p.id) AS pedidos FROM clientes c LEFT JOIN pedidos p ON p.cliente_id = c.id GROUP BY c.id, c.nombre;",
+        "CREATE VIEW v_resumen_clientes AS SELECT c.nombre, COUNT(p.id) AS pedidos FROM clientes c LEFT JOIN pedidos p ON c.id = p.cliente_id GROUP BY c.id, c.nombre;",
+        "CREATE VIEW v_resumen_clientes AS SELECT c.nombre, COUNT(p.cliente_id) AS pedidos FROM clientes c LEFT JOIN pedidos p ON p.cliente_id = c.id GROUP BY c.id, c.nombre;"
+      ],
+      "hint": "Es la consulta de la lección 14 (LEFT JOIN + COUNT + GROUP BY) precedida de CREATE VIEW ... AS."
+    }
+  ]
+}

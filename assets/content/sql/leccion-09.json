@@ -1,0 +1,73 @@
+{
+  "id": "sql-09",
+  "title": "CREATE TABLE, restricciones y ALTER",
+  "theory": "CREATE TABLE crea una tabla nueva: le pones nombre y, entre paréntesis, describes cada columna con su nombre, su tipo y sus restricciones. Las restricciones son reglas que el motor hace cumplir siempre, aunque el programa que escribe los datos se equivoque. Esta es la tabla de proveedores de la tienda:\n\n```\nCREATE TABLE proveedores (\n  id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n  nombre VARCHAR(50) NOT NULL,\n  correo VARCHAR(60) UNIQUE,\n  pais VARCHAR(30) DEFAULT 'Colombia',\n  calificacion INT CHECK (calificacion BETWEEN 1 AND 5)\n);\n```\n\nPRIMARY KEY: clave primaria, valor único y obligatorio que identifica la fila.\nNOT NULL: la columna no puede quedar vacía.\nUNIQUE: no se puede repetir (pero admite NULL).\nDEFAULT: valor que se usa si no se indica ninguno.\nCHECK: una condición que cada fila debe cumplir (aquí, la calificación va de 1 a 5).\n\nEl `id` se numera solo: `GENERATED ALWAYS AS IDENTITY` en PostgreSQL. En MySQL se escribe `AUTO_INCREMENT` (la tabla es idéntica salvo esa columna):\n\nEn MySQL:\n\n```\nCREATE TABLE proveedores (\n  id INT AUTO_INCREMENT PRIMARY KEY,\n  nombre VARCHAR(50) NOT NULL,\n  correo VARCHAR(60) UNIQUE,\n  pais VARCHAR(30) DEFAULT 'Colombia',\n  calificacion INT CHECK (calificacion BETWEEN 1 AND 5)\n);\n```\n\nVeamos qué pasa al insertar solo algunas columnas: el id se genera y el país toma su valor por defecto.\n\n```\nCREATE TABLE proveedores (\n  id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n  nombre VARCHAR(50) NOT NULL,\n  correo VARCHAR(60) UNIQUE,\n  pais VARCHAR(30) DEFAULT 'Colombia',\n  calificacion INT CHECK (calificacion BETWEEN 1 AND 5)\n);\nINSERT INTO proveedores (nombre, correo, calificacion) VALUES ('Distri SA', 'ventas@distri.com', 4);\nINSERT INTO proveedores (nombre) VALUES ('Mayorista Sur');\n```\n\nDespués, la tabla queda así:\n\n```\nid | nombre        | correo            | pais     | calificacion\n---+---------------+-------------------+----------+-------------\n1  | Distri SA     | ventas@distri.com | Colombia | 4\n2  | Mayorista Sur | NULL              | Colombia | NULL\n(2 filas)\n```\n\nCuando se rompe una regla, el motor rechaza la fila con un error y no guarda nada de esa sentencia. Esto es una red de seguridad, no un problema:\n\n```\nINSERT INTO proveedores (nombre) VALUES (NULL);\n```\n\nError:\n\n```\nERROR:  null value in column \"nombre\" of relation \"proveedores\" violates not-null constraint\n```\n\n```\nINSERT INTO proveedores (nombre, calificacion) VALUES ('Gran Surtido', 9);\n```\n\nError:\n\n```\nERROR:  new row for relation \"proveedores\" violates check constraint \"proveedores_calificacion_check\"\n```\n\nUna tabla ya creada se cambia con ALTER TABLE: agregar una columna, borrarla, renombrarla o cambiar su tipo. Agregar y borrar se escribe igual en los dos motores; renombrar y cambiar tipo tienen diferencias:\n\nEn PostgreSQL:\n\n```\nALTER TABLE proveedores ADD COLUMN telefono VARCHAR(20);\nALTER TABLE proveedores DROP COLUMN telefono;\nALTER TABLE proveedores RENAME COLUMN pais TO nacionalidad;\n```\n\n```\nALTER TABLE proveedores ALTER COLUMN pais TYPE VARCHAR(40);\n```\n\nEn MySQL:\n\n```\nALTER TABLE proveedores MODIFY COLUMN pais VARCHAR(40);\n```\n\nCambiar el tipo es `ALTER COLUMN ... TYPE` en PostgreSQL y `MODIFY COLUMN` en MySQL. Y para borrar una tabla entera está DROP TABLE (para siempre, con todos sus datos); con IF EXISTS no da error si ya no existe: `DROP TABLE IF EXISTS proveedores;`. Existe también TRUNCATE TABLE, que vacía una tabla pero conserva su estructura.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué restricción impide que una columna se quede sin valor?",
+      "options": [
+        "CHECK",
+        "DEFAULT",
+        "NOT NULL",
+        "UNIQUE"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué ocurre al ejecutar este código en PostgreSQL?",
+      "code": "CREATE TABLE notas (\n  id INT PRIMARY KEY,\n  valor INT CHECK (valor BETWEEN 0 AND 10)\n);\nINSERT INTO notas VALUES (1, 15);",
+      "options": [
+        "Inserta la fila con la nota NULL",
+        "Inserta la fila y corrige la nota a 10",
+        "Inserta la fila con la nota 15",
+        "Da error: el 15 no cumple la restricción CHECK"
+      ],
+      "answer": 3
+    },
+    {
+      "type": "fill_blank",
+      "question": "Crea una tabla de etiquetas con clave primaria y un texto obligatorio.",
+      "template": "CREATE TABLE etiquetas (id INT ___ KEY, texto VARCHAR(20) ___ NULL);",
+      "tokens": [
+        "NOT",
+        "UNIQUE",
+        "PRIMARY",
+        "DEFAULT",
+        "FOREIGN"
+      ],
+      "answers": [
+        "PRIMARY",
+        "NOT"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena: crear la tabla, insertar una fila, consultarla y por último borrar la tabla.",
+      "lines": [
+        "CREATE TABLE etiquetas (id INT PRIMARY KEY, texto VARCHAR(20));",
+        "INSERT INTO etiquetas VALUES (1, 'oferta');",
+        "SELECT * FROM etiquetas;",
+        "DROP TABLE etiquetas;"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Crea la tabla proveedores con: id entero y clave primaria, nombre de hasta 50 caracteres que no admita NULL, y pais de hasta 30 caracteres con valor por defecto 'Colombia'.",
+      "language": "sql",
+      "tests": [
+        {
+          "input": [],
+          "output": "Después de ejecutarla, si insertas (id, nombre) = (1, 'Distri SA') y haces SELECT * FROM proveedores, debe mostrar:\n\nid | nombre    | pais\n---+-----------+---------\n1  | Distri SA | Colombia\n(1 fila)"
+        }
+      ],
+      "solutions": [
+        "CREATE TABLE proveedores (id INT PRIMARY KEY, nombre VARCHAR(50) NOT NULL, pais VARCHAR(30) DEFAULT 'Colombia');",
+        "CREATE TABLE proveedores (id INTEGER PRIMARY KEY, nombre VARCHAR(50) NOT NULL, pais VARCHAR(30) DEFAULT 'Colombia');",
+        "CREATE TABLE proveedores (id INT NOT NULL PRIMARY KEY, nombre VARCHAR(50) NOT NULL, pais VARCHAR(30) DEFAULT 'Colombia');"
+      ],
+      "hint": "El valor por defecto se escribe DEFAULT 'Colombia' justo después del tipo."
+    }
+  ]
+}

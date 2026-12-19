@@ -1,0 +1,73 @@
+{
+  "id": "sql-17",
+  "title": "CASE, UNION, INTERSECT y EXCEPT",
+  "theory": "CASE es el «si… entonces… si no…» de SQL: devuelve un valor distinto según una condición. Se evalúa de arriba abajo y gana la primera condición verdadera; si ninguna lo es, devuelve lo del ELSE (y NULL si no escribes ELSE). Sirve para clasificar, traducir códigos y personalizar resultados:\n\n```\nSELECT nombre, precio,\n       CASE\n         WHEN precio < 10 THEN 'económico'\n         WHEN precio < 100 THEN 'medio'\n         ELSE 'premium'\n       END AS gama\nFROM productos\nORDER BY id;\n```\n\nResultado:\n\n```\nnombre     | precio | gama\n-----------+--------+----------\nTeclado    | 25.00  | medio\nMouse      | 12.50  | medio\nMonitor    | 180.00 | premium\nCuaderno   | 3.20   | económico\nLápiz      | 0.80   | económico\nSilla      | 95.00  | medio\nEscritorio | 140.00 | premium\nAudífonos  | 35.00  | medio\n(8 filas)\n```\n\nComo un CASE produce un valor, puede ir en cualquier lugar donde irían valores: en el SELECT, en un ORDER BY, y dentro de una agregación. Esto último permite contar por categorías en una sola fila (una especie de tabla resumen):\n\n```\nSELECT COUNT(CASE WHEN estado = 'entregado' THEN 1 END) AS entregados,\n       COUNT(CASE WHEN estado = 'pendiente' THEN 1 END) AS pendientes,\n       COUNT(*) AS total\nFROM pedidos;\n```\n\nResultado:\n\n```\nentregados | pendientes | total\n-----------+------------+------\n3          | 2          | 7\n(1 fila)\n```\n\nFunciona porque, sin ELSE, el CASE da NULL cuando no se cumple la condición, y COUNT ignora los NULL.\n\nOtra herramienta para combinar resultados son los operadores de conjuntos, que juntan los resultados de dos consultas completas (con el mismo número de columnas y tipos compatibles). UNION junta y elimina repetidos; UNION ALL junta y conserva todo; INTERSECT deja lo que está en las dos; EXCEPT deja lo que está en la primera pero no en la segunda. Tomemos dos listas de productos:\n\n```\nSELECT nombre FROM productos WHERE precio > 30\nORDER BY nombre;\n```\n\nLista A (precio mayor a 30):\n\n```\nnombre\n----------\nAudífonos\nEscritorio\nMonitor\nSilla\n(4 filas)\n```\n\n```\nSELECT nombre FROM productos WHERE categoria = 'Tecnología'\nORDER BY nombre;\n```\n\nLista B (de Tecnología):\n\n```\nnombre\n---------\nAudífonos\nMonitor\nMouse\nTeclado\n(4 filas)\n```\n\n```\n(SELECT nombre FROM productos WHERE precio > 30)\nUNION\n(SELECT nombre FROM productos WHERE categoria = 'Tecnología')\nORDER BY nombre;\n```\n\nA UNION B:\n\n```\nnombre\n----------\nAudífonos\nEscritorio\nMonitor\nMouse\nSilla\nTeclado\n(6 filas)\n```\n\n```\n(SELECT nombre FROM productos WHERE precio > 30)\nINTERSECT\n(SELECT nombre FROM productos WHERE categoria = 'Tecnología')\nORDER BY nombre;\n```\n\nA INTERSECT B:\n\n```\nnombre\n---------\nAudífonos\nMonitor\n(2 filas)\n```\n\n```\n(SELECT nombre FROM productos WHERE precio > 30)\nEXCEPT\n(SELECT nombre FROM productos WHERE categoria = 'Tecnología')\nORDER BY nombre;\n```\n\nA EXCEPT B:\n\n```\nnombre\n----------\nEscritorio\nSilla\n(2 filas)\n```\n\nUn solo ORDER BY, al final, ordena todo el resultado combinado. Los nombres de las columnas los pone la primera consulta. UNION ALL es más rápido porque no tiene que buscar repetidos, así que úsalo cuando sepas que no los hay o no te importan.\n\nSobre compatibilidad: UNION y UNION ALL existen en los dos motores desde siempre. INTERSECT y EXCEPT existen en PostgreSQL de toda la vida, pero MySQL solo los incorporó en la versión 8.0.31; en versiones más antiguas no existen y se imitan con JOIN o con NOT IN/NOT EXISTS. Antes de depender de ellos, comprueba la versión de tu servidor.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué devuelve esta consulta? (Gana la primera condición verdadera.)",
+      "code": "SELECT CASE\n         WHEN 7 > 5 THEN 'a'\n         WHEN 7 > 3 THEN 'b'\n         ELSE 'c'\n       END;",
+      "options": [
+        "a",
+        "b",
+        "c",
+        "NULL"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Cuántas filas devuelve esta consulta?",
+      "code": "SELECT ciudad FROM clientes\nUNION ALL\nSELECT ciudad FROM clientes WHERE ciudad = 'Cali';",
+      "options": [
+        "4",
+        "6",
+        "7",
+        "5"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "fill_blank",
+      "question": "Muestra los productos que cuestan más de 30 y además son de Tecnología.",
+      "template": "SELECT nombre FROM productos WHERE precio > 30\n___\nSELECT nombre FROM productos WHERE categoria = 'Tecnología';",
+      "tokens": [
+        "INTERSECT",
+        "UNION",
+        "UNION ALL",
+        "EXCEPT"
+      ],
+      "answers": [
+        "INTERSECT"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena la consulta que clasifica el stock de cada producto.",
+      "lines": [
+        "SELECT nombre,",
+        "CASE WHEN stock = 0 THEN 'agotado'",
+        "WHEN stock < 20 THEN 'poco'",
+        "ELSE 'suficiente' END AS estado",
+        "FROM productos;"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Muestra en una sola fila cuántos pedidos están entregados (alias entregados), cuántos pendientes (alias pendientes) y cuántos tienen cualquier otro estado (alias otros). Usa CASE.",
+      "language": "sql",
+      "tests": [
+        {
+          "input": [],
+          "output": "entregados | pendientes | otros\n-----------+------------+------\n3          | 2          | 2\n(1 fila)"
+        }
+      ],
+      "solutions": [
+        "SELECT COUNT(CASE WHEN estado = 'entregado' THEN 1 END) AS entregados, COUNT(CASE WHEN estado = 'pendiente' THEN 1 END) AS pendientes, COUNT(CASE WHEN estado NOT IN ('entregado', 'pendiente') THEN 1 END) AS otros FROM pedidos;",
+        "SELECT SUM(CASE WHEN estado = 'entregado' THEN 1 ELSE 0 END) AS entregados, SUM(CASE WHEN estado = 'pendiente' THEN 1 ELSE 0 END) AS pendientes, SUM(CASE WHEN estado NOT IN ('entregado', 'pendiente') THEN 1 ELSE 0 END) AS otros FROM pedidos;",
+        "SELECT COUNT(CASE WHEN estado = 'entregado' THEN 1 END) AS entregados, COUNT(CASE WHEN estado = 'pendiente' THEN 1 END) AS pendientes, COUNT(CASE WHEN estado <> 'entregado' AND estado <> 'pendiente' THEN 1 END) AS otros FROM pedidos;"
+      ],
+      "hint": "Dentro de COUNT, un CASE sin ELSE devuelve NULL cuando no se cumple, y COUNT ignora los NULL."
+    }
+  ]
+}

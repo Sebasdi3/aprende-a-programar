@@ -1,0 +1,72 @@
+{
+  "id": "sql-13",
+  "title": "Funciones de agregación",
+  "theory": "Las funciones de agregación toman muchas filas y las resumen en un solo valor: cuántas hay, cuánto suman, cuál es la mayor. Son las que responden las preguntas del negocio («¿cuántos clientes tenemos?», «¿cuál es el precio promedio?»).\n\nCOUNT(*) cuenta filas; SUM suma; AVG saca el promedio; MIN y MAX dan el menor y el mayor. Funcionan igual en PostgreSQL y en MySQL.\n\n```\nSELECT COUNT(*) AS productos,\n       SUM(stock) AS unidades,\n       MIN(precio) AS mas_barato,\n       MAX(precio) AS mas_caro\nFROM productos;\n```\n\nResultado:\n\n```\nproductos | unidades | mas_barato | mas_caro\n----------+----------+------------+---------\n8         | 869      | 0.80       | 180.00\n(1 fila)\n```\n\nEl promedio suele dar muchos decimales; se redondea con ROUND(valor, decimales):\n\n```\nSELECT ROUND(AVG(precio), 2) AS precio_promedio FROM productos;\n```\n\nResultado:\n\n```\nprecio_promedio\n---------------\n61.44\n(1 fila)\n```\n\nWHERE se aplica antes de agregar, así que puedes resumir solo una parte de la tabla:\n\n```\nSELECT COUNT(*) AS en_bogota FROM clientes WHERE ciudad = 'Bogotá';\n```\n\nResultado:\n\n```\nen_bogota\n---------\n2\n(1 fila)\n```\n\nAhora, la trampa de siempre: los NULL. COUNT(*) cuenta todas las filas, pero COUNT(columna) cuenta solo las filas donde esa columna NO es NULL. SUM, AVG, MIN y MAX también ignoran los NULL. Y COUNT(DISTINCT columna) cuenta los valores diferentes:\n\n```\nSELECT COUNT(*) AS clientes,\n       COUNT(correo) AS con_correo,\n       COUNT(DISTINCT ciudad) AS ciudades\nFROM clientes;\n```\n\nResultado:\n\n```\nclientes | con_correo | ciudades\n---------+------------+---------\n6        | 4          | 4\n(1 fila)\n```\n\nSi ninguna fila cumple el WHERE, COUNT da 0, pero SUM, AVG, MIN y MAX dan NULL (no hay nada que resumir). Con COALESCE puedes convertir ese NULL en 0:\n\n```\nSELECT COUNT(*) AS cantidad,\n       SUM(precio) AS suma,\n       COALESCE(SUM(precio), 0) AS suma_o_cero\nFROM productos WHERE precio > 1000;\n```\n\nResultado:\n\n```\ncantidad | suma | suma_o_cero\n---------+------+------------\n0        | NULL | 0\n(1 fila)\n```\n\nUna regla importante: si mezclas una función de agregación con una columna normal, el motor no sabe qué nombre mostrar junto a un único resumen, y da error. La solución es agrupar, y la verás en la próxima lección.\n\n```\nSELECT nombre, COUNT(*) FROM productos;\n```\n\nError:\n\n```\nERROR:  column \"productos.nombre\" must appear in the GROUP BY clause or be used in an aggregate function\n```",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué devuelve esta consulta?",
+      "code": "SELECT COUNT(correo) FROM clientes;",
+      "options": [
+        "6",
+        "2",
+        "4",
+        "0"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué devuelve esta consulta?",
+      "code": "SELECT SUM(precio) FROM productos WHERE categoria = 'Muebles';",
+      "options": [
+        "95",
+        "140",
+        "235",
+        "47"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "fill_blank",
+      "question": "Muestra el precio del producto más caro y el del más barato.",
+      "template": "SELECT ___(precio) AS mas_caro, ___(precio) AS mas_barato FROM productos;",
+      "tokens": [
+        "MAX",
+        "MIN",
+        "COUNT",
+        "SUM",
+        "AVG"
+      ],
+      "answers": [
+        "MAX",
+        "MIN"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena la consulta que cuenta los pedidos entregados.",
+      "lines": [
+        "SELECT COUNT(*) AS entregados",
+        "FROM pedidos",
+        "WHERE estado = 'entregado';"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Muestra en una sola fila: el número de productos (alias total), la suma de sus unidades en stock (alias stock_total) y el precio promedio redondeado a 2 decimales (alias precio_promedio).",
+      "language": "sql",
+      "tests": [
+        {
+          "input": [],
+          "output": "total | stock_total | precio_promedio\n------+-------------+----------------\n8     | 869         | 61.44\n(1 fila)"
+        }
+      ],
+      "solutions": [
+        "SELECT COUNT(*) AS total, SUM(stock) AS stock_total, ROUND(AVG(precio), 2) AS precio_promedio FROM productos;",
+        "SELECT COUNT(id) AS total, SUM(stock) AS stock_total, ROUND(AVG(precio), 2) AS precio_promedio FROM productos;"
+      ],
+      "hint": "Tres funciones en el mismo SELECT: COUNT, SUM y AVG (esta última dentro de ROUND)."
+    }
+  ]
+}

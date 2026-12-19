@@ -1,0 +1,75 @@
+{
+  "id": "sql-19",
+  "title": "Fechas y horas",
+  "theory": "Las fechas se guardan con tipos propios (DATE, y TIMESTAMP o DATETIME si llevan hora) y se escriben como texto 'AAAA-MM-DD'. Como son tipos de verdad, se pueden comparar, restar y descomponer. Dos funciones te dan el momento actual y funcionan en ambos motores: `CURRENT_DATE` (la fecha de hoy) y `CURRENT_TIMESTAMP` (fecha y hora). Como cambian cada día, los ejemplos de esta lección usan las fechas de los pedidos.\n\nPara filtrar por rango de fechas, lo más seguro y rápido es comparar contra los límites del período: desde el primer día (incluido) hasta el primer día del mes siguiente (excluido). Funciona igual en los dos motores:\n\n```\nSELECT id, fecha, estado\nFROM pedidos\nWHERE fecha >= '2026-03-01' AND fecha < '2026-04-01'\nORDER BY fecha;\n```\n\nResultado:\n\n```\nid | fecha      | estado\n---+------------+----------\n4  | 2026-03-05 | pendiente\n5  | 2026-03-18 | entregado\n(2 filas)\n```\n\nEXTRACT(parte FROM fecha) saca el año, mes, día…, y también funciona igual en PostgreSQL y en MySQL. Sirve para agrupar por mes:\n\n```\nSELECT EXTRACT(MONTH FROM fecha) AS mes, COUNT(*) AS pedidos\nFROM pedidos\nGROUP BY EXTRACT(MONTH FROM fecha)\nORDER BY mes;\n```\n\nResultado:\n\n```\nmes | pedidos\n----+--------\n1   | 1\n2   | 2\n3   | 2\n4   | 2\n(4 filas)\n```\n\nHasta aquí todo es igual. Lo que cambia entre motores es la aritmética de fechas. Para sumar días, PostgreSQL permite sumar un entero a una fecha; MySQL usa DATE_ADD o la palabra INTERVAL:\n\nEn PostgreSQL:\n\n```\nSELECT id, fecha, fecha + 30 AS plazo_de_pago\nFROM pedidos\nWHERE id <= 3\nORDER BY id;\n```\n\nResultado:\n\n```\nid | fecha      | plazo_de_pago\n---+------------+--------------\n1  | 2026-01-10 | 2026-02-09\n2  | 2026-02-14 | 2026-03-16\n3  | 2026-02-20 | 2026-03-22\n(3 filas)\n```\n\nEn MySQL:\n\n```\nSELECT id, fecha, DATE_ADD(fecha, INTERVAL 30 DAY) AS plazo_de_pago\nFROM pedidos\nWHERE id <= 3\nORDER BY id;\n```\n\nResultado:\n\n```\nid | fecha      | plazo_de_pago\n---+------------+--------------\n1  | 2026-01-10 | 2026-02-09\n2  | 2026-02-14 | 2026-03-16\n3  | 2026-02-20 | 2026-03-22\n(3 filas)\n```\n\nPara saber cuántos días hay entre dos fechas, PostgreSQL las resta con el signo menos; MySQL usa la función DATEDIFF (primero la fecha mayor):\n\nEn PostgreSQL:\n\n```\nSELECT DATE '2026-04-15' - DATE '2026-01-10' AS dias;\n```\n\nResultado:\n\n```\ndias\n----\n95\n(1 fila)\n```\n\nEn MySQL:\n\n```\nSELECT DATEDIFF('2026-04-15', '2026-01-10') AS dias;\n```\n\nResultado:\n\n```\ndias\n----\n95\n(1 fila)\n```\n\nPara mostrar una fecha con otro formato: TO_CHAR en PostgreSQL y DATE_FORMAT en MySQL (cada uno con su propia lista de códigos):\n\nEn PostgreSQL:\n\n```\nSELECT TO_CHAR(fecha, 'DD/MM/YYYY') AS fecha_bonita FROM pedidos WHERE id = 1;\n```\n\nResultado:\n\n```\nfecha_bonita\n------------\n10/01/2026\n(1 fila)\n```\n\nEn MySQL:\n\n```\nSELECT DATE_FORMAT(fecha, '%d/%m/%Y') AS fecha_bonita FROM pedidos WHERE id = 1;\n```\n\nResultado:\n\n```\nfecha_bonita\n------------\n10/01/2026\n(1 fila)\n```\n\nUn consejo de rendimiento que se repite en toda la carrera: filtrar con `WHERE fecha >= ... AND fecha < ...` es mejor que `WHERE EXTRACT(MONTH FROM fecha) = 3`, porque el segundo aplica una función a cada fila y los índices (lección 21) no pueden ayudar. Y recuerda que, con columnas que llevan hora, `BETWEEN '2026-03-01' AND '2026-03-31'` se deja fuera casi todo el último día: otra razón para preferir el «menor que el día siguiente».",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Cuántos días hay entre las dos fechas?",
+      "code": "SELECT DATE '2026-03-01' - DATE '2026-02-01';",
+      "options": [
+        "27",
+        "28",
+        "31",
+        "29"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Cuántos pedidos se hicieron en marzo de 2026?",
+      "code": "SELECT id FROM pedidos\nWHERE fecha >= '2026-03-01'\n  AND fecha < '2026-04-01';",
+      "options": [
+        "7",
+        "1",
+        "2",
+        "3"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "fill_blank",
+      "question": "Muestra los pedidos hechos en febrero (cualquier año).",
+      "template": "SELECT id FROM pedidos WHERE EXTRACT(___ FROM fecha) = ___;",
+      "tokens": [
+        "3",
+        "MONTH",
+        "2",
+        "YEAR",
+        "DAY"
+      ],
+      "answers": [
+        "MONTH",
+        "2"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena la consulta que cuenta los pedidos de cada mes.",
+      "lines": [
+        "SELECT EXTRACT(MONTH FROM fecha) AS mes,",
+        "COUNT(*) AS pedidos",
+        "FROM pedidos",
+        "GROUP BY EXTRACT(MONTH FROM fecha)",
+        "ORDER BY mes;"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Muestra los meses en los que hubo 2 o más pedidos y cuántos fueron. Columnas: mes (número del mes) y pedidos. Ordena por mes.",
+      "language": "sql",
+      "tests": [
+        {
+          "input": [],
+          "output": "mes | pedidos\n----+--------\n2   | 2\n3   | 2\n4   | 2\n(3 filas)"
+        }
+      ],
+      "solutions": [
+        "SELECT EXTRACT(MONTH FROM fecha) AS mes, COUNT(*) AS pedidos FROM pedidos GROUP BY EXTRACT(MONTH FROM fecha) HAVING COUNT(*) >= 2 ORDER BY mes;",
+        "SELECT EXTRACT(MONTH FROM fecha) AS mes, COUNT(*) AS pedidos FROM pedidos GROUP BY EXTRACT(MONTH FROM fecha) HAVING COUNT(*) > 1 ORDER BY mes;",
+        "SELECT EXTRACT(MONTH FROM fecha) AS mes, COUNT(id) AS pedidos FROM pedidos GROUP BY EXTRACT(MONTH FROM fecha) HAVING COUNT(id) >= 2 ORDER BY mes;"
+      ],
+      "hint": "Agrupa por EXTRACT(MONTH FROM fecha) y filtra los grupos con HAVING."
+    }
+  ]
+}

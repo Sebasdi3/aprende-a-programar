@@ -1,0 +1,79 @@
+{
+  "id": "sql-16",
+  "title": "Subconsultas",
+  "theory": "A veces, para responder una pregunta primero hay que responder otra. «¿Qué productos cuestan más que el promedio?» necesita dos pasos: calcular el promedio y luego comparar cada precio con él. Una subconsulta es una consulta escrita dentro de otra, entre paréntesis, que le entrega su resultado a la consulta de afuera. Es como preguntarle a un compañero un dato antes de seguir con tu trabajo.\n\n```\nSELECT nombre, precio\nFROM productos\nWHERE precio > (SELECT AVG(precio) FROM productos)\nORDER BY precio;\n```\n\nResultado:\n\n```\nnombre     | precio\n-----------+-------\nSilla      | 95.00\nEscritorio | 140.00\nMonitor    | 180.00\n(3 filas)\n```\n\nPaso a paso: el motor resuelve primero la consulta de adentro, `SELECT AVG(precio) FROM productos`, que da un único número (61.4375). Después ejecuta la de afuera como si hubieras escrito `WHERE precio > 61.4375`. Cuando una subconsulta se usa con un operador como `>` o `=`, debe devolver exactamente una fila y una columna. Si devuelve más, el motor protesta:\n\nEn MySQL:\n\n```\nSELECT nombre FROM productos WHERE precio > (SELECT precio FROM productos);\n```\n\nError:\n\n```\nERROR 1242: Subquery returns more than 1 row\n```\n\nEn PostgreSQL:\n\n```\nSELECT nombre FROM productos WHERE precio > (SELECT precio FROM productos);\n```\n\nError:\n\n```\nERROR:  more than one row returned by a subquery used as an expression\n```\n\nCuando la subconsulta devuelve una lista de valores se usa IN, como en la lección 5, pero con la lista calculada por el motor. Por ejemplo, los clientes que tienen algún pedido pendiente:\n\n```\nSELECT nombre\nFROM clientes\nWHERE id IN (SELECT cliente_id FROM pedidos WHERE estado = 'pendiente')\nORDER BY nombre;\n```\n\nResultado:\n\n```\nnombre\n----------\nLuis Pérez\nMaría Ruiz\n(2 filas)\n```\n\nNOT IN pide lo contrario, pero esconde una trampa: si la lista de la subconsulta contiene aunque sea un NULL, NOT IN no devuelve ninguna fila (porque «no es igual a NULL» tampoco es verdadero, es desconocido). Aquí, ninguna categoría es igual a un correo, y aun así sale vacío porque la columna correo tiene NULL:\n\n```\nSELECT nombre FROM productos\nWHERE categoria NOT IN (SELECT correo FROM clientes);\n```\n\nResultado:\n\n```\nnombre\n------\n(0 filas)\n```\n\nLa alternativa segura es EXISTS / NOT EXISTS. EXISTS no mira valores: solo pregunta «¿la subconsulta devuelve al menos una fila?». Y aquí la subconsulta se vuelve correlacionada: usa una columna de la consulta de afuera (c.id), así que se evalúa para cada cliente. Los clientes que tienen algún pedido entregado:\n\n```\nSELECT c.nombre\nFROM clientes c\nWHERE EXISTS (SELECT 1 FROM pedidos p\n              WHERE p.cliente_id = c.id AND p.estado = 'entregado')\nORDER BY c.nombre;\n```\n\nResultado:\n\n```\nnombre\n-----------\nAna Gómez\nCarlos Díaz\n(2 filas)\n```\n\nTambién puedes poner una subconsulta en el FROM: sirve como una tabla temporal que construyes al vuelo. Siempre debe llevar un alias. Por ejemplo, el promedio de pedidos por cliente (entre los que han comprado):\n\n```\nSELECT ROUND(AVG(n), 2) AS promedio_de_pedidos\nFROM (SELECT cliente_id, COUNT(*) AS n\n      FROM pedidos\n      GROUP BY cliente_id) t;\n```\n\nResultado:\n\n```\npromedio_de_pedidos\n-------------------\n1.40\n(1 fila)\n```\n\nErrores comunes:\nUsar una agregación directamente en el WHERE (`WHERE precio > AVG(precio)`): no se puede; la agregación va en una subconsulta.\nUsar `=` con una subconsulta que devuelve varias filas: error; usa IN.\nUsar NOT IN cuando la lista puede traer NULL: usa NOT EXISTS.\nOlvidar el alias de una subconsulta en el FROM: MySQL da error.\n\nIdea clave: una subconsulta se resuelve primero y entrega un valor (con `>`, `=`), una lista (con IN) o un sí/no (con EXISTS) a la consulta de afuera.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Cuántos productos devuelve esta consulta? (El promedio de precios es 61.4375.)",
+      "code": "SELECT nombre\nFROM productos\nWHERE precio > (SELECT AVG(precio) FROM productos);",
+      "options": [
+        "4",
+        "5",
+        "3",
+        "1"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "fill_blank",
+      "question": "Muestra los clientes que tienen algún pedido pendiente.",
+      "template": "SELECT nombre FROM clientes WHERE id ___ (SELECT ___ FROM pedidos WHERE estado = 'pendiente');",
+      "tokens": [
+        "estado",
+        "=",
+        "IN",
+        "cliente_id",
+        "id"
+      ],
+      "answers": [
+        "IN",
+        "cliente_id"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena la consulta que muestra los clientes con algún pedido pendiente.",
+      "lines": [
+        "SELECT nombre",
+        "FROM clientes",
+        "WHERE id IN (SELECT cliente_id",
+        "FROM pedidos",
+        "WHERE estado = 'pendiente');"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Esta consulta debería mostrar los productos más caros que el promedio, pero da error porque una agregación no puede ir directamente en el WHERE. Corrígela con una subconsulta.",
+      "language": "sql",
+      "tests": [
+        {
+          "input": [],
+          "output": "nombre     | precio\n-----------+-------\nMonitor    | 180.00\nSilla      | 95.00\nEscritorio | 140.00\n(3 filas)"
+        }
+      ],
+      "solutions": [
+        "SELECT nombre, precio FROM productos WHERE precio > (SELECT AVG(precio) FROM productos);"
+      ],
+      "starter": "SELECT nombre, precio\nFROM productos\nWHERE precio > AVG(precio);",
+      "hint": "Calcula el promedio en una subconsulta entre paréntesis."
+    },
+    {
+      "type": "write_code",
+      "question": "Muestra el nombre de los clientes que compraron algún producto de la categoría Tecnología, ordenados por nombre y sin repetir. Usa los alias c, p, d y pr.",
+      "language": "sql",
+      "tests": [
+        {
+          "input": [],
+          "output": "nombre\n------------\nAna Gómez\nCarlos Díaz\nLuis Pérez\nSofía Torres\n(4 filas)"
+        }
+      ],
+      "solutions": [
+        "SELECT c.nombre FROM clientes c WHERE c.id IN (SELECT p.cliente_id FROM pedidos p JOIN detalle_pedido d ON d.pedido_id = p.id JOIN productos pr ON pr.id = d.producto_id WHERE pr.categoria = 'Tecnología') ORDER BY c.nombre;",
+        "SELECT c.nombre FROM clientes c WHERE EXISTS (SELECT 1 FROM pedidos p JOIN detalle_pedido d ON d.pedido_id = p.id JOIN productos pr ON pr.id = d.producto_id WHERE p.cliente_id = c.id AND pr.categoria = 'Tecnología') ORDER BY c.nombre;",
+        "SELECT DISTINCT c.nombre FROM clientes c JOIN pedidos p ON p.cliente_id = c.id JOIN detalle_pedido d ON d.pedido_id = p.id JOIN productos pr ON pr.id = d.producto_id WHERE pr.categoria = 'Tecnología' ORDER BY c.nombre;"
+      ],
+      "hint": "Puedes usar IN con una subconsulta que una pedidos, detalle_pedido y productos, o EXISTS, o JOIN con DISTINCT."
+    }
+  ]
+}

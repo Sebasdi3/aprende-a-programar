@@ -34,6 +34,14 @@ jobs:
       - name: Descargar Pyodide
         run: bash tools/descargar_pyodide.sh
 
+      # El ejecutor de SQL (PGlite = PostgreSQL en WebAssembly) tampoco está en el repo.
+      - name: Descargar PGlite
+        run: bash tools/descargar_pglite.sh
+
+      # Prueba de escritorio de la calificación por resultado (usa Node, ya instalado).
+      - name: Probar la calificación de SQL
+        run: node tools/sql_curso/probar_pglite.mjs
+
       # El servidor local del ejecutor necesita INTERNET y tráfico http a localhost.
       - name: Permisos del manifiesto
         run: |

@@ -58,6 +58,13 @@
       "solutions": [
         "SELECT * FROM pedidos;"
       ],
+      "exec": {
+        "engine": "my",
+        "setup": "",
+        "probe": "",
+        "ordered": false,
+        "columns": false
+      },
       "hint": "SELECT * significa «todas las columnas»."
     }
   ]

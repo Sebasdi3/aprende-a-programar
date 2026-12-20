@@ -257,7 +257,7 @@ Ejemplos de ejercicios prácticos:
 
 ## 5. SQL
 
-Curso con **PostgreSQL y MySQL**. Las lecciones **alternan el motor de práctica**: las impares practican con PostgreSQL 16 y las pares con MySQL 8.0; la teoría de cada lección explica los dos y marca sus diferencias (mayúsculas al comparar, `||`, `/`, orden de los NULL, `FULL JOIN`, fechas, transacciones, etc.). Todos los ejemplos, resultados y ejercicios se verifican contra los dos motores reales (`tools/sql_curso/`). Base de práctica común: la tienda (`clientes`, `productos`, `pedidos`, `detalle_pedido`).
+Curso con **PostgreSQL y MySQL**. Las lecciones **alternan el motor de práctica**: las impares practican con PostgreSQL 16 y las pares con MySQL 8.0; la teoría de cada lección explica los dos y marca sus diferencias (mayúsculas al comparar, `||`, `/`, orden de los NULL, `FULL JOIN`, fechas, transacciones, etc.). Todos los ejemplos, resultados y ejercicios se verifican contra los dos motores reales (`tools/sql_curso/`). En la app, los ejercicios de escribir SQL se califican además **por resultado** ejecutando la consulta en PGlite (PostgreSQL real en WebAssembly) cuando es posible; MySQL se compara por texto donde la sintaxis es exclusiva de ese motor. Base de práctica común: la tienda (`clientes`, `productos`, `pedidos`, `detalle_pedido`).
 
 **Primeros pasos**
 1. Qué es una base de datos y qué es SQL ✅

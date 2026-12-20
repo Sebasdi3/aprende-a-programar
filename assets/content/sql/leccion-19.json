@@ -69,6 +69,13 @@
         "SELECT EXTRACT(MONTH FROM fecha) AS mes, COUNT(*) AS pedidos FROM pedidos GROUP BY EXTRACT(MONTH FROM fecha) HAVING COUNT(*) > 1 ORDER BY mes;",
         "SELECT EXTRACT(MONTH FROM fecha) AS mes, COUNT(id) AS pedidos FROM pedidos GROUP BY EXTRACT(MONTH FROM fecha) HAVING COUNT(id) >= 2 ORDER BY mes;"
       ],
+      "exec": {
+        "engine": "pg",
+        "setup": "",
+        "probe": "",
+        "ordered": true,
+        "columns": true
+      },
       "hint": "Agrupa por EXTRACT(MONTH FROM fecha) y filtra los grupos con HAVING."
     }
   ]

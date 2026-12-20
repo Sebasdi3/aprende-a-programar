@@ -25,3 +25,4 @@ flutter:
     - assets/content/git-github/
     - assets/content/python/
     - assets/pyodide/
+    - assets/pglite/

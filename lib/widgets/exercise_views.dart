@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../data/code_matcher.dart';
 import '../data/models.dart';
 import '../runner/python_runner.dart';
+import '../runner/sql_runner.dart';
 import '../theme.dart';
 import 'code_block.dart';
 
@@ -570,6 +571,8 @@ class _WriteCodeViewState extends State<WriteCodeView>
   List<_Outcome>? _outcomes; // resultado de cada ejemplo (si se ejecutó)
   bool _running = false; // ejecutando con "Probar"
   String? _unavailable; // por qué no se pudo ejecutar (se usa el comparador)
+  String? _sqlTable; // SQL: lo que devolvió la consulta (si se ejecutó)
+  String? _sqlError; // SQL: error o motivo por el que no se ejecutó
 
   @override
   ExerciseController get controller => widget.controller;
@@ -587,6 +590,23 @@ class _WriteCodeViewState extends State<WriteCodeView>
   bool get _executes =>
       widget.exercise.language == 'python' && widget.exercise.tests.isNotEmpty;
 
+  /// SQL que se puede ejecutar de verdad (PGlite) y calificar por su resultado.
+  bool get _executesSql =>
+      widget.exercise.language == 'sql' && widget.exercise.sqlExec != null;
+
+  SqlSpec _sqlSpec() {
+    final x = widget.exercise.sqlExec!;
+    return SqlSpec(
+      user: _text.text,
+      solution: widget.exercise.solutions.first,
+      setup: x.setup,
+      probe: x.probe,
+      ordered: x.ordered,
+      columns: x.columns,
+      engine: x.engine,
+    );
+  }
+
   @override
   void initState() {
     super.initState();
@@ -594,6 +614,7 @@ class _WriteCodeViewState extends State<WriteCodeView>
     bindController();
     controller.evaluate = _evaluate;
     if (_executes) PythonRunner.instance.warmUp();
+    if (_executesSql) SqlRunner.instance.warmUp();
   }
 
   /// Ejecuta el código con cada ejemplo. Lanza [RunnerUnavailable] si no puede.
@@ -624,8 +645,27 @@ class _WriteCodeViewState extends State<WriteCodeView>
         // sin ejecutor: se compara con las soluciones listadas
       }
     }
-    return matchesSolution(_text.text, widget.exercise.solutions,
-        language: widget.exercise.language);
+    if (matchesSolution(_text.text, widget.exercise.solutions,
+        language: widget.exercise.language)) {
+      return true;
+    }
+    // SQL: si no coincide con ninguna solución listada, se ejecuta y se compara el
+    // RESULTADO (así vale cualquier forma correcta de escribir la consulta).
+    if (_executesSql) {
+      try {
+        final r = await SqlRunner.instance.check(_sqlSpec());
+        if (mounted) {
+          setState(() {
+            _sqlTable = r.table;
+            _sqlError = r.error;
+          });
+        }
+        return r.correct;
+      } on RunnerUnavailable catch (e) {
+        if (mounted) setState(() => _unavailable = e.reason);
+      }
+    }
+    return false;
   }
 
   Future<void> _probar() async {
@@ -635,8 +675,18 @@ class _WriteCodeViewState extends State<WriteCodeView>
       _unavailable = null;
     });
     try {
-      final res = await _runTests();
-      if (mounted) setState(() => _outcomes = res);
+      if (_executesSql) {
+        final r = await SqlRunner.instance.probe(_sqlSpec());
+        if (mounted) {
+          setState(() {
+            _sqlTable = r.table;
+            _sqlError = r.error;
+          });
+        }
+      } else {
+        final res = await _runTests();
+        if (mounted) setState(() => _outcomes = res);
+      }
     } on RunnerUnavailable catch (e) {
       if (mounted) setState(() => _unavailable = e.reason);
     }
@@ -746,7 +796,10 @@ class _WriteCodeViewState extends State<WriteCodeView>
 
   Widget _console() {
     final outcomes = _outcomes;
-    if (outcomes == null && _unavailable == null) {
+    if (outcomes == null &&
+        _unavailable == null &&
+        _sqlTable == null &&
+        _sqlError == null) {
       return const SizedBox.shrink();
     }
     return Container(
@@ -775,6 +828,17 @@ class _WriteCodeViewState extends State<WriteCodeView>
               'No se pudo ejecutar el código en este dispositivo; se '
               'comparará con las soluciones conocidas.',
               style: TextStyle(color: AppColors.muted, fontSize: 13),
+            ),
+          ],
+          if (_sqlError != null) ...[
+            const SizedBox(height: 8),
+            Text(_sqlError!, style: codeStyle(color: AppColors.error, size: 13)),
+          ],
+          if (_sqlTable != null) ...[
+            const SizedBox(height: 8),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Text(_sqlTable!, style: codeStyle(size: 13)),
             ),
           ],
           if (outcomes != null)
@@ -881,7 +945,7 @@ class _WriteCodeViewState extends State<WriteCodeView>
             ),
           ),
         ),
-        if (!checked && _executes) ...[
+        if (!checked && (_executes || _executesSql)) ...[
           const SizedBox(height: 10),
           _probarButton(),
         ],

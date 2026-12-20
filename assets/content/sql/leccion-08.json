@@ -70,6 +70,13 @@
         "SELECT nombre, CAST(precio AS DECIMAL(10,0)) AS precio_entero FROM productos;",
         "SELECT nombre, ROUND(precio) precio_entero FROM productos;"
       ],
+      "exec": {
+        "engine": "my",
+        "setup": "",
+        "probe": "",
+        "ordered": false,
+        "columns": true
+      },
       "hint": "ROUND(valor) redondea al entero más cercano; también sirve CAST(... AS DECIMAL(6,0))."
     }
   ]

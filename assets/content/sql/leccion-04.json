@@ -69,6 +69,13 @@
         "SELECT nombre, precio FROM productos WHERE categoria <> 'Tecnología' AND precio >= 10 AND precio <= 100;",
         "SELECT nombre, precio FROM productos WHERE precio >= 10 AND precio <= 100 AND NOT categoria = 'Tecnología';"
       ],
+      "exec": {
+        "engine": "my",
+        "setup": "",
+        "probe": "",
+        "ordered": false,
+        "columns": false
+      },
       "hint": "Tres condiciones unidas con AND: precio >= 10, precio <= 100 y categoria distinta de 'Tecnología'."
     }
   ]

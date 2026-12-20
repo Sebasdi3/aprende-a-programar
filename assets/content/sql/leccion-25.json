@@ -67,6 +67,13 @@
         "UPDATE productos SET precio = precio * 1.1 WHERE categoria = 'Papelería' RETURNING id, nombre, precio;",
         "UPDATE productos SET precio = precio * 1.10 WHERE categoria = 'Papelería' RETURNING id, nombre, precio;"
       ],
+      "exec": {
+        "engine": "pg",
+        "setup": "",
+        "probe": "",
+        "ordered": false,
+        "columns": true
+      },
       "hint": "RETURNING va al final de la sentencia, con las columnas que quieres ver."
     }
   ]

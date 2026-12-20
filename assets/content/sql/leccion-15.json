@@ -65,6 +65,13 @@
         "SELECT c.nombre, COUNT(p.id) AS pedidos FROM clientes c JOIN pedidos p ON p.cliente_id = c.id GROUP BY c.id, c.nombre HAVING COUNT(p.id) >= 2 ORDER BY c.nombre;",
         "SELECT c.nombre, COUNT(p.id) AS pedidos FROM clientes c JOIN pedidos p ON p.cliente_id = c.id GROUP BY c.id, c.nombre HAVING COUNT(p.id) > 1 ORDER BY c.nombre;"
       ],
+      "exec": {
+        "engine": "pg",
+        "setup": "",
+        "probe": "",
+        "ordered": true,
+        "columns": true
+      },
       "hint": "Une clientes con pedidos, agrupa, y filtra los grupos con HAVING COUNT(*) >= 2."
     }
   ]

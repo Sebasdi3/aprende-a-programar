@@ -66,6 +66,13 @@
         "CREATE TABLE resenas (id INT PRIMARY KEY, producto_id INT NOT NULL, comentario VARCHAR(100), CONSTRAINT fk_resenas_producto FOREIGN KEY (producto_id) REFERENCES productos(id));",
         "CREATE TABLE resenas (id INT PRIMARY KEY, comentario VARCHAR(100), producto_id INT NOT NULL, FOREIGN KEY (producto_id) REFERENCES productos(id));"
       ],
+      "exec": {
+        "engine": "my",
+        "setup": "",
+        "probe": "SELECT COUNT(*) AS claves_foraneas FROM information_schema.table_constraints WHERE table_name = 'resenas' AND constraint_type = 'FOREIGN KEY'",
+        "ordered": false,
+        "columns": false
+      },
       "hint": "Las columnas van primero y la restricción FOREIGN KEY al final, dentro del mismo paréntesis."
     }
   ]

@@ -66,6 +66,13 @@
         "INSERT INTO clientes (id, nombre, ciudad, correo, fecha_registro) VALUES (7, 'Laura Mora', 'Cali', NULL, '2026-02-01');",
         "INSERT INTO clientes VALUES (7, 'Laura Mora', 'Cali', NULL, '2026-02-01');"
       ],
+      "exec": {
+        "engine": "pg",
+        "setup": "",
+        "probe": "SELECT * FROM clientes WHERE id = 7",
+        "ordered": false,
+        "columns": false
+      },
       "hint": "Si nombras las columnas, puedes omitir correo; si no las nombras, debes poner todos los valores en orden."
     }
   ]

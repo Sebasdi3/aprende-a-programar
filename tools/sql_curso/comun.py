@@ -542,6 +542,14 @@ class Leccion:
             texto = tabla(refs.cols, refs.filas)
         e = {"type": "write_code", "question": pregunta, "language": "sql",
              "tests": [{"input": [], "output": texto}], "solutions": sols}
+        # ¿Se puede ejecutar en la app (PGlite = PostgreSQL real en WebAssembly)?
+        # Sí cuando la lección practica con PostgreSQL, o cuando la solución principal
+        # también funciona igual en MySQL (ambos=True). No si usa transacciones
+        # (BEGIN/COMMIT) ni si no devuelve filas que comparar.
+        todo_el_sql = "\n".join(sols) + (sonda or "") + (previo or "")
+        if (motor == "pg" or ambos) and refs.hubo_filas and not _TCL.search(todo_el_sql):
+            e["exec"] = {"engine": motor, "setup": (previo or "").strip(),
+                         "probe": (sonda or "").strip(), "ordered": ordenado, "columns": bool(cols)}
         if inicio is not None:
             e["starter"] = inicio
         if pista:

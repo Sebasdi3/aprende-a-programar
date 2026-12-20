@@ -57,6 +57,13 @@
         "SELECT c.nombre, p.fecha FROM clientes c LEFT JOIN pedidos p ON c.id = p.cliente_id AND p.estado = 'pendiente' ORDER BY c.id, p.fecha;",
         "SELECT c.nombre, p.fecha FROM clientes c LEFT JOIN pedidos p ON p.estado = 'pendiente' AND p.cliente_id = c.id ORDER BY c.id, p.fecha;"
       ],
+      "exec": {
+        "engine": "my",
+        "setup": "",
+        "probe": "",
+        "ordered": true,
+        "columns": true
+      },
       "starter": "SELECT c.nombre, p.fecha\nFROM clientes c\nLEFT JOIN pedidos p ON p.cliente_id = c.id\nWHERE p.estado = 'pendiente'\nORDER BY c.id, p.fecha;",
       "hint": "La condición p.estado = 'pendiente' va en el ON, junto a la de emparejamiento, no en el WHERE."
     },
@@ -76,6 +83,13 @@
         "SELECT c.nombre FROM clientes c LEFT JOIN pedidos p ON c.id = p.cliente_id AND p.estado = 'entregado' WHERE p.id IS NULL ORDER BY c.id;",
         "SELECT c.nombre FROM clientes c LEFT JOIN pedidos p ON p.estado = 'entregado' AND p.cliente_id = c.id WHERE p.id IS NULL ORDER BY c.id;"
       ],
+      "exec": {
+        "engine": "my",
+        "setup": "",
+        "probe": "",
+        "ordered": true,
+        "columns": false
+      },
       "hint": "El estado va en el ON (para que los clientes sin pedidos entregados se conserven) y el IS NULL en el WHERE."
     }
   ]

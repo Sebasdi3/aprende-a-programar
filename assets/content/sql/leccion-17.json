@@ -67,6 +67,13 @@
         "SELECT SUM(CASE WHEN estado = 'entregado' THEN 1 ELSE 0 END) AS entregados, SUM(CASE WHEN estado = 'pendiente' THEN 1 ELSE 0 END) AS pendientes, SUM(CASE WHEN estado NOT IN ('entregado', 'pendiente') THEN 1 ELSE 0 END) AS otros FROM pedidos;",
         "SELECT COUNT(CASE WHEN estado = 'entregado' THEN 1 END) AS entregados, COUNT(CASE WHEN estado = 'pendiente' THEN 1 END) AS pendientes, COUNT(CASE WHEN estado <> 'entregado' AND estado <> 'pendiente' THEN 1 END) AS otros FROM pedidos;"
       ],
+      "exec": {
+        "engine": "pg",
+        "setup": "",
+        "probe": "",
+        "ordered": false,
+        "columns": true
+      },
       "hint": "Dentro de COUNT, un CASE sin ELSE devuelve NULL cuando no se cumple, y COUNT ignora los NULL."
     }
   ]

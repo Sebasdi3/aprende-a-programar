@@ -18,6 +18,7 @@ MYPID=$!
 for i in $(seq 1 60); do mysqladmin -uroot -S /tmp/mysql-curso.sock ping >/dev/null 2>&1 && break; sleep 1; done
 export PG_PORT=54329 PG_SOCK=/tmp MY_SOCK=/tmp/mysql-curso.sock
 set +e; RC=0
+python3 "$AQUI/exportar_base.py" >/dev/null
 for b in "${BLOQUES[@]}"; do (cd "$AQUI" && python3 "$b" "$OUTDIR") || RC=$?; done
 mysqladmin -uroot -S /tmp/mysql-curso.sock shutdown >/dev/null 2>&1; wait $MYPID 2>/dev/null
 su postgres -c "/usr/lib/postgresql/16/bin/pg_ctl -D $PGD -m fast stop >/dev/null"

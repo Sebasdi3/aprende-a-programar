@@ -69,6 +69,13 @@
         "WITH ranking AS (SELECT nombre, categoria, precio, RANK() OVER (PARTITION BY categoria ORDER BY precio DESC) AS puesto FROM productos) SELECT nombre, categoria, precio FROM ranking WHERE puesto = 1 ORDER BY categoria;",
         "SELECT nombre, categoria, precio FROM (SELECT nombre, categoria, precio, ROW_NUMBER() OVER (PARTITION BY categoria ORDER BY precio DESC) AS puesto FROM productos) r WHERE puesto = 1 ORDER BY categoria;"
       ],
+      "exec": {
+        "engine": "my",
+        "setup": "",
+        "probe": "",
+        "ordered": true,
+        "columns": true
+      },
       "hint": "Calcula el puesto con ROW_NUMBER() OVER (PARTITION BY categoria ORDER BY precio DESC) en la CTE y filtra puesto = 1 afuera."
     }
   ]

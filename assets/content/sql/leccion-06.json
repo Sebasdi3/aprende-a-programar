@@ -65,6 +65,13 @@
         "SELECT nombre, precio FROM productos ORDER BY precio LIMIT 3, 3;",
         "SELECT nombre, precio FROM productos ORDER BY precio ASC LIMIT 3, 3;"
       ],
+      "exec": {
+        "engine": "my",
+        "setup": "",
+        "probe": "",
+        "ordered": true,
+        "columns": false
+      },
       "hint": "La página 2 se salta las 3 primeras filas y muestra las 3 siguientes."
     }
   ]

@@ -56,6 +56,13 @@
         "SELECT pv.nombre, SUM(m.cantidad) AS unidades FROM proveedores pv JOIN movimientos m ON m.proveedor_id = pv.id WHERE m.tipo = 'entrada' GROUP BY pv.id, pv.nombre HAVING SUM(m.cantidad) > 100 ORDER BY SUM(m.cantidad) DESC;",
         "SELECT pv.nombre, SUM(m.cantidad) AS unidades FROM proveedores pv JOIN movimientos m ON pv.id = m.proveedor_id WHERE m.tipo = 'entrada' GROUP BY pv.id, pv.nombre HAVING SUM(m.cantidad) > 100 ORDER BY unidades DESC;"
       ],
+      "exec": {
+        "engine": "pg",
+        "setup": "CREATE TABLE proveedores (\n  id INT PRIMARY KEY,\n  nombre VARCHAR(50) NOT NULL,\n  pais VARCHAR(30) NOT NULL DEFAULT 'Colombia'\n);\nCREATE TABLE movimientos (\n  id INT PRIMARY KEY,\n  producto_id INT NOT NULL,\n  tipo VARCHAR(10) NOT NULL CHECK (tipo IN ('entrada', 'salida')),\n  cantidad INT NOT NULL CHECK (cantidad > 0),\n  fecha DATE NOT NULL,\n  proveedor_id INT,\n  FOREIGN KEY (producto_id) REFERENCES productos(id),\n  FOREIGN KEY (proveedor_id) REFERENCES proveedores(id)\n);\nINSERT INTO proveedores VALUES (1, 'Distri SA', 'Colombia'), (2, 'TecnoImport', 'México'), (3, 'PapelCo', 'Colombia');\nINSERT INTO movimientos VALUES\n (1, 1, 'entrada', 50, '2026-01-05', 2),\n (2, 2, 'entrada', 100, '2026-01-05', 2),\n (3, 3, 'entrada', 20, '2026-01-12', 2),\n (4, 4, 'entrada', 300, '2026-01-15', 3),\n (5, 5, 'entrada', 600, '2026-01-15', 3),\n (6, 6, 'entrada', 10, '2026-02-01', 1),\n (7, 7, 'entrada', 10, '2026-02-01', 1),\n (8, 1, 'salida', 10, '2026-02-10', NULL),\n (9, 2, 'salida', 15, '2026-02-11', NULL),\n (10, 3, 'salida', 8, '2026-03-02', NULL),\n (11, 6, 'salida', 10, '2026-03-03', NULL),\n (12, 4, 'salida', 100, '2026-03-10', NULL);",
+        "probe": "",
+        "ordered": true,
+        "columns": true
+      },
       "hint": "JOIN entre proveedores y movimientos, WHERE para las entradas, GROUP BY, HAVING y ORDER BY."
     },
     {
@@ -72,6 +79,13 @@
         "WITH calc AS (   SELECT producto_id,          SUM(CASE WHEN tipo = 'entrada' THEN cantidad ELSE -cantidad END) AS calculado   FROM movimientos   GROUP BY producto_id ) SELECT p.nombre, p.stock AS registrado, COALESCE(c.calculado, 0) AS calculado FROM productos p LEFT JOIN calc c ON c.producto_id = p.id WHERE p.stock <> COALESCE(c.calculado, 0) ORDER BY p.nombre;",
         "SELECT p.nombre, p.stock AS registrado, COALESCE(c.calculado, 0) AS calculado FROM productos p LEFT JOIN (SELECT producto_id, SUM(CASE WHEN tipo = 'entrada' THEN cantidad ELSE -cantidad END) AS calculado FROM movimientos GROUP BY producto_id) c ON c.producto_id = p.id WHERE p.stock <> COALESCE(c.calculado, 0) ORDER BY p.nombre;"
       ],
+      "exec": {
+        "engine": "pg",
+        "setup": "CREATE TABLE proveedores (\n  id INT PRIMARY KEY,\n  nombre VARCHAR(50) NOT NULL,\n  pais VARCHAR(30) NOT NULL DEFAULT 'Colombia'\n);\nCREATE TABLE movimientos (\n  id INT PRIMARY KEY,\n  producto_id INT NOT NULL,\n  tipo VARCHAR(10) NOT NULL CHECK (tipo IN ('entrada', 'salida')),\n  cantidad INT NOT NULL CHECK (cantidad > 0),\n  fecha DATE NOT NULL,\n  proveedor_id INT,\n  FOREIGN KEY (producto_id) REFERENCES productos(id),\n  FOREIGN KEY (proveedor_id) REFERENCES proveedores(id)\n);\nINSERT INTO proveedores VALUES (1, 'Distri SA', 'Colombia'), (2, 'TecnoImport', 'México'), (3, 'PapelCo', 'Colombia');\nINSERT INTO movimientos VALUES\n (1, 1, 'entrada', 50, '2026-01-05', 2),\n (2, 2, 'entrada', 100, '2026-01-05', 2),\n (3, 3, 'entrada', 20, '2026-01-12', 2),\n (4, 4, 'entrada', 300, '2026-01-15', 3),\n (5, 5, 'entrada', 600, '2026-01-15', 3),\n (6, 6, 'entrada', 10, '2026-02-01', 1),\n (7, 7, 'entrada', 10, '2026-02-01', 1),\n (8, 1, 'salida', 10, '2026-02-10', NULL),\n (9, 2, 'salida', 15, '2026-02-11', NULL),\n (10, 3, 'salida', 8, '2026-03-02', NULL),\n (11, 6, 'salida', 10, '2026-03-03', NULL),\n (12, 4, 'salida', 100, '2026-03-10', NULL);",
+        "probe": "",
+        "ordered": true,
+        "columns": true
+      },
       "hint": "Paso 1: suma con CASE por producto. Paso 2: LEFT JOIN con productos. Paso 3: WHERE con la diferencia."
     }
   ]

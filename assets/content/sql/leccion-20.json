@@ -67,6 +67,13 @@
         "CREATE TABLE producto_etiqueta (producto_id INT NOT NULL, etiqueta_id INT NOT NULL, PRIMARY KEY (producto_id, etiqueta_id), FOREIGN KEY (etiqueta_id) REFERENCES etiquetas(id), FOREIGN KEY (producto_id) REFERENCES productos(id));",
         "CREATE TABLE producto_etiqueta (producto_id INT NOT NULL, etiqueta_id INT NOT NULL, FOREIGN KEY (producto_id) REFERENCES productos(id), FOREIGN KEY (etiqueta_id) REFERENCES etiquetas(id), PRIMARY KEY (producto_id, etiqueta_id));"
       ],
+      "exec": {
+        "engine": "my",
+        "setup": "CREATE TABLE etiquetas (id INT PRIMARY KEY, nombre VARCHAR(30) NOT NULL)",
+        "probe": "SELECT COUNT(*) AS claves_foraneas FROM information_schema.table_constraints WHERE table_name = 'producto_etiqueta' AND constraint_type = 'FOREIGN KEY'",
+        "ordered": false,
+        "columns": false
+      },
       "hint": "La clave primaria compuesta lleva las dos columnas: PRIMARY KEY (producto_id, etiqueta_id)."
     }
   ]

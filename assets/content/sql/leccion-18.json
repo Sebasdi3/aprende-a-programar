@@ -71,6 +71,13 @@
         "SELECT UPPER(nombre) AS nombre_mayus, LOWER(LEFT(ciudad, 3)) AS ciudad_corta FROM clientes WHERE CHAR_LENGTH(nombre) >= 10 ORDER BY id;",
         "SELECT UPPER(nombre) AS nombre_mayus, LOWER(SUBSTRING(ciudad, 1, 3)) AS ciudad_corta FROM clientes WHERE CHAR_LENGTH(nombre) >= 10 ORDER BY id;"
       ],
+      "exec": {
+        "engine": "my",
+        "setup": "",
+        "probe": "",
+        "ordered": true,
+        "columns": true
+      },
       "hint": "Combina UPPER, LOWER, LEFT (o SUBSTRING) y CHAR_LENGTH en el WHERE."
     }
   ]

@@ -57,6 +57,13 @@
         "SELECT EXTRACT(MONTH FROM fecha) AS mes, COUNT(pedido) AS pedidos, SUM(total) AS ingresos FROM v_ventas WHERE estado <> 'cancelado' GROUP BY EXTRACT(MONTH FROM fecha) ORDER BY mes;",
         "SELECT EXTRACT(MONTH FROM fecha) AS mes, COUNT(*) AS pedidos, SUM(total) AS ingresos FROM v_ventas WHERE NOT estado = 'cancelado' GROUP BY EXTRACT(MONTH FROM fecha) ORDER BY mes;"
       ],
+      "exec": {
+        "engine": "my",
+        "setup": "CREATE VIEW v_ventas AS\nSELECT p.id AS pedido, p.cliente_id, p.fecha, p.estado,\n       SUM(d.cantidad * pr.precio) AS total\nFROM pedidos p\nJOIN detalle_pedido d ON d.pedido_id = p.id\nJOIN productos pr ON pr.id = d.producto_id\nGROUP BY p.id, p.cliente_id, p.fecha, p.estado;",
+        "probe": "",
+        "ordered": true,
+        "columns": true
+      },
       "hint": "Agrupa por EXTRACT(MONTH FROM fecha) y excluye el estado cancelado en el WHERE."
     },
     {
@@ -74,6 +81,13 @@
         "SELECT pedido, total, ROUND(total * 100 / SUM(total) OVER (), 1) AS porcentaje FROM v_ventas WHERE estado <> 'cancelado' ORDER BY pedido;",
         "WITH validas AS (SELECT pedido, total FROM v_ventas WHERE estado <> 'cancelado') SELECT pedido, total, ROUND(100 * total / SUM(total) OVER (), 1) AS porcentaje FROM validas ORDER BY pedido;"
       ],
+      "exec": {
+        "engine": "my",
+        "setup": "CREATE VIEW v_ventas AS\nSELECT p.id AS pedido, p.cliente_id, p.fecha, p.estado,\n       SUM(d.cantidad * pr.precio) AS total\nFROM pedidos p\nJOIN detalle_pedido d ON d.pedido_id = p.id\nJOIN productos pr ON pr.id = d.producto_id\nGROUP BY p.id, p.cliente_id, p.fecha, p.estado;",
+        "probe": "",
+        "ordered": true,
+        "columns": true
+      },
       "hint": "SUM(total) OVER () da el total general; filtra los cancelados en el WHERE para que no cuenten."
     }
   ]

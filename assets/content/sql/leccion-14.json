@@ -56,6 +56,13 @@
       "solutions": [
         "SELECT categoria, COUNT(*) AS productos FROM productos GROUP BY categoria;"
       ],
+      "exec": {
+        "engine": "my",
+        "setup": "",
+        "probe": "",
+        "ordered": false,
+        "columns": true
+      },
       "starter": "SELECT categoria, COUNT(*) AS productos\nFROM productos;",
       "hint": "Falta decirle al motor por qué columna formar los grupos."
     },
@@ -76,6 +83,13 @@
         "SELECT c.nombre, COUNT(p.id) AS pedidos FROM clientes c LEFT OUTER JOIN pedidos p ON p.cliente_id = c.id GROUP BY c.id, c.nombre ORDER BY c.id;",
         "SELECT c.nombre, COUNT(p.id) AS pedidos FROM clientes c LEFT JOIN pedidos p ON c.id = p.cliente_id GROUP BY c.id, c.nombre ORDER BY c.id;"
       ],
+      "exec": {
+        "engine": "my",
+        "setup": "",
+        "probe": "",
+        "ordered": true,
+        "columns": true
+      },
       "hint": "Con LEFT JOIN, usa COUNT(p.id) (no COUNT(*)) para que Pedro dé 0."
     }
   ]

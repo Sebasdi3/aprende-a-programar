@@ -69,6 +69,13 @@
         "SELECT nombre, COALESCE(correo, 'sin correo') contacto FROM clientes WHERE ciudad <> 'Bogotá';",
         "SELECT nombre, COALESCE(correo, 'sin correo') AS contacto FROM clientes WHERE NOT ciudad = 'Bogotá';"
       ],
+      "exec": {
+        "engine": "pg",
+        "setup": "",
+        "probe": "",
+        "ordered": false,
+        "columns": true
+      },
       "hint": "COALESCE(correo, 'sin correo') reemplaza los NULL."
     }
   ]

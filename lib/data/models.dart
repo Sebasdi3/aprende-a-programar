@@ -46,6 +46,9 @@ sealed class Exercise {
               .cast<Map<String, dynamic>>()
               .map(CodeTest.fromJson)
               .toList(),
+          sqlExec: json['exec'] == null
+              ? null
+              : SqlExec.fromJson(json['exec'] as Map<String, dynamic>),
         );
       default:
         return null;
@@ -107,12 +110,18 @@ class CodeTest {
 /// EJECUTA el código (lib/runner/python_runner.dart) y comprueba cada ejemplo.
 /// En los demás casos (p. ej. 'shell') lo compara con las [solutions] válidas
 /// (lib/data/code_matcher.dart).
+/// Si [language] es 'sql' y hay [sqlExec], además de comparar con las [solutions] se
+/// ejecuta la consulta (lib/runner/sql_runner.dart) y se compara su resultado.
 class WriteCodeExercise extends Exercise {
   final String language; // 'python' | 'shell' | 'sql'
   final String? starter;
   final String? hint;
   final List<String> solutions;
   final List<CodeTest> tests;
+
+  /// Solo en SQL: cómo ejecutar el ejercicio en la app (PGlite). Si es null, se
+  /// compara únicamente con las [solutions].
+  final SqlExec? sqlExec;
 
   const WriteCodeExercise({
     required String question,
@@ -121,7 +130,45 @@ class WriteCodeExercise extends Exercise {
     this.hint,
     required this.solutions,
     required this.tests,
+    this.sqlExec,
   }) : super(question);
+}
+
+/// Datos para calificar por RESULTADO un ejercicio de SQL con PGlite (PostgreSQL real
+/// en WebAssembly; ver lib/runner/sql_runner.dart y assets/pglite/sql_check.js).
+class SqlExec {
+  /// Motor con el que practica la lección: 'pg' o 'my'. En 'my' no se aceptan por
+  /// resultado las consultas con sintaxis exclusiva de PostgreSQL.
+  final String engine;
+
+  /// Sentencias que se ejecutan antes de la consulta (por ejemplo, tablas del proyecto).
+  final String setup;
+
+  /// Consulta que se ejecuta después y cuyo resultado se compara (vacía si se compara
+  /// el resultado de la propia consulta).
+  final String probe;
+
+  /// ¿Importa el orden de las filas?
+  final bool ordered;
+
+  /// ¿Importan los nombres de las columnas (alias)?
+  final bool columns;
+
+  const SqlExec({
+    required this.engine,
+    this.setup = '',
+    this.probe = '',
+    this.ordered = false,
+    this.columns = false,
+  });
+
+  factory SqlExec.fromJson(Map<String, dynamic> json) => SqlExec(
+        engine: (json['engine'] as String?) ?? 'pg',
+        setup: (json['setup'] as String?) ?? '',
+        probe: (json['probe'] as String?) ?? '',
+        ordered: json['ordered'] == true,
+        columns: json['columns'] == true,
+      );
 }
 
 class Lesson {

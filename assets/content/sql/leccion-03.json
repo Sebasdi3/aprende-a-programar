@@ -67,6 +67,13 @@
         "SELECT nombre, precio * 0.90 AS precio_final FROM productos;",
         "SELECT nombre, precio * 0.9 precio_final FROM productos;"
       ],
+      "exec": {
+        "engine": "pg",
+        "setup": "",
+        "probe": "",
+        "ordered": false,
+        "columns": true
+      },
       "hint": "Multiplica la columna precio por 0.9 y ponle alias con AS."
     }
   ]

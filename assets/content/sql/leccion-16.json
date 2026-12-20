@@ -55,6 +55,13 @@
       "solutions": [
         "SELECT nombre, precio FROM productos WHERE precio > (SELECT AVG(precio) FROM productos);"
       ],
+      "exec": {
+        "engine": "my",
+        "setup": "",
+        "probe": "",
+        "ordered": false,
+        "columns": false
+      },
       "starter": "SELECT nombre, precio\nFROM productos\nWHERE precio > AVG(precio);",
       "hint": "Calcula el promedio en una subconsulta entre paréntesis."
     },
@@ -73,6 +80,13 @@
         "SELECT c.nombre FROM clientes c WHERE EXISTS (SELECT 1 FROM pedidos p JOIN detalle_pedido d ON d.pedido_id = p.id JOIN productos pr ON pr.id = d.producto_id WHERE p.cliente_id = c.id AND pr.categoria = 'Tecnología') ORDER BY c.nombre;",
         "SELECT DISTINCT c.nombre FROM clientes c JOIN pedidos p ON p.cliente_id = c.id JOIN detalle_pedido d ON d.pedido_id = p.id JOIN productos pr ON pr.id = d.producto_id WHERE pr.categoria = 'Tecnología' ORDER BY c.nombre;"
       ],
+      "exec": {
+        "engine": "my",
+        "setup": "",
+        "probe": "",
+        "ordered": true,
+        "columns": false
+      },
       "hint": "Puedes usar IN con una subconsulta que una pedidos, detalle_pedido y productos, o EXISTS, o JOIN con DISTINCT."
     }
   ]

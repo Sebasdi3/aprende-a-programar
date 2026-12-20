@@ -1,0 +1,36 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>sql</title></head>
+<body>
+<script type="module">
+// Ejecutor de SQL sin conexión: PostgreSQL real (PGlite, en WebAssembly). Se usa desde
+// Flutter (WebView sin interfaz) llamando a warmUp(), comprobarSql(spec) y probarSql(spec).
+// Los archivos index.js, pglite.* y chunk-*.js los baja tools/descargar_pglite.sh.
+import { PGlite, types } from './index.js';
+import { crearComprobador } from './sql_check.js';
+
+let listo = null;
+let comprobador = null;
+
+async function iniciar() {
+  const db = new PGlite();
+  await db.waitReady;
+  const base = await (await fetch('tienda.sql')).text();
+  await db.exec(base);
+  comprobador = crearComprobador(db, types);
+}
+
+window.warmUp = async () => {
+  if (!listo) listo = iniciar().catch((e) => { listo = null; throw e; });
+  await listo;
+  return true;
+};
+window.comprobarSql = async (spec) => {
+  await window.warmUp();
+  return JSON.stringify(await comprobador.comprobar(JSON.parse(spec)));
+};
+window.probarSql = async (spec) => {
+  await window.warmUp();
+  return JSON.stringify(await comprobador.probar(JSON.parse(spec)));
+};
+</script>
+</body></html>

@@ -58,6 +58,13 @@
         "SELECT p.id, c.nombre FROM pedidos p INNER JOIN clientes c ON p.cliente_id = c.id;",
         "SELECT p.id, c.nombre FROM pedidos p INNER JOIN clientes c ON c.id = p.cliente_id;"
       ],
+      "exec": {
+        "engine": "pg",
+        "setup": "",
+        "probe": "",
+        "ordered": false,
+        "columns": false
+      },
       "starter": "SELECT p.id, c.nombre\nFROM pedidos p\nJOIN clientes c ON p.id = c.id;",
       "hint": "El pedido guarda el número de su cliente en cliente_id, no en id."
     },
@@ -77,6 +84,13 @@
         "SELECT c.nombre AS cliente, pr.nombre AS producto, d.cantidad FROM clientes c JOIN pedidos p ON c.id = p.cliente_id JOIN detalle_pedido d ON p.id = d.pedido_id JOIN productos pr ON d.producto_id = pr.id WHERE p.estado = 'entregado' ORDER BY c.nombre, pr.nombre;",
         "SELECT c.nombre cliente, pr.nombre producto, d.cantidad FROM clientes c JOIN pedidos p ON p.cliente_id = c.id JOIN detalle_pedido d ON d.pedido_id = p.id JOIN productos pr ON pr.id = d.producto_id WHERE p.estado = 'entregado' ORDER BY c.nombre, pr.nombre;"
       ],
+      "exec": {
+        "engine": "pg",
+        "setup": "",
+        "probe": "",
+        "ordered": true,
+        "columns": true
+      },
       "hint": "Une clientes con pedidos, pedidos con detalle_pedido y detalle_pedido con productos; filtra el estado en el WHERE."
     }
   ]

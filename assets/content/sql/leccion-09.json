@@ -67,6 +67,13 @@
         "CREATE TABLE proveedores (id INTEGER PRIMARY KEY, nombre VARCHAR(50) NOT NULL, pais VARCHAR(30) DEFAULT 'Colombia');",
         "CREATE TABLE proveedores (id INT NOT NULL PRIMARY KEY, nombre VARCHAR(50) NOT NULL, pais VARCHAR(30) DEFAULT 'Colombia');"
       ],
+      "exec": {
+        "engine": "pg",
+        "setup": "",
+        "probe": "INSERT INTO proveedores (id, nombre) VALUES (1, 'Distri SA');\nSELECT * FROM proveedores",
+        "ordered": false,
+        "columns": false
+      },
       "hint": "El valor por defecto se escribe DEFAULT 'Colombia' justo después del tipo."
     }
   ]

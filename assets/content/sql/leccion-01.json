@@ -64,6 +64,13 @@
         "SELECT 'Hola, SQL' AS saludo;",
         "SELECT 'Hola, SQL' saludo;"
       ],
+      "exec": {
+        "engine": "pg",
+        "setup": "",
+        "probe": "",
+        "ordered": false,
+        "columns": true
+      },
       "hint": "Las palabras van entre comillas simples y el alias se escribe después de AS."
     }
   ]

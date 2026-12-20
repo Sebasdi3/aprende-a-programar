@@ -66,6 +66,13 @@
         "SELECT COUNT(*) AS total, SUM(stock) AS stock_total, ROUND(AVG(precio), 2) AS precio_promedio FROM productos;",
         "SELECT COUNT(id) AS total, SUM(stock) AS stock_total, ROUND(AVG(precio), 2) AS precio_promedio FROM productos;"
       ],
+      "exec": {
+        "engine": "pg",
+        "setup": "",
+        "probe": "",
+        "ordered": false,
+        "columns": true
+      },
       "hint": "Tres funciones en el mismo SELECT: COUNT, SUM y AVG (esta última dentro de ROUND)."
     }
   ]

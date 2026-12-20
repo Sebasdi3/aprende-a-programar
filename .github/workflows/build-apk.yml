@@ -62,6 +62,10 @@ jobs:
           echo "$F"
           sed -i "s/proguard-android\.txt/proguard-android-optimize.txt/" $F
           grep -n proguard $F
+      # Todo lo que lista index.json debe estar declarado en pubspec.yaml; si no, la app no
+      # empaqueta esas lecciones y falla la carga de todos los cursos al iniciar.
+      - name: Revisar assets del índice
+        run: python3 tools/revisar_assets.py
       - run: flutter test
       - run: flutter build apk --release
 

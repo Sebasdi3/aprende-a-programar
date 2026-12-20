@@ -1,0 +1,82 @@
+{
+  "id": "sql-04",
+  "title": "WHERE: filtrar filas",
+  "theory": "Hasta ahora SELECT te traía todas las filas. WHERE las filtra: solo pasan las que cumplen una condición. Se escribe después del FROM.\n\n```\nSELECT nombre, precio FROM productos WHERE precio > 100;\n```\n\nResultado:\n\n```\nnombre     | precio\n-----------+-------\nMonitor    | 180.00\nEscritorio | 140.00\n(2 filas)\n```\n\nLos operadores de comparación son `=` (igual; con un solo signo, a diferencia de otros lenguajes), `<>` (distinto; también se acepta `!=`), `<`, `>`, `<=` y `>=`. Los textos se escriben entre comillas simples:\n\n```\nSELECT nombre FROM clientes WHERE ciudad = 'Cali';\n```\n\nResultado:\n\n```\nnombre\n-----------\nCarlos Díaz\n(1 fila)\n```\n\nPara combinar condiciones tienes tres operadores: AND (se deben cumplir las dos), OR (basta con una) y NOT (invierte la condición).\n\n```\nSELECT nombre, precio FROM productos WHERE categoria = 'Tecnología' AND precio < 30;\n```\n\nResultado:\n\n```\nnombre  | precio\n--------+-------\nTeclado | 25.00\nMouse   | 12.50\n(2 filas)\n```\n\nCuidado con la precedencia: igual que en matemáticas la multiplicación va antes que la suma, AND se evalúa antes que OR. Estas dos consultas se leen casi igual pero no devuelven lo mismo:\n\n```\nSELECT nombre FROM productos WHERE categoria = 'Papelería' OR categoria = 'Muebles' AND precio > 100;\n```\n\nResultado:\n\n```\nnombre\n----------\nCuaderno\nLápiz\nEscritorio\n(3 filas)\n```\n\n```\nSELECT nombre FROM productos WHERE (categoria = 'Papelería' OR categoria = 'Muebles') AND precio > 100;\n```\n\nResultado:\n\n```\nnombre\n----------\nEscritorio\n(1 fila)\n```\n\nEn la primera, AND va primero: son los productos de papelería, más los muebles caros. En la segunda, los paréntesis cambian el orden: productos de cualquiera de las dos categorías que además cuesten más de 100. Ante la duda, usa paréntesis; no cuestan nada y aclaran la intención.\n\nAhora una diferencia clave entre motores. MySQL compara los textos sin distinguir mayúsculas de minúsculas ni tildes (por su configuración de comparación, que se llama collation). PostgreSQL sí las distingue. La misma consulta da resultados distintos:\n\nEn MySQL:\n\n```\nSELECT nombre FROM clientes WHERE ciudad = 'bogota';\n```\n\nResultado:\n\n```\nnombre\n----------\nAna Gómez\nMaría Ruiz\n(2 filas)\n```\n\nEn PostgreSQL:\n\n```\nSELECT nombre FROM clientes WHERE ciudad = 'bogota';\n```\n\nResultado:\n\n```\nnombre\n------\n(0 filas)\n```\n\nOtra: las comillas dobles. En MySQL sirven para escribir textos, aunque no es lo estándar; en PostgreSQL significan «nombre de columna o tabla» y fallan:\n\nEn PostgreSQL:\n\n```\nSELECT nombre FROM clientes WHERE ciudad = \"Cali\";\n```\n\nError:\n\n```\nERROR:  column \"Cali\" does not exist\n```\n\nPara que tu SQL sirva en los dos, usa siempre comillas simples para los textos.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Cuántas filas devuelve esta consulta?",
+      "code": "SELECT nombre FROM productos\nWHERE precio > 30 AND categoria = 'Tecnología';",
+      "options": [
+        "1",
+        "4",
+        "2",
+        "3"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Cuántas filas devuelve esta consulta? (Recuerda: AND se evalúa antes que OR.)",
+      "code": "SELECT nombre FROM productos\nWHERE categoria = 'Papelería'\n   OR categoria = 'Muebles' AND precio > 100;",
+      "options": [
+        "3",
+        "1",
+        "2",
+        "4"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "fill_blank",
+      "question": "Muestra los productos que tienen stock disponible y cuestan menos de 100.",
+      "template": "SELECT nombre FROM productos WHERE stock ___ 0 ___ precio < 100;",
+      "tokens": [
+        "AND",
+        "=",
+        ">",
+        "OR",
+        "NOT",
+        "<"
+      ],
+      "answers": [
+        ">",
+        "AND"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena la consulta de los muebles que tienen stock.",
+      "lines": [
+        "SELECT nombre",
+        "FROM productos",
+        "WHERE categoria = 'Muebles'",
+        "AND stock > 0;"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Muestra el nombre y el precio de los productos que cuestan entre 10 y 100 (ambos incluidos) y que no son de la categoría Tecnología. Usa solo operadores de comparación, AND y NOT/distinto.",
+      "language": "sql",
+      "tests": [
+        {
+          "input": [],
+          "output": "nombre | precio\n-------+-------\nSilla  | 95.00\n(1 fila)"
+        }
+      ],
+      "solutions": [
+        "SELECT nombre, precio FROM productos WHERE precio >= 10 AND precio <= 100 AND categoria <> 'Tecnología';",
+        "SELECT nombre, precio FROM productos WHERE categoria <> 'Tecnología' AND precio >= 10 AND precio <= 100;",
+        "SELECT nombre, precio FROM productos WHERE precio >= 10 AND precio <= 100 AND NOT categoria = 'Tecnología';"
+      ],
+      "exec": {
+        "engine": "my",
+        "setup": "",
+        "probe": "",
+        "ordered": false,
+        "columns": false
+      },
+      "hint": "Tres condiciones unidas con AND: precio >= 10, precio <= 100 y categoria distinta de 'Tecnología'."
+    }
+  ]
+}

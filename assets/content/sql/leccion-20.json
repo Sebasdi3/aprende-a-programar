@@ -1,0 +1,80 @@
+{
+  "id": "sql-20",
+  "title": "Normalización y relaciones muchos a muchos",
+  "theory": "Hasta ahora usaste una base de datos ya diseñada. ¿Por qué está repartida en cuatro tablas y no en una sola gigante? Normalizar es ordenar los datos para que cada hecho se guarde una sola vez. Veamos qué pasaría con una sola tabla que lo mezcle todo (esto se ve al unir las tablas de los pedidos 1 a 3):\n\n```\nSELECT p.id AS pedido, c.nombre AS cliente, c.ciudad, pr.nombre AS producto, pr.precio, d.cantidad\nFROM pedidos p\nJOIN clientes c ON c.id = p.cliente_id\nJOIN detalle_pedido d ON d.pedido_id = p.id\nJOIN productos pr ON pr.id = d.producto_id\nWHERE p.id <= 3\nORDER BY p.id, pr.id;\n```\n\nResultado:\n\n```\npedido | cliente    | ciudad   | producto | precio | cantidad\n-------+------------+----------+----------+--------+---------\n1      | Ana Gómez  | Bogotá   | Teclado  | 25.00  | 2\n1      | Ana Gómez  | Bogotá   | Mouse    | 12.50  | 1\n2      | Ana Gómez  | Bogotá   | Monitor  | 180.00 | 1\n3      | Luis Pérez | Medellín | Cuaderno | 3.20   | 10\n3      | Luis Pérez | Medellín | Lápiz    | 0.80   | 20\n(5 filas)\n```\n\nMira cuánto se repite: «Ana Gómez» y «Bogotá» aparecen en cada línea de sus pedidos, y los datos del Teclado en cada compra del Teclado. Eso provoca tres problemas, llamados anomalías:\nActualización: si Ana se muda a Cali, hay que corregir muchas filas; si se te olvida una, la base se contradice.\nInserción: no puedes registrar a un cliente nuevo hasta que haga un pedido, porque no habría fila donde ponerlo.\nBorrado: si borras el único pedido de un cliente, pierdes también todos sus datos.\n\nLa normalización tiene reglas llamadas formas normales. Las tres primeras bastan casi siempre:\n\nPrimera forma normal (1FN): cada celda guarda un solo valor. Una columna `telefonos` con «300111, 300222» la rompe; deben ser filas distintas.\nSegunda forma normal (2FN): estando en 1FN, cada columna que no es clave depende de la clave completa, no de una parte. Si la clave es (pedido, producto), el nombre del producto depende solo del producto, así que va en la tabla productos.\nTercera forma normal (3FN): estando en 2FN, las columnas no clave dependen solo de la clave y no de otra columna no clave. Si pedidos guardara el nombre del cliente junto a cliente_id, el nombre dependería de cliente_id y no del pedido: va en clientes.\n\nSe resume con una frase famosa: cada columna depende «de la clave, de toda la clave y de nada más que la clave».\n\nEl diseño de la tienda ya cumple esto. Y contiene un ejemplo de la relación más interesante: muchos a muchos (N:M). Un pedido tiene muchos productos y un producto aparece en muchos pedidos. Una columna no puede resolverlo, así que se crea una tabla intermedia o de unión, `detalle_pedido`, con las claves de las dos tablas. Cada fila dice «este pedido incluye este producto, tantas unidades». Su clave primaria suele ser la pareja de claves foráneas (clave compuesta), así no se repite la misma pareja.\n\nVeamos cómo se crea la misma idea para etiquetar productos (un producto puede tener varias etiquetas y una etiqueta puede servir a varios productos):\n\n```\nCREATE TABLE etiquetas (\n  id INT PRIMARY KEY,\n  nombre VARCHAR(30) NOT NULL\n);\nCREATE TABLE producto_etiqueta (\n  producto_id INT NOT NULL,\n  etiqueta_id INT NOT NULL,\n  PRIMARY KEY (producto_id, etiqueta_id),\n  FOREIGN KEY (producto_id) REFERENCES productos(id),\n  FOREIGN KEY (etiqueta_id) REFERENCES etiquetas(id)\n);\n```\n\nLa sintaxis es la misma en MySQL y en PostgreSQL. Cuidado con un exceso: normalizar demasiado también tiene costo, porque más tablas significan más JOIN. En sistemas de reportes grandes a veces se «desnormaliza» a propósito, pero eso se decide sabiendo bien qué se pierde.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Cuál de estas columnas rompe la primera forma normal?",
+      "options": [
+        "telefono con el valor '300111'",
+        "ciudad con el valor 'Cali'",
+        "id con el valor 7",
+        "telefonos con el valor '300111, 300222'"
+      ],
+      "answer": 3
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué problema tiene una tabla pedidos(id, cliente_nombre, cliente_ciudad) donde cada pedido repite los datos de su cliente?",
+      "options": [
+        "Es imposible hacer consultas sobre ella",
+        "Si el cliente cambia de ciudad hay que corregir muchas filas y se pueden contradecir",
+        "No se puede crear una clave primaria",
+        "Ocupa menos espacio pero es más lenta"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Cómo se representa una relación muchos a muchos entre dos tablas?",
+      "options": [
+        "Con una tabla intermedia que tiene una clave foránea hacia cada tabla",
+        "Con una columna de texto con los ids separados por comas",
+        "Con una clave foránea doble en una de las dos tablas",
+        "No se puede representar en SQL"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "fill_blank",
+      "question": "Completa la creación de la tabla de unión entre productos y etiquetas.",
+      "template": "CREATE ___ producto_etiqueta (\n  producto_id INT NOT NULL,\n  etiqueta_id INT NOT NULL,\n  PRIMARY KEY (producto_id, etiqueta_id),\n  FOREIGN KEY (producto_id) ___ productos(id)\n);",
+      "tokens": [
+        "INDEX",
+        "TABLE",
+        "VIEW",
+        "LINKS",
+        "REFERENCES"
+      ],
+      "answers": [
+        "TABLE",
+        "REFERENCES"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Ya existe la tabla etiquetas(id, nombre). Crea la tabla de unión producto_etiqueta con producto_id y etiqueta_id (enteros, no nulos), clave primaria compuesta por ambas y claves foráneas hacia productos(id) y etiquetas(id).",
+      "language": "sql",
+      "tests": [
+        {
+          "input": [],
+          "output": "Después de ejecutarla, contar las claves foráneas de producto_etiqueta debe dar:\n\nclaves_foraneas\n---------------\n2\n(1 fila)"
+        }
+      ],
+      "solutions": [
+        "CREATE TABLE producto_etiqueta (producto_id INT NOT NULL, etiqueta_id INT NOT NULL, PRIMARY KEY (producto_id, etiqueta_id), FOREIGN KEY (producto_id) REFERENCES productos(id), FOREIGN KEY (etiqueta_id) REFERENCES etiquetas(id));",
+        "CREATE TABLE producto_etiqueta (producto_id INT NOT NULL, etiqueta_id INT NOT NULL, PRIMARY KEY (producto_id, etiqueta_id), FOREIGN KEY (etiqueta_id) REFERENCES etiquetas(id), FOREIGN KEY (producto_id) REFERENCES productos(id));",
+        "CREATE TABLE producto_etiqueta (producto_id INT NOT NULL, etiqueta_id INT NOT NULL, FOREIGN KEY (producto_id) REFERENCES productos(id), FOREIGN KEY (etiqueta_id) REFERENCES etiquetas(id), PRIMARY KEY (producto_id, etiqueta_id));"
+      ],
+      "exec": {
+        "engine": "my",
+        "setup": "CREATE TABLE etiquetas (id INT PRIMARY KEY, nombre VARCHAR(30) NOT NULL)",
+        "probe": "SELECT COUNT(*) AS claves_foraneas FROM information_schema.table_constraints WHERE table_name = 'producto_etiqueta' AND constraint_type = 'FOREIGN KEY'",
+        "ordered": false,
+        "columns": false
+      },
+      "hint": "La clave primaria compuesta lleva las dos columnas: PRIMARY KEY (producto_id, etiqueta_id)."
+    }
+  ]
+}

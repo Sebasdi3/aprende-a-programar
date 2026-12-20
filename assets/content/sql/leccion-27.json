@@ -1,0 +1,92 @@
+{
+  "id": "sql-27",
+  "title": "Mini-proyecto: inventario con proveedores",
+  "theory": "Llegó la hora de usar todo junto. En los dos mini-proyectos no hay conceptos nuevos: hay un problema real que se resuelve con lo que ya sabes, y la dificultad está en saber por dónde empezar. Este es un método de trabajo que sirve para cualquier proyecto:\nPrimero, entender el negocio: qué información hay que guardar y qué preguntas debe responder la base.\nSegundo, diseñar las tablas (normalizadas) y sus relaciones.\nTercero, cargar datos de prueba pequeños, donde puedas calcular a mano el resultado.\nCuarto, construir cada consulta por partes, comprobando cada parte.\nQuinto, comparar con lo que calculaste a mano.\n\nEl problema: la tienda necesita llevar el inventario. Hasta ahora, productos.stock guarda un número que alguien actualiza a mano, sin historial: ¿cómo saber de dónde salió? La solución es registrar cada movimiento (entradas de proveedores y salidas) en una tabla propia, y que el stock salga de la suma de los movimientos. Diseño: una tabla proveedores y una tabla movimientos, relacionadas con productos por claves foráneas. Una entrada lleva proveedor; una salida no (por eso proveedor_id admite NULL). CHECK impide tipos inventados y cantidades cero o negativas:\n\n```\nCREATE TABLE proveedores (\n  id INT PRIMARY KEY,\n  nombre VARCHAR(50) NOT NULL,\n  pais VARCHAR(30) NOT NULL DEFAULT 'Colombia'\n);\nCREATE TABLE movimientos (\n  id INT PRIMARY KEY,\n  producto_id INT NOT NULL,\n  tipo VARCHAR(10) NOT NULL CHECK (tipo IN ('entrada', 'salida')),\n  cantidad INT NOT NULL CHECK (cantidad > 0),\n  fecha DATE NOT NULL,\n  proveedor_id INT,\n  FOREIGN KEY (producto_id) REFERENCES productos(id),\n  FOREIGN KEY (proveedor_id) REFERENCES proveedores(id)\n);\n```\n\nEsas tablas ya existen en la base y tienen estos datos de movimientos (12 filas: siete entradas y cinco salidas). Primera pregunta: ¿cuánto stock debería haber de cada producto según los movimientos? Entradas suman, salidas restan; un CASE logra el signo y un GROUP BY lo hace por producto:\n\n```\nSELECT producto_id,\n       SUM(CASE WHEN tipo = 'entrada' THEN cantidad ELSE -cantidad END) AS calculado\nFROM movimientos\nGROUP BY producto_id\nORDER BY producto_id;\n```\n\nResultado:\n\n```\nproducto_id | calculado\n------------+----------\n1           | 40\n2           | 85\n3           | 12\n4           | 200\n5           | 600\n6           | 0\n7           | 10\n(7 filas)\n```\n\nCompara con la columna stock de la tabla productos: el Teclado tiene 40 (coincide), pero el Lápiz tiene 500 en la tabla y 600 en los movimientos. Alguien actualizó mal el stock. Encontrar esas diferencias es justo el tipo de problema que el SQL resuelve bien. Se construye por partes: ya tenemos el cálculo por producto (paso 1); falta unirlo con productos, incluyendo los productos sin movimientos (LEFT JOIN, y COALESCE para convertir su NULL en 0) (paso 2), y quedarse solo con las diferencias (paso 3). Todo junto, con una CTE:\n\n```\nWITH calc AS (\n  SELECT producto_id,\n         SUM(CASE WHEN tipo = 'entrada' THEN cantidad ELSE -cantidad END) AS calculado\n  FROM movimientos\n  GROUP BY producto_id\n)\nSELECT p.nombre, p.stock AS registrado, COALESCE(c.calculado, 0) AS calculado\nFROM productos p\nLEFT JOIN calc c ON c.producto_id = p.id\nWHERE p.stock <> COALESCE(c.calculado, 0)\nORDER BY p.nombre;\n```\n\nResultado:\n\n```\nnombre     | registrado | calculado\n-----------+------------+----------\nAudífonos  | 25         | 0\nEscritorio | 7          | 10\nLápiz      | 500        | 600\n(3 filas)\n```\n\nMira el resultado: el Lápiz y el Escritorio no coinciden, y los Audífonos no tienen ningún movimiento registrado pero figuran con 25 unidades. Eso es lo que una persona tardaría horas en encontrar a mano.\n\nY para registrar un movimiento nuevo sin dejar la base a medias, se usa lo que sabes de transacciones: insertar el movimiento y actualizar el stock deben ocurrir juntos, o ninguno. Sus pasos están en los ejercicios.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "Con las tablas del proyecto, ¿cuántas unidades han entrado en total?",
+      "code": "SELECT SUM(cantidad)\nFROM movimientos\nWHERE tipo = 'entrada';",
+      "options": [
+        "1090",
+        "12",
+        "965",
+        "125"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "fill_blank",
+      "question": "Calcula el stock según los movimientos de cada producto (las entradas suman y las salidas restan).",
+      "template": "SELECT producto_id,\n       SUM(CASE WHEN tipo = ___ THEN cantidad ELSE -cantidad END) AS calculado\nFROM movimientos\nGROUP BY ___\nORDER BY producto_id;",
+      "tokens": [
+        "tipo",
+        "producto_id",
+        "cantidad",
+        "'salida'",
+        "'entrada'"
+      ],
+      "answers": [
+        "'entrada'",
+        "producto_id"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Registra un proveedor nuevo, una entrada de 20 Audífonos (producto 8), súmala al stock y consulta el stock resultante.",
+      "lines": [
+        "INSERT INTO proveedores VALUES (4, 'ElectroChile', 'Chile');",
+        "INSERT INTO movimientos VALUES (13, 8, 'entrada', 20, '2026-03-15', 4);",
+        "UPDATE productos SET stock = stock + (SELECT cantidad FROM movimientos WHERE id = 13) WHERE id = 8;",
+        "SELECT stock FROM productos WHERE id = 8;"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Muestra los proveedores que han entregado más de 100 unidades (solo cuentan las entradas): columnas nombre y unidades, de mayor a menor. Usa los alias pv y m.",
+      "language": "sql",
+      "tests": [
+        {
+          "input": [],
+          "output": "nombre      | unidades\n------------+---------\nPapelCo     | 900\nTecnoImport | 170\n(2 filas)"
+        }
+      ],
+      "solutions": [
+        "SELECT pv.nombre, SUM(m.cantidad) AS unidades FROM proveedores pv JOIN movimientos m ON m.proveedor_id = pv.id WHERE m.tipo = 'entrada' GROUP BY pv.id, pv.nombre HAVING SUM(m.cantidad) > 100 ORDER BY unidades DESC;",
+        "SELECT pv.nombre, SUM(m.cantidad) AS unidades FROM proveedores pv JOIN movimientos m ON m.proveedor_id = pv.id WHERE m.tipo = 'entrada' GROUP BY pv.id, pv.nombre HAVING SUM(m.cantidad) > 100 ORDER BY SUM(m.cantidad) DESC;",
+        "SELECT pv.nombre, SUM(m.cantidad) AS unidades FROM proveedores pv JOIN movimientos m ON pv.id = m.proveedor_id WHERE m.tipo = 'entrada' GROUP BY pv.id, pv.nombre HAVING SUM(m.cantidad) > 100 ORDER BY unidades DESC;"
+      ],
+      "exec": {
+        "engine": "pg",
+        "setup": "CREATE TABLE proveedores (\n  id INT PRIMARY KEY,\n  nombre VARCHAR(50) NOT NULL,\n  pais VARCHAR(30) NOT NULL DEFAULT 'Colombia'\n);\nCREATE TABLE movimientos (\n  id INT PRIMARY KEY,\n  producto_id INT NOT NULL,\n  tipo VARCHAR(10) NOT NULL CHECK (tipo IN ('entrada', 'salida')),\n  cantidad INT NOT NULL CHECK (cantidad > 0),\n  fecha DATE NOT NULL,\n  proveedor_id INT,\n  FOREIGN KEY (producto_id) REFERENCES productos(id),\n  FOREIGN KEY (proveedor_id) REFERENCES proveedores(id)\n);\nINSERT INTO proveedores VALUES (1, 'Distri SA', 'Colombia'), (2, 'TecnoImport', 'México'), (3, 'PapelCo', 'Colombia');\nINSERT INTO movimientos VALUES\n (1, 1, 'entrada', 50, '2026-01-05', 2),\n (2, 2, 'entrada', 100, '2026-01-05', 2),\n (3, 3, 'entrada', 20, '2026-01-12', 2),\n (4, 4, 'entrada', 300, '2026-01-15', 3),\n (5, 5, 'entrada', 600, '2026-01-15', 3),\n (6, 6, 'entrada', 10, '2026-02-01', 1),\n (7, 7, 'entrada', 10, '2026-02-01', 1),\n (8, 1, 'salida', 10, '2026-02-10', NULL),\n (9, 2, 'salida', 15, '2026-02-11', NULL),\n (10, 3, 'salida', 8, '2026-03-02', NULL),\n (11, 6, 'salida', 10, '2026-03-03', NULL),\n (12, 4, 'salida', 100, '2026-03-10', NULL);",
+        "probe": "",
+        "ordered": true,
+        "columns": true
+      },
+      "hint": "JOIN entre proveedores y movimientos, WHERE para las entradas, GROUP BY, HAVING y ORDER BY."
+    },
+    {
+      "type": "write_code",
+      "question": "Muestra los productos cuyo stock registrado no coincide con el calculado por movimientos (los productos sin movimientos cuentan como 0). Columnas: nombre, registrado y calculado. Ordena por nombre. Usa una CTE llamada calc y los alias p y c.",
+      "language": "sql",
+      "tests": [
+        {
+          "input": [],
+          "output": "nombre     | registrado | calculado\n-----------+------------+----------\nAudífonos  | 25         | 0\nEscritorio | 7          | 10\nLápiz      | 500        | 600\n(3 filas)"
+        }
+      ],
+      "solutions": [
+        "WITH calc AS (   SELECT producto_id,          SUM(CASE WHEN tipo = 'entrada' THEN cantidad ELSE -cantidad END) AS calculado   FROM movimientos   GROUP BY producto_id ) SELECT p.nombre, p.stock AS registrado, COALESCE(c.calculado, 0) AS calculado FROM productos p LEFT JOIN calc c ON c.producto_id = p.id WHERE p.stock <> COALESCE(c.calculado, 0) ORDER BY p.nombre;",
+        "SELECT p.nombre, p.stock AS registrado, COALESCE(c.calculado, 0) AS calculado FROM productos p LEFT JOIN (SELECT producto_id, SUM(CASE WHEN tipo = 'entrada' THEN cantidad ELSE -cantidad END) AS calculado FROM movimientos GROUP BY producto_id) c ON c.producto_id = p.id WHERE p.stock <> COALESCE(c.calculado, 0) ORDER BY p.nombre;"
+      ],
+      "exec": {
+        "engine": "pg",
+        "setup": "CREATE TABLE proveedores (\n  id INT PRIMARY KEY,\n  nombre VARCHAR(50) NOT NULL,\n  pais VARCHAR(30) NOT NULL DEFAULT 'Colombia'\n);\nCREATE TABLE movimientos (\n  id INT PRIMARY KEY,\n  producto_id INT NOT NULL,\n  tipo VARCHAR(10) NOT NULL CHECK (tipo IN ('entrada', 'salida')),\n  cantidad INT NOT NULL CHECK (cantidad > 0),\n  fecha DATE NOT NULL,\n  proveedor_id INT,\n  FOREIGN KEY (producto_id) REFERENCES productos(id),\n  FOREIGN KEY (proveedor_id) REFERENCES proveedores(id)\n);\nINSERT INTO proveedores VALUES (1, 'Distri SA', 'Colombia'), (2, 'TecnoImport', 'México'), (3, 'PapelCo', 'Colombia');\nINSERT INTO movimientos VALUES\n (1, 1, 'entrada', 50, '2026-01-05', 2),\n (2, 2, 'entrada', 100, '2026-01-05', 2),\n (3, 3, 'entrada', 20, '2026-01-12', 2),\n (4, 4, 'entrada', 300, '2026-01-15', 3),\n (5, 5, 'entrada', 600, '2026-01-15', 3),\n (6, 6, 'entrada', 10, '2026-02-01', 1),\n (7, 7, 'entrada', 10, '2026-02-01', 1),\n (8, 1, 'salida', 10, '2026-02-10', NULL),\n (9, 2, 'salida', 15, '2026-02-11', NULL),\n (10, 3, 'salida', 8, '2026-03-02', NULL),\n (11, 6, 'salida', 10, '2026-03-03', NULL),\n (12, 4, 'salida', 100, '2026-03-10', NULL);",
+        "probe": "",
+        "ordered": true,
+        "columns": true
+      },
+      "hint": "Paso 1: suma con CASE por producto. Paso 2: LEFT JOIN con productos. Paso 3: WHERE con la diferencia."
+    }
+  ]
+}

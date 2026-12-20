@@ -27,5 +27,16 @@ assets/pyodide/pyodide.asm.mjs
 assets/pyodide/pyodide.asm.wasm
 assets/pyodide/python_stdlib.zip
 assets/pyodide/pyodide-lock.json
+# PGlite (PostgreSQL en WebAssembly): se descarga con tools/descargar_pglite.sh (no se sube al repo).
+# Sí se suben runner.html, sql_check.js y tienda.sql.
+assets/pglite/index.js
+assets/pglite/chunk-*.js
+assets/pglite/pglite.js
+assets/pglite/pglite.wasm
+assets/pglite/pglite.data
+assets/pglite/initdb.js
+assets/pglite/initdb.wasm
+assets/pglite/templating.js
+assets/pglite/.version
 __pycache__/
 assets/pyodide/*.whl

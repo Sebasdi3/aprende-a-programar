@@ -1,0 +1,97 @@
+{
+  "id": "sql-11",
+  "title": "INNER JOIN: unir tablas",
+  "theory": "Hasta ahora consultabas una tabla a la vez. Pero la información de la tienda está repartida a propósito: el pedido solo guarda cliente_id, no el nombre. Si quieres ver «el pedido 3 es de Luis Pérez», hay que unir las tablas. Eso hace JOIN. Imagina dos listas de papel: una de pedidos con un número de cliente, otra de clientes con su número y su nombre. Unir es emparejar cada pedido con el cliente que tiene ese mismo número.\n\nAsí se escribe: después del FROM pones la primera tabla, luego JOIN con la segunda, y con ON dices cuál es la regla de emparejamiento.\n\n```\nSELECT p.id AS pedido, c.nombre AS cliente, p.estado\nFROM pedidos p\nJOIN clientes c ON p.cliente_id = c.id\nORDER BY p.id;\n```\n\nResultado:\n\n```\npedido | cliente      | estado\n-------+--------------+----------\n1      | Ana Gómez    | entregado\n2      | Ana Gómez    | entregado\n3      | Luis Pérez   | enviado\n4      | María Ruiz   | pendiente\n5      | Carlos Díaz  | entregado\n6      | Luis Pérez   | pendiente\n7      | Sofía Torres | cancelado\n(7 filas)\n```\n\nVamos paso a paso. Para cada fila de pedidos, el motor mira su cliente_id (el pedido 1 tiene cliente_id = 1), busca en clientes la fila cuyo id sea igual (Ana Gómez) y pega las dos en una sola fila. Si una fila no encuentra pareja, desaparece del resultado; por eso este JOIN se llama también INNER JOIN (se puede escribir de las dos formas, es lo mismo).\n\nFíjate en las letras p y c: son alias de tabla. Se escriben justo después del nombre de la tabla y acortan el código. Son casi obligatorios por una razón: tanto pedidos como clientes tienen una columna llamada `id`. Si escribieras solo `id`, el motor no sabría a cuál te refieres y daría error de ambigüedad. Por eso se escribe `p.id` y `c.id`: «la columna id de p».\n\n```\nSELECT id, nombre FROM pedidos p JOIN clientes c ON p.cliente_id = c.id;\n```\n\nError:\n\n```\nERROR:  column reference \"id\" is ambiguous\n```\n\nPuedes encadenar tantos JOIN como necesites; cada uno une una tabla más a lo que ya tienes. Para saber quién compró qué, hay que pasar por cuatro tablas: clientes → pedidos → detalle_pedido → productos. Lee el camino de ids en las condiciones ON:\n\n```\nSELECT c.nombre AS cliente, pr.nombre AS producto, d.cantidad\nFROM clientes c\nJOIN pedidos p ON p.cliente_id = c.id\nJOIN detalle_pedido d ON d.pedido_id = p.id\nJOIN productos pr ON pr.id = d.producto_id\nWHERE p.estado = 'entregado'\nORDER BY c.nombre, pr.nombre;\n```\n\nResultado:\n\n```\ncliente     | producto  | cantidad\n------------+-----------+---------\nAna Gómez   | Monitor   | 1\nAna Gómez   | Mouse     | 1\nAna Gómez   | Teclado   | 2\nCarlos Díaz | Audífonos | 2\nCarlos Díaz | Teclado   | 1\n(5 filas)\n```\n\nObserva dónde va cada cosa: ON define cómo se emparejan las tablas, y WHERE filtra el resultado ya unido. Mantén esa costumbre: ON para las reglas de unión, WHERE para los filtros.\n\nEl peor error con JOIN es olvidar la regla de emparejamiento. En PostgreSQL, JOIN sin ON es un error de sintaxis. Pero MySQL lo acepta sin protestar y empareja cada fila con todas las de la otra tabla (un producto cartesiano), con lo que el resultado se llena de parejas absurdas:\n\nEn PostgreSQL:\n\n```\nSELECT p.id, c.nombre FROM pedidos p JOIN clientes c ORDER BY p.id LIMIT 3;\n```\n\nError:\n\n```\nERROR:  syntax error at or near \"ORDER\"\n```\n\nEn MySQL:\n\n```\nSELECT p.id, c.nombre FROM pedidos p JOIN clientes c ORDER BY p.id, c.id LIMIT 3;\n```\n\nResultado:\n\n```\nid | nombre\n---+-----------\n1  | Ana Gómez\n1  | Luis Pérez\n1  | María Ruiz\n(3 filas)\n```\n\nVes que el pedido 1 aparece emparejado con Ana, Luis y María a la vez. Si un JOIN te devuelve muchísimas más filas de las esperadas, casi seguro falta o está mal el ON.\n\nErrores comunes:\nOlvidar el ON (PostgreSQL da error; MySQL te llena de parejas absurdas).\nEmparejar columnas que no son el par correcto, como `p.id = c.id` en lugar de `p.cliente_id = c.id`: no da error, pero devuelve datos equivocados.\nEscribir una columna repetida sin su alias de tabla (`id`): error de ambigüedad.\nEsperar ver filas que no tienen pareja: el INNER JOIN las descarta (la próxima lección muestra cómo conservarlas).\n\nIdea clave: un JOIN empareja filas de dos tablas usando una regla en el ON (casi siempre clave foránea = clave primaria), y solo quedan las filas que tienen pareja.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Cuántas filas devuelve esta consulta?",
+      "code": "SELECT p.id, c.nombre\nFROM pedidos p\nJOIN clientes c ON p.cliente_id = c.id\nWHERE c.ciudad = 'Cali';",
+      "options": [
+        "0",
+        "7",
+        "1",
+        "2"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "fill_blank",
+      "question": "Muestra el id de cada pedido junto al nombre de su cliente.",
+      "template": "SELECT p.id, c.nombre FROM pedidos p ___ clientes c ___ p.cliente_id = c.id;",
+      "tokens": [
+        "JOIN",
+        "WHERE",
+        "FROM",
+        "HAVING",
+        "ON"
+      ],
+      "answers": [
+        "JOIN",
+        "ON"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena la consulta de los pedidos pendientes con el nombre del cliente, del más antiguo al más reciente.",
+      "lines": [
+        "SELECT c.nombre, p.fecha",
+        "FROM pedidos p",
+        "JOIN clientes c ON c.id = p.cliente_id",
+        "WHERE p.estado = 'pendiente'",
+        "ORDER BY p.fecha;"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Esta consulta debería mostrar el id de cada pedido con el nombre de su cliente, pero empareja mal las tablas y devuelve datos equivocados. Corrígela.",
+      "language": "sql",
+      "tests": [
+        {
+          "input": [],
+          "output": "id | nombre\n---+-------------\n1  | Ana Gómez\n2  | Ana Gómez\n3  | Luis Pérez\n4  | María Ruiz\n5  | Carlos Díaz\n6  | Luis Pérez\n7  | Sofía Torres\n(7 filas)"
+        }
+      ],
+      "solutions": [
+        "SELECT p.id, c.nombre FROM pedidos p JOIN clientes c ON p.cliente_id = c.id;",
+        "SELECT p.id, c.nombre FROM pedidos p JOIN clientes c ON c.id = p.cliente_id;",
+        "SELECT p.id, c.nombre FROM pedidos p INNER JOIN clientes c ON p.cliente_id = c.id;",
+        "SELECT p.id, c.nombre FROM pedidos p INNER JOIN clientes c ON c.id = p.cliente_id;"
+      ],
+      "exec": {
+        "engine": "pg",
+        "setup": "",
+        "probe": "",
+        "ordered": false,
+        "columns": false
+      },
+      "starter": "SELECT p.id, c.nombre\nFROM pedidos p\nJOIN clientes c ON p.id = c.id;",
+      "hint": "El pedido guarda el número de su cliente en cliente_id, no en id."
+    },
+    {
+      "type": "write_code",
+      "question": "Muestra el cliente, el producto y la cantidad de cada línea de los pedidos entregados (alias cliente, producto, cantidad), ordenado por cliente y luego por producto. Usa los alias de tabla c (clientes), p (pedidos), d (detalle_pedido) y pr (productos).",
+      "language": "sql",
+      "tests": [
+        {
+          "input": [],
+          "output": "cliente     | producto  | cantidad\n------------+-----------+---------\nAna Gómez   | Monitor   | 1\nAna Gómez   | Mouse     | 1\nAna Gómez   | Teclado   | 2\nCarlos Díaz | Audífonos | 2\nCarlos Díaz | Teclado   | 1\n(5 filas)"
+        }
+      ],
+      "solutions": [
+        "SELECT c.nombre AS cliente, pr.nombre AS producto, d.cantidad FROM clientes c JOIN pedidos p ON p.cliente_id = c.id JOIN detalle_pedido d ON d.pedido_id = p.id JOIN productos pr ON pr.id = d.producto_id WHERE p.estado = 'entregado' ORDER BY c.nombre, pr.nombre;",
+        "SELECT c.nombre AS cliente, pr.nombre AS producto, d.cantidad FROM clientes c INNER JOIN pedidos p ON p.cliente_id = c.id INNER JOIN detalle_pedido d ON d.pedido_id = p.id INNER JOIN productos pr ON pr.id = d.producto_id WHERE p.estado = 'entregado' ORDER BY c.nombre, pr.nombre;",
+        "SELECT c.nombre AS cliente, pr.nombre AS producto, d.cantidad FROM clientes c JOIN pedidos p ON c.id = p.cliente_id JOIN detalle_pedido d ON p.id = d.pedido_id JOIN productos pr ON d.producto_id = pr.id WHERE p.estado = 'entregado' ORDER BY c.nombre, pr.nombre;",
+        "SELECT c.nombre cliente, pr.nombre producto, d.cantidad FROM clientes c JOIN pedidos p ON p.cliente_id = c.id JOIN detalle_pedido d ON d.pedido_id = p.id JOIN productos pr ON pr.id = d.producto_id WHERE p.estado = 'entregado' ORDER BY c.nombre, pr.nombre;"
+      ],
+      "exec": {
+        "engine": "pg",
+        "setup": "",
+        "probe": "",
+        "ordered": true,
+        "columns": true
+      },
+      "hint": "Une clientes con pedidos, pedidos con detalle_pedido y detalle_pedido con productos; filtra el estado en el WHERE."
+    }
+  ]
+}

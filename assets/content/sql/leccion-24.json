@@ -1,0 +1,82 @@
+{
+  "id": "sql-24",
+  "title": "CTE y funciones de ventana",
+  "theory": "Las dos herramientas de esta lección sirven para escribir consultas complejas de forma ordenada. Ambas existen en PostgreSQL desde hace años y en MySQL desde la versión 8.0 (antes no existían).\n\nUna CTE (Common Table Expression) es una subconsulta con nombre, escrita antes de la consulta principal con WITH. Es como una subconsulta en el FROM, pero se lee de arriba abajo, puede reutilizarse y se pueden encadenar varias, separadas por comas:\n\n```\nWITH caros AS (\n  SELECT nombre, categoria, precio FROM productos WHERE precio > 30\n)\nSELECT categoria, COUNT(*) AS n, MAX(precio) AS maximo\nFROM caros\nGROUP BY categoria\nORDER BY categoria;\n```\n\nResultado:\n\n```\ncategoria  | n | maximo\n-----------+---+-------\nMuebles    | 2 | 140.00\nTecnología | 2 | 180.00\n(2 filas)\n```\n\nUna CTE recursiva se refiere a sí misma: tiene una parte inicial, una parte que se repite y una condición de parada. Sirve para recorrer jerarquías (árboles de categorías, organigramas) o generar series. Se escribe WITH RECURSIVE en los dos motores. Aquí, los números del 1 al 5:\n\n```\nWITH RECURSIVE n(x) AS (\n  SELECT 1\n  UNION ALL\n  SELECT x + 1 FROM n WHERE x < 5\n)\nSELECT x, x * x AS cuadrado FROM n;\n```\n\nResultado:\n\n```\nx | cuadrado\n--+---------\n1 | 1\n2 | 4\n3 | 9\n4 | 16\n5 | 25\n(5 filas)\n```\n\nSin la condición `WHERE x < 5` el ciclo no terminaría; MySQL lo corta a las 1000 repeticiones con un error, PostgreSQL sigue hasta que lo detengas.\n\nLas funciones de ventana calculan algo sobre un grupo de filas relacionadas con la actual, pero sin colapsarlas en una sola, como haría GROUP BY. Se reconocen por la palabra OVER. Dentro de OVER, PARTITION BY define los grupos y ORDER BY el orden dentro de cada grupo. Aquí, cada producto con el promedio de su categoría y su puesto por precio dentro de ella:\n\n```\nSELECT nombre, categoria, precio,\n       ROUND(AVG(precio) OVER (PARTITION BY categoria), 2) AS promedio_categoria,\n       ROW_NUMBER() OVER (PARTITION BY categoria ORDER BY precio DESC) AS puesto\nFROM productos\nORDER BY categoria, puesto;\n```\n\nResultado:\n\n```\nnombre     | categoria  | precio | promedio_categoria | puesto\n-----------+------------+--------+--------------------+-------\nEscritorio | Muebles    | 140.00 | 117.50             | 1\nSilla      | Muebles    | 95.00  | 117.50             | 2\nCuaderno   | Papelería  | 3.20   | 2.00               | 1\nLápiz      | Papelería  | 0.80   | 2.00               | 2\nMonitor    | Tecnología | 180.00 | 63.13              | 1\nAudífonos  | Tecnología | 35.00  | 63.13              | 2\nTeclado    | Tecnología | 25.00  | 63.13              | 3\nMouse      | Tecnología | 12.50  | 63.13              | 4\n(8 filas)\n```\n\nObserva que todas las filas siguen ahí (con GROUP BY habrían quedado tres). Hay varias funciones para numerar: ROW_NUMBER da 1, 2, 3 sin repetir; RANK da el mismo número a los empates y salta los siguientes; DENSE_RANK da el mismo a los empates sin saltar. Con las cantidades de las líneas de pedido (hay muchas repetidas) se nota:\n\n```\nSELECT pedido_id, producto_id, cantidad,\n       ROW_NUMBER() OVER (ORDER BY cantidad DESC, pedido_id, producto_id) AS fila,\n       RANK() OVER (ORDER BY cantidad DESC) AS rango,\n       DENSE_RANK() OVER (ORDER BY cantidad DESC) AS rango_denso\nFROM detalle_pedido\nORDER BY fila;\n```\n\nResultado:\n\n```\npedido_id | producto_id | cantidad | fila | rango | rango_denso\n----------+-------------+----------+------+-------+------------\n3         | 5           | 20       | 1    | 1     | 1\n3         | 4           | 10       | 2    | 2     | 2\n6         | 2           | 3        | 3    | 3     | 3\n1         | 1           | 2        | 4    | 4     | 4\n5         | 8           | 2        | 5    | 4     | 4\n1         | 2           | 1        | 6    | 6     | 5\n2         | 3           | 1        | 7    | 6     | 5\n4         | 6           | 1        | 8    | 6     | 5\n5         | 1           | 1        | 9    | 6     | 5\n6         | 7           | 1        | 10   | 6     | 5\n7         | 3           | 1        | 11   | 6     | 5\n(11 filas)\n```\n\nTambién sirven para acumulados y para comparar con la fila anterior: SUM(...) OVER (ORDER BY ...) va sumando, y LAG(columna) trae el valor de la fila anterior. Combinadas con una CTE, resuelven reportes que de otra forma serían un enredo:\n\n```\nWITH totales AS (\n  SELECT p.id AS pedido, p.fecha, SUM(d.cantidad * pr.precio) AS total\n  FROM pedidos p\n  JOIN detalle_pedido d ON d.pedido_id = p.id\n  JOIN productos pr ON pr.id = d.producto_id\n  GROUP BY p.id, p.fecha\n)\nSELECT pedido, fecha, total,\n       SUM(total) OVER (ORDER BY fecha, pedido) AS acumulado,\n       total - LAG(total) OVER (ORDER BY fecha, pedido) AS cambio\nFROM totales\nORDER BY fecha, pedido;\n```\n\nResultado:\n\n```\npedido | fecha      | total  | acumulado | cambio\n-------+------------+--------+-----------+--------\n1      | 2026-01-10 | 62.50  | 62.50     | NULL\n2      | 2026-02-14 | 180.00 | 242.50    | 117.50\n3      | 2026-02-20 | 48.00  | 290.50    | -132.00\n4      | 2026-03-05 | 95.00  | 385.50    | 47.00\n5      | 2026-03-18 | 95.00  | 480.50    | 0.00\n6      | 2026-04-02 | 177.50 | 658.00    | 82.50\n7      | 2026-04-15 | 180.00 | 838.00    | 2.50\n(7 filas)\n```\n\nUna regla importante: una función de ventana no se puede usar directamente en el WHERE. Para filtrar por su resultado (por ejemplo, «el primero de cada grupo»), se calcula dentro de una CTE o subconsulta, y se filtra afuera:\n\n```\nWITH ranking AS (\n  SELECT nombre, categoria, precio,\n         ROW_NUMBER() OVER (PARTITION BY categoria ORDER BY precio DESC) AS puesto\n  FROM productos\n)\nSELECT categoria, nombre, precio\nFROM ranking\nWHERE puesto = 1\nORDER BY categoria;\n```\n\nResultado:\n\n```\ncategoria  | nombre     | precio\n-----------+------------+-------\nMuebles    | Escritorio | 140.00\nPapelería  | Cuaderno   | 3.20\nTecnología | Monitor    | 180.00\n(3 filas)\n```",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué producto aparece en la primera fila y qué puesto tiene?",
+      "code": "SELECT nombre,\n       ROW_NUMBER() OVER (ORDER BY precio DESC) AS puesto\nFROM productos\nORDER BY puesto\nLIMIT 1;",
+      "options": [
+        "Monitor, 2",
+        "Silla, 1",
+        "Lápiz, 1",
+        "Monitor, 1"
+      ],
+      "answer": 3
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué devuelve esta consulta?",
+      "code": "WITH RECURSIVE n(x) AS (\n  SELECT 1\n  UNION ALL\n  SELECT x + 1 FROM n WHERE x < 5\n)\nSELECT SUM(x) FROM n;",
+      "options": [
+        "5",
+        "10",
+        "15",
+        "25"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "fill_blank",
+      "question": "Muestra cada producto junto al stock total de su categoría.",
+      "template": "SELECT nombre, categoria, ___(stock) OVER (PARTITION ___ categoria) AS stock_categoria FROM productos;",
+      "tokens": [
+        "BY",
+        "COUNT",
+        "GROUP",
+        "AVG",
+        "SUM"
+      ],
+      "answers": [
+        "SUM",
+        "BY"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena la consulta que cuenta los productos caros por categoría usando una CTE.",
+      "lines": [
+        "WITH caros AS (",
+        "SELECT nombre, categoria FROM productos",
+        "WHERE precio > 30",
+        ")",
+        "SELECT categoria, COUNT(*) AS n FROM caros GROUP BY categoria ORDER BY categoria;"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Muestra el producto más caro de cada categoría (columnas nombre, categoria y precio), ordenado por categoría. Usa ROW_NUMBER y una CTE.",
+      "language": "sql",
+      "tests": [
+        {
+          "input": [],
+          "output": "nombre     | categoria  | precio\n-----------+------------+-------\nEscritorio | Muebles    | 140.00\nCuaderno   | Papelería  | 3.20\nMonitor    | Tecnología | 180.00\n(3 filas)"
+        }
+      ],
+      "solutions": [
+        "WITH ranking AS (SELECT nombre, categoria, precio, ROW_NUMBER() OVER (PARTITION BY categoria ORDER BY precio DESC) AS puesto FROM productos) SELECT nombre, categoria, precio FROM ranking WHERE puesto = 1 ORDER BY categoria;",
+        "WITH ranking AS (SELECT nombre, categoria, precio, RANK() OVER (PARTITION BY categoria ORDER BY precio DESC) AS puesto FROM productos) SELECT nombre, categoria, precio FROM ranking WHERE puesto = 1 ORDER BY categoria;",
+        "SELECT nombre, categoria, precio FROM (SELECT nombre, categoria, precio, ROW_NUMBER() OVER (PARTITION BY categoria ORDER BY precio DESC) AS puesto FROM productos) r WHERE puesto = 1 ORDER BY categoria;"
+      ],
+      "exec": {
+        "engine": "my",
+        "setup": "",
+        "probe": "",
+        "ordered": true,
+        "columns": true
+      },
+      "hint": "Calcula el puesto con ROW_NUMBER() OVER (PARTITION BY categoria ORDER BY precio DESC) en la CTE y filtra puesto = 1 afuera."
+    }
+  ]
+}

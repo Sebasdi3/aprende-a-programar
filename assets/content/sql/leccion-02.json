@@ -1,0 +1,71 @@
+{
+  "id": "sql-02",
+  "title": "Tablas, filas y columnas: la base «tienda»",
+  "theory": "Ya sabes que una base de datos guarda la información en tablas. Veamos una de cerca. Esta es la tabla `clientes` de la base `tienda`, la que usaremos durante todo el curso (la orden `SELECT * FROM clientes` significa «muéstrame todo lo que hay en la tabla clientes»; la estudiaremos a fondo en la próxima lección):\n\n```\nSELECT * FROM clientes;\n```\n\nResultado:\n\n```\nid | nombre       | ciudad       | correo            | fecha_registro\n---+--------------+--------------+-------------------+---------------\n1  | Ana Gómez    | Bogotá       | ana@correo.com    | 2025-01-15\n2  | Luis Pérez   | Medellín     | luis@correo.com   | 2025-02-03\n3  | María Ruiz   | Bogotá       | NULL              | 2025-03-10\n4  | Carlos Díaz  | Cali         | carlos@correo.com | 2025-03-22\n5  | Sofía Torres | Medellín     | NULL              | 2025-05-30\n6  | Pedro Nieto  | Barranquilla | pedro@correo.com  | 2026-01-08\n(6 filas)\n```\n\nObserva la estructura. Cada columna tiene un nombre y guarda un único tipo de dato (números, textos, fechas). Cada fila es un registro: un cliente completo. El orden de las filas no importa; el de las columnas, tampoco. Para el motor una tabla es un conjunto de filas.\n\nMira la columna `id`. Es la clave primaria: un valor que identifica una única fila y nunca se repite. Piensa en tu número de cédula o de pasaporte: dos personas pueden llamarse igual, pero su documento es único. Gracias a la clave primaria sabemos exactamente de qué cliente hablamos aunque haya dos «Ana Gómez».\n\nFíjate también en la columna `correo`: María y Sofía tienen la palabra NULL. NULL no es un cero ni un texto vacío; significa «no hay dato» (no sabemos su correo). Es uno de los conceptos que más confunden y le dedicaremos tiempo.\n\nLa base de datos `tienda` tiene cuatro tablas. No tienes que memorizarlas, vuelve aquí cuando las necesites:\n\nclientes (id, nombre, ciudad, correo, fecha_registro): las personas que compran.\nproductos (id, nombre, categoria, precio, stock): lo que se vende.\npedidos (id, cliente_id, fecha, estado): cada compra, hecha por un cliente.\ndetalle_pedido (pedido_id, producto_id, cantidad): qué productos y cuántos lleva cada pedido.\n\n¿Ves la gracia? `pedidos` no repite el nombre del cliente: solo guarda `cliente_id`, el id de la ficha en `clientes`. Así, si Ana cambia de ciudad, se corrige en un solo lugar. Esa conexión entre tablas por medio de ids es lo que hace «relacional» a la base. En `detalle_pedido` ninguna columna sola identifica la fila: la clave es la pareja (pedido_id, producto_id), una clave compuesta.\n\nPara explorar qué tablas y columnas existen, cada motor tiene sus propios comandos. En MySQL:\n\n```\nSHOW TABLES;\n```\n\nResultado:\n\n```\nTables_in_tienda\n----------------\nclientes\ndetalle_pedido\npedidos\nproductos\n(4 filas)\n```\n\n```\nDESCRIBE productos;\n```\n\nResultado:\n\n```\nField     | Type          | Null | Key | Default | Extra\n----------+---------------+------+-----+---------+------\nid        | int           | NO   | PRI | NULL    |\nnombre    | varchar(40)   | NO   |     | NULL    |\ncategoria | varchar(30)   | NO   |     | NULL    |\nprecio    | decimal(10,2) | NO   |     | NULL    |\nstock     | int           | NO   |     | NULL    |\n(5 filas)\n```\n\nEn PostgreSQL se usa, dentro de psql, `\\dt` para listar las tablas y `\\d productos` para describir una. Son comandos propios de cada cliente, no sentencias SQL estándar. Y aquí aparece la primera diferencia entre motores, pero no será la última: lo que cambia casi siempre son detalles como estos.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "En la tabla clientes, ¿qué representa cada fila?",
+      "options": [
+        "Un dato suelto, como la ciudad",
+        "El nombre de una columna",
+        "Una relación con otra tabla",
+        "Un cliente completo, con todos sus datos"
+      ],
+      "answer": 3
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Cuántas columnas y cuántas filas tiene el resultado de esta consulta?",
+      "code": "SELECT * FROM productos;",
+      "options": [
+        "5 columnas y 5 filas",
+        "5 columnas y 8 filas",
+        "4 columnas y 8 filas",
+        "8 columnas y 5 filas"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "multiple_choice",
+      "question": "En detalle_pedido, ¿qué identifica de forma única cada fila?",
+      "options": [
+        "La pareja pedido_id y producto_id juntas",
+        "Solo cantidad",
+        "No hay forma de identificarla",
+        "Solo pedido_id"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena la sentencia que muestra todas las filas y columnas de pedidos.",
+      "lines": [
+        "SELECT *",
+        "FROM pedidos;"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Escribe la consulta que muestra todas las columnas y todas las filas de la tabla pedidos.",
+      "language": "sql",
+      "tests": [
+        {
+          "input": [],
+          "output": "id | cliente_id | fecha      | estado\n---+------------+------------+----------\n1  | 1          | 2026-01-10 | entregado\n2  | 1          | 2026-02-14 | entregado\n3  | 2          | 2026-02-20 | enviado\n4  | 3          | 2026-03-05 | pendiente\n5  | 4          | 2026-03-18 | entregado\n6  | 2          | 2026-04-02 | pendiente\n7  | 5          | 2026-04-15 | cancelado\n(7 filas)"
+        }
+      ],
+      "solutions": [
+        "SELECT * FROM pedidos;"
+      ],
+      "exec": {
+        "engine": "my",
+        "setup": "",
+        "probe": "",
+        "ordered": false,
+        "columns": false
+      },
+      "hint": "SELECT * significa «todas las columnas»."
+    }
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "id": "sql-08",
+  "title": "Tipos de datos",
+  "theory": "Cada columna guarda un solo tipo de dato, y elegir bien el tipo importa: ahorra espacio, evita errores y hace que las comparaciones y los cálculos funcionen como esperas. Estos son los que más usarás, con su nombre en cada motor:\n\nEnteros: SMALLINT, INT y BIGINT (igual en los dos; INT guarda hasta unos 2.147 millones).\nDecimales exactos: NUMERIC(p, s) o DECIMAL(p, s), donde p son los dígitos totales y s los que van tras la coma. NUMERIC(10,2) guarda hasta 99.999.999,99. Igual en los dos.\nDecimales aproximados: FLOAT y DOUBLE en MySQL; REAL y DOUBLE PRECISION en PostgreSQL.\nTexto: CHAR(n) de largo fijo, VARCHAR(n) de largo variable hasta n y TEXT para textos largos.\nFechas: DATE (solo día), TIME (solo hora), y para día y hora juntos DATETIME en MySQL o TIMESTAMP en PostgreSQL.\nVerdadero o falso: BOOLEAN real en PostgreSQL; en MySQL BOOLEAN es solo otro nombre de un entero pequeño (1 y 0).\nDatos con forma de documento: JSON en MySQL; JSON y JSONB en PostgreSQL.\n\nLa regla de oro: para dinero usa siempre DECIMAL o NUMERIC, nunca FLOAT ni DOUBLE. Los aproximados guardan los números en binario y algunos decimales sencillos no caben exactamente, como 0,1 o 0,2:\n\n```\nSELECT 0.1 + 0.2 AS exacto,\n       0.1e0 + 0.2e0 AS aproximado,\n       0.1e0 + 0.2e0 = 0.3e0 AS son_iguales;\n```\n\nResultado:\n\n```\nexacto | aproximado          | son_iguales\n-------+---------------------+------------\n0.3    | 0.30000000000000004 | 0\n(1 fila)\n```\n\nEl resultado aproximado arrastra un error diminuto y la comparación con 0,3 resulta falsa (0). Con un precio de tienda ese error terminaría descuadrando las cuentas.\n\nOtra regla: un teléfono, una cédula o un código postal son números solo en apariencia. No se suman, y pueden empezar por cero. Se guardan como texto (VARCHAR).\n\nPara convertir un valor de un tipo a otro se usa CAST(valor AS tipo), que funciona igual en los dos motores para los tipos comunes:\n\n```\nSELECT CAST('2026-03-15' AS DATE) AS fecha,\n       CAST('12.345' AS DECIMAL(10,2)) AS dinero,\n       CAST(7 AS DECIMAL(5,1)) AS con_decimal;\n```\n\nResultado:\n\n```\nfecha      | dinero | con_decimal\n-----------+--------+------------\n2026-03-15 | 12.35  | 7.0\n(1 fila)\n```\n\nPero ante una conversión imposible los motores reaccionan distinto: MySQL silenciosamente la convierte en 0 y PostgreSQL protesta con un error. Mejor un error claro que un dato equivocado, pero hay que saberlo:\n\nEn MySQL:\n\n```\nSELECT CAST('abc' AS DECIMAL(10,2)) AS numero;\n```\n\nResultado:\n\n```\nnumero\n------\n0.00\n(1 fila)\n```\n\nEn PostgreSQL:\n\n```\nSELECT CAST('abc' AS DECIMAL(10,2)) AS numero;\n```\n\nError:\n\n```\nERROR:  invalid input syntax for type numeric: \"abc\"\n```\n\nY una última diferencia visible: las comparaciones lógicas. En PostgreSQL devuelven un verdadero booleano (se muestra t o f); en MySQL devuelven 1 o 0:\n\nEn PostgreSQL:\n\n```\nSELECT 5 > 3 AS es_mayor;\n```\n\nResultado:\n\n```\nes_mayor\n--------\nt\n(1 fila)\n```\n\nEn MySQL:\n\n```\nSELECT 5 > 3 AS es_mayor;\n```\n\nResultado:\n\n```\nes_mayor\n--------\n1\n(1 fila)\n```",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué tipo es el adecuado para guardar el precio de un producto en dinero?",
+      "options": [
+        "NUMERIC(10,2) (o DECIMAL(10,2))",
+        "BOOLEAN",
+        "VARCHAR(10)",
+        "FLOAT"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué muestra esta consulta en MySQL?",
+      "code": "SELECT 0.1e0 + 0.2e0 = 0.3e0 AS iguales;",
+      "options": [
+        "0.3",
+        "0",
+        "NULL",
+        "1"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué tipo conviene para guardar el teléfono 0987654321?",
+      "options": [
+        "INT",
+        "DATE",
+        "VARCHAR(15)",
+        "DECIMAL(10,2)"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "fill_blank",
+      "question": "Completa las conversiones: una fecha y un número con un decimal.",
+      "template": "SELECT CAST('2026-03-15' AS ___) AS fecha, CAST('9.5' AS ___(4,1)) AS num;",
+      "tokens": [
+        "DATE",
+        "DECIMAL",
+        "TEXT",
+        "FLOAT",
+        "INT"
+      ],
+      "answers": [
+        "DATE",
+        "DECIMAL"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Muestra el nombre de cada producto y su precio redondeado a un número entero, en una columna llamada precio_entero.",
+      "language": "sql",
+      "tests": [
+        {
+          "input": [],
+          "output": "nombre     | precio_entero\n-----------+--------------\nTeclado    | 25\nMouse      | 13\nMonitor    | 180\nCuaderno   | 3\nLápiz      | 1\nSilla      | 95\nEscritorio | 140\nAudífonos  | 35\n(8 filas)"
+        }
+      ],
+      "solutions": [
+        "SELECT nombre, ROUND(precio) AS precio_entero FROM productos;",
+        "SELECT nombre, ROUND(precio, 0) AS precio_entero FROM productos;",
+        "SELECT nombre, CAST(precio AS DECIMAL(6,0)) AS precio_entero FROM productos;",
+        "SELECT nombre, CAST(precio AS DECIMAL(10,0)) AS precio_entero FROM productos;",
+        "SELECT nombre, ROUND(precio) precio_entero FROM productos;"
+      ],
+      "exec": {
+        "engine": "my",
+        "setup": "",
+        "probe": "",
+        "ordered": false,
+        "columns": true
+      },
+      "hint": "ROUND(valor) redondea al entero más cercano; también sirve CAST(... AS DECIMAL(6,0))."
+    }
+  ]
+}

@@ -257,26 +257,51 @@ Ejemplos de ejercicios prácticos:
 
 ## 5. SQL
 
-1. Qué es una base de datos relacional
-2. Tablas, filas y columnas
-3. `SELECT`
-4. `WHERE`, `ORDER BY`, `LIMIT`
-5. `INSERT`, `UPDATE`, `DELETE`
-6. Tipos de datos
-7. `CREATE TABLE`, claves primarias y restricciones
-8. Claves foráneas
-9. `JOIN`
-10. `GROUP BY` y funciones de agregación
-11. `HAVING`
-12. Subconsultas
-13. Funciones de texto y fecha
-14. Normalización y diseño de bases de datos
-15. Índices
-16. Vistas
-17. Transacciones
-18. PostgreSQL (el motor que usa Supabase)
+Curso con **PostgreSQL y MySQL**. Las lecciones **alternan el motor de práctica**: las impares practican con PostgreSQL 16 y las pares con MySQL 8.0; la teoría de cada lección explica los dos y marca sus diferencias (mayúsculas al comparar, `||`, `/`, orden de los NULL, `FULL JOIN`, fechas, transacciones, etc.). Todos los ejemplos, resultados y ejercicios se verifican contra los dos motores reales (`tools/sql_curso/`). En la app, los ejercicios de escribir SQL se califican además **por resultado** ejecutando la consulta en PGlite (PostgreSQL real en WebAssembly) cuando es posible; MySQL se compara por texto donde la sintaxis es exclusiva de ese motor. Base de práctica común: la tienda (`clientes`, `productos`, `pedidos`, `detalle_pedido`).
 
-**Mini-proyecto:** base de datos de inventario y contabilidad.
+**Primeros pasos**
+1. Qué es una base de datos y qué es SQL ✅
+2. Tablas, filas y columnas: la base «tienda» ✅
+
+**Consultar datos**
+3. `SELECT`: elegir y calcular columnas ✅
+4. `WHERE`: filtrar filas ✅
+5. `IN`, `BETWEEN`, `LIKE` y `NULL` ✅
+6. `ORDER BY`, `LIMIT`, `OFFSET` y `DISTINCT` ✅
+
+**Modificar datos y crear tablas**
+7. `INSERT`, `UPDATE` y `DELETE` ✅
+8. Tipos de datos ✅
+9. `CREATE TABLE`, restricciones y `ALTER` ✅
+10. Claves foráneas y relaciones 1:N ✅
+
+**Unir y resumir datos**
+11. ★ `INNER JOIN`: unir tablas ✅
+12. ★ `LEFT`, `RIGHT`, `FULL`, `CROSS` y auto-`JOIN` ✅
+13. Funciones de agregación ✅
+14. ★ `GROUP BY`: agrupar filas ✅
+15. `HAVING`: filtrar grupos ✅
+
+**Consultas avanzadas**
+16. ★ Subconsultas ✅
+17. `CASE`, `UNION`, `INTERSECT` y `EXCEPT` ✅
+18. Funciones de texto ✅
+19. Fechas y horas ✅
+
+**Diseño, rendimiento y seguridad de los datos**
+20. Normalización y relaciones muchos a muchos ✅
+21. Índices y `EXPLAIN` ✅
+22. Vistas ✅
+23. Transacciones ✅
+24. CTE y funciones de ventana ✅
+
+**Cada motor a su manera**
+25. Lo propio de PostgreSQL (el motor que usa Supabase) ✅
+26. Lo propio de MySQL ✅
+
+**Mini-proyectos**
+27. Inventario con proveedores (PostgreSQL) ✅
+28. Ventas y reportes (MySQL) ✅
 
 ---
 
@@ -431,7 +456,7 @@ El lenguaje de bancos, seguros y gobierno: sigue moviendo millones de transaccio
 Estructura de cada lección redactada: teoría corta con ejemplos y 5 ejercicios. En los cursos de lenguajes el orden habitual es: 1) predecir la salida (opción múltiple), 2) completar con fichas, 3) ordenar líneas, 4) escribir código sencillo, 5) escribir código que mezcla lo anterior. El curso de Lógica usa opción múltiple, completar y ordenar (sin escribir código, porque el pseudocódigo no se puede comprobar). El detalle de cada tipo está en `docs/FORMATO-LECCIONES.md`.
 
 <!-- DETALLE-LECCIONES:INICIO -->
-**Resumen:** Lógica y estructuras de datos: 21 lecciones, Git, GitHub y consola: 40 lecciones, Python: 69 lecciones (total 130).
+**Resumen:** Lógica y estructuras de datos: 21 lecciones, Git, GitHub y consola: 40 lecciones, Python: 69 lecciones, SQL: 28 lecciones (total 158).
 
 
 Generado con `python3 tools/resumen_lecciones.py` a partir de los JSON de `assets/content/`. Las líneas «Qué enseña» y «Retoma» salen de las notas escritas a mano en ese script.
@@ -2131,6 +2156,372 @@ Generado con `python3 tools/resumen_lecciones.py` a partir de los JSON de `asset
   3. **Ordenar líneas** (5 líneas): Ordena el flujo: extraer, guardar y buscar.
   4. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Escribe extraer(nombre): txt y pdf devuelven Texto directo; png y jpg, OCR; otro, No soportado. Lee 2 nombres.
   5. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Proyecto: lee órdenes hasta salir: "add nombre texto", "buscar palabra" (muestra los nombres que la contienen o Nada) y "total".
+
+### SQL
+
+#### SQL · lección 1: Qué es una base de datos y qué es SQL
+
+- Identificador y archivo: `sql-01` · `assets/content/sql/leccion-01.json`
+- Qué enseña: Qué es una base de datos relacional, un motor (SGBD) y SQL; PostgreSQL y MySQL; sentencias, `;`, mayúsculas, comentarios `--`, alias `AS`.
+- Retoma de antes: Es la primera lección del curso.
+- Teoría: 502 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple** (4 opciones): ¿Qué es un motor de bases de datos (SGBD)?
+  2. **Opción múltiple (predecir la salida / seguir el programa)** (4 opciones): ¿Qué muestra esta consulta?
+  3. **Completar** (2 huecos, 5 fichas): Completa para mostrar el texto Hola con el nombre de columna saludo.
+  4. **Ordenar líneas** (2 líneas): Ordena la sentencia que muestra el texto y la suma con sus nombres de columna.
+  5. **Escribir código** (2 soluciones aceptadas, 1 ejemplos): Escribe una consulta que muestre el texto Hola, SQL en una columna llamada saludo.
+
+#### SQL · lección 2: Tablas, filas y columnas: la base «tienda»
+
+- Identificador y archivo: `sql-02` · `assets/content/sql/leccion-02.json`
+- Qué enseña: Tablas, filas, columnas, clave primaria y compuesta, NULL; las cuatro tablas de la tienda y cómo se relacionan por ids; `SHOW TABLES`, `DESCRIBE` y `\dt`.
+- Retoma de antes: Qué es una base de datos y una sentencia SELECT sencilla (lección 1).
+- Teoría: 553 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple** (4 opciones): En la tabla clientes, ¿qué representa cada fila?
+  2. **Opción múltiple (predecir la salida / seguir el programa)** (4 opciones): ¿Cuántas columnas y cuántas filas tiene el resultado de esta consulta?
+  3. **Opción múltiple** (4 opciones): En detalle_pedido, ¿qué identifica de forma única cada fila?
+  4. **Ordenar líneas** (2 líneas): Ordena la sentencia que muestra todas las filas y columnas de pedidos.
+  5. **Escribir código** (1 soluciones aceptadas, 1 ejemplos): Escribe la consulta que muestra todas las columnas y todas las filas de la tabla pedidos.
+
+#### SQL · lección 3: SELECT: elegir y calcular columnas
+
+- Identificador y archivo: `sql-03` · `assets/content/sql/leccion-03.json`
+- Qué enseña: `SELECT` con columnas, `*`, expresiones y alias; `CONCAT` frente a `||`; división entera frente a decimal; el error de la coma olvidada.
+- Retoma de antes: Tablas y columnas de la tienda (lección 2) y alias (lección 1).
+- Teoría: 530 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (4 opciones): ¿Qué muestra esta consulta en PostgreSQL?
+  2. **Opción múltiple (predecir la salida / seguir el programa)** (4 opciones): ¿Cuántas columnas devuelve esta consulta (¡mira bien las comas!)?
+  3. **Completar** (2 huecos, 5 fichas): Muestra el nombre de cada producto y su precio con IVA del 19 % en una columna llamada con_iva.
+  4. **Ordenar líneas** (3 líneas): Ordena la consulta que muestra el nombre y el valor total del stock de cada producto.
+  5. **Escribir código** (3 soluciones aceptadas, 1 ejemplos): Muestra el nombre de cada producto y su precio con un 10 % de descuento (precio * 0.9) en una columna llamada precio_final.
+
+#### SQL · lección 4: WHERE: filtrar filas
+
+- Identificador y archivo: `sql-04` · `assets/content/sql/leccion-04.json`
+- Qué enseña: `WHERE`, operadores de comparación, `AND`/`OR`/`NOT`, precedencia y paréntesis; comparar textos (MySQL ignora mayúsculas, PostgreSQL no); comillas simples.
+- Retoma de antes: `SELECT` y alias (lección 3).
+- Teoría: 427 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (4 opciones): ¿Cuántas filas devuelve esta consulta?
+  2. **Opción múltiple (predecir la salida / seguir el programa)** (4 opciones): ¿Cuántas filas devuelve esta consulta? (Recuerda: AND se evalúa antes que OR.)
+  3. **Completar** (2 huecos, 6 fichas): Muestra los productos que tienen stock disponible y cuestan menos de 100.
+  4. **Ordenar líneas** (4 líneas): Ordena la consulta de los muebles que tienen stock.
+  5. **Escribir código** (3 soluciones aceptadas, 1 ejemplos): Muestra el nombre y el precio de los productos que cuestan entre 10 y 100 (ambos incluidos) y que no son de la categoría Tecnología. Usa solo operadores de comparación, AND y NOT/distinto.
+
+#### SQL · lección 5: IN, BETWEEN, LIKE y NULL
+
+- Identificador y archivo: `sql-05` · `assets/content/sql/leccion-05.json`
+- Qué enseña: `IN`, `BETWEEN`, `LIKE` (`%` y `_`), `ILIKE`, `IS NULL`, por qué `= NULL` no funciona y `COALESCE`.
+- Retoma de antes: `WHERE` y operadores lógicos (lección 4).
+- Teoría: 430 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (4 opciones): ¿Cuántas filas devuelve esta consulta?
+  2. **Opción múltiple (predecir la salida / seguir el programa)** (4 opciones): ¿Cuántas filas devuelve esta consulta en PostgreSQL?
+  3. **Completar** (2 huecos, 5 fichas): Muestra el nombre de los clientes que sí tienen correo registrado.
+  4. **Ordenar líneas** (5 líneas): Ordena la consulta de los productos de papelería o muebles que cuestan entre 1 y 100, del más barato al más caro.
+  5. **Escribir código** (3 soluciones aceptadas, 1 ejemplos): Muestra el nombre de los clientes que no son de Bogotá y su correo en una columna llamada contacto; si no tienen correo, debe aparecer sin correo.
+
+#### SQL · lección 6: ORDER BY, LIMIT, OFFSET y DISTINCT
+
+- Identificador y archivo: `sql-06` · `assets/content/sql/leccion-06.json`
+- Qué enseña: `ORDER BY` (varias columnas, `DESC`, alias), `LIMIT`/`OFFSET` y paginación, `DISTINCT`, dónde van los NULL al ordenar en cada motor.
+- Retoma de antes: `WHERE` y `SELECT` con expresiones (lecciones 3 y 4).
+- Teoría: 677 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (4 opciones): ¿Qué producto muestra esta consulta?
+  2. **Opción múltiple (predecir la salida / seguir el programa)** (4 opciones): ¿Cuántas filas devuelve esta consulta?
+  3. **Opción múltiple (predecir la salida / seguir el programa)** (4 opciones): En MySQL, ¿qué cliente aparece primero con esta consulta? (Recuerda dónde van los NULL.)
+  4. **Ordenar líneas** (4 líneas): Ordena la consulta de los 3 productos más caros.
+  5. **Escribir código** (4 soluciones aceptadas, 1 ejemplos): Un sitio web muestra los productos de a 3 por página, del más barato al más caro. Escribe la consulta de la página 2: nombre y precio.
+
+#### SQL · lección 7: INSERT, UPDATE y DELETE
+
+- Identificador y archivo: `sql-07` · `assets/content/sql/leccion-07.json`
+- Qué enseña: `INSERT` (con columnas, varias filas), `UPDATE`, `DELETE`, el peligro de olvidar el `WHERE`, `RETURNING` (PostgreSQL).
+- Retoma de antes: `SELECT`/`WHERE` para comprobar antes de cambiar (lecciones 3 y 4) y `NULL` (lección 5).
+- Teoría: 531 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (4 opciones): ¿Cuántas filas modifica esta sentencia?
+  2. **Opción múltiple** (4 opciones): ¿Cuál sentencia borra únicamente al cliente con id 6?
+  3. **Completar** (2 huecos, 5 fichas): Suma 10 unidades al stock del producto 5 (solo a ese producto).
+  4. **Ordenar líneas** (3 líneas): Ordena las sentencias: crear el producto 9, restarle una unidad de stock y borrarlo solo cuando le queden 9.
+  5. **Escribir código** (3 soluciones aceptadas, 1 ejemplos): Registra a la cliente con id 7, nombre Laura Mora, ciudad Cali, fecha de registro 2026-02-01 y sin correo (déjalo en NULL).
+
+#### SQL · lección 8: Tipos de datos
+
+- Identificador y archivo: `sql-08` · `assets/content/sql/leccion-08.json`
+- Qué enseña: Tipos de datos (enteros, `DECIMAL`, aproximados, texto, fechas, booleanos, JSON), por qué no usar `FLOAT` para dinero, `CAST` y sus diferencias entre motores.
+- Retoma de antes: Expresiones y `NULL` (lecciones 3 y 5) e `INSERT` (lección 7).
+- Teoría: 483 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple** (4 opciones): ¿Qué tipo es el adecuado para guardar el precio de un producto en dinero?
+  2. **Opción múltiple (predecir la salida / seguir el programa)** (4 opciones): ¿Qué muestra esta consulta en MySQL?
+  3. **Opción múltiple** (4 opciones): ¿Qué tipo conviene para guardar el teléfono 0987654321?
+  4. **Completar** (2 huecos, 5 fichas): Completa las conversiones: una fecha y un número con un decimal.
+  5. **Escribir código** (5 soluciones aceptadas, 1 ejemplos): Muestra el nombre de cada producto y su precio redondeado a un número entero, en una columna llamada precio_entero.
+
+#### SQL · lección 9: CREATE TABLE, restricciones y ALTER
+
+- Identificador y archivo: `sql-09` · `assets/content/sql/leccion-09.json`
+- Qué enseña: `CREATE TABLE`, `PRIMARY KEY`, `NOT NULL`, `UNIQUE`, `DEFAULT`, `CHECK`, `IDENTITY`/`AUTO_INCREMENT`, `ALTER TABLE`, `DROP TABLE`.
+- Retoma de antes: Tipos de datos (lección 8) e `INSERT` (lección 7).
+- Teoría: 519 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple** (4 opciones): ¿Qué restricción impide que una columna se quede sin valor?
+  2. **Opción múltiple (predecir la salida / seguir el programa)** (4 opciones): ¿Qué ocurre al ejecutar este código en PostgreSQL?
+  3. **Completar** (2 huecos, 5 fichas): Crea una tabla de etiquetas con clave primaria y un texto obligatorio.
+  4. **Ordenar líneas** (4 líneas): Ordena: crear la tabla, insertar una fila, consultarla y por último borrar la tabla.
+  5. **Escribir código** (3 soluciones aceptadas, 1 ejemplos): Crea la tabla proveedores con: id entero y clave primaria, nombre de hasta 50 caracteres que no admita NULL, y pais de hasta 30 caracteres con valor por defecto 'Colombia'.
+
+#### SQL · lección 10: Claves foráneas y relaciones 1:N
+
+- Identificador y archivo: `sql-10` · `assets/content/sql/leccion-10.json`
+- Qué enseña: Claves foráneas (`FOREIGN KEY ... REFERENCES`), relación 1:N, errores de integridad, `ON DELETE RESTRICT/CASCADE/SET NULL`.
+- Retoma de antes: `CREATE TABLE`, `ALTER TABLE` y claves primarias (lección 9).
+- Teoría: 509 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple** (4 opciones): ¿Para qué sirve una clave foránea?
+  2. **Opción múltiple (predecir la salida / seguir el programa)** (4 opciones): Con la clave foránea ya creada, ¿qué pasa al ejecutar este INSERT en MySQL?
+  3. **Completar** (2 huecos, 5 fichas): Agrega a detalle_pedido una clave foránea de producto_id hacia productos.
+  4. **Ordenar líneas** (3 líneas): Con las claves foráneas ya creadas, ordena las sentencias para borrar al cliente 1 sin que el motor las rechace.
+  5. **Escribir código** (3 soluciones aceptadas, 1 ejemplos): Crea la tabla resenas con: id entero y clave primaria, producto_id entero que no admita NULL, comentario de hasta 100 caracteres, y una clave foránea de producto_id hacia productos(id). Usa la forma FOREIGN KEY (...) REFERENCES ....
+
+#### SQL · lección 11: INNER JOIN: unir tablas
+
+- Identificador y archivo: `sql-11` · `assets/content/sql/leccion-11.json`
+- Qué enseña: `INNER JOIN` con alias de tabla, encadenar varios `JOIN`, `ON` frente a `WHERE`, el JOIN sin `ON`. ★ Con traza, errores comunes e idea clave.
+- Retoma de antes: Claves foráneas (lección 10) y `WHERE`/`ORDER BY` (lecciones 4 y 6).
+- Teoría: 752 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (4 opciones): ¿Cuántas filas devuelve esta consulta?
+  2. **Completar** (2 huecos, 5 fichas): Muestra el id de cada pedido junto al nombre de su cliente.
+  3. **Ordenar líneas** (5 líneas): Ordena la consulta de los pedidos pendientes con el nombre del cliente, del más antiguo al más reciente.
+  4. **Escribir código** (4 soluciones aceptadas, 1 ejemplos): Esta consulta debería mostrar el id de cada pedido con el nombre de su cliente, pero empareja mal las tablas y devuelve datos equivocados. Corrígela.
+  5. **Escribir código** (4 soluciones aceptadas, 1 ejemplos): Muestra el cliente, el producto y la cantidad de cada línea de los pedidos entregados (alias cliente, producto, cantidad), ordenado por cliente y luego por producto. Usa los alias de tabla c (clientes), p (pedidos), d (detalle_pedido) y pr (productos).
+
+#### SQL · lección 12: LEFT, RIGHT, FULL, CROSS y auto-JOIN
+
+- Identificador y archivo: `sql-12` · `assets/content/sql/leccion-12.json`
+- Qué enseña: `LEFT`/`RIGHT`/`FULL` `JOIN`, `CROSS JOIN`, auto-`JOIN`, encontrar filas sin pareja con `IS NULL`, filtro en `ON` o en `WHERE`. ★
+- Retoma de antes: `INNER JOIN` (lección 11) y `IS NULL` (lección 5).
+- Teoría: 900 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (4 opciones): ¿Qué cliente devuelve esta consulta?
+  2. **Completar** (2 huecos, 5 fichas): Muestra solo los clientes que no tienen ningún pedido.
+  3. **Ordenar líneas** (4 líneas): Ordena la consulta de los clientes sin pedidos.
+  4. **Escribir código** (4 soluciones aceptadas, 1 ejemplos): Esta consulta debería mostrar TODOS los clientes y la fecha de sus pedidos pendientes (NULL si no tienen), pero solo aparecen los que tienen un pedido pendiente. Corrígela cambiando de lugar el filtro.
+  5. **Escribir código** (4 soluciones aceptadas, 1 ejemplos): Muestra el nombre de los clientes que NO tienen ningún pedido entregado (aunque tengan pedidos en otros estados), ordenados por id. Usa los alias c y p y un LEFT JOIN.
+
+#### SQL · lección 13: Funciones de agregación
+
+- Identificador y archivo: `sql-13` · `assets/content/sql/leccion-13.json`
+- Qué enseña: `COUNT`, `SUM`, `AVG`, `MIN`, `MAX`, `COUNT(DISTINCT)`, cómo tratan los NULL, `ROUND` y `COALESCE` sobre agregaciones.
+- Retoma de antes: `WHERE`, `NULL` y `COALESCE` (lecciones 4 y 5).
+- Teoría: 366 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (4 opciones): ¿Qué devuelve esta consulta?
+  2. **Opción múltiple (predecir la salida / seguir el programa)** (4 opciones): ¿Qué devuelve esta consulta?
+  3. **Completar** (2 huecos, 5 fichas): Muestra el precio del producto más caro y el del más barato.
+  4. **Ordenar líneas** (3 líneas): Ordena la consulta que cuenta los pedidos entregados.
+  5. **Escribir código** (2 soluciones aceptadas, 1 ejemplos): Muestra en una sola fila: el número de productos (alias total), la suma de sus unidades en stock (alias stock_total) y el precio promedio redondeado a 2 decimales (alias precio_promedio).
+
+#### SQL · lección 14: GROUP BY: agrupar filas
+
+- Identificador y archivo: `sql-14` · `assets/content/sql/leccion-14.json`
+- Qué enseña: `GROUP BY`, una fila por grupo, regla de qué columnas pueden ir en el `SELECT`, orden lógico de ejecución, agrupar con `JOIN`. ★
+- Retoma de antes: Agregaciones (lección 13) y `LEFT JOIN` (lección 12).
+- Teoría: 696 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (4 opciones): ¿Cuántas filas devuelve esta consulta?
+  2. **Completar** (2 huecos, 5 fichas): Muestra cuántas unidades en stock hay en cada categoría.
+  3. **Opción múltiple (predecir la salida / seguir el programa)** (4 opciones): ¿Qué ocurre al ejecutar esta consulta en MySQL?
+  4. **Escribir código** (1 soluciones aceptadas, 1 ejemplos): Esta consulta debería mostrar cuántos productos hay en cada categoría, pero da error. Corrígela.
+  5. **Escribir código** (5 soluciones aceptadas, 1 ejemplos): Muestra cada cliente (aunque no tenga pedidos) con la cantidad de sus pedidos. Columnas: nombre y pedidos. Ordena por id del cliente. Usa los alias c y p y agrupa por c.id y c.nombre.
+
+#### SQL · lección 15: HAVING: filtrar grupos
+
+- Identificador y archivo: `sql-15` · `assets/content/sql/leccion-15.json`
+- Qué enseña: `HAVING` frente a `WHERE`, filtrar grupos, alias en `HAVING` (MySQL sí, PostgreSQL no).
+- Retoma de antes: `GROUP BY` y agregaciones (lecciones 13 y 14).
+- Teoría: 400 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple** (4 opciones): ¿Qué cláusula se usa para filtrar grupos ya formados por GROUP BY?
+  2. **Opción múltiple (predecir la salida / seguir el programa)** (4 opciones): ¿Qué ciudades devuelve esta consulta?
+  3. **Opción múltiple (predecir la salida / seguir el programa)** (4 opciones): ¿Qué devuelve esta consulta? (Primero WHERE, luego GROUP BY, luego HAVING.)
+  4. **Ordenar líneas** (5 líneas): Ordena la consulta de las categorías con más de 100 unidades en stock, de mayor a menor.
+  5. **Escribir código** (4 soluciones aceptadas, 1 ejemplos): Muestra los clientes con 2 o más pedidos: nombre y cantidad de pedidos (alias pedidos), ordenados por nombre. Usa los alias c y p, y agrupa por c.id y c.nombre.
+
+#### SQL · lección 16: Subconsultas
+
+- Identificador y archivo: `sql-16` · `assets/content/sql/leccion-16.json`
+- Qué enseña: Subconsultas escalares, con `IN`, correlacionadas con `EXISTS`, en el `FROM`; la trampa de `NOT IN` con NULL. ★
+- Retoma de antes: Agregaciones, `GROUP BY` y `JOIN` (lecciones 11 a 15).
+- Teoría: 594 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (4 opciones): ¿Cuántos productos devuelve esta consulta? (El promedio de precios es 61.4375.)
+  2. **Completar** (2 huecos, 5 fichas): Muestra los clientes que tienen algún pedido pendiente.
+  3. **Ordenar líneas** (5 líneas): Ordena la consulta que muestra los clientes con algún pedido pendiente.
+  4. **Escribir código** (1 soluciones aceptadas, 1 ejemplos): Esta consulta debería mostrar los productos más caros que el promedio, pero da error porque una agregación no puede ir directamente en el WHERE. Corrígela con una subconsulta.
+  5. **Escribir código** (3 soluciones aceptadas, 1 ejemplos): Muestra el nombre de los clientes que compraron algún producto de la categoría Tecnología, ordenados por nombre y sin repetir. Usa los alias c, p, d y pr.
+
+#### SQL · lección 17: CASE, UNION, INTERSECT y EXCEPT
+
+- Identificador y archivo: `sql-17` · `assets/content/sql/leccion-17.json`
+- Qué enseña: `CASE`, conteo condicional, `UNION`/`UNION ALL`, `INTERSECT` y `EXCEPT` y su disponibilidad en cada versión de MySQL.
+- Retoma de antes: Agregaciones y subconsultas (lecciones 13 y 16).
+- Teoría: 559 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (4 opciones): ¿Qué devuelve esta consulta? (Gana la primera condición verdadera.)
+  2. **Opción múltiple (predecir la salida / seguir el programa)** (4 opciones): ¿Cuántas filas devuelve esta consulta?
+  3. **Completar** (1 huecos, 4 fichas): Muestra los productos que cuestan más de 30 y además son de Tecnología.
+  4. **Ordenar líneas** (5 líneas): Ordena la consulta que clasifica el stock de cada producto.
+  5. **Escribir código** (3 soluciones aceptadas, 1 ejemplos): Muestra en una sola fila cuántos pedidos están entregados (alias entregados), cuántos pendientes (alias pendientes) y cuántos tienen cualquier otro estado (alias otros). Usa CASE.
+
+#### SQL · lección 18: Funciones de texto
+
+- Identificador y archivo: `sql-18` · `assets/content/sql/leccion-18.json`
+- Qué enseña: `UPPER`, `LOWER`, `CHAR_LENGTH` (y `LENGTH` en bytes en MySQL), `LEFT`, `SUBSTRING`, `POSITION`, `REPLACE`, `TRIM`, `LPAD`, `CONCAT` con NULL.
+- Retoma de antes: `WHERE`, `SELECT` con expresiones y NULL (lecciones 3 a 5).
+- Teoría: 516 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (4 opciones): ¿Qué devuelve esta consulta?
+  2. **Opción múltiple (predecir la salida / seguir el programa)** (4 opciones): ¿Qué devuelve esta consulta en MySQL?
+  3. **Completar** (2 huecos, 5 fichas): Muestra cada cliente en mayúsculas y la cantidad de caracteres de su nombre.
+  4. **Ordenar líneas** (5 líneas): Ordena la consulta que cuenta cuántos clientes hay por ciudad escrita en mayúsculas.
+  5. **Escribir código** (5 soluciones aceptadas, 1 ejemplos): Muestra el nombre en mayúsculas (alias nombre_mayus) y las 3 primeras letras de la ciudad en minúsculas (alias ciudad_corta) de los clientes cuyo nombre tiene más de 9 caracteres. Ordena por id.
+
+#### SQL · lección 19: Fechas y horas
+
+- Identificador y archivo: `sql-19` · `assets/content/sql/leccion-19.json`
+- Qué enseña: Rangos de fechas, `EXTRACT`, sumar días y diferencia de fechas en cada motor, formatear fechas, agrupar por mes.
+- Retoma de antes: `GROUP BY`, `HAVING` y funciones (lecciones 14, 15 y 18).
+- Teoría: 544 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (4 opciones): ¿Cuántos días hay entre las dos fechas?
+  2. **Opción múltiple (predecir la salida / seguir el programa)** (4 opciones): ¿Cuántos pedidos se hicieron en marzo de 2026?
+  3. **Completar** (2 huecos, 5 fichas): Muestra los pedidos hechos en febrero (cualquier año).
+  4. **Ordenar líneas** (5 líneas): Ordena la consulta que cuenta los pedidos de cada mes.
+  5. **Escribir código** (3 soluciones aceptadas, 1 ejemplos): Muestra los meses en los que hubo 2 o más pedidos y cuántos fueron. Columnas: mes (número del mes) y pedidos. Ordena por mes.
+
+#### SQL · lección 20: Normalización y relaciones muchos a muchos
+
+- Identificador y archivo: `sql-20` · `assets/content/sql/leccion-20.json`
+- Qué enseña: Anomalías, 1FN, 2FN y 3FN, relaciones muchos a muchos con tabla de unión y clave compuesta.
+- Retoma de antes: Claves foráneas, `JOIN` y el diseño de la tienda (lecciones 10 y 11).
+- Teoría: 611 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple** (4 opciones): ¿Cuál de estas columnas rompe la primera forma normal?
+  2. **Opción múltiple** (4 opciones): ¿Qué problema tiene una tabla pedidos(id, cliente_nombre, cliente_ciudad) donde cada pedido repite los datos de su cliente?
+  3. **Opción múltiple** (4 opciones): ¿Cómo se representa una relación muchos a muchos entre dos tablas?
+  4. **Completar** (2 huecos, 5 fichas): Completa la creación de la tabla de unión entre productos y etiquetas.
+  5. **Escribir código** (3 soluciones aceptadas, 1 ejemplos): Ya existe la tabla etiquetas(id, nombre). Crea la tabla de unión producto_etiqueta con producto_id y etiqueta_id (enteros, no nulos), clave primaria compuesta por ambas y claves foráneas hacia productos(id) y etiquetas(id).
+
+#### SQL · lección 21: Índices y EXPLAIN
+
+- Identificador y archivo: `sql-21` · `assets/content/sql/leccion-21.json`
+- Qué enseña: Qué es un índice, `CREATE INDEX`, `EXPLAIN`, índices únicos y compuestos, cuándo no se usa un índice, `DROP INDEX` en cada motor.
+- Retoma de antes: `WHERE`, `JOIN` y claves (lecciones 4, 10 y 11).
+- Teoría: 572 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple** (4 opciones): ¿Sobre qué columna conviene crear un índice?
+  2. **Opción múltiple** (4 opciones): ¿Cuál de estas condiciones NO puede aprovechar un índice normal sobre la columna nombre?
+  3. **Completar** (2 huecos, 5 fichas): Crea un índice sobre la columna cliente_id de la tabla pedidos.
+  4. **Ordenar líneas** (4 líneas): Ordena: crear una tabla, crearle un índice, borrar el índice y por último borrar la tabla.
+  5. **Escribir código** (2 soluciones aceptadas, 1 ejemplos): Las consultas buscan pedidos por cliente y luego por fecha. Crea un índice compuesto llamado idx_pedidos_cliente_fecha sobre pedidos con las columnas cliente_id y fecha (en ese orden).
+
+#### SQL · lección 22: Vistas
+
+- Identificador y archivo: `sql-22` · `assets/content/sql/leccion-22.json`
+- Qué enseña: `CREATE VIEW`, vistas actualizables y `WITH CHECK OPTION`, `CREATE OR REPLACE`, `DROP VIEW` y vistas materializadas (PostgreSQL).
+- Retoma de antes: `JOIN`, `GROUP BY` y consultas complejas (lecciones 11 a 14).
+- Teoría: 481 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple** (4 opciones): ¿Qué guarda una vista normal?
+  2. **Opción múltiple (predecir la salida / seguir el programa)** (4 opciones): ¿Cuántas filas tiene la vista al final? (La vista se evalúa cada vez que se usa.)
+  3. **Completar** (2 huecos, 5 fichas): Crea una vista con los pedidos pendientes.
+  4. **Ordenar líneas** (5 líneas): Ordena: crear una vista con el valor de inventario por categoría y luego consultarla.
+  5. **Escribir código** (4 soluciones aceptadas, 1 ejemplos): Crea una vista llamada v_resumen_clientes con dos columnas: nombre del cliente y pedidos (cuántos pedidos tiene; los clientes sin pedidos deben aparecer con 0). Usa los alias c y p.
+
+#### SQL · lección 23: Transacciones
+
+- Identificador y archivo: `sql-23` · `assets/content/sql/leccion-23.json`
+- Qué enseña: `BEGIN`/`COMMIT`/`ROLLBACK`, ACID, qué pasa tras un error dentro de una transacción en cada motor, DDL transaccional, `SAVEPOINT`, aislamiento.
+- Retoma de antes: `INSERT`/`UPDATE`, restricciones `CHECK` (lecciones 7 y 9).
+- Teoría: 913 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple** (4 opciones): ¿Qué hace ROLLBACK?
+  2. **Opción múltiple (predecir la salida / seguir el programa)** (4 opciones): La tabla cuentas tiene a Ana (id 1) con saldo 500 y a Luis (id 2) con 100. ¿Qué muestra la última consulta?
+  3. **Completar** (1 huecos, 4 fichas): Confirma la transferencia de 100 de Ana a Luis.
+  4. **Ordenar líneas** (3 líneas): Ordena para probar un cambio en la cuenta de Ana y deshacerlo, dejando su saldo intacto.
+  5. **Escribir código** (4 soluciones aceptadas, 1 ejemplos): Transfiere 150 de la cuenta 1 a la cuenta 2 como una sola transacción confirmada (primero resta a la cuenta 1 y después suma a la cuenta 2).
+
+#### SQL · lección 24: CTE y funciones de ventana
+
+- Identificador y archivo: `sql-24` · `assets/content/sql/leccion-24.json`
+- Qué enseña: CTE con `WITH`, CTE recursivas, funciones de ventana (`OVER`, `PARTITION BY`, `ROW_NUMBER`, `RANK`, `LAG`, acumulados).
+- Retoma de antes: Subconsultas, agregaciones y `GROUP BY` (lecciones 13, 14 y 16).
+- Teoría: 959 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (4 opciones): ¿Qué producto aparece en la primera fila y qué puesto tiene?
+  2. **Opción múltiple (predecir la salida / seguir el programa)** (4 opciones): ¿Qué devuelve esta consulta?
+  3. **Completar** (2 huecos, 5 fichas): Muestra cada producto junto al stock total de su categoría.
+  4. **Ordenar líneas** (5 líneas): Ordena la consulta que cuenta los productos caros por categoría usando una CTE.
+  5. **Escribir código** (3 soluciones aceptadas, 1 ejemplos): Muestra el producto más caro de cada categoría (columnas nombre, categoria y precio), ordenado por categoría. Usa ROW_NUMBER y una CTE.
+
+#### SQL · lección 25: Lo propio de PostgreSQL
+
+- Identificador y archivo: `sql-25` · `assets/content/sql/leccion-25.json`
+- Qué enseña: Lo propio de PostgreSQL: `::`, `ON CONFLICT` (UPSERT), `DISTINCT ON`, `STRING_AGG`, `generate_series`, `JSONB`.
+- Retoma de antes: `INSERT`, `RETURNING`, `JOIN` externos y vistas (lecciones 7, 12 y 22).
+- Teoría: 698 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (4 opciones): ¿Qué devuelve esta consulta?
+  2. **Opción múltiple (predecir la salida / seguir el programa)** (4 opciones): ¿Qué devuelve esta consulta?
+  3. **Completar** (2 huecos, 5 fichas): Inserta el producto 8 y, si ya existe, actualiza su precio y su stock.
+  4. **Ordenar líneas** (4 líneas): Ordena la consulta que muestra el producto más caro de cada categoría con DISTINCT ON.
+  5. **Escribir código** (2 soluciones aceptadas, 1 ejemplos): Sube un 10 % el precio de los productos de la categoría Papelería (precio * 1.1) y haz que la misma sentencia devuelva id, nombre y el precio nuevo con RETURNING.
+
+#### SQL · lección 26: Lo propio de MySQL
+
+- Identificador y archivo: `sql-26` · `assets/content/sql/leccion-26.json`
+- Qué enseña: Lo propio de MySQL: `AUTO_INCREMENT` y `LAST_INSERT_ID`, `INSERT IGNORE`, `ON DUPLICATE KEY UPDATE`, `GROUP_CONCAT`, `DELETE ... LIMIT`, `ENUM`.
+- Retoma de antes: UPSERT de PostgreSQL (lección 25), tipos y restricciones (lecciones 8 y 9).
+- Teoría: 626 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (4 opciones): ¿Qué devuelve esta consulta?
+  2. **Opción múltiple (predecir la salida / seguir el programa)** (4 opciones): ¿Qué muestra la última consulta? (El producto 1 ya existe.)
+  3. **Completar** (2 huecos, 5 fichas): Inserta el producto 8 y, si ya existe, actualiza su precio y su stock.
+  4. **Ordenar líneas** (3 líneas): Ordena para crear la tabla de visitas y registrar primero «inicio» y después «contacto».
+  5. **Escribir código** (2 soluciones aceptadas, 1 ejemplos): Muestra cada ciudad con los nombres de sus clientes en una sola celda, separados por coma y espacio y en orden alfabético. Columnas: ciudad y clientes. Ordena por ciudad.
+
+#### SQL · lección 27: Mini-proyecto: inventario con proveedores
+
+- Identificador y archivo: `sql-27` · `assets/content/sql/leccion-27.json`
+- Qué enseña: Proyecto de inventario: diseño con proveedores y movimientos, stock calculado con `CASE`, transacciones y detección de diferencias con CTE y `LEFT JOIN`.
+- Retoma de antes: Casi todo el curso: `JOIN`, `GROUP BY`, `HAVING`, `CASE`, CTE y claves foráneas.
+- Teoría: 602 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (4 opciones): Con las tablas del proyecto, ¿cuántas unidades han entrado en total?
+  2. **Completar** (2 huecos, 5 fichas): Calcula el stock según los movimientos de cada producto (las entradas suman y las salidas restan).
+  3. **Ordenar líneas** (4 líneas): Registra un proveedor nuevo, una entrada de 20 Audífonos (producto 8), súmala al stock y consulta el stock resultante.
+  4. **Escribir código** (3 soluciones aceptadas, 1 ejemplos): Muestra los proveedores que han entregado más de 100 unidades (solo cuentan las entradas): columnas nombre y unidades, de mayor a menor. Usa los alias pv y m.
+  5. **Escribir código** (2 soluciones aceptadas, 1 ejemplos): Muestra los productos cuyo stock registrado no coincide con el calculado por movimientos (los productos sin movimientos cuentan como 0). Columnas: nombre, registrado y calculado. Ordena por nombre. Usa una CTE llamada calc y los alias p y c.
+
+#### SQL · lección 28: Mini-proyecto: ventas y reportes
+
+- Identificador y archivo: `sql-28` · `assets/content/sql/leccion-28.json`
+- Qué enseña: Proyecto de ventas: vista de totales por pedido, ingresos por mes, mejores clientes y porcentaje del total con funciones de ventana.
+- Retoma de antes: Vistas, fechas, agregaciones, `JOIN` y ventanas (lecciones 11 a 24).
+- Teoría: 528 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (4 opciones): Con la vista v_ventas, ¿cuántos pedidos tienen un total mayor a 100?
+  2. **Completar** (2 huecos, 5 fichas): Calcula cuánto se ha vendido en cada estado de pedido.
+  3. **Ordenar líneas** (5 líneas): Ordena la consulta de los 2 clientes que más han gastado (sin contar los pedidos cancelados).
+  4. **Escribir código** (3 soluciones aceptadas, 1 ejemplos): Muestra por mes (número del mes) cuántos pedidos hubo y cuánto se vendió, sin contar los cancelados. Columnas: mes, pedidos e ingresos. Ordena por mes. Usa la vista v_ventas.
+  5. **Escribir código** (3 soluciones aceptadas, 1 ejemplos): Para cada pedido no cancelado, muestra su número (pedido), su total y qué porcentaje representa de las ventas totales con un decimal (alias porcentaje). Ordena por pedido.
 
 <!-- DETALLE-LECCIONES:FIN -->
 

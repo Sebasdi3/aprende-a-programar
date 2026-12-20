@@ -222,7 +222,70 @@
     {
       "id": "sql",
       "name": "SQL",
-      "lessons": []
+      "lessons": [
+        "sql/leccion-01.json",
+        "sql/leccion-02.json",
+        "sql/leccion-03.json",
+        "sql/leccion-04.json",
+        "sql/leccion-05.json",
+        "sql/leccion-06.json",
+        "sql/leccion-07.json",
+        "sql/leccion-08.json",
+        "sql/leccion-09.json",
+        "sql/leccion-10.json",
+        "sql/leccion-11.json",
+        "sql/leccion-12.json",
+        "sql/leccion-13.json",
+        "sql/leccion-14.json",
+        "sql/leccion-15.json",
+        "sql/leccion-16.json",
+        "sql/leccion-17.json",
+        "sql/leccion-18.json",
+        "sql/leccion-19.json",
+        "sql/leccion-20.json",
+        "sql/leccion-21.json",
+        "sql/leccion-22.json",
+        "sql/leccion-23.json",
+        "sql/leccion-24.json",
+        "sql/leccion-25.json",
+        "sql/leccion-26.json",
+        "sql/leccion-27.json",
+        "sql/leccion-28.json"
+      ],
+      "sections": [
+        {
+          "from": 1,
+          "title": "Primeros pasos"
+        },
+        {
+          "from": 3,
+          "title": "Consultar datos"
+        },
+        {
+          "from": 7,
+          "title": "Modificar datos y crear tablas"
+        },
+        {
+          "from": 11,
+          "title": "Unir y resumir datos"
+        },
+        {
+          "from": 16,
+          "title": "Consultas avanzadas"
+        },
+        {
+          "from": 20,
+          "title": "Diseño, rendimiento y seguridad de los datos"
+        },
+        {
+          "from": 25,
+          "title": "Cada motor a su manera"
+        },
+        {
+          "from": 27,
+          "title": "Proyectos"
+        }
+      ]
     },
     {
       "id": "html-css",

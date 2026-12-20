@@ -1,0 +1,77 @@
+{
+  "id": "sql-01",
+  "title": "Qué es una base de datos y qué es SQL",
+  "theory": "Imagina un archivador de oficina. Cada cajón guarda un tipo de fichas: uno las de los clientes, otro las de los productos, otro las de los pedidos. Una base de datos es ese archivador, pero dentro de un computador: guarda información de forma organizada para poder encontrarla, cambiarla y relacionarla muy rápido, aunque haya millones de fichas y muchas personas trabajando a la vez.\n\nUna base de datos relacional guarda la información en tablas. Cada tabla es un cajón (por ejemplo clientes), cada fila es una ficha (un cliente) y cada columna es un dato de la ficha (su nombre, su ciudad). Las tablas se relacionan entre sí; de ahí lo de «relacional». Casi todas las apps y páginas web que usas tienen una detrás.\n\n¿Y por qué no usar una hoja de cálculo? Porque una base de datos garantiza reglas (no puede haber dos clientes con el mismo id), aguanta muchos usuarios a la vez sin que se pisen y responde rápido con millones de filas.\n\nEl programa que guarda los datos y los atiende se llama motor de bases de datos (o SGBD). Piensa en un restaurante: tú eres el cliente, el mesero toma tu pedido y la cocina es el motor. Para pedirle algo al motor se necesita un idioma común: ese idioma es SQL (Structured Query Language, «lenguaje de consulta estructurado»).\n\nEn este curso aprenderás SQL con los dos motores gratuitos más usados del mundo: PostgreSQL y MySQL. El 90 % del lenguaje es idéntico en ambos y un 10 % cambia. Las lecciones impares practican con PostgreSQL y las pares con MySQL, pero la teoría siempre te dice en qué se diferencian. Así sales sabiendo trabajar con cualquiera de los dos.\n\nPara escribir SQL te conectas al motor con un programa de consola (el cliente) y escribes tus órdenes. Así se entra a la base `tienda` del curso:\n\n```\npsql -U postgres -d tienda      -- PostgreSQL\nmysql -u root -p tienda         -- MySQL\n```\n\nUna orden SQL se llama sentencia y termina con punto y coma. La más sencilla: pedirle al motor que calcule algo.\n\n```\nSELECT 2 + 3 AS suma;\n```\n\nResultado:\n\n```\nsuma\n----\n5\n(1 fila)\n```\n\nLas palabras como SELECT se llaman palabras clave. No importa si las escribes en mayúsculas o minúsculas (`select` funciona igual), pero por costumbre se escriben en MAYÚSCULAS para distinguirlas de tus nombres. Los textos van entre comillas simples: `'Hola'`. Y todo lo que escribas después de dos guiones (`--`) es un comentario: el motor lo ignora.\n\n```\nSELECT 'Hola, SQL' AS saludo;  -- esto es un comentario\n```\n\nResultado:\n\n```\nsaludo\n---------\nHola, SQL\n(1 fila)\n```\n\nDos detalles: `AS saludo` le pone nombre a la columna del resultado (se llama alias), y una sentencia puede ocupar varias líneas; solo el `;` marca el final. En este curso los resultados se muestran siempre con el mismo formato sencillo (nombres de columna arriba, una línea por fila abajo), aunque cada cliente real los dibuje un poco distinto.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué es un motor de bases de datos (SGBD)?",
+      "options": [
+        "El lenguaje con el que se escriben las consultas",
+        "El archivo donde se guardan las contraseñas",
+        "Una tabla muy grande con todos los datos",
+        "El programa que guarda los datos y responde a las sentencias SQL"
+      ],
+      "answer": 3
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué muestra esta consulta?",
+      "code": "SELECT 2 + 3 * 4;",
+      "options": [
+        "14",
+        "9",
+        "20",
+        "24"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "fill_blank",
+      "question": "Completa para mostrar el texto Hola con el nombre de columna saludo.",
+      "template": "___ 'Hola' ___ saludo;",
+      "tokens": [
+        "FROM",
+        "SELECT",
+        "AS",
+        "SET",
+        "WHERE"
+      ],
+      "answers": [
+        "SELECT",
+        "AS"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena la sentencia que muestra el texto y la suma con sus nombres de columna.",
+      "lines": [
+        "SELECT 'Hola' AS saludo,",
+        "10 + 5 AS suma;"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Escribe una consulta que muestre el texto Hola, SQL en una columna llamada saludo.",
+      "language": "sql",
+      "tests": [
+        {
+          "input": [],
+          "output": "saludo\n---------\nHola, SQL\n(1 fila)"
+        }
+      ],
+      "solutions": [
+        "SELECT 'Hola, SQL' AS saludo;",
+        "SELECT 'Hola, SQL' saludo;"
+      ],
+      "exec": {
+        "engine": "pg",
+        "setup": "",
+        "probe": "",
+        "ordered": false,
+        "columns": true
+      },
+      "hint": "Las palabras van entre comillas simples y el alias se escribe después de AS."
+    }
+  ]
+}

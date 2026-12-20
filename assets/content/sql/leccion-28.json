@@ -1,0 +1,94 @@
+{
+  "id": "sql-28",
+  "title": "Mini-proyecto: ventas y reportes",
+  "theory": "Segundo proyecto: los números de la tienda. La dueña quiere saber cuánto vendió, cuándo y a quién. Siguiendo el método de la lección anterior: el negocio ya está entendido (los pedidos y sus líneas), las tablas ya están diseñadas y los datos de prueba son pocos para poder calcular a mano. Lo primero es resumir cada pedido en una sola fila con su total; lo usaremos tantas veces que conviene guardarlo como una vista (lección 22):\n\n```\nCREATE VIEW v_ventas AS\nSELECT p.id AS pedido, p.cliente_id, p.fecha, p.estado,\n       SUM(d.cantidad * pr.precio) AS total\nFROM pedidos p\nJOIN detalle_pedido d ON d.pedido_id = p.id\nJOIN productos pr ON pr.id = d.producto_id\nGROUP BY p.id, p.cliente_id, p.fecha, p.estado;\n```\n\n```\nSELECT * FROM v_ventas ORDER BY pedido;\n```\n\nUna fila por pedido, con su total:\n\n```\npedido | cliente_id | fecha      | estado    | total\n-------+------------+------------+-----------+-------\n1      | 1          | 2026-01-10 | entregado | 62.50\n2      | 1          | 2026-02-14 | entregado | 180.00\n3      | 2          | 2026-02-20 | enviado   | 48.00\n4      | 3          | 2026-03-05 | pendiente | 95.00\n5      | 4          | 2026-03-18 | entregado | 95.00\n6      | 2          | 2026-04-02 | pendiente | 177.50\n7      | 5          | 2026-04-15 | cancelado | 180.00\n(7 filas)\n```\n\nComprobación a mano: el pedido 1 lleva 2 teclados de 25 y 1 mouse de 12.50, o sea 62.50. Coincide. Ahora las preguntas de la dueña. Una regla del negocio: un pedido cancelado no cuenta como venta, así que lo excluimos con `estado <> 'cancelado'`. ¿Cuánto se vendió cada mes?\n\n```\nSELECT EXTRACT(MONTH FROM fecha) AS mes, COUNT(*) AS pedidos, SUM(total) AS ingresos\nFROM v_ventas\nWHERE estado <> 'cancelado'\nGROUP BY EXTRACT(MONTH FROM fecha)\nORDER BY mes;\n```\n\nResultado:\n\n```\nmes | pedidos | ingresos\n----+---------+---------\n1   | 1       | 62.50\n2   | 2       | 228.00\n3   | 2       | 190.00\n4   | 1       | 177.50\n(4 filas)\n```\n\n¿Quiénes son los clientes que más han gastado? Hay que unir la vista con clientes:\n\n```\nSELECT c.nombre, SUM(v.total) AS gastado\nFROM v_ventas v\nJOIN clientes c ON c.id = v.cliente_id\nWHERE v.estado <> 'cancelado'\nGROUP BY c.id, c.nombre\nORDER BY gastado DESC\nLIMIT 2;\n```\n\nResultado:\n\n```\nnombre     | gastado\n-----------+--------\nAna Gómez  | 242.50\nLuis Pérez | 225.50\n(2 filas)\n```\n\nY una pregunta que necesita una función de ventana: ¿qué porcentaje de las ventas representa cada pedido? `SUM(total) OVER ()` calcula el total general sin colapsar las filas:\n\n```\nSELECT pedido, total,\n       ROUND(100 * total / SUM(total) OVER (), 1) AS porcentaje\nFROM v_ventas\nWHERE estado <> 'cancelado'\nORDER BY pedido;\n```\n\nResultado:\n\n```\npedido | total  | porcentaje\n-------+--------+-----------\n1      | 62.50  | 9.5\n2      | 180.00 | 27.4\n3      | 48.00  | 7.3\n4      | 95.00  | 14.4\n5      | 95.00  | 14.4\n6      | 177.50 | 27.0\n(6 filas)\n```\n\nFíjate cuánto SQL de las lecciones anteriores hay aquí: JOIN, GROUP BY, vistas, ventanas, fechas, filtros… Si te sientes cómodo con estas consultas, ya sabes SQL de verdad. El resto de la carrera es practicar con datos reales, leer planes con EXPLAIN y aprender las particularidades del motor que uses en cada trabajo.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "Con la vista v_ventas, ¿cuántos pedidos tienen un total mayor a 100?",
+      "code": "SELECT COUNT(*)\nFROM v_ventas\nWHERE total > 100;",
+      "options": [
+        "4",
+        "3",
+        "2",
+        "7"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "fill_blank",
+      "question": "Calcula cuánto se ha vendido en cada estado de pedido.",
+      "template": "SELECT estado, ___(total) AS ingresos FROM v_ventas ___ BY estado ORDER BY estado;",
+      "tokens": [
+        "AVG",
+        "GROUP",
+        "COUNT",
+        "SUM",
+        "ORDER"
+      ],
+      "answers": [
+        "SUM",
+        "GROUP"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena la consulta de los 2 clientes que más han gastado (sin contar los pedidos cancelados).",
+      "lines": [
+        "SELECT c.nombre, SUM(v.total) AS gastado",
+        "FROM v_ventas v JOIN clientes c ON c.id = v.cliente_id",
+        "WHERE v.estado <> 'cancelado'",
+        "GROUP BY c.id, c.nombre",
+        "ORDER BY gastado DESC LIMIT 2;"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Muestra por mes (número del mes) cuántos pedidos hubo y cuánto se vendió, sin contar los cancelados. Columnas: mes, pedidos e ingresos. Ordena por mes. Usa la vista v_ventas.",
+      "language": "sql",
+      "tests": [
+        {
+          "input": [],
+          "output": "mes | pedidos | ingresos\n----+---------+---------\n1   | 1       | 62.50\n2   | 2       | 228.00\n3   | 2       | 190.00\n4   | 1       | 177.50\n(4 filas)"
+        }
+      ],
+      "solutions": [
+        "SELECT EXTRACT(MONTH FROM fecha) AS mes, COUNT(*) AS pedidos, SUM(total) AS ingresos FROM v_ventas WHERE estado <> 'cancelado' GROUP BY EXTRACT(MONTH FROM fecha) ORDER BY mes;",
+        "SELECT EXTRACT(MONTH FROM fecha) AS mes, COUNT(pedido) AS pedidos, SUM(total) AS ingresos FROM v_ventas WHERE estado <> 'cancelado' GROUP BY EXTRACT(MONTH FROM fecha) ORDER BY mes;",
+        "SELECT EXTRACT(MONTH FROM fecha) AS mes, COUNT(*) AS pedidos, SUM(total) AS ingresos FROM v_ventas WHERE NOT estado = 'cancelado' GROUP BY EXTRACT(MONTH FROM fecha) ORDER BY mes;"
+      ],
+      "exec": {
+        "engine": "my",
+        "setup": "CREATE VIEW v_ventas AS\nSELECT p.id AS pedido, p.cliente_id, p.fecha, p.estado,\n       SUM(d.cantidad * pr.precio) AS total\nFROM pedidos p\nJOIN detalle_pedido d ON d.pedido_id = p.id\nJOIN productos pr ON pr.id = d.producto_id\nGROUP BY p.id, p.cliente_id, p.fecha, p.estado;",
+        "probe": "",
+        "ordered": true,
+        "columns": true
+      },
+      "hint": "Agrupa por EXTRACT(MONTH FROM fecha) y excluye el estado cancelado en el WHERE."
+    },
+    {
+      "type": "write_code",
+      "question": "Para cada pedido no cancelado, muestra su número (pedido), su total y qué porcentaje representa de las ventas totales con un decimal (alias porcentaje). Ordena por pedido.",
+      "language": "sql",
+      "tests": [
+        {
+          "input": [],
+          "output": "pedido | total  | porcentaje\n-------+--------+-----------\n1      | 62.50  | 9.5\n2      | 180.00 | 27.4\n3      | 48.00  | 7.3\n4      | 95.00  | 14.4\n5      | 95.00  | 14.4\n6      | 177.50 | 27.0\n(6 filas)"
+        }
+      ],
+      "solutions": [
+        "SELECT pedido, total, ROUND(100 * total / SUM(total) OVER (), 1) AS porcentaje FROM v_ventas WHERE estado <> 'cancelado' ORDER BY pedido;",
+        "SELECT pedido, total, ROUND(total * 100 / SUM(total) OVER (), 1) AS porcentaje FROM v_ventas WHERE estado <> 'cancelado' ORDER BY pedido;",
+        "WITH validas AS (SELECT pedido, total FROM v_ventas WHERE estado <> 'cancelado') SELECT pedido, total, ROUND(100 * total / SUM(total) OVER (), 1) AS porcentaje FROM validas ORDER BY pedido;"
+      ],
+      "exec": {
+        "engine": "my",
+        "setup": "CREATE VIEW v_ventas AS\nSELECT p.id AS pedido, p.cliente_id, p.fecha, p.estado,\n       SUM(d.cantidad * pr.precio) AS total\nFROM pedidos p\nJOIN detalle_pedido d ON d.pedido_id = p.id\nJOIN productos pr ON pr.id = d.producto_id\nGROUP BY p.id, p.cliente_id, p.fecha, p.estado;",
+        "probe": "",
+        "ordered": true,
+        "columns": true
+      },
+      "hint": "SUM(total) OVER () da el total general; filtra los cancelados en el WHERE para que no cuenten."
+    }
+  ]
+}

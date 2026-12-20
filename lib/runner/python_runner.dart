@@ -76,10 +76,15 @@ String _clean(String s) => s
     .join('\n')
     .trim();
 
-/// Servidor mínimo en localhost que entrega los archivos de assets/pyodide/
-/// con el tipo MIME correcto (Pyodide lo necesita para .mjs y .wasm).
-class _AssetServer {
+/// Servidor mínimo en localhost que entrega los archivos de una carpeta de assets
+/// (assets/pyodide/ o assets/pglite/) con el tipo MIME correcto (Pyodide y PGlite lo
+/// necesitan para .mjs, .js y .wasm).
+class LocalAssetServer {
+  final String folder; // p. ej. 'assets/pyodide'
+  final String index; // archivo que se entrega en '/' (p. ej. 'runner.html')
   HttpServer? _server;
+
+  LocalAssetServer(this.folder, this.index);
 
   static String _mime(String name) {
     if (name.endsWith('.html')) return 'text/html; charset=utf-8';
@@ -88,6 +93,7 @@ class _AssetServer {
     }
     if (name.endsWith('.wasm')) return 'application/wasm';
     if (name.endsWith('.json')) return 'application/json';
+    if (name.endsWith('.sql')) return 'text/plain; charset=utf-8';
     if (name.endsWith('.zip')) return 'application/zip';
     return 'application/octet-stream';
   }
@@ -98,10 +104,10 @@ class _AssetServer {
     _server = server;
     server.listen((req) async {
       var name = req.uri.path.replaceFirst('/', '');
-      if (name.isEmpty) name = 'runner.html';
+      if (name.isEmpty) name = index;
       try {
         if (name.contains('..')) throw ArgumentError(name);
-        final data = await rootBundle.load('assets/pyodide/$name');
+        final data = await rootBundle.load('$folder/$name');
         req.response.headers.contentType = ContentType.parse(_mime(name));
         req.response.headers.set('Access-Control-Allow-Origin', '*');
         req.response.add(
@@ -119,7 +125,7 @@ class _AssetServer {
 /// Pyodide (Python en WebAssembly) dentro de un WebView sin interfaz.
 /// Los archivos están en assets/pyodide/ y se sirven desde localhost.
 class PyodideRunner implements PythonRunner {
-  _AssetServer? _server;
+  LocalAssetServer? _server;
   HeadlessInAppWebView? _view;
   Future<InAppWebViewController>? _starting;
 
@@ -131,7 +137,7 @@ class PyodideRunner implements PythonRunner {
   }
 
   Future<InAppWebViewController> _doStart() async {
-    final server = _server ??= _AssetServer();
+    final server = _server ??= LocalAssetServer('assets/pyodide', 'runner.html');
     final port = await server.start();
 
     final loaded = Completer<InAppWebViewController>();

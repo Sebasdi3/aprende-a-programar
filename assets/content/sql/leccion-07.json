@@ -1,0 +1,79 @@
+{
+  "id": "sql-07",
+  "title": "INSERT, UPDATE y DELETE",
+  "theory": "Hasta ahora solo leías datos. Estas tres sentencias los cambian, así que se usan con cuidado: INSERT agrega filas, UPDATE modifica filas que ya existen y DELETE las borra.\n\nINSERT INTO nombra la tabla, entre paréntesis las columnas que vas a llenar y, después de VALUES, los valores en el mismo orden. Las fechas se escriben como texto 'AAAA-MM-DD'.\n\n```\nINSERT INTO clientes (id, nombre, ciudad, correo, fecha_registro)\nVALUES (7, 'Laura Mora', 'Cali', 'laura@correo.com', '2026-02-01');\n```\n\nDespués, la tabla queda así:\n\n```\nid | nombre     | ciudad | correo           | fecha_registro\n---+------------+--------+------------------+---------------\n7  | Laura Mora | Cali   | laura@correo.com | 2026-02-01\n(1 fila)\n```\n\nSi omites una columna, la fila recibe su valor por defecto o, si no tiene, NULL (siempre que la columna admita NULL). Puedes insertar varias filas en una sola sentencia separándolas con comas:\n\n```\nINSERT INTO productos (id, nombre, categoria, precio, stock)\nVALUES (9, 'Webcam', 'Tecnología', 45.00, 10),\n       (10, 'Regla', 'Papelería', 1.50, 300);\n```\n\nDespués, la tabla queda así:\n\n```\nid | nombre | stock\n---+--------+------\n9  | Webcam | 10\n10 | Regla  | 300\n(2 filas)\n```\n\nUPDATE cambia valores: SET dice qué columnas y con qué valor, y WHERE dice a cuáles filas. El valor nuevo puede calcularse a partir del actual:\n\n```\nUPDATE productos SET stock = stock - 5, precio = 26.00 WHERE id = 1;\n```\n\nDespués, la tabla queda así:\n\n```\nid | nombre  | precio | stock\n---+---------+--------+------\n1  | Teclado | 26.00  | 35\n(1 fila)\n```\n\nAhora el error más temido de SQL: olvidar el WHERE. La sentencia es válida, el motor no avisa y cambia TODAS las filas.\n\n```\nUPDATE productos SET stock = 0;\n```\n\nDespués, la tabla queda así:\n\n```\nnombre     | stock\n-----------+------\nTeclado    | 0\nMouse      | 0\nMonitor    | 0\nCuaderno   | 0\nLápiz      | 0\nSilla      | 0\nEscritorio | 0\nAudífonos  | 0\n(8 filas)\n```\n\nDELETE borra las filas que cumplan la condición. Sin WHERE vacía toda la tabla.\n\n```\nDELETE FROM clientes WHERE id = 6;\n```\n\nDespués, la tabla queda así:\n\n```\nclientes_que_quedan\n-------------------\n5\n(1 fila)\n```\n\nHábito de profesionales: antes de un UPDATE o un DELETE, escribe un SELECT con el mismo WHERE y mira qué filas toca. Si te convence, cambias SELECT por UPDATE o DELETE. Y recuerda que por defecto cada sentencia se guarda de inmediato; en la lección de transacciones verás cómo poder deshacer.\n\nPostgreSQL tiene un regalo que MySQL no ofrece: RETURNING, que devuelve las filas afectadas sin necesidad de un SELECT aparte. Muy cómodo para ver qué cambiaste:\n\n```\nUPDATE productos SET stock = stock - 1 WHERE id = 1 RETURNING id, nombre, stock;\n```\n\nResultado:\n\n```\nid | nombre  | stock\n---+---------+------\n1  | Teclado | 39\n(1 fila)\n```\n\nEn MySQL esa palabra no existe y da error de sintaxis:\n\n```\nUPDATE productos SET stock = stock - 1 WHERE id = 1 RETURNING id, nombre, stock;\n```\n\nError:\n\n```\nERROR 1064: You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'RETURNING id, nombre, stock' at line 1\n```",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Cuántas filas modifica esta sentencia?",
+      "code": "UPDATE productos SET stock = 0;",
+      "options": [
+        "0",
+        "8",
+        "Da un error por no tener WHERE",
+        "1"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Cuál sentencia borra únicamente al cliente con id 6?",
+      "options": [
+        "DELETE FROM clientes WHERE id = 6;",
+        "DELETE FROM clientes;",
+        "DELETE clientes WHERE id = 6;",
+        "REMOVE FROM clientes WHERE id = 6;"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "fill_blank",
+      "question": "Suma 10 unidades al stock del producto 5 (solo a ese producto).",
+      "template": "UPDATE productos ___ stock = stock + 10 ___ id = 5;",
+      "tokens": [
+        "VALUES",
+        "FROM",
+        "SET",
+        "WHERE",
+        "AND"
+      ],
+      "answers": [
+        "SET",
+        "WHERE"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena las sentencias: crear el producto 9, restarle una unidad de stock y borrarlo solo cuando le queden 9.",
+      "lines": [
+        "INSERT INTO productos VALUES (9, 'Webcam', 'Tecnología', 45.00, 10);",
+        "UPDATE productos SET stock = stock - 1 WHERE id = 9;",
+        "DELETE FROM productos WHERE id = 9 AND stock = 9;"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Registra a la cliente con id 7, nombre Laura Mora, ciudad Cali, fecha de registro 2026-02-01 y sin correo (déjalo en NULL).",
+      "language": "sql",
+      "tests": [
+        {
+          "input": [],
+          "output": "Después de ejecutarla, SELECT * FROM clientes WHERE id = 7 debe mostrar:\n\nid | nombre     | ciudad | correo | fecha_registro\n---+------------+--------+--------+---------------\n7  | Laura Mora | Cali   | NULL   | 2026-02-01\n(1 fila)"
+        }
+      ],
+      "solutions": [
+        "INSERT INTO clientes (id, nombre, ciudad, fecha_registro) VALUES (7, 'Laura Mora', 'Cali', '2026-02-01');",
+        "INSERT INTO clientes (id, nombre, ciudad, correo, fecha_registro) VALUES (7, 'Laura Mora', 'Cali', NULL, '2026-02-01');",
+        "INSERT INTO clientes VALUES (7, 'Laura Mora', 'Cali', NULL, '2026-02-01');"
+      ],
+      "exec": {
+        "engine": "pg",
+        "setup": "",
+        "probe": "SELECT * FROM clientes WHERE id = 7",
+        "ordered": false,
+        "columns": false
+      },
+      "hint": "Si nombras las columnas, puedes omitir correo; si no las nombras, debes poner todos los valores en orden."
+    }
+  ]
+}

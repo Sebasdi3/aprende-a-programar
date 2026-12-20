@@ -1,0 +1,108 @@
+{
+  "id": "php-05",
+  "title": "Operadores",
+  "theory": "Los operadores son los símbolos que combinan valores para producir otro valor. Ya usaste `=`, `.` y los básicos; ahora los conocemos todos, con sus detalles.\n\nAritméticos:\n\n```\nvar_dump(7 / 2, 6 / 3, 7 % 2, intdiv(7, 2), 2 ** 3);\n```\n\nSalida:\n\n```\nfloat(3.5)\nint(2)\nint(1)\nint(3)\nint(8)\n```\n\n`+ - *` son los de siempre. `/` divide y da `float` si el resultado no es exacto (3.5), o `int` si lo es (6 / 3 da 2). `%` da el resto de la división entera (7 % 2 es 1; con negativos el signo sigue al primer número: `-7 % 3` da -1). `intdiv(a, b)` da el cociente entero (3). `**` es la potencia (2 ** 3 es 8; con exponente negativo da un decimal).\n\nAtajos para cambiar una variable: `$n += 3` es `$n = $n + 3`; igual con `-=`, `*=`, `/=`, `%=` y `.=`. Y `$n++` o `$n--` suman o restan 1.\n\n```\n$n = 5;\n$n += 3;\n$n *= 2;\n$n++;\necho $n;\n```\n\nPaso a paso: 5, luego 8, luego 16, luego 17. Salida: `17`.\n\nComparación (el resultado es `true` o `false`; usa `var_dump` para verlo, porque `echo false` no muestra nada):\n\n```\nvar_dump(\"5\" == 5, \"5\" === 5, 5 <=> 3);\n```\n\nSalida:\n\n```\nbool(true)\nbool(false)\nint(1)\n```\n\n`==` compara solo el valor y convierte los tipos si hace falta, así que `\"5\" == 5` es `true`. `===` compara valor y tipo: `\"5\" === 5` es `false`. Su contrario es `!==`. Usa `===` por defecto: te ahorra sorpresas. El operador `<=>` (la «nave espacial») da -1, 0 o 1 según el primer valor sea menor, igual o mayor que el segundo. Los demás: `< > <= >=` y `!=`.\n\nUna trampa de PHP 8: `0 == \"a\"` ahora es `false`. En PHP 7 y antes era `true`, así que si lees tutoriales viejos desconfía de lo que dicen de `==`.\n\nOtra trampa, compartida con Python y casi todos los lenguajes: los decimales no son exactos.\n\n```\nvar_dump(0.1 + 0.2 == 0.3, round(0.1 + 0.2, 2) == 0.3);\n```\n\nSalida:\n\n```\nbool(false)\nbool(true)\n```\n\nPara comparar decimales, redondea con `round($x, 2)` antes.\n\nLógicos: `&&` («y»), `||` («o») y `!` («no»). `$a && $b` es verdadero solo si ambos lo son; `$a || $b` si al menos uno. Se evalúan de izquierda a derecha y se detienen apenas saben la respuesta. PHP también tiene `and` y `or`, pero con otra prioridad que lleva a errores: usa siempre `&&` y `||`.\n\nValor por defecto con `??` (null coalescing): usa lo de la izquierda si existe y no es `null`, y si no lo de la derecha. No da aviso aunque la variable no exista.\n\n```\n$apodo = null;\necho $apodo ?? \"sin apodo\", \"\\n\";\necho $noExiste ?? \"no existe\";\n```\n\nSalida:\n\n```\nsin apodo\nno existe\n```\n\nPrioridad: `*`, `/` y `%` se hacen antes que `+` y `-`, igual que en matemáticas. `14 + 17 / 2` da 22.5, no 15.5. En caso de duda, usa paréntesis: `(14 + 17) / 2` da 15.5.\n\nErrores comunes:\nDividir entre cero: `1 / 0` da `Fatal error: Uncaught DivisionByZeroError: Division by zero`, y `1 % 0` da `Modulo by zero`.\nConfundir `=` (guardar) con `==` o `===` (comparar). `$a = 5` guarda un 5; `$a === 5` pregunta si vale 5.\nOlvidar los paréntesis al promediar: `$a + $b / 2` no es el promedio.\n\nIdea clave: usa `===` para comparar, `&&` y `||` para combinar condiciones, `??` para valores por defecto y paréntesis cuando dudes de la prioridad.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "echo 7 / 2, \" \", 7 % 2, \" \", intdiv(7, 2), \" \", 2 ** 3;",
+      "options": [
+        "3.5 1 3 8",
+        "3 1 3 8",
+        "3.5 1 3.5 6"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "fill_blank",
+      "question": "Calcula el promedio de dos números enteros.",
+      "template": "$a = (int) trim(fgets(STDIN));\n$b = (int) trim(fgets(STDIN));\n$promedio = ($a ___ $b) ___ 2;\necho $promedio;",
+      "tokens": [
+        "-",
+        "**",
+        "/",
+        "+",
+        "%"
+      ],
+      "answers": [
+        "+",
+        "/"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Reparte caramelos: ordena el programa. Lee el total y cuántas personas son, y muestra cuánto toca a cada una y cuántos sobran.",
+      "lines": [
+        "$total = (int) trim(fgets(STDIN));",
+        "$personas = (int) trim(fgets(STDIN));",
+        "$cada = intdiv($total, $personas);",
+        "$sobra = $total - $cada * $personas;",
+        "echo \"$cada y sobran $sobra\";"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Este programa debería mostrar el promedio de dos números, pero el resultado es otro. Arréglalo.",
+      "language": "php",
+      "starter": "$a = (int) trim(fgets(STDIN));\n$b = (int) trim(fgets(STDIN));\necho $a + $b / 2;",
+      "tests": [
+        {
+          "input": [
+            "14",
+            "17"
+          ],
+          "output": "15.5"
+        },
+        {
+          "input": [
+            "10",
+            "20"
+          ],
+          "output": "15"
+        }
+      ],
+      "solutions": [
+        "$a = (int) trim(fgets(STDIN));\n$b = (int) trim(fgets(STDIN));\necho ($a + $b) / 2;"
+      ],
+      "hint": "La división se hace antes que la suma, salvo que uses paréntesis."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: lee un año y muestra con var_dump si es bisiesto. Un año es bisiesto si es divisible entre 4 y, además, no lo es entre 100, salvo que sí lo sea entre 400.",
+      "language": "php",
+      "tests": [
+        {
+          "input": [
+            "2024"
+          ],
+          "output": "bool(true)"
+        },
+        {
+          "input": [
+            "1900"
+          ],
+          "output": "bool(false)"
+        },
+        {
+          "input": [
+            "2000"
+          ],
+          "output": "bool(true)"
+        },
+        {
+          "input": [
+            "2023"
+          ],
+          "output": "bool(false)"
+        }
+      ],
+      "solutions": [
+        "$anio = (int) trim(fgets(STDIN));\nvar_dump($anio % 4 == 0 && ($anio % 100 != 0 || $anio % 400 == 0));",
+        "$anio = (int) trim(fgets(STDIN));\nvar_dump($anio % 4 === 0 && ($anio % 100 !== 0 || $anio % 400 === 0));",
+        "$anio = (int) trim(fgets(STDIN));\nvar_dump(($anio % 400 == 0) || ($anio % 4 == 0 && $anio % 100 != 0));"
+      ],
+      "hint": "Combina tres comparaciones con % usando && y ||, y cuida los paréntesis."
+    }
+  ]
+}

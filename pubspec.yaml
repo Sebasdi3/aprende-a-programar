@@ -25,5 +25,6 @@ flutter:
     - assets/content/git-github/
     - assets/content/python/
     - assets/content/sql/
+    - assets/content/php/
     - assets/pyodide/
     - assets/pglite/

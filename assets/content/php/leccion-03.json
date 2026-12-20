@@ -1,0 +1,79 @@
+{
+  "id": "php-03",
+  "title": "Texto: comillas, interpolación y concatenación",
+  "theory": "Los textos (strings) son lo que más vas a manejar en la web: nombres, mensajes, correos. En PHP se escriben con comillas dobles o simples, y la diferencia importa:\n\n```\n<?php\n$nombre = \"Ana\";\necho \"Hola $nombre\\n\";\necho 'Hola $nombre\\n';\necho \"\\n\";\n```\n\nSalida:\n\n```\nHola Ana\nHola $nombre\\n\n```\n\nCon comillas dobles PHP hace dos cosas: reemplaza las variables que encuentra dentro (`$nombre` se vuelve `Ana`, esto se llama interpolación) e interpreta los caracteres especiales como `\\n`. Con comillas simples el texto sale tal cual está escrito, sin cambiar nada. Regla práctica: usa comillas dobles cuando necesites variables o saltos de línea, y simples cuando el texto sea fijo.\n\nCaracteres especiales dentro de comillas dobles:\n`\\n` salto de línea\n`\\t` tabulador\n`\\\"` una comilla doble dentro del texto\n`\\\\` una barra invertida\n`\\$` un signo de dólar que no es una variable\nDentro de comillas simples solo se interpretan `\\'` y `\\\\`.\n\nCuando la variable queda pegada a más letras, PHP no sabe dónde termina su nombre. Se resuelve con llaves:\n\n```\n$fruta = \"mango\";\necho \"Dos {$fruta}s\\n\";\n```\n\nSalida:\n\n```\nDos mangos\n```\n\nSin las llaves, PHP buscaría una variable llamada `$frutas`, que no existe, y daría `Warning: Undefined variable`.\n\nPara unir textos se usa el punto `.` (no el `+`, que es solo para sumar números). Y `.=` agrega al final de lo que ya hay:\n\n```\n$texto = \"PHP\";\n$texto .= \" es\";\n$texto .= \" genial\";\necho $texto, \"\\n\";\n```\n\nSalida:\n\n```\nPHP es genial\n```\n\nFunciones de texto básicas:\n`strlen($t)` cuenta los caracteres… en realidad los bytes. Con tildes cuenta de más: `strlen(\"año\")` da 4, porque la ñ ocupa 2 bytes.\n`mb_strlen($t)` cuenta los caracteres de verdad: `mb_strlen(\"año\")` da 3.\n`strtoupper($t)` y `strtolower($t)` cambian a mayúsculas o minúsculas, pero solo letras sin tilde; para textos en español usa `mb_strtoupper(\"café\")`, que da `CAFÉ`.\n`ucfirst($t)` pone en mayúscula la primera letra: `ucfirst(\"ana\")` da `Ana`.\n`str_repeat($t, 3)` repite el texto: `str_repeat(\"ab\", 3)` da `ababab`.\n\nPara textos largos de varias líneas existe el heredoc: empieza con `<<<NOMBRE`, termina con `NOMBRE;` en una línea aparte, y funciona como unas comillas dobles que permiten varias líneas:\n\n```\n<?php\n$n = \"Ana\";\necho <<<TXT\nHola $n\n  Bienvenida\nTXT;\n```\n\nSalida:\n\n```\nHola Ana\n  Bienvenida\n```\n\nErrores comunes:\nUsar `+` para unir textos. `echo \"Hola \" + $nombre;` da `Fatal error: Uncaught TypeError: Unsupported operand types: string + string`. En PHP se une con `.`.\nEsperar que `'Hola $nombre'` (comillas simples) muestre el nombre: mostrará `$nombre` literal.\nOlvidar las comillas de cierre: el programa «se come» el resto del archivo y da un `Parse error` lejos del verdadero problema.\n\nIdea clave: comillas dobles interpretan variables y `\\n`, las simples no; para unir textos se usa `.`.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "$n = \"Ana\";\necho 'Hola $n';",
+      "options": [
+        "Hola Ana",
+        "Hola",
+        "Hola $n"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "fill_blank",
+      "question": "Une el saludo, un espacio y el nombre para mostrar Hola Eva.",
+      "template": "$saludo = \"Hola\";\n$nombre = \"Eva\";\necho ___ ___ \" \" . ___;",
+      "tokens": [
+        ".",
+        "$saludo",
+        "saludo",
+        "+",
+        "&",
+        "$nombre"
+      ],
+      "answers": [
+        "$saludo",
+        ".",
+        "$nombre"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Arma la frase paso a paso y muéstrala.",
+      "lines": [
+        "$texto = \"PHP\";",
+        "$texto .= \" es\";",
+        "$texto .= \" genial\";",
+        "echo $texto;"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Este programa debería mostrar Hola Eva, pero da un error. Arréglalo.",
+      "language": "php",
+      "starter": "$nombre = \"Eva\";\necho \"Hola \" + $nombre;",
+      "tests": [
+        {
+          "input": [],
+          "output": "Hola Eva"
+        }
+      ],
+      "solutions": [
+        "$nombre = \"Eva\";\necho \"Hola \" . $nombre;"
+      ],
+      "hint": "En PHP los textos no se unen con +."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: con $palabra = \"programar\", muestra la palabra en mayúsculas y cuántas letras tiene, así: PROGRAMAR tiene 9 letras",
+      "language": "php",
+      "tests": [
+        {
+          "input": [],
+          "output": "PROGRAMAR tiene 9 letras"
+        }
+      ],
+      "solutions": [
+        "$palabra = \"programar\";\necho strtoupper($palabra) . \" tiene \" . strlen($palabra) . \" letras\";",
+        "$palabra = \"programar\";\necho strtoupper($palabra), \" tiene \", strlen($palabra), \" letras\";",
+        "$palabra = \"programar\";\n$mayusculas = strtoupper($palabra);\n$cantidad = strlen($palabra);\necho \"$mayusculas tiene $cantidad letras\";"
+      ],
+      "hint": "Usa strtoupper() y strlen() y une las partes con punto o con comas."
+    }
+  ]
+}

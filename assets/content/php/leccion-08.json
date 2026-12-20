@@ -1,0 +1,104 @@
+{
+  "id": "php-08",
+  "title": "Ciclos while y do-while",
+  "theory": "Un ciclo repite un bloque de código mientras una condición sea verdadera. Es la herramienta para no escribir lo mismo cien veces. El más simple es `while` («mientras»), que ya conoces de Python: cambian las llaves y los paréntesis.\n\n```\n<?php\n$suma = 0;\n$n = (int) trim(fgets(STDIN));\nwhile ($n !== 0) {\n    $suma += $n;\n    $n = (int) trim(fgets(STDIN));\n}\necho \"Suma: $suma\\n\";\n```\n\nEste programa suma los números que escribe la persona hasta que escribe `0`. Con `5`, `3` y `0` la salida es:\n\n```\nSuma: 8\n```\n\nPaso a paso:\nAntes del ciclo se prepara todo: `$suma` empieza en 0 y se lee el primer número\n`while ($n !== 0)` pregunta antes de cada vuelta: ¿`$n` es distinto de 0?\nCon 5 entra: suma 5 y lee el siguiente número (3)\nCon 3 entra: suma 3, queda en 8, y lee el siguiente (0)\nCon 0 la condición es falsa: el ciclo termina y se muestra `Suma: 8`\n\nEse `0` que indica «ya no hay más» se llama centinela. Fíjate en el patrón que se repite en casi todo ciclo `while`:\nAlgo se prepara antes (el valor inicial)\nUna condición decide si se entra\nDentro del ciclo hay algo que cambia lo que la condición mira. Si no cambiara, el ciclo nunca terminaría (ciclo infinito)\n\nDos variables aparecen sin parar en estos ciclos: el contador (`$i++`, cuenta cuántas veces) y el acumulador (`$suma += $n`, va juntando un total).\n\n`while` revisa la condición antes de la primera vuelta, así que puede no ejecutarse nunca. Si necesitas que el bloque se haga al menos una vez, usa `do-while`: revisa la condición al final.\n\n```\n$i = 1;\nwhile ($i < 3) {\n    echo $i, \" \";\n    $i++;\n}\necho \"\\n\";\n$i = 10;\ndo {\n    echo \"pasó por aquí\\n\";\n    $i++;\n} while ($i < 5);\n```\n\nSalida:\n\n```\n1 2\npasó por aquí\n```\n\nEl primer ciclo cuenta 1 y 2 (con `$i < 3`, el 3 ya no entra). El segundo tiene la condición falsa desde el inicio (`10 < 5`), y aun así el bloque se ejecutó una vez. Fíjate en el `;` después del `while (...)` del `do-while`: aquí sí va.\n\nUn uso típico del `do-while` es contar los dígitos de un número: aun el 0 tiene un dígito, así que se divide y se cuenta al menos una vez.\n\n```\n$n = (int) trim(fgets(STDIN));\n$cuenta = 0;\ndo {\n    $n = intdiv($n, 10);\n    $cuenta++;\n} while ($n > 0);\necho $cuenta;\n```\n\nCon `1234` la salida es `4`: cada vuelta quita el último dígito (1234, 123, 12, 1, 0) y cuenta una.\n\nErrores comunes:\nOlvidar actualizar la variable de la condición: `while ($i < 3)` sin `$i++` no termina nunca. Si tu programa «se cuelga», revisa esto primero (en la consola se corta con Ctrl + C).\nEl error de «uno de más o de menos» (off-by-one): `$i < 3` cuenta 1 y 2, mientras que `$i <= 3` cuenta 1, 2 y 3. Decide primero cuál de los dos quieres.\nPoner `;` justo después del `while (...)` de un `while` normal: `while ($i < 3);` repite un bloque vacío para siempre.\n\nIdea clave: `while` repite mientras la condición sea verdadera y la revisa antes de cada vuelta; `do-while` la revisa al final y por eso siempre se ejecuta al menos una vez. Algo dentro del ciclo debe acercarlo a terminar.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "$i = 1;\nwhile ($i < 4) {\n    echo $i;\n    $i++;\n}",
+      "options": [
+        "12",
+        "1234",
+        "123"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "fill_blank",
+      "question": "Haz una cuenta regresiva: 3 2 1.",
+      "template": "$n = 3;\nwhile ($n ___ 0) {\n    echo $n, \" \";\n    $n___;\n}",
+      "tokens": [
+        ">=",
+        "<",
+        ">",
+        "--",
+        "++"
+      ],
+      "answers": [
+        ">",
+        "--"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena la cuenta regresiva: debe terminar con ¡Fin!",
+      "lines": [
+        "$i = 3;",
+        "while ($i > 0) {",
+        "    echo $i;",
+        "    $i--;",
+        "}",
+        "echo \"¡Fin!\";"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Este programa debería mostrar 1 2 3 4 5, pero se detiene en 4. Arréglalo.",
+      "language": "php",
+      "starter": "$i = 1;\nwhile ($i < 5) {\n    echo $i, \" \";\n    $i++;\n}",
+      "tests": [
+        {
+          "input": [],
+          "output": "1 2 3 4 5"
+        }
+      ],
+      "solutions": [
+        "$i = 1;\nwhile ($i <= 5) {\n    echo $i, \" \";\n    $i++;\n}"
+      ],
+      "hint": "Piensa si el 5 debe entrar al ciclo."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: lee un número entero (0 o mayor) y muestra cuántos dígitos tiene. El 0 tiene 1 dígito.",
+      "language": "php",
+      "tests": [
+        {
+          "input": [
+            "7"
+          ],
+          "output": "1"
+        },
+        {
+          "input": [
+            "1234"
+          ],
+          "output": "4"
+        },
+        {
+          "input": [
+            "0"
+          ],
+          "output": "1"
+        },
+        {
+          "input": [
+            "100000"
+          ],
+          "output": "6"
+        },
+        {
+          "input": [
+            "99"
+          ],
+          "output": "2"
+        }
+      ],
+      "solutions": [
+        "$n = (int) trim(fgets(STDIN));\n$cuenta = 0;\ndo {\n    $n = intdiv($n, 10);\n    $cuenta++;\n} while ($n > 0);\necho $cuenta;",
+        "$n = (int) trim(fgets(STDIN));\n$cuenta = 1;\nwhile ($n >= 10) {\n    $n = intdiv($n, 10);\n    $cuenta++;\n}\necho $cuenta;"
+      ],
+      "hint": "Quita el último dígito con intdiv($n, 10) y cuenta cada vez que lo hagas."
+    }
+  ]
+}

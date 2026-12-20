@@ -1,0 +1,104 @@
+{
+  "id": "php-10",
+  "title": "Ciclos anidados y patrones comunes",
+  "theory": "Un ciclo puede contener otro ciclo. Piensa en un reloj: por cada vuelta de la aguja de las horas, la de los minutos da 60 vueltas más. Eso se llama ciclos anidados: el de adentro se ejecuta completo por cada vuelta del de afuera.\n\n```\n<?php\nfor ($fila = 1; $fila <= 3; $fila++) {\n    for ($col = 1; $col <= 4; $col++) {\n        echo $fila * $col, \" \";\n    }\n    echo \"\\n\";\n}\n```\n\nSalida:\n\n```\n1 2 3 4\n2 4 6 8\n3 6 9 12\n```\n\nPaso a paso:\nEmpieza la fila 1: el ciclo de adentro recorre las columnas 1 a 4 y escribe 1, 2, 3, 4 (todo en la misma línea, porque `echo` no salta de línea)\nAl terminar las columnas, `echo \"\\n\"` baja de línea\nVuelve el ciclo de afuera: fila 2, y el de adentro empieza otra vez desde 1\nTotal: 3 filas × 4 columnas = 12 números\n\nPara saber cuántas veces se ejecuta lo de adentro, multiplica las vueltas de cada ciclo (3 × 4 = 12). Cuando los ciclos son grandes, esa cuenta importa: anidar tres ciclos de 1000 vueltas son mil millones de pasos.\n\nMuchos dibujos se resuelven con un solo ciclo y `str_repeat`, que repite un texto:\n\n```\nfor ($i = 1; $i <= 4; $i++) {\n    echo str_repeat(\"*\", $i), \"\\n\";\n}\n```\n\nSalida:\n\n```\n*\n**\n***\n****\n```\n\nCon el tiempo reconocerás patrones que se repiten en casi todos los programas, y los vamos a usar siempre:\nContador: una variable que sube de uno en uno cuando pasa algo (`$cuenta++`)\nAcumulador: una variable que va juntando un total (`$suma += $x`)\nMáximo o mínimo: una variable que guarda el mejor valor visto hasta ahora\nBandera: una variable `true` o `false` que recuerda si algo ocurrió (como `$esPrimo`)\nCentinela: un valor especial que significa «terminé» (como el 0 de la lección 8)\n\nEjemplo del máximo: la primera línea dice cuántos números vienen, y después se leen uno por uno.\n\n```\n$n = (int) trim(fgets(STDIN));\n$mayor = null;\nfor ($i = 0; $i < $n; $i++) {\n    $x = (int) trim(fgets(STDIN));\n    if ($mayor === null || $x > $mayor) {\n        $mayor = $x;\n    }\n}\necho \"Mayor: $mayor\\n\";\n```\n\nCon `3`, `4`, `9` y `2` la salida es `Mayor: 9`. Empezamos `$mayor` en `null` («todavía no vi ninguno») para que funcione también con números negativos: empezar en 0 daría un resultado equivocado si todos fueran negativos.\n\nUn `break` solo sale del ciclo más interno. Para salir de los dos a la vez se escribe `break 2` (y `continue 2` salta a la vuelta siguiente del ciclo de afuera):\n\n```\nfor ($a = 1; $a <= 5; $a++) {\n    for ($b = 1; $b <= 5; $b++) {\n        if ($a * $b === 12) {\n            echo \"$a x $b\\n\";\n            break 2;\n        }\n    }\n}\n```\n\nSalida: `3 x 4`. Con un solo `break` se saldría del ciclo de `$b`, pero el de `$a` seguiría y mostraría también `4 x 3`.\n\nErrores comunes:\nUsar la misma variable en los dos ciclos (`$i` y `$i`): el de adentro cambia el valor del de afuera y todo se descontrola. Usa nombres distintos (`$fila` y `$col`).\nPoner el salto de línea `echo \"\\n\"` dentro del ciclo de adentro, en lugar de después: cada número saldría en su propia línea.\nReiniciar el contador por error dentro del ciclo de afuera (o no reiniciarlo cuando sí hace falta): revisa dónde inicializas cada variable.\n\nIdea clave: en ciclos anidados, el de adentro se repite completo por cada vuelta del de afuera; reconoce los patrones de contador, acumulador, máximo, bandera y centinela.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "for ($i = 1; $i <= 2; $i++) {\n    for ($j = 1; $j <= 3; $j++) {\n        echo \"*\";\n    }\n    echo \"\\n\";\n}",
+      "options": [
+        "******",
+        "***\n***",
+        "**\n**\n**"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "fill_blank",
+      "question": "Dibuja un triángulo de # con tres filas.",
+      "template": "for ($i = 1; $i <= 3; $i++) {\n    echo ___(\"#\", ___), \"\\n\";\n}",
+      "tokens": [
+        "$i",
+        "str_repeat",
+        "strlen",
+        "$n",
+        "3"
+      ],
+      "answers": [
+        "str_repeat",
+        "$i"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena el programa que lee tres números y muestra el mayor.",
+      "lines": [
+        "$mayor = 0;",
+        "for ($i = 0; $i < 3; $i++) {",
+        "    $x = (int) trim(fgets(STDIN));",
+        "    if ($x > $mayor) { $mayor = $x; }",
+        "}",
+        "echo $mayor;"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Este programa debería mostrar una tabla de multiplicar de 3 filas y 3 columnas, pero todo sale en una sola línea. Arréglalo.",
+      "language": "php",
+      "starter": "for ($i = 1; $i <= 3; $i++) {\n    for ($j = 1; $j <= 3; $j++) {\n        echo $i * $j, \" \";\n    }\n}",
+      "tests": [
+        {
+          "input": [],
+          "output": "1 2 3\n2 4 6\n3 6 9"
+        }
+      ],
+      "solutions": [
+        "for ($i = 1; $i <= 3; $i++) {\n    for ($j = 1; $j <= 3; $j++) {\n        echo $i * $j, \" \";\n    }\n    echo \"\\n\";\n}"
+      ],
+      "hint": "¿Cuándo hay que bajar de línea: después de cada número o después de cada fila?"
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: lee un número N y muestra cuántos números de 1 a N contienen al menos un dígito 7 (por ejemplo 7, 17, 70 o 77).",
+      "language": "php",
+      "tests": [
+        {
+          "input": [
+            "6"
+          ],
+          "output": "0"
+        },
+        {
+          "input": [
+            "10"
+          ],
+          "output": "1"
+        },
+        {
+          "input": [
+            "30"
+          ],
+          "output": "3"
+        },
+        {
+          "input": [
+            "100"
+          ],
+          "output": "19"
+        },
+        {
+          "input": [
+            "77"
+          ],
+          "output": "15"
+        }
+      ],
+      "solutions": [
+        "$n = (int) trim(fgets(STDIN));\n$cuenta = 0;\nfor ($i = 1; $i <= $n; $i++) {\n    $x = $i;\n    while ($x > 0) {\n        if ($x % 10 === 7) {\n            $cuenta++;\n            break;\n        }\n        $x = intdiv($x, 10);\n    }\n}\necho $cuenta;",
+        "$n = (int) trim(fgets(STDIN));\n$cuenta = 0;\nfor ($i = 1; $i <= $n; $i++) {\n    $x = $i;\n    $tiene = false;\n    while ($x > 0) {\n        if ($x % 10 == 7) {\n            $tiene = true;\n        }\n        $x = intdiv($x, 10);\n    }\n    if ($tiene) {\n        $cuenta++;\n    }\n}\necho $cuenta;"
+      ],
+      "hint": "Un for recorre los números; dentro, un while mira cada dígito con % 10 e intdiv."
+    }
+  ]
+}

@@ -217,7 +217,28 @@
     {
       "id": "php",
       "name": "PHP",
-      "lessons": []
+      "lessons": [
+        "php/leccion-01.json",
+        "php/leccion-02.json",
+        "php/leccion-03.json",
+        "php/leccion-04.json",
+        "php/leccion-05.json",
+        "php/leccion-06.json",
+        "php/leccion-07.json",
+        "php/leccion-08.json",
+        "php/leccion-09.json",
+        "php/leccion-10.json"
+      ],
+      "sections": [
+        {
+          "from": 1,
+          "title": "Primeros pasos"
+        },
+        {
+          "from": 6,
+          "title": "Control del flujo"
+        }
+      ]
     },
     {
       "id": "sql",

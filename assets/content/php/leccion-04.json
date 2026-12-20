@@ -1,0 +1,103 @@
+{
+  "id": "php-04",
+  "title": "Pedir datos y convertir tipos",
+  "theory": "Un programa se vuelve útil cuando reacciona a lo que escribe la persona. En la consola, PHP lee una línea con `fgets(STDIN)` (STDIN es «la entrada estándar», el teclado):\n\n```\n<?php\necho \"¿Cómo te llamas? \";\n$nombre = trim(fgets(STDIN));\necho \"Hola, $nombre\\n\";\n```\n\nSi ejecutas esto y escribes `Ana`, en tu consola verás:\n\n```\n¿Cómo te llamas? Ana\nHola, Ana\n```\n\nEn los ejercicios de esta app lo que «escribe» la persona lo pone cada ejemplo de prueba, y en el resultado solo aparece lo que imprime tu programa: `¿Cómo te llamas? Hola, Ana`.\n\nHay dos detalles de `fgets` que debes conocer:\nDevuelve la línea completa incluyendo el salto de línea del final: si se escribió `Ana`, recibes `\"Ana\\n\"`. Por eso se usa `trim()`, que quita los espacios y saltos de las puntas (el equivalente de `strip()` en Python). Sin `trim`, el nombre arrastraría un salto de línea invisible.\nCuando ya no hay más líneas devuelve `false`, no un texto vacío.\n\n```\n$linea = fgets(STDIN);\nvar_dump($linea);\nvar_dump(fgets(STDIN));\n```\n\nSi la persona escribe `  Ana ` (con espacios), la salida es:\n\n```\nstring(7) \"  Ana \\n\"\nbool(false)\n```\n\nEl primer `var_dump` muestra los 7 caracteres: 2 espacios, `Ana`, 1 espacio y el `\\n`. El segundo da `false` porque no hay una segunda línea.\n\nTodo lo que lees llega como texto, aunque la persona haya escrito `20`. Para trabajar con números hay que convertir, con un «cast» (poner el tipo entre paréntesis delante):\n\n```\n$a = (int) trim(fgets(STDIN));\n$b = (int) trim(fgets(STDIN));\necho \"La suma es \" . ($a + $b) . \"\\n\";\n```\n\nSi se escriben `4` y `5`, la salida es:\n\n```\nLa suma es 9\n```\n\nLas conversiones disponibles: `(int)` para enteros, `(float)` para decimales, `(string)` para texto y `(bool)` para verdadero o falso. También existen `intval()` y `floatval()`. Mira cómo se comportan:\n\n```\nvar_dump((int) \"12abc\", (int) \"abc\", (float) \"3.5\", (int) 7.9, (bool) \"0\", (bool) \"0.0\", (bool) \"a\");\n```\n\nSalida:\n\n```\nint(12)\nint(0)\nfloat(3.5)\nint(7)\nbool(false)\nbool(true)\nbool(true)\n```\n\nTres cosas para recordar. Un texto que empieza con números se convierte hasta donde puede (`\"12abc\"` es 12); uno que no empieza con número se convierte en `0` sin avisar. Convertir un decimal a `int` corta la parte decimal, no redondea (`7.9` pasa a 7). Y el texto `\"0\"` cuenta como `false`, pero `\"0.0\"` como `true`.\n\nComo `(int) \"abc\"` da 0 sin avisar, conviene comprobar antes con `is_numeric()`, que dice si un texto representa un número: `is_numeric(\"12\")` y `is_numeric(\"3.5\")` dan `true`; `is_numeric(\"abc\")` y `is_numeric(\"\")` dan `false`.\n\nErrores comunes:\nOlvidar `trim()`: `\"Hola, \" . $n . \"!\"` saldría con el salto de línea en medio.\nOlvidar el cast: `$edad` sería un texto. Para sumar en PHP funciona igual (convierte solo), pero comparar y mostrar tipos con `var_dump` te mostraría `string`. Es mejor convertir siempre al leer.\nConfiar en que `(int)` avisa de un error: no avisa, devuelve 0.\n\nIdea clave: `fgets(STDIN)` lee una línea con su salto final, `trim()` lo quita y `(int)` o `(float)` convierten el texto al tipo que necesitas.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "Si la persona escribe «  Ana » (con dos espacios antes y uno después), ¿qué se imprime?",
+      "code": "$n = trim(fgets(STDIN));\necho strlen($n);",
+      "options": [
+        "7",
+        "6",
+        "3"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "fill_blank",
+      "question": "Lee la edad, conviértela a entero y muéstrala en una frase.",
+      "template": "$edad = ___ ___(___(STDIN));\necho \"Tienes \" . $edad . \" años\";",
+      "tokens": [
+        "trim",
+        "fgets",
+        "(string)",
+        "input",
+        "readline",
+        "(int)"
+      ],
+      "answers": [
+        "(int)",
+        "trim",
+        "fgets"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena el programa que lee dos números y muestra su resta.",
+      "lines": [
+        "$a = (int) trim(fgets(STDIN));",
+        "$b = (int) trim(fgets(STDIN));",
+        "$resta = $a - $b;",
+        "echo $resta;"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Este programa debería mostrar Hola, Ana! en una sola línea, pero el signo de cierre sale en otra. Arréglalo.",
+      "language": "php",
+      "starter": "$n = fgets(STDIN);\necho \"Hola, \" . $n . \"!\";",
+      "tests": [
+        {
+          "input": [
+            "Ana"
+          ],
+          "output": "Hola, Ana!"
+        },
+        {
+          "input": [
+            "Luis"
+          ],
+          "output": "Hola, Luis!"
+        }
+      ],
+      "solutions": [
+        "$n = trim(fgets(STDIN));\necho \"Hola, \" . $n . \"!\";"
+      ],
+      "hint": "fgets() devuelve la línea con su salto final."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: lee dos notas (pueden tener decimales) y muestra su promedio.",
+      "language": "php",
+      "tests": [
+        {
+          "input": [
+            "8",
+            "9"
+          ],
+          "output": "8.5"
+        },
+        {
+          "input": [
+            "10",
+            "10"
+          ],
+          "output": "10"
+        },
+        {
+          "input": [
+            "3",
+            "4"
+          ],
+          "output": "3.5"
+        }
+      ],
+      "solutions": [
+        "$a = (float) trim(fgets(STDIN));\n$b = (float) trim(fgets(STDIN));\necho ($a + $b) / 2;",
+        "$a = (float) trim(fgets(STDIN));\n$b = (float) trim(fgets(STDIN));\n$promedio = ($a + $b) / 2;\necho $promedio;"
+      ],
+      "hint": "Convierte cada línea con (float) y suma las dos antes de dividir."
+    }
+  ]
+}

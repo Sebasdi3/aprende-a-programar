@@ -1,0 +1,42 @@
+{
+ "php-01": [
+  "Qué es PHP y dónde se ejecuta, la etiqueta `<?php`, `echo`, el `;`, los comentarios y los saltos de línea `\\n`; cómo se ejecuta un archivo (`php archivo.php` y `php -S`).",
+  "Nada nuevo que retomar: es la primera lección. Se apoya en lo aprendido de Python (imprimir, comentarios)."
+ ],
+ "php-02": [
+  "Variables con `$`, los tipos `string`, `int`, `float`, `bool` y `null`, `var_dump` y `gettype`, nombres válidos (camelCase), constantes con `const` y los errores `Undefined variable` y `Undefined constant`.",
+  "`echo`, el `;` y los saltos de línea (lección 1). Variables y tipos de Python, que aquí se comparan."
+ ],
+ "php-03": [
+  "Comillas dobles y simples, interpolación (`$x` y `{$x}`), caracteres especiales, concatenación con `.` y `.=`, `strlen`, `mb_strlen`, `strtoupper`, `mb_strtoupper`, `ucfirst`, `str_repeat` y heredoc.",
+  "Variables y tipos (lección 2) y `echo` con saltos de línea (lección 1)."
+ ],
+ "php-04": [
+  "`fgets(STDIN)` y `trim()`, que lo leído llega como texto, casts `(int)`, `(float)`, `(string)`, `(bool)`, `is_numeric()` y los casos raros de la conversión.",
+  "Variables y tipos (lección 2), concatenación con `.` (lección 3) y mostrar con `echo` (lección 1)."
+ ],
+ "php-05": [
+  "Operadores aritméticos (`+ - * / % **`, `intdiv`), atajos (`+=`, `++`), comparación (`==` frente a `===`, `<=>`), lógicos (`&& || !`), `??`, la prioridad y los errores de división entre cero.",
+  "Leer con `fgets` y convertir con `(int)` y `(float)` (lección 4), variables (2) y concatenación (3)."
+ ],
+ "php-06": [
+  "`if`, `elseif`, `else` con paréntesis y llaves, el orden de evaluación, qué valores son «falsos», el operador ternario `? :` y el error de `=` en lugar de `===`.",
+  "Comparaciones y operadores lógicos (lección 5), leer y convertir con `fgets`, `trim` y `(int)` (lección 4) y `echo` con variables (lecciones 1 a 3)."
+ ],
+ "php-07": [
+  "`switch` con `case`, `default` y `break` (y la caída al caso siguiente), `match` como expresión con comparación estricta, `match (true)` para rangos y `UnhandledMatchError`.",
+  "Condicionales y el ternario (lección 6), comparación `==` frente a `===` (lección 5) y lectura de datos (lección 4)."
+ ],
+ "php-08": [
+  "`while` y `do-while`, el patrón preparar, condición y actualizar, contadores y acumuladores, el centinela, los ciclos infinitos y los errores de «uno de más o de menos».",
+  "Condiciones con comparaciones y `&&`/`||` (lecciones 5 y 6), `intdiv` (lección 5) y lectura con `fgets` (lección 4)."
+ ],
+ "php-09": [
+  "`for` (inicio, condición y cambio), equivalencia con `while` y con `range` de Python, `break`, `continue`, las banderas booleanas y la prueba de números primos.",
+  "`while` y los patrones contador y acumulador (lección 8), el ternario (lección 6) y el resto `%` (lección 5)."
+ ],
+ "php-10": [
+  "Ciclos anidados (y cuántas veces se ejecuta el de adentro), dibujos con `str_repeat`, los patrones contador, acumulador, máximo, bandera y centinela, y `break 2`.",
+  "`for` con `break` y `continue` (lección 9), `while` e `intdiv` (lección 8) y las condiciones con `&&` y `||` (lecciones 5 y 6)."
+ ]
+}

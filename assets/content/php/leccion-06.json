@@ -1,0 +1,117 @@
+{
+  "id": "php-06",
+  "title": "Condicionales: if, elseif y else",
+  "theory": "Un programa que siempre hace lo mismo sirve de poco. Con un condicional el programa decide: «si pasa esto, haz aquello; si no, haz lo otro». Es igual que en Python, con otra forma de escribirlo: la condición va entre paréntesis y el bloque entre llaves `{ }`.\n\n```\n<?php\n$nota = (int) trim(fgets(STDIN));\nif ($nota >= 18) {\n    echo \"Excelente\\n\";\n} elseif ($nota >= 10) {\n    echo \"Aprobado\\n\";\n} else {\n    echo \"Reprobado\\n\";\n}\n```\n\nSi se escribe `15`, la salida es:\n\n```\nAprobado\n```\n\nPaso a paso (con 15):\n`$nota >= 18` es falso, así que se salta ese bloque\n`elseif ($nota >= 10)` es verdadero, así que se ejecuta su bloque y se muestra `Aprobado`\nEl `else` ya no se mira: en cuanto un bloque se ejecuta, se salta el resto de la cadena\n\nLas partes son: `if` (obligatorio, va primero), `elseif` (opcional, puedes poner varios; también se puede escribir `else if`) y `else` (opcional, va al final, sin condición). Siempre se ejecuta como máximo un bloque. Las condiciones se revisan de arriba hacia abajo, por eso el orden importa: si pusieras primero `$nota >= 10`, un 19 mostraría `Aprobado` y no `Excelente`.\n\nLas condiciones usan los operadores de la lección anterior: `===`, `!==`, `<`, `>`, `<=`, `>=`, y para combinar `&&`, `||` y `!`. Por ejemplo `if ($edad >= 18 && $tieneDocumento)`.\n\nQué cuenta como «verdadero». Cuando una condición no es un `bool`, PHP la convierte. Son falsos: `false`, `0`, `0.0`, el texto vacío `\"\"`, el texto `\"0\"` y `null`. Todo lo demás es verdadero:\n\n```\nvar_dump((bool) 0, (bool) \"\", (bool) \"0\", (bool) null, (bool) \"hola\", (bool) -1);\n```\n\nSalida:\n\n```\nbool(false)\nbool(false)\nbool(false)\nbool(false)\nbool(true)\nbool(true)\n```\n\nSí, `-1` es verdadero y `\"0\"` es falso. Por eso, cuando quieras comparar con un valor concreto, escribe la comparación completa en vez de apoyarte en estas reglas.\n\nEl operador ternario es un `if`/`else` comprimido en una sola expresión: `condición ? valorSiVerdadero : valorSiFalso`.\n\n```\n$edad = 20;\necho $edad >= 18 ? \"Mayor\" : \"Menor\";\n```\n\nSalida:\n\n```\nMayor\n```\n\nÚsalo solo para casos cortos; si hay que pensarlo dos veces, escribe un `if`.\n\nSobre las llaves: PHP permite omitirlas cuando el bloque tiene una sola instrucción, pero no lo hagas. Al agregar una segunda línea más tarde, solo la primera quedaría dentro del `if` y el error es difícil de ver.\n\nErrores comunes:\nEscribir `=` en lugar de `===`. PHP no se queja: guarda el valor y la condición es verdadera casi siempre.\n\n```\n$n = 3;\nif ($n = 5) {\n    echo \"cinco\\n\";\n}\necho $n;\n```\n\nSalida:\n\n```\ncinco\n5\n```\n\nEl `if` no preguntó si `$n` valía 5: le guardó el 5 (y por eso `$n` ya no es 3).\nPoner `;` justo después del paréntesis: `if ($x > 3);` termina el `if` con un bloque vacío, y las llaves de abajo se ejecutan siempre.\nEscribir `elif` (de Python) o `else if` sin llaves: en PHP es `elseif`.\n\nIdea clave: `if`, `elseif` y `else` con la condición entre paréntesis y el bloque entre llaves; se ejecuta como máximo un bloque, de arriba hacia abajo.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "Si la persona escribe 12, ¿qué se imprime?",
+      "code": "$nota = (int) trim(fgets(STDIN));\nif ($nota >= 18) {\n    echo \"Excelente\";\n} elseif ($nota >= 10) {\n    echo \"Aprobado\";\n} else {\n    echo \"Reprobado\";\n}",
+      "options": [
+        "Excelente",
+        "Aprobado",
+        "Reprobado"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "fill_blank",
+      "question": "Muestra Mayor si la edad es 18 o más, y Menor en caso contrario.",
+      "template": "$edad = (int) trim(fgets(STDIN));\nif ($edad ___ 18) {\n    echo \"Mayor\";\n} ___ {\n    echo \"Menor\";\n}",
+      "tokens": [
+        "else",
+        "then",
+        ">=",
+        "=>",
+        "elif"
+      ],
+      "answers": [
+        ">=",
+        "else"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena el programa: si el número es par muestra «par » y, en todos los casos, al final muestra «fin».",
+      "lines": [
+        "$n = (int) trim(fgets(STDIN));",
+        "if ($n % 2 === 0) {",
+        "    echo \"par \";",
+        "}",
+        "echo \"fin\";"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Este programa debería mostrar si el número es 10 o no, pero con el 7 dice «es diez». Arréglalo.",
+      "language": "php",
+      "starter": "$n = (int) trim(fgets(STDIN));\nif ($n = 10) {\n    echo \"es diez\";\n} else {\n    echo \"no es diez\";\n}",
+      "tests": [
+        {
+          "input": [
+            "10"
+          ],
+          "output": "es diez"
+        },
+        {
+          "input": [
+            "7"
+          ],
+          "output": "no es diez"
+        }
+      ],
+      "solutions": [
+        "$n = (int) trim(fgets(STDIN));\nif ($n === 10) {\n    echo \"es diez\";\n} else {\n    echo \"no es diez\";\n}"
+      ],
+      "hint": "Una sola igualdad guarda; para comparar hacen falta tres."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: entrada del cine. Menores de 5 años no pagan (0); de 5 a 17 pagan 8; de 18 a 59 pagan 15; de 60 en adelante pagan 10. Lee la edad y muestra: Precio: N",
+      "language": "php",
+      "tests": [
+        {
+          "input": [
+            "3"
+          ],
+          "output": "Precio: 0"
+        },
+        {
+          "input": [
+            "5"
+          ],
+          "output": "Precio: 8"
+        },
+        {
+          "input": [
+            "17"
+          ],
+          "output": "Precio: 8"
+        },
+        {
+          "input": [
+            "18"
+          ],
+          "output": "Precio: 15"
+        },
+        {
+          "input": [
+            "59"
+          ],
+          "output": "Precio: 15"
+        },
+        {
+          "input": [
+            "60"
+          ],
+          "output": "Precio: 10"
+        }
+      ],
+      "solutions": [
+        "$edad = (int) trim(fgets(STDIN));\nif ($edad < 5) {\n    $precio = 0;\n} elseif ($edad < 18) {\n    $precio = 8;\n} elseif ($edad < 60) {\n    $precio = 15;\n} else {\n    $precio = 10;\n}\necho \"Precio: $precio\";",
+        "$edad = (int) trim(fgets(STDIN));\nif ($edad < 5) {\n    echo \"Precio: 0\";\n} elseif ($edad <= 17) {\n    echo \"Precio: 8\";\n} elseif ($edad <= 59) {\n    echo \"Precio: 15\";\n} else {\n    echo \"Precio: 10\";\n}"
+      ],
+      "hint": "Revisa las edades de menor a mayor y cuida los límites: 5, 18 y 60."
+    }
+  ]
+}

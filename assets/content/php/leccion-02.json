@@ -1,0 +1,77 @@
+{
+  "id": "php-02",
+  "title": "Variables y tipos",
+  "theory": "Una variable es una cajita con nombre donde guardas un dato para usarlo después. En PHP el nombre de una variable siempre empieza con `$`:\n\n```\n<?php\n$nombre = \"Ana\";\n$edad = 20;\n$precio = 9.99;\n$activo = true;\n$apodo = null;\nvar_dump($nombre, $edad, $precio, $activo, $apodo);\n```\n\nSalida:\n\n```\nstring(3) \"Ana\"\nint(20)\nfloat(9.99)\nbool(true)\nNULL\n```\n\nEl signo `=` no significa «es igual» como en matemáticas: significa «guarda lo de la derecha en la caja de la izquierda».\n\nCada dato tiene un tipo. Estos son los cinco con los que empezamos:\n`string`: texto, siempre entre comillas.\n`int`: números enteros (`20`, `-3`).\n`float`: números con decimales, escritos con punto y no con coma (`9.99`).\n`bool`: solo dos valores, `true` y `false`.\n`null`: «no hay valor», la caja está vacía.\n\n`var_dump` muestra el tipo y el valor de lo que le pases; es tu mejor herramienta para ver qué hay dentro de una variable. En `string(3) \"Ana\"`, el 3 es la cantidad de caracteres. Si solo quieres el nombre del tipo usa `gettype($x)`, que responde `string`, `integer`, `double` (así llama PHP a los float, por razones históricas), `boolean` o `NULL`.\n\nPHP no te obliga a declarar el tipo, y una variable puede cambiar de tipo cuando le guardas otra cosa: `$a = 5;` y luego `$a = \"cinco\";` es válido. Es cómodo, pero obliga a estar atento a qué hay dentro.\n\nReglas para el nombre: empieza con `$` y luego una letra o `_`; después puede llevar letras, números y `_`; y distingue mayúsculas, así que `$edad` y `$Edad` son variables distintas. En este curso usaremos la forma `$precioFinal` (minúscula inicial y mayúscula en cada palabra siguiente) y nombres en español.\n\nMostrar con `echo` no es lo mismo que con `var_dump`:\n\n```\necho \"[\", true, \"][\", false, \"][\", null, \"]\\n\";\necho 0.1 + 0.2, \"\\n\";\nvar_dump(0.1 + 0.2);\n```\n\nSalida:\n\n```\n[1][][]\n0.3\nfloat(0.30000000000000004)\n```\n\n`echo` muestra `true` como `1`, y `false` y `null` como nada. Y `var_dump` revela algo que `echo` esconde: la computadora guarda los decimales en binario y `0.1 + 0.2` no es exactamente `0.3` (en Python pasa igual). `echo` lo redondea al mostrarlo; `var_dump` muestra el valor real.\n\nConstantes: un valor que no cambia nunca se guarda con `const` y se escribe sin `$`, por costumbre en mayúsculas:\n\n```\nconst IVA = 0.18;\necho IVA * 100;\n```\n\nSalida:\n\n```\n18\n```\n\nErrores comunes:\nOlvidar el `$` al usar una variable: `echo nombre;` da `Fatal error: Uncaught Error: Undefined constant \"nombre\"`, porque sin `$` PHP cree que buscas una constante.\nUsar una variable que nunca se creó: `echo $x;` da `Warning: Undefined variable $x`. Un Warning no detiene el programa, pero casi siempre es un error de escritura en el nombre (`$nmbre`).\nOlvidar el `$` al guardar: `nombre = \"Ana\";` da `Parse error: syntax error, unexpected token \"=\"`.\n\nIdea clave: las variables llevan `$`, guardan datos de distintos tipos y `var_dump` te muestra el tipo y el valor reales.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué muestra este programa?",
+      "code": "$a = 5;\n$a = \"cinco\";\nvar_dump($a);",
+      "options": [
+        "int(5)",
+        "string(4) \"cinco\"",
+        "string(5) \"cinco\""
+      ],
+      "answer": 2
+    },
+    {
+      "type": "fill_blank",
+      "question": "Guarda la edad en una variable y muestra su tipo y valor.",
+      "template": "___ = 20;\n___($edad);",
+      "tokens": [
+        "echo",
+        "var_dump",
+        "type",
+        "edad",
+        "$edad"
+      ],
+      "answers": [
+        "$edad",
+        "var_dump"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena el cálculo: cada línea usa la anterior.",
+      "lines": [
+        "$a = 5;",
+        "$b = $a + 1;",
+        "$c = $b * 2;",
+        "echo $c;"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Este programa debería guardar el nombre y mostrarlo, pero da un error. Arréglalo.",
+      "language": "php",
+      "starter": "nombre = \"Ana\";\necho $nombre;",
+      "tests": [
+        {
+          "input": [],
+          "output": "Ana"
+        }
+      ],
+      "solutions": [
+        "$nombre = \"Ana\";\necho $nombre;"
+      ],
+      "hint": "A toda variable le falta algo al principio del nombre."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: guarda $producto con el texto Lápiz, $precio con 1.5 y $cantidad con 4. Muestra el producto en una línea y, con var_dump, el precio y la cantidad.",
+      "language": "php",
+      "tests": [
+        {
+          "input": [],
+          "output": "Lápiz\nfloat(1.5)\nint(4)"
+        }
+      ],
+      "solutions": [
+        "$producto = \"Lápiz\";\n$precio = 1.5;\n$cantidad = 4;\necho $producto, \"\\n\";\nvar_dump($precio);\nvar_dump($cantidad);",
+        "$producto = \"Lápiz\";\n$precio = 1.5;\n$cantidad = 4;\necho $producto . \"\\n\";\nvar_dump($precio, $cantidad);",
+        "$producto = \"Lápiz\";\n$precio = 1.5;\n$cantidad = 4;\necho \"$producto\\n\";\nvar_dump($precio, $cantidad);"
+      ],
+      "hint": "var_dump acepta varios valores separados por comas."
+    }
+  ]
+}

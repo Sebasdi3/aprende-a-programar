@@ -20,6 +20,13 @@ void main() {
     );
   });
 
+  test('PHP: ignora comentarios // y # y las comillas simples o dobles', () {
+    const solution = r'$n = trim(fgets(STDIN));' '\n' r'echo "Hola, " . $n;';
+    const typed = '// saludo\n' r"$n=trim(fgets(STDIN));" '\n# mostrar\n' r"echo 'Hola, '.$n;";
+    expect(matchesSolution(typed, [solution], language: 'php'), isTrue);
+    expect(matchesSolution(r'echo "Hola, " . $x;', [solution], language: 'php'), isFalse);
+  });
+
   test('los espacios dentro de un texto sí cuentan', () {
     expect(matchesSolution('print("Hola, Ana")', ['print("Hola,Ana")']), isFalse);
   });

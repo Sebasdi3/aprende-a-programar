@@ -1,0 +1,75 @@
+{
+  "id": "php-01",
+  "title": "Qué es PHP y cómo se ejecuta",
+  "theory": "PHP es un lenguaje de programación pensado para crear páginas y aplicaciones web. Piensa en un restaurante: tú (el navegador) haces un pedido, la cocina (el servidor con PHP) prepara el plato y te lo entrega ya listo (una página HTML). Tú nunca ves la receta, solo el plato. Eso es lo que hace especial a PHP: el código se ejecuta en el servidor, y a quien visita la página solo le llega el resultado.\n\nSi vienes de Python vas a notar tres diferencias desde el principio: cada instrucción termina con `;`, las variables llevan `$` delante y las llaves `{ }` (no la sangría) marcan los bloques. Las ideas de fondo (variables, condicionales, ciclos, funciones) ya las conoces y las vamos a reutilizar.\n\nUn programa PHP vive en un archivo con extensión `.php`, y el código va después de la etiqueta `<?php`:\n\n```\n<?php\n// Mi primer programa\necho \"Hola, mundo\\n\";\necho \"Estoy aprendiendo PHP\\n\";\n```\n\nSalida:\n\n```\nHola, mundo\nEstoy aprendiendo PHP\n```\n\nPaso a paso:\n`<?php` abre el código PHP. Al final de un archivo que solo tiene PHP no hace falta cerrarlo con `?>` (es lo recomendado).\n`// Mi primer programa` es un comentario: PHP lo ignora. También valen `# comentario` y `/* varias líneas */`.\n`echo` muestra un texto en pantalla.\n`\"Hola, mundo\\n\"` es el texto. `\\n` es un salto de línea; sin él, todo saldría pegado en una sola línea.\n`;` termina cada instrucción.\n\nCómo ejecutarlo en tu computadora: instalas PHP y, desde la consola, escribes `php hola.php`; el resultado aparece en la misma consola. Para ver una página en el navegador, PHP trae un servidor de pruebas: dentro de la carpeta de tus archivos escribes `php -S localhost:8000` y abres `http://localhost:8000/hola.php`. Esa segunda forma la usaremos cuando lleguemos a los formularios. En los ejercicios de esta app la etiqueta `<?php` ya viene puesta: tú escribes solo lo que va debajo.\n\nOjo con los saltos de línea. `echo` no agrega ninguno por su cuenta:\n\n```\n<?php\necho \"Hola\"; echo \"Mundo\";\necho \"\\n\";\necho \"Hola\", \" \", \"Mundo\";\n```\n\nSalida:\n\n```\nHolaMundo\nHola Mundo\n```\n\nLas dos primeras instrucciones salen pegadas porque nadie pidió el salto. Y con una sola instrucción `echo` puedes mostrar varias cosas separándolas con comas.\n\nErrores comunes:\nOlvidar el `;` al final de una instrucción. Este programa:\n\n```\n<?php\necho \"Hola\"\necho \"Mundo\";\n```\n\nda este mensaje:\n\n```\nParse error: syntax error, unexpected token \"echo\", expecting \",\" or \";\" in /ruta/programa.php on line 3\n```\n\nFíjate en que señala la línea 3, no la 2: PHP se da cuenta de que falta el `;` recién cuando choca con el siguiente `echo`. Cuando un error apunta a una línea, revisa también la anterior.\nUn `Parse error` significa que PHP ni siquiera pudo leer el programa (está mal escrito), así que no se ejecuta nada.\n\nIdea clave: PHP se ejecuta en el servidor, cada instrucción termina con `;` y `echo` muestra texto (sin saltos de línea automáticos).",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Dónde se ejecuta el código PHP de una página web?",
+      "options": [
+        "En el navegador de quien visita la página",
+        "En el teléfono o la computadora de quien la visita, igual que el HTML",
+        "En el servidor: al navegador solo le llega el resultado"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "echo \"Hola\";\necho \"Mundo\";",
+      "options": [
+        "Hola, Mundo",
+        "HolaMundo",
+        "Hola Mundo"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "fill_blank",
+      "question": "Escribe un comentario y luego muestra el saludo.",
+      "template": "___ Mi saludo\n___ \"Hola, PHP\"___",
+      "tokens": [
+        "//",
+        "echo",
+        ";",
+        "println",
+        ":",
+        "--"
+      ],
+      "answers": [
+        "//",
+        "echo",
+        ";"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena la cuenta regresiva.",
+      "lines": [
+        "echo \"3\\n\";",
+        "echo \"2\\n\";",
+        "echo \"1\\n\";",
+        "echo \"¡Despegue!\\n\";"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Escribe un programa que muestre estas dos líneas: Hola, mundo y Soy PHP.",
+      "language": "php",
+      "tests": [
+        {
+          "input": [],
+          "output": "Hola, mundo\nSoy PHP"
+        }
+      ],
+      "solutions": [
+        "echo \"Hola, mundo\\nSoy PHP\\n\";",
+        "echo \"Hola, mundo\\n\";\necho \"Soy PHP\\n\";",
+        "echo \"Hola, mundo\\n\";\necho \"Soy PHP\";",
+        "echo \"Hola, mundo\\n\", \"Soy PHP\\n\";",
+        "echo \"Hola, mundo\\nSoy PHP\";"
+      ],
+      "hint": "Usa \\n entre las dos frases, dentro de comillas dobles."
+    }
+  ]
+}

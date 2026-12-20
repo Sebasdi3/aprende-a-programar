@@ -13,7 +13,7 @@ Documento de referencia para el contenido de la app. Cualquier lección nueva de
 - La dificultad sube de forma gradual. Cada curso sigue la ruta estándar del lenguaje, desde "hola mundo" hasta proyectos grandes.
 - Cada curso cierra con un mini-proyecto y trae una **referencia rápida** que se puede consultar sin internet.
 - La teoría puede incluir videos descargados para uso personal.
-- **Estado actual:** Python está completo (lecciones 1–69); Lógica está completa (lecciones 1–21: 19 temas más 2 mini-proyectos); Git, GitHub y consola está completo (lecciones 1–40: consola, Git local, GitHub, GitHub Desktop y el mini-proyecto). Las redactadas se marcan con ✅ en las listas de abajo. Se redactaron con 5 ejercicios cada una (el formato admite de 3 a 5); si se prefiere seguir al pie de la letra la regla de arriba (3 en teoría, 4 en práctica), se pueden recortar. El detalle de cada lección redactada (temas, estructura y descripción de sus ejercicios) está en la sección «Lecciones ya redactadas» al final de este documento.
+- **Estado actual:** PHP lleva 10 de 66 lecciones propuestas (bloques «Primeros pasos» y «Control del flujo»; rama `php-curso-completo`). Python está completo (lecciones 1–69); Lógica está completa (lecciones 1–21: 19 temas más 2 mini-proyectos); Git, GitHub y consola está completo (lecciones 1–40: consola, Git local, GitHub, GitHub Desktop y el mini-proyecto). Las redactadas se marcan con ✅ en las listas de abajo. Se redactaron con 5 ejercicios cada una (el formato admite de 3 a 5); si se prefiere seguir al pie de la letra la regla de arriba (3 en teoría, 4 en práctica), se pueden recortar. El detalle de cada lección redactada (temas, estructura y descripción de sus ejercicios) está en la sección «Lecciones ya redactadas» al final de este documento.
 - Orden de cursos: Lógica y estructuras de datos → Git, GitHub y consola → Python → PHP → SQL → HTML y CSS → JavaScript → Laravel → Java → COBOL → Fortran.
 
 ---
@@ -234,24 +234,110 @@ Ejemplos de ejercicios prácticos:
 
 ## 4. PHP
 
-1. Qué es PHP y cómo se ejecuta (servidor local)
-2. Sintaxis, variables y tipos
-3. Operadores
-4. Condicionales y ciclos
-5. Funciones
-6. Arreglos y arreglos asociativos
-7. Cadenas
-8. Formularios: GET y POST
-9. Sesiones y cookies
-10. Archivos
-11. Programación orientada a objetos
-12. Namespaces, autoload y Composer
-13. PDO y MySQL
-14. CRUD completo
-15. Seguridad: XSS, inyección SQL y contraseñas con hash
-16. APIs con JSON
+Curso de **PHP 8** (se verifica con PHP 8.3), pensado para quien ya pasó por Lógica, Git y Python: se parte de cero en PHP, pero no de cero en programación (se comparan ideas con Python cuando ayuda). Va desde «hola mundo» hasta una aplicación web con base de datos, sesiones, seguridad y una API. **Propuesta de temario (66 lecciones), pendiente de aprobación del dueño**; las ✅ ya están redactadas y verificadas con PHP real.
 
-**Mini-proyecto:** inventario web con inicio de sesión.
+Convenciones del curso (detalle en `docs/FORMATO-LECCIONES.md`): los ejercicios de escribir llevan el cuerpo del programa **sin** `<?php` (se antepone solo); la entrada se lee con `fgets(STDIN)` y cada ejemplo de prueba la proporciona; nombres de variables y funciones en español y en `camelCase`; las lecciones ★ llevan analogía, paso a paso, errores comunes con el mensaje real de PHP, idea clave y un ejercicio de corregir el error.
+
+**Primeros pasos**
+1. Qué es PHP y cómo se ejecuta ✅
+2. Variables y tipos ✅
+3. Texto: comillas, interpolación y concatenación ✅
+4. Pedir datos y convertir tipos ✅
+5. Operadores ✅
+
+**Control del flujo**
+6. Condicionales: `if`, `elseif` y `else` ✅
+7. `match` y `switch` ✅
+8. Ciclos `while` y `do-while` ✅
+9. El ciclo `for`, `break` y `continue` ✅
+10. Ciclos anidados y patrones comunes ✅
+
+**Arreglos**
+11. Arreglos indexados
+12. ★ `foreach`: recorrer arreglos
+13. Arreglos asociativos
+14. Arreglos de arreglos (multidimensionales)
+15. Funciones de arreglos: contar, buscar, ordenar, unir y cortar
+
+**Funciones**
+16. ★ Funciones: parámetros y `return`
+17. Tipos en funciones, `strict_types`, `null` y tipos unión
+18. Valores por defecto, argumentos con nombre y variádicas
+19. Alcance de las variables, `static` y referencias
+20. Funciones anónimas, funciones flecha y callbacks
+21. `array_map`, `array_filter`, `array_reduce` y `usort`
+22. Recursión
+
+**Texto, fechas y formato**
+23. Cadenas a fondo
+24. Dar formato: `sprintf`, `printf` y `number_format`
+25. Expresiones regulares básicas
+26. Fechas y horas con `DateTime`
+
+**Archivos y JSON**
+27. Archivos de texto
+28. JSON
+29. CSV y carpetas
+
+**La web**
+30. PHP dentro de HTML y el servidor integrado
+31. Formularios con GET
+32. ★ Formularios con POST
+33. Validar datos y escapar la salida
+34. Redirecciones, cabeceras y códigos HTTP
+35. Cookies
+36. ★ Sesiones
+37. `include`, `require` y plantillas
+
+**Programación orientada a objetos**
+38. ★ Clases y objetos
+39. Constructores y propiedades promovidas
+40. Visibilidad, encapsulación y `readonly`
+41. ★ Herencia
+42. Clases abstractas e interfaces
+43. Traits
+44. `static`, constantes de clase y enums
+45. Polimorfismo y composición
+46. ★ Excepciones
+47. Métodos mágicos, comparar y clonar objetos
+
+**Organización del código**
+48. Namespaces y autoload
+49. Composer y paquetes
+50. Estilo (PSR-12) y pruebas con PHPUnit
+
+**Base de datos con PDO** (SQLite para practicar sin instalar nada; MySQL como motor de producción, enlazado con el curso de SQL)
+51. PDO: conectarse a la base de datos
+52. ★ Consultas preparadas
+53. CRUD completo
+54. Relaciones y `JOIN` desde PHP
+55. Transacciones
+56. Patrón repositorio
+
+**Seguridad**
+57. XSS e inyección SQL
+58. ★ Contraseñas con hash y inicio de sesión
+59. CSRF y sesiones seguras
+
+**APIs**
+60. Una API con JSON
+61. Consumir APIs con cURL
+62. Un router y una API REST mínima
+
+**Proyectos**
+63. Inventario web: diseño y base de datos
+64. Inventario: CRUD y búsqueda
+65. Inventario: inicio de sesión y permisos
+66. Inventario: API y cierre
+
+**Mini-proyecto final:** inventario web con inicio de sesión (lecciones 63 a 66).
+
+Ejemplos de ejercicios prácticos:
+- *Ciclos:* tablas de multiplicar, números primos, contar dígitos, triángulos con `str_repeat`.
+- *Arreglos:* promedios, máximos, contar palabras con un arreglo asociativo, ordenar una lista de productos.
+- *Formularios:* validar un registro (nombre, correo, edad) y mostrar los errores sin perder lo escrito.
+- *POO:* una jerarquía de empleados que calculan su sueldo de forma distinta, usados desde un mismo ciclo.
+- *Base de datos:* un CRUD de productos que reutiliza la tabla `productos` de la tienda del curso de SQL.
 
 ---
 
@@ -456,7 +542,7 @@ El lenguaje de bancos, seguros y gobierno: sigue moviendo millones de transaccio
 Estructura de cada lección redactada: teoría corta con ejemplos y 5 ejercicios. En los cursos de lenguajes el orden habitual es: 1) predecir la salida (opción múltiple), 2) completar con fichas, 3) ordenar líneas, 4) escribir código sencillo, 5) escribir código que mezcla lo anterior. El curso de Lógica usa opción múltiple, completar y ordenar (sin escribir código, porque el pseudocódigo no se puede comprobar). El detalle de cada tipo está en `docs/FORMATO-LECCIONES.md`.
 
 <!-- DETALLE-LECCIONES:INICIO -->
-**Resumen:** Lógica y estructuras de datos: 21 lecciones, Git, GitHub y consola: 40 lecciones, Python: 69 lecciones, SQL: 28 lecciones (total 158).
+**Resumen:** Lógica y estructuras de datos: 21 lecciones, Git, GitHub y consola: 40 lecciones, Python: 69 lecciones, PHP: 10 lecciones, SQL: 28 lecciones (total 168).
 
 
 Generado con `python3 tools/resumen_lecciones.py` a partir de los JSON de `assets/content/`. Las líneas «Qué enseña» y «Retoma» salen de las notas escritas a mano en ese script.
@@ -2156,6 +2242,138 @@ Generado con `python3 tools/resumen_lecciones.py` a partir de los JSON de `asset
   3. **Ordenar líneas** (5 líneas): Ordena el flujo: extraer, guardar y buscar.
   4. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Escribe extraer(nombre): txt y pdf devuelven Texto directo; png y jpg, OCR; otro, No soportado. Lee 2 nombres.
   5. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Proyecto: lee órdenes hasta salir: "add nombre texto", "buscar palabra" (muestra los nombres que la contienen o Nada) y "total".
+
+### PHP
+
+#### PHP · lección 1: Qué es PHP y cómo se ejecuta
+
+- Identificador y archivo: `php-01` · `assets/content/php/leccion-01.json`
+- Qué enseña: Qué es PHP y dónde se ejecuta, la etiqueta `<?php`, `echo`, el `;`, los comentarios y los saltos de línea `\n`; cómo se ejecuta un archivo (`php archivo.php` y `php -S`).
+- Retoma de antes: Nada nuevo que retomar: es la primera lección. Se apoya en lo aprendido de Python (imprimir, comentarios).
+- Teoría: 494 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple** (3 opciones): ¿Dónde se ejecuta el código PHP de una página web?
+  2. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  3. **Completar** (3 huecos, 6 fichas): Escribe un comentario y luego muestra el saludo.
+  4. **Ordenar líneas** (4 líneas): Ordena la cuenta regresiva.
+  5. **Escribir código** (5 soluciones aceptadas, 1 ejemplos): Escribe un programa que muestre estas dos líneas: Hola, mundo y Soy PHP.
+
+#### PHP · lección 2: Variables y tipos
+
+- Identificador y archivo: `php-02` · `assets/content/php/leccion-02.json`
+- Qué enseña: Variables con `$`, los tipos `string`, `int`, `float`, `bool` y `null`, `var_dump` y `gettype`, nombres válidos (camelCase), constantes con `const` y los errores `Undefined variable` y `Undefined constant`.
+- Retoma de antes: `echo`, el `;` y los saltos de línea (lección 1). Variables y tipos de Python, que aquí se comparan.
+- Teoría: 492 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué muestra este programa?
+  2. **Completar** (2 huecos, 5 fichas): Guarda la edad en una variable y muestra su tipo y valor.
+  3. **Ordenar líneas** (4 líneas): Ordena el cálculo: cada línea usa la anterior.
+  4. **Escribir código** (1 soluciones aceptadas, 1 ejemplos): Este programa debería guardar el nombre y mostrarlo, pero da un error. Arréglalo.
+  5. **Escribir código** (3 soluciones aceptadas, 1 ejemplos): Reto: guarda $producto con el texto Lápiz, $precio con 1.5 y $cantidad con 4. Muestra el producto en una línea y, con var_dump, el precio y la cantidad.
+
+#### PHP · lección 3: Texto: comillas, interpolación y concatenación
+
+- Identificador y archivo: `php-03` · `assets/content/php/leccion-03.json`
+- Qué enseña: Comillas dobles y simples, interpolación (`$x` y `{$x}`), caracteres especiales, concatenación con `.` y `.=`, `strlen`, `mb_strlen`, `strtoupper`, `mb_strtoupper`, `ucfirst`, `str_repeat` y heredoc.
+- Retoma de antes: Variables y tipos (lección 2) y `echo` con saltos de línea (lección 1).
+- Teoría: 454 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (3 huecos, 6 fichas): Une el saludo, un espacio y el nombre para mostrar Hola Eva.
+  3. **Ordenar líneas** (4 líneas): Arma la frase paso a paso y muéstrala.
+  4. **Escribir código** (1 soluciones aceptadas, 1 ejemplos): Este programa debería mostrar Hola Eva, pero da un error. Arréglalo.
+  5. **Escribir código** (3 soluciones aceptadas, 1 ejemplos): Reto: con $palabra = "programar", muestra la palabra en mayúsculas y cuántas letras tiene, así: PROGRAMAR tiene 9 letras
+
+#### PHP · lección 4: Pedir datos y convertir tipos
+
+- Identificador y archivo: `php-04` · `assets/content/php/leccion-04.json`
+- Qué enseña: `fgets(STDIN)` y `trim()`, que lo leído llega como texto, casts `(int)`, `(float)`, `(string)`, `(bool)`, `is_numeric()` y los casos raros de la conversión.
+- Retoma de antes: Variables y tipos (lección 2), concatenación con `.` (lección 3) y mostrar con `echo` (lección 1).
+- Teoría: 501 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): Si la persona escribe « Ana » (con dos espacios antes y uno después), ¿qué se imprime?
+  2. **Completar** (3 huecos, 6 fichas): Lee la edad, conviértela a entero y muéstrala en una frase.
+  3. **Ordenar líneas** (4 líneas): Ordena el programa que lee dos números y muestra su resta.
+  4. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Este programa debería mostrar Hola, Ana! en una sola línea, pero el signo de cierre sale en otra. Arréglalo.
+  5. **Escribir código** (2 soluciones aceptadas, 3 ejemplos): Reto: lee dos notas (pueden tener decimales) y muestra su promedio.
+
+#### PHP · lección 5: Operadores
+
+- Identificador y archivo: `php-05` · `assets/content/php/leccion-05.json`
+- Qué enseña: Operadores aritméticos (`+ - * / % **`, `intdiv`), atajos (`+=`, `++`), comparación (`==` frente a `===`, `<=>`), lógicos (`&& || !`), `??`, la prioridad y los errores de división entre cero.
+- Retoma de antes: Leer con `fgets` y convertir con `(int)` y `(float)` (lección 4), variables (2) y concatenación (3).
+- Teoría: 595 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (2 huecos, 5 fichas): Calcula el promedio de dos números enteros.
+  3. **Ordenar líneas** (5 líneas): Reparte caramelos: ordena el programa. Lee el total y cuántas personas son, y muestra cuánto toca a cada una y cuántos sobran.
+  4. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Este programa debería mostrar el promedio de dos números, pero el resultado es otro. Arréglalo.
+  5. **Escribir código** (3 soluciones aceptadas, 4 ejemplos): Reto: lee un año y muestra con var_dump si es bisiesto. Un año es bisiesto si es divisible entre 4 y, además, no lo es entre 100, salvo que sí lo sea entre 400.
+
+#### PHP · lección 6: Condicionales: if, elseif y else
+
+- Identificador y archivo: `php-06` · `assets/content/php/leccion-06.json`
+- Qué enseña: `if`, `elseif`, `else` con paréntesis y llaves, el orden de evaluación, qué valores son «falsos», el operador ternario `? :` y el error de `=` en lugar de `===`.
+- Retoma de antes: Comparaciones y operadores lógicos (lección 5), leer y convertir con `fgets`, `trim` y `(int)` (lección 4) y `echo` con variables (lecciones 1 a 3).
+- Teoría: 521 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): Si la persona escribe 12, ¿qué se imprime?
+  2. **Completar** (2 huecos, 5 fichas): Muestra Mayor si la edad es 18 o más, y Menor en caso contrario.
+  3. **Ordenar líneas** (5 líneas): Ordena el programa: si el número es par muestra «par » y, en todos los casos, al final muestra «fin».
+  4. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Este programa debería mostrar si el número es 10 o no, pero con el 7 dice «es diez». Arréglalo.
+  5. **Escribir código** (2 soluciones aceptadas, 6 ejemplos): Reto: entrada del cine. Menores de 5 años no pagan (0); de 5 a 17 pagan 8; de 18 a 59 pagan 15; de 60 en adelante pagan 10. Lee la edad y muestra: Precio: N
+
+#### PHP · lección 7: match y switch: elegir entre muchas opciones
+
+- Identificador y archivo: `php-07` · `assets/content/php/leccion-07.json`
+- Qué enseña: `switch` con `case`, `default` y `break` (y la caída al caso siguiente), `match` como expresión con comparación estricta, `match (true)` para rangos y `UnhandledMatchError`.
+- Retoma de antes: Condicionales y el ternario (lección 6), comparación `==` frente a `===` (lección 5) y lectura de datos (lección 4).
+- Teoría: 498 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (3 huecos, 6 fichas): Devuelve un mensaje según el color del semáforo.
+  3. **Ordenar líneas** (6 líneas): Ordena el programa: lee un número y escribe el día con un switch.
+  4. **Escribir código** (1 soluciones aceptadas, 3 ejemplos): Este programa debería mostrar solo Lunes cuando se escribe 1, pero muestra más. Arréglalo.
+  5. **Escribir código** (2 soluciones aceptadas, 7 ejemplos): Reto: calculadora. Lee un número, una operación (+, -, * o /) y otro número, y muestra el resultado. Si se divide entre cero muestra: No se puede dividir entre cero. Si la operación no es una de las cuatro muestra: Operación inválida
+
+#### PHP · lección 8: Ciclos while y do-while
+
+- Identificador y archivo: `php-08` · `assets/content/php/leccion-08.json`
+- Qué enseña: `while` y `do-while`, el patrón preparar, condición y actualizar, contadores y acumuladores, el centinela, los ciclos infinitos y los errores de «uno de más o de menos».
+- Retoma de antes: Condiciones con comparaciones y `&&`/`||` (lecciones 5 y 6), `intdiv` (lección 5) y lectura con `fgets` (lección 4).
+- Teoría: 567 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (2 huecos, 5 fichas): Haz una cuenta regresiva: 3 2 1.
+  3. **Ordenar líneas** (6 líneas): Ordena la cuenta regresiva: debe terminar con ¡Fin!
+  4. **Escribir código** (1 soluciones aceptadas, 1 ejemplos): Este programa debería mostrar 1 2 3 4 5, pero se detiene en 4. Arréglalo.
+  5. **Escribir código** (2 soluciones aceptadas, 5 ejemplos): Reto: lee un número entero (0 o mayor) y muestra cuántos dígitos tiene. El 0 tiene 1 dígito.
+
+#### PHP · lección 9: El ciclo for, break y continue
+
+- Identificador y archivo: `php-09` · `assets/content/php/leccion-09.json`
+- Qué enseña: `for` (inicio, condición y cambio), equivalencia con `while` y con `range` de Python, `break`, `continue`, las banderas booleanas y la prueba de números primos.
+- Retoma de antes: `while` y los patrones contador y acumulador (lección 8), el ternario (lección 6) y el resto `%` (lección 5).
+- Teoría: 554 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (3 huecos, 6 fichas): Muestra los cuadrados de 1 a 5.
+  3. **Ordenar líneas** (5 líneas): Ordena el programa que suma los números del 1 al 4.
+  4. **Escribir código** (1 soluciones aceptadas, 1 ejemplos): Este programa debería mostrar los números del 1 al 10 salvo los múltiplos de 3, pero se detiene en el 2. Arréglalo.
+  5. **Escribir código** (2 soluciones aceptadas, 7 ejemplos): Reto: lee un número y muestra primo si lo es, o no primo si no lo es. Recuerda que el 1 y los menores no son primos.
+
+#### PHP · lección 10: Ciclos anidados y patrones comunes
+
+- Identificador y archivo: `php-10` · `assets/content/php/leccion-10.json`
+- Qué enseña: Ciclos anidados (y cuántas veces se ejecuta el de adentro), dibujos con `str_repeat`, los patrones contador, acumulador, máximo, bandera y centinela, y `break 2`.
+- Retoma de antes: `for` con `break` y `continue` (lección 9), `while` e `intdiv` (lección 8) y las condiciones con `&&` y `||` (lecciones 5 y 6).
+- Teoría: 607 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (2 huecos, 5 fichas): Dibuja un triángulo de # con tres filas.
+  3. **Ordenar líneas** (6 líneas): Ordena el programa que lee tres números y muestra el mayor.
+  4. **Escribir código** (1 soluciones aceptadas, 1 ejemplos): Este programa debería mostrar una tabla de multiplicar de 3 filas y 3 columnas, pero todo sale en una sola línea. Arréglalo.
+  5. **Escribir código** (2 soluciones aceptadas, 5 ejemplos): Reto: lee un número N y muestra cuántos números de 1 a N contienen al menos un dígito 7 (por ejemplo 7, 17, 70 o 77).
 
 ### SQL
 

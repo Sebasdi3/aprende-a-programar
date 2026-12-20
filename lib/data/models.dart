@@ -109,11 +109,13 @@ class CodeTest {
 /// Escribir el código completo. Si [language] es 'python' y hay [tests], la app
 /// EJECUTA el código (lib/runner/python_runner.dart) y comprueba cada ejemplo.
 /// En los demás casos (p. ej. 'shell') lo compara con las [solutions] válidas
-/// (lib/data/code_matcher.dart).
+/// (lib/data/code_matcher.dart). Es lo que pasa hoy con 'php': todavía no hay
+/// ejecutor de PHP en la app; las soluciones se verificaron con PHP real al generar
+/// la lección (tools/php_curso/). El código de PHP va SIN la etiqueta `<?php`.
 /// Si [language] es 'sql' y hay [sqlExec], además de comparar con las [solutions] se
 /// ejecuta la consulta (lib/runner/sql_runner.dart) y se compara su resultado.
 class WriteCodeExercise extends Exercise {
-  final String language; // 'python' | 'shell' | 'sql'
+  final String language; // 'python' | 'shell' | 'sql' | 'php'
   final String? starter;
   final String? hint;
   final List<String> solutions;

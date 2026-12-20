@@ -1,0 +1,117 @@
+{
+  "id": "php-09",
+  "title": "El ciclo for, break y continue",
+  "theory": "Cuando sabes cuántas veces quieres repetir algo (o desde dónde y hasta dónde contar), `for` es más cómodo que `while`, porque junta en una sola línea las tres partes que en un `while` van separadas: el inicio, la condición y el cambio.\n\n```\n<?php\nfor ($i = 1; $i <= 5; $i++) {\n    echo $i * 7, \" \";\n}\n```\n\nSalida:\n\n```\n7 14 21 28 35\n```\n\nEntre los paréntesis hay tres partes separadas por `;`:\n`$i = 1` se ejecuta una vez, antes de empezar (el valor inicial)\n`$i <= 5` se revisa antes de cada vuelta; mientras sea verdadera, se repite\n`$i++` se ejecuta al final de cada vuelta (el cambio)\n\nEs exactamente el mismo ciclo que escribirías con `while`:\n\n```\n$i = 1;\nwhile ($i <= 5) {\n    // lo que haga el cuerpo\n    $i++;\n}\n```\n\nSi vienes de Python, `for ($i = 1; $i <= 5; $i++)` equivale a `for i in range(1, 6)`. Observa que PHP necesita el 5 incluido (`<=`), mientras que `range` termina antes del último número.\n\nDos instrucciones permiten controlar un ciclo desde adentro:\n`break` sale del ciclo completo, de inmediato.\n`continue` salta lo que queda de esta vuelta y pasa a la siguiente.\n\n```\nfor ($i = 1; $i <= 10; $i++) {\n    if ($i % 2 === 0) {\n        continue;\n    }\n    if ($i > 7) {\n        break;\n    }\n    echo $i, \" \";\n}\n```\n\nSalida:\n\n```\n1 3 5 7\n```\n\nPaso a paso: con `$i` par (2, 4, 6…), `continue` salta el `echo` y pasa a la siguiente vuelta; por eso solo salen los impares. Cuando `$i` llega a 9 (impar y mayor que 7), `break` termina el ciclo. El 8 se saltó con `continue` y el 10 nunca se llegó a mirar.\n\nUn uso muy común de `break` es buscar algo y parar en cuanto se encuentra. Por ejemplo, saber si un número es primo: se prueba dividirlo entre 2, 3, 4… y, si alguno lo divide exacto, ya no hace falta seguir.\n\n```\n$n = (int) trim(fgets(STDIN));\n$esPrimo = $n >= 2;\nfor ($i = 2; $i * $i <= $n; $i++) {\n    if ($n % $i === 0) {\n        $esPrimo = false;\n        break;\n    }\n}\necho $esPrimo ? \"primo\" : \"no primo\";\n```\n\nCon `97` la salida es `primo`. La variable `$esPrimo` funciona como una bandera: empieza en verdadero (si $n es 2 o más) y el ciclo la baja si encuentra un divisor. Basta probar hasta que `$i * $i` pase de `$n`, porque si un número tiene un divisor mayor, también tiene uno menor.\n\nCuál usar: `for` cuando cuentas (de 1 a N, de 10 a 0); `while` cuando repites hasta que algo pase (hasta que se escriba 0, hasta encontrar algo).\n\nErrores comunes:\nEquivocarse de `<` y `<=`: `for ($i = 1; $i < 5; ...)` llega hasta 4.\nSeparar las tres partes con comas en lugar de `;`.\nCambiar `$i` dentro del cuerpo sin querer, lo que altera cuántas vueltas se hacen.\nEscribir `continue` antes de actualizar una variable en un `while`: salta también la actualización y el ciclo no termina (en `for` no pasa, porque el cambio está en la cabecera, otra ventaja).\n\nIdea clave: `for` agrupa inicio, condición y cambio; `break` sale del ciclo y `continue` salta a la vuelta siguiente.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "for ($i = 0; $i < 3; $i++) {\n    echo $i;\n}",
+      "options": [
+        "012",
+        "0123",
+        "123"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "fill_blank",
+      "question": "Muestra los cuadrados de 1 a 5.",
+      "template": "for ($i = ___; $i ___ 5; $i___) {\n    echo $i * $i, \" \";\n}",
+      "tokens": [
+        "0",
+        "1",
+        "--",
+        "<",
+        "<=",
+        "++"
+      ],
+      "answers": [
+        "1",
+        "<=",
+        "++"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena el programa que suma los números del 1 al 4.",
+      "lines": [
+        "$suma = 0;",
+        "for ($i = 1; $i <= 4; $i++) {",
+        "    $suma += $i;",
+        "}",
+        "echo $suma;"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Este programa debería mostrar los números del 1 al 10 salvo los múltiplos de 3, pero se detiene en el 2. Arréglalo.",
+      "language": "php",
+      "starter": "for ($i = 1; $i <= 10; $i++) {\n    if ($i % 3 === 0) {\n        break;\n    }\n    echo $i, \" \";\n}",
+      "tests": [
+        {
+          "input": [],
+          "output": "1 2 4 5 7 8 10"
+        }
+      ],
+      "solutions": [
+        "for ($i = 1; $i <= 10; $i++) {\n    if ($i % 3 === 0) {\n        continue;\n    }\n    echo $i, \" \";\n}"
+      ],
+      "hint": "¿Quieres terminar todo el ciclo o solo saltar esa vuelta?"
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: lee un número y muestra primo si lo es, o no primo si no lo es. Recuerda que el 1 y los menores no son primos.",
+      "language": "php",
+      "tests": [
+        {
+          "input": [
+            "2"
+          ],
+          "output": "primo"
+        },
+        {
+          "input": [
+            "9"
+          ],
+          "output": "no primo"
+        },
+        {
+          "input": [
+            "13"
+          ],
+          "output": "primo"
+        },
+        {
+          "input": [
+            "1"
+          ],
+          "output": "no primo"
+        },
+        {
+          "input": [
+            "25"
+          ],
+          "output": "no primo"
+        },
+        {
+          "input": [
+            "97"
+          ],
+          "output": "primo"
+        },
+        {
+          "input": [
+            "0"
+          ],
+          "output": "no primo"
+        }
+      ],
+      "solutions": [
+        "$n = (int) trim(fgets(STDIN));\n$esPrimo = $n >= 2;\nfor ($i = 2; $i * $i <= $n; $i++) {\n    if ($n % $i === 0) {\n        $esPrimo = false;\n        break;\n    }\n}\necho $esPrimo ? \"primo\" : \"no primo\";",
+        "$n = (int) trim(fgets(STDIN));\n$divisores = 0;\nfor ($i = 1; $i <= $n; $i++) {\n    if ($n % $i === 0) {\n        $divisores++;\n    }\n}\necho $divisores === 2 ? \"primo\" : \"no primo\";"
+      ],
+      "hint": "Prueba divisores con un for; si encuentras uno, ya no es primo."
+    }
+  ]
+}

@@ -1,0 +1,146 @@
+{
+  "id": "php-07",
+  "title": "match y switch: elegir entre muchas opciones",
+  "theory": "Cuando comparas la misma variable con muchos valores, una cadena larga de `elseif` se vuelve incómoda. Para eso existen `switch` y, en PHP 8, el más moderno `match`.\n\n`switch` es el clásico:\n\n```\n<?php\n$dia = (int) trim(fgets(STDIN));\nswitch ($dia) {\n    case 1:\n        echo \"Lunes\";\n        break;\n    case 2:\n        echo \"Martes\";\n        break;\n    default:\n        echo \"Otro día\";\n}\n```\n\nCon `5` la salida es `Otro día`. PHP compara `$dia` con cada `case`, de arriba hacia abajo; cuando uno coincide ejecuta desde ahí. El `default` es lo que pasa si ninguno coincide (como el `else`).\n\nEl detalle importante es `break`. Sin él, PHP sigue ejecutando los `case` de abajo aunque no coincidan (se llama «caída», fall-through):\n\n```\nswitch ($dia) {\n    case 1:\n        echo \"Lunes\";\n    case 2:\n        echo \"Martes\";\n        break;\n    default:\n        echo \"Otro día\";\n}\n```\n\nCon `1`, la salida es `LunesMartes`: entró en el primer `case`, no encontró `break` y siguió con el segundo. Es la causa de errores más frecuente de `switch`. Además, `switch` compara con `==` (flexible), así que `\"1\"` y `1` se consideran iguales.\n\n`match` (desde PHP 8.0) resuelve esos dos problemas: devuelve un valor, no necesita `break` y compara con `===` (estricto).\n\n```\n$dia = (int) trim(fgets(STDIN));\n$nombre = match ($dia) {\n    1 => \"Lunes\",\n    2 => \"Martes\",\n    6, 7 => \"Fin de semana\",\n    default => \"Entre semana\",\n};\necho $nombre;\n```\n\nCon `7` la salida es `Fin de semana`. Cada línea tiene la forma `valor => resultado`, y varios valores que den el mismo resultado se separan con coma (`6, 7`). Todo el `match` es una expresión: se puede guardar en una variable o mostrar directamente con `echo match (...) { ... };`. Fíjate en el `;` final después de la llave de cierre.\n\nTambién sirve para rangos, usando `match (true)`: se queda con la primera línea cuya condición sea verdadera.\n\n```\n$n = (int) trim(fgets(STDIN));\necho match (true) {\n    $n < 0 => \"negativo\",\n    $n === 0 => \"cero\",\n    default => \"positivo\",\n};\n```\n\nCon `-4` la salida es `negativo`.\n\nLa comparación estricta del `match` se nota con tipos distintos:\n\n```\n$valor = \"1\";\necho match ($valor) {\n    1 => \"entero\",\n    \"1\" => \"texto\",\n};\n```\n\nSalida: `texto`. El texto `\"1\"` no es igual (`===`) al entero `1`; con `switch` habría entrado en el primer `case`.\n\nCuándo usar cada uno: `match` casi siempre (es más corto y seguro). `switch` cuando cada opción ejecuta varias instrucciones y no solo calcula un valor, o cuando leas código antiguo.\n\nErrores comunes:\nOlvidar el `break` en un `switch` (cae al siguiente caso).\nUn `match` sin `default` que recibe un valor que no está: no devuelve `null`, falla con `Fatal error: Uncaught UnhandledMatchError: Unhandled match case 9`. Es a propósito, para que no pase desapercibido: si el valor puede ser cualquiera, pon `default`.\nOlvidar la coma o el `;` final: `match` usa `,` entre líneas y `;` al terminar.\n\nIdea clave: `match` elige un valor entre varias opciones, sin `break` y con comparación estricta; `switch` ejecuta bloques y necesita `break`.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "$n = 1;\nswitch ($n) {\n    case 1:\n        echo \"A\";\n    case 2:\n        echo \"B\";\n        break;\n    default:\n        echo \"C\";\n}",
+      "options": [
+        "ABC",
+        "AB",
+        "A"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "fill_blank",
+      "question": "Devuelve un mensaje según el color del semáforo.",
+      "template": "$color = trim(fgets(STDIN));\n$mensaje = ___ ($color) {\n    \"verde\" ___ \"Avanza\",\n    \"amarillo\" => \"Precaución\",\n    ___ => \"Detente\",\n};\necho $mensaje;",
+      "tokens": [
+        "=>",
+        "->",
+        "default",
+        "case",
+        "match",
+        "switch"
+      ],
+      "answers": [
+        "match",
+        "=>",
+        "default"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena el programa: lee un número y escribe el día con un switch.",
+      "lines": [
+        "$d = (int) trim(fgets(STDIN));",
+        "switch ($d) {",
+        "    case 1:",
+        "        echo \"Lunes\";",
+        "        break;",
+        "}"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Este programa debería mostrar solo Lunes cuando se escribe 1, pero muestra más. Arréglalo.",
+      "language": "php",
+      "starter": "$d = (int) trim(fgets(STDIN));\nswitch ($d) {\n    case 1:\n        echo \"Lunes\";\n    case 2:\n        echo \"Martes\";\n        break;\n    default:\n        echo \"Otro día\";\n}",
+      "tests": [
+        {
+          "input": [
+            "1"
+          ],
+          "output": "Lunes"
+        },
+        {
+          "input": [
+            "2"
+          ],
+          "output": "Martes"
+        },
+        {
+          "input": [
+            "5"
+          ],
+          "output": "Otro día"
+        }
+      ],
+      "solutions": [
+        "$d = (int) trim(fgets(STDIN));\nswitch ($d) {\n    case 1:\n        echo \"Lunes\";\n        break;\n    case 2:\n        echo \"Martes\";\n        break;\n    default:\n        echo \"Otro día\";\n}"
+      ],
+      "hint": "Falta algo que detenga la caída al caso siguiente."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: calculadora. Lee un número, una operación (+, -, * o /) y otro número, y muestra el resultado. Si se divide entre cero muestra: No se puede dividir entre cero. Si la operación no es una de las cuatro muestra: Operación inválida",
+      "language": "php",
+      "tests": [
+        {
+          "input": [
+            "8",
+            "+",
+            "2"
+          ],
+          "output": "10"
+        },
+        {
+          "input": [
+            "9",
+            "/",
+            "3"
+          ],
+          "output": "3"
+        },
+        {
+          "input": [
+            "7",
+            "/",
+            "2"
+          ],
+          "output": "3.5"
+        },
+        {
+          "input": [
+            "5",
+            "/",
+            "0"
+          ],
+          "output": "No se puede dividir entre cero"
+        },
+        {
+          "input": [
+            "4",
+            "^",
+            "2"
+          ],
+          "output": "Operación inválida"
+        },
+        {
+          "input": [
+            "6",
+            "*",
+            "1.5"
+          ],
+          "output": "9"
+        },
+        {
+          "input": [
+            "3",
+            "-",
+            "5"
+          ],
+          "output": "-2"
+        }
+      ],
+      "solutions": [
+        "$a = (float) trim(fgets(STDIN));\n$op = trim(fgets(STDIN));\n$b = (float) trim(fgets(STDIN));\necho match ($op) {\n    \"+\" => $a + $b,\n    \"-\" => $a - $b,\n    \"*\" => $a * $b,\n    \"/\" => $b == 0 ? \"No se puede dividir entre cero\" : $a / $b,\n    default => \"Operación inválida\",\n};",
+        "$a = (float) trim(fgets(STDIN));\n$op = trim(fgets(STDIN));\n$b = (float) trim(fgets(STDIN));\nswitch ($op) {\n    case \"+\":\n        echo $a + $b;\n        break;\n    case \"-\":\n        echo $a - $b;\n        break;\n    case \"*\":\n        echo $a * $b;\n        break;\n    case \"/\":\n        if ($b == 0) {\n            echo \"No se puede dividir entre cero\";\n        } else {\n            echo $a / $b;\n        }\n        break;\n    default:\n        echo \"Operación inválida\";\n}"
+      ],
+      "hint": "Convierte los números con (float), lee la operación como texto y elige con match."
+    }
+  ]
+}

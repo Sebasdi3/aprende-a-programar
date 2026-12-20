@@ -1,6 +1,6 @@
 /// Compara el código que escribe la persona con las soluciones válidas.
 ///
-/// La app no ejecuta este código (Git, consola y SQL; Python sí se ejecuta):
+/// La app no ejecuta este código (Git, consola, SQL y PHP; Python sí se ejecuta):
 /// ambos textos se normalizan y se comparan. La normalización ignora diferencias que
 /// no cambian el programa: líneas en blanco, comentarios, espacios alrededor de
 /// operadores y signos, y comillas simples/dobles. NO ignora la sangría (en
@@ -16,7 +16,8 @@ String normalizeCode(String code) {
   for (final raw in lines) {
     final line = raw.trimRight();
     final body = line.trimLeft();
-    if (body.isEmpty || body.startsWith('#')) continue;
+    // Comentarios de una línea: `# ...` (Python, consola, PHP) y `// ...` (PHP).
+    if (body.isEmpty || body.startsWith('#') || body.startsWith('//')) continue;
     final indent = line.length - body.length;
     out.add('${' ' * indent}${_normalizeLine(body)}');
   }

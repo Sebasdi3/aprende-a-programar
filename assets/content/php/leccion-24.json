@@ -1,0 +1,101 @@
+{
+  "id": "php-24",
+  "title": "Cadenas a fondo",
+  "theory": "Los textos son el material de casi todo en la web: nombres, correos, mensajes, direcciones. PHP incluye muchísimas funciones para trabajar con ellos. Las más importantes caben en una lección; el resto las buscas en la documentación cuando las necesites. Lo valioso es conocer los nombres para saber qué buscar.\n\nUn texto se puede ver como una fila de letras numeradas desde 0, igual que un arreglo, y se puede leer una letra con corchetes: `$t[0]` es la primera y `$t[-1]` la última.\n\n```\n<?php\n$t = \"  Programar en PHP es divertido  \";\n$t = trim($t);\necho strlen($t), \" \", substr($t, 0, 9), \" \", substr($t, -9), \" \", $t[0], $t[-1], \"\\n\";\necho str_replace(\"divertido\", \"genial\", $t), \"\\n\";\necho strtolower(\"ABC\"), ucwords(\"hola mundo feliz\"), lcfirst(\"Casa\"), \"\\n\";\n```\n\nSalida:\n\n```\n29 Programar divertido Po\nProgramar en PHP es genial\nabcHola Mundo Felizcasa\n```\n\nLas funciones de esta tanda:\n`trim($t)` quita espacios de ambos extremos (`ltrim` solo del inicio y `rtrim` solo del final)\n`strlen($t)` cuenta la longitud en bytes\n`substr($t, inicio, cantidad)` corta un pedazo; con inicio negativo cuenta desde el final\n`str_replace(buscar, reemplazo, texto)` reemplaza todas las apariciones\n`strtolower`, `strtoupper`, `ucfirst` (primera letra en mayúscula), `ucwords` (primera letra de cada palabra) y `lcfirst` cambian mayúsculas\n\nBuscar dentro de un texto. Desde PHP 8 hay tres funciones muy legibles que responden `true` o `false`: `str_contains($t, \"PHP\")`, `str_starts_with($t, \"Prog\")` y `str_ends_with($t, \"x\")`. Para saber en qué posición está algo existen `strpos` (la primera aparición), `strrpos` (la última) y `substr_count` (cuántas veces aparece):\n\n```\nvar_dump(str_contains($t, \"PHP\"), str_starts_with($t, \"Prog\"), str_ends_with($t, \"x\"));\necho strpos($t, \"en\"), \" \", strrpos($t, \"e\"), \" \", substr_count($t, \"r\"), \"\\n\";\n```\n\nSalida:\n\n```\nbool(true)\nbool(true)\nbool(false)\n10 23 4\n```\n\nAtención con `strpos`: devuelve `false` si no encuentra, y `0` si lo encuentra al principio. Es la misma trampa que `array_search` en la lección 15:\n\n```\nvar_dump(strpos(\"hola\", \"h\"), strpos(\"hola\", \"z\"));\nvar_dump(strpos(\"hola\", \"h\") !== false);\n```\n\nSalida:\n\n```\nint(0)\nbool(false)\nbool(true)\n```\n\nPara saber solo si está, usa `str_contains`; para la posición, compara con `!== false`.\n\nRellenar, invertir y comparar. `str_pad($t, 3, \"0\", STR_PAD_LEFT)` rellena hasta un largo (`007`), con `STR_PAD_BOTH` centra; `strrev` invierte; `str_word_count` cuenta palabras; `strcmp($a, $b)` compara y devuelve -1, 0 o 1.\n\nTildes y la letra ñ. Las letras con tilde ocupan más de un byte, por lo que `strlen(\"canción\")` da 8 y no 7. Para textos en español, usa las versiones con prefijo `mb_` (multibyte): `mb_strlen`, `mb_substr`, `mb_strtoupper`, `mb_str_split`:\n\n```\necho strlen(\"canción\"), \" \", mb_strlen(\"canción\"), \" \", mb_substr(\"canción\", 0, 3), \" \", mb_strtoupper(\"canción\"), \"\\n\";\n```\n\nSalida: `8 7 can CANCIÓN`.\n\nLetras y números. `ord(\"A\")` da el código de la letra (65) y `chr(66)` la letra de un código (`B`). Con eso se pueden hacer cifrados, como el de César, que desplaza cada letra una cantidad fija: `chr(ord(\"a\") + 2)` da `c`.\n\nCortar y unir: `str_split(\"abcdef\", 2)` parte en pedazos de 2 letras (`ab`, `cd`, `ef`); `explode(\",\", \"a,b,c,d\", 2)` con un tercer argumento limita los pedazos (el último conserva lo que sobra); `implode` junta; `wordwrap($t, 10, \"\\n\", true)` corta un texto largo en líneas de a lo más 10 letras.\n\nErrores comunes:\nUsar `strpos` en un `if` sin comparar con `false`: no detecta una coincidencia en la posición 0.\nUsar `strlen`, `substr` o `strtoupper` en textos con tildes y ñ: da resultados cortados o letras rotas. Usa `mb_`.\nCreer que las funciones cambian el texto original: `str_replace`, `trim`, `strtoupper`… devuelven un texto nuevo; hay que guardarlo (`$t = trim($t);`).\nConfundir el orden de `str_replace` (buscar, reemplazo, texto) con el de `str_contains` (texto, buscar).\n\nIdea clave: PHP tiene funciones para recortar, buscar, reemplazar y comparar textos; usa `mb_` si hay tildes, `str_contains` para saber si algo está y cuidado con el `0` de `strpos`.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "$t = \"Hola Mundo\";\necho substr($t, 5), \"-\", strlen($t), \"-\", strtoupper(substr($t, 0, 4));",
+      "options": [
+        "Mundo-10-HOLA",
+        "Hola-10-HOLA",
+        "Mundo-9-Hola"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "fill_blank",
+      "question": "Muestra sí si el texto contiene la palabra PHP.",
+      "template": "$t = \"Aprendo PHP\";\nif (___($t, ___)) {\n    echo \"sí\";\n}",
+      "tokens": [
+        "str_replace",
+        "strpos",
+        "str_contains",
+        "\"PHP\"",
+        "substr"
+      ],
+      "answers": [
+        "str_contains",
+        "\"PHP\""
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena el programa: quita los espacios, se queda con las dos primeras letras y las muestra en mayúsculas junto con su cantidad.",
+      "lines": [
+        "$t = \"  hola  \";",
+        "$t = trim($t);",
+        "$t = substr($t, 0, 2);",
+        "echo strtoupper($t), \" \", strlen($t);"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Este programa debería decir «está» si el texto empieza con la letra h, pero dice «no está». Arréglalo.",
+      "language": "php",
+      "starter": "$t = \"hola\";\nif (strpos($t, \"h\")) {\n    echo \"está\";\n} else {\n    echo \"no está\";\n}",
+      "tests": [
+        {
+          "input": [],
+          "output": "está"
+        }
+      ],
+      "solutions": [
+        "$t = \"hola\";\nif (strpos($t, \"h\") !== false) {\n    echo \"está\";\n} else {\n    echo \"no está\";\n}",
+        "$t = \"hola\";\nif (str_contains($t, \"h\")) {\n    echo \"está\";\n} else {\n    echo \"no está\";\n}"
+      ],
+      "hint": "La letra está en la posición 0, y 0 cuenta como falso."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: cifrado César. Lee un número N (el desplazamiento) y una palabra en minúsculas sin tildes ni espacios. Muestra la palabra con cada letra desplazada N lugares en el abecedario (después de la z vuelve a la a).",
+      "language": "php",
+      "tests": [
+        {
+          "input": [
+            "3",
+            "hola"
+          ],
+          "output": "krod"
+        },
+        {
+          "input": [
+            "1",
+            "xyz"
+          ],
+          "output": "yza"
+        },
+        {
+          "input": [
+            "0",
+            "php"
+          ],
+          "output": "php"
+        },
+        {
+          "input": [
+            "13",
+            "abc"
+          ],
+          "output": "nop"
+        }
+      ],
+      "solutions": [
+        "$n = (int) trim(fgets(STDIN));\n$palabra = trim(fgets(STDIN));\n$resultado = \"\";\nfor ($i = 0; $i < strlen($palabra); $i++) {\n    $posicion = ord($palabra[$i]) - ord(\"a\");\n    $resultado .= chr(ord(\"a\") + ($posicion + $n) % 26);\n}\necho $resultado;",
+        "$n = (int) trim(fgets(STDIN));\n$palabra = trim(fgets(STDIN));\n$resultado = \"\";\nforeach (str_split($palabra) as $letra) {\n    $resultado .= chr((ord($letra) - 97 + $n) % 26 + 97);\n}\necho $resultado;"
+      ],
+      "hint": "Convierte cada letra a número con ord, súmale N, vuelve al inicio con % 26 y conviértela de nuevo con chr."
+    }
+  ]
+}

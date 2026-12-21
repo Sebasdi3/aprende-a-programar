@@ -1,0 +1,94 @@
+{
+  "id": "php-29",
+  "title": "JSON",
+  "theory": "JSON (JavaScript Object Notation) es el formato de texto que usan casi todas las aplicaciones y servicios web para intercambiar datos: una API de clima, una app móvil que habla con su servidor, un archivo de configuración. Es parecido a los arreglos de PHP, pero escrito como texto, de modo que se pueda enviar por internet o guardar en un archivo.\n\nSe ve así: `{\"nombre\":\"Ana\",\"edad\":20,\"notas\":[15,18]}`. Las llaves `{ }` encierran un objeto (como un arreglo asociativo), los corchetes `[ ]` una lista, los textos van con comillas dobles y los valores pueden ser números, textos, `true`, `false` y `null`.\n\n`json_encode($valor)` convierte un arreglo de PHP en un texto JSON. `json_decode($texto, true)` hace lo contrario:\n\n```\n<?php\n$persona = [\"nombre\" => \"Ana\", \"edad\" => 20, \"activa\" => true, \"notas\" => [15, 18], \"apodo\" => null, \"altura\" => 1.65];\necho json_encode($persona), \"\\n\";\necho json_encode([\"a\", \"b\"]), json_encode([]), json_encode(new stdClass), json_encode([1 => \"x\"]), \"\\n\";\n```\n\nSalida:\n\n```\n{\"nombre\":\"Ana\",\"edad\":20,\"activa\":true,\"notas\":[15,18],\"apodo\":null,\"altura\":1.65}\n[\"a\",\"b\"][]{}{\"1\":\"x\"}\n```\n\nObserva cómo PHP decide entre lista y objeto: un arreglo con índices 0, 1, 2… seguidos se convierte en lista `[ ]`; uno con claves de texto, o con números que no empiezan en 0 o tienen huecos, se convierte en objeto `{ }`. `json_encode([\"a\", \"b\"])` da la lista `[\"a\",\"b\"]`. Un arreglo vacío es `[]` (para obtener un objeto vacío `{}` se necesita `new stdClass`).\n\nTildes, la ñ y las barras. Por defecto `json_encode` convierte las letras no ASCII en secuencias `\\uXXXX` y escapa las barras (`\\/`). Es válido, pero ilegible. Dos banderas lo arreglan:\n\n```\n$c = [\"ciudad\" => \"Lima/Perú ñ\"];\necho json_encode($c), \"\\n\";\necho json_encode($c, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), \"\\n\";\necho json_encode([\"a\" => 1, \"b\" => [1, 2]], JSON_PRETTY_PRINT), \"\\n\";\n```\n\nSalida:\n\n```\n{\"ciudad\":\"Lima\\/Per\\u00fa \\u00f1\"}\n{\"ciudad\":\"Lima/Perú ñ\"}\n{\n    \"a\": 1,\n    \"b\": [\n        1,\n        2\n    ]\n}\n```\n\n`JSON_PRETTY_PRINT` agrega sangría para que un humano lo lea (útil en archivos de configuración; para enviar datos por internet es mejor sin él, porque ocupa menos).\n\nLeer JSON. `json_decode($texto, true)` con el segundo argumento `true` devuelve arreglos asociativos, que es lo que manejas con soltura:\n\n```\n$datos = json_decode('{\"nombre\":\"Luis\",\"edad\":30,\"notas\":[1,2],\"dir\":{\"ciudad\":\"Cusco\"}}', true);\necho $datos[\"nombre\"], $datos[\"notas\"][1], $datos[\"dir\"][\"ciudad\"], \"\\n\";\n```\n\nSalida: `Luis2Cusco`. Sin el `true`, devuelve objetos (se leen con flechas: `$obj->nombre`, `$obj->dir->ciudad`, que verás en la lección 39). En este curso usaremos casi siempre `true`.\n\nCuando el texto está mal formado, `json_decode` no lanza error: devuelve `null`. Para saber qué pasó se usa `json_last_error_msg()`:\n\n```\nvar_dump(json_decode(\"{mal\"));\necho json_last_error_msg(), \"\\n\";\n```\n\nSalida: `NULL` y luego `Syntax error`. Cuidado: `null` también es un JSON válido (`json_decode(\"null\")` da `null` sin error), así que para distinguir hay que mirar `json_last_error_msg()`: dice `No error` cuando todo salió bien.\n\nGuardar y recuperar datos. Con lo que ya sabes se puede hacer una mini base de datos en un archivo: leer, modificar y volver a guardar:\n\n```\nfile_put_contents(\"tareas.json\", json_encode([[\"id\" => 1, \"hecha\" => false]]));\n$tareas = json_decode(file_get_contents(\"tareas.json\"), true);\n$tareas[] = [\"id\" => 2, \"hecha\" => true];\nfile_put_contents(\"tareas.json\", json_encode($tareas));\necho file_get_contents(\"tareas.json\");\n```\n\nSalida: `[{\"id\":1,\"hecha\":false},{\"id\":2,\"hecha\":true}]`. (Para datos importantes se usa una base de datos de verdad, como verás desde la lección 52: dos personas escribiendo a la vez en el mismo archivo pueden pisarse.)\n\nErrores comunes:\nUsar comillas simples en un JSON escrito a mano: `{'a': 1}` no es válido; JSON solo admite comillas dobles.\nOlvidar el `true` en `json_decode` y luego usar `$datos[\"nombre\"]` sobre un objeto (da error).\nEsperar que los números salgan como números cuando venían entre comillas (`\"20\"` queda como texto).\nPerder las tildes al guardar con `json_encode` sin `JSON_UNESCAPED_UNICODE`: no se pierden, pero quedan escapadas.\nNo revisar si `json_decode` devolvió `null` antes de usar el resultado.\n\nIdea clave: `json_encode` convierte arreglos en texto JSON y `json_decode($t, true)` lo devuelve a arreglos; `JSON_UNESCAPED_UNICODE` y `JSON_PRETTY_PRINT` mejoran la lectura, y un `null` puede significar un JSON inválido.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "echo json_encode([\"a\" => 1, \"b\" => [true, null]]);",
+      "options": [
+        "{\"a\":1,\"b\":{true,null}}",
+        "{\"a\":1,\"b\":[true,null]}",
+        "[\"a\":1,\"b\":[true,null]]"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "fill_blank",
+      "question": "Convierte el texto JSON en un arreglo y muestra el nombre.",
+      "template": "$json = '{\"nombre\":\"Eva\",\"edad\":25}';\n$datos = ___($json, ___);\necho $datos[___];",
+      "tokens": [
+        "json_encode",
+        "true",
+        "json_decode",
+        "nombre",
+        "false",
+        "\"nombre\""
+      ],
+      "answers": [
+        "json_decode",
+        "true",
+        "\"nombre\""
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena el programa: crea la lista, conviértela a JSON, léela de vuelta y muestra el segundo elemento.",
+      "lines": [
+        "$lista = [\"rojo\", \"verde\", \"azul\"];",
+        "$json = json_encode($lista);",
+        "$otra = json_decode($json, true);",
+        "echo $otra[1];"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Este programa debería mostrar el nombre del JSON, pero da un error al usarlo como arreglo. Arréglalo.",
+      "language": "php",
+      "starter": "$json = '{\"nombre\":\"Sol\"}';\n$datos = json_decode($json);\necho $datos[\"nombre\"];",
+      "tests": [
+        {
+          "input": [],
+          "output": "Sol"
+        }
+      ],
+      "solutions": [
+        "$json = '{\"nombre\":\"Sol\"}';\n$datos = json_decode($json, true);\necho $datos[\"nombre\"];"
+      ],
+      "hint": "Sin el segundo argumento, json_decode devuelve objetos y no arreglos."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: lee N y luego N líneas con el formato nombre edad. Muestra la lista como JSON: un arreglo de objetos con las claves nombre (texto) y edad (número), en una sola línea y sin escapar las tildes.",
+      "language": "php",
+      "tests": [
+        {
+          "input": [
+            "2",
+            "Ana 20",
+            "Luis 31"
+          ],
+          "output": "[{\"nombre\":\"Ana\",\"edad\":20},{\"nombre\":\"Luis\",\"edad\":31}]"
+        },
+        {
+          "input": [
+            "1",
+            "José 5"
+          ],
+          "output": "[{\"nombre\":\"José\",\"edad\":5}]"
+        },
+        {
+          "input": [
+            "0"
+          ],
+          "output": "[]"
+        }
+      ],
+      "solutions": [
+        "$n = (int) trim(fgets(STDIN));\n$personas = [];\nfor ($i = 0; $i < $n; $i++) {\n    [$nombre, $edad] = explode(\" \", trim(fgets(STDIN)));\n    $personas[] = [\"nombre\" => $nombre, \"edad\" => (int) $edad];\n}\necho json_encode($personas, JSON_UNESCAPED_UNICODE);"
+      ],
+      "hint": "Convierte la edad con (int) para que salga como número y no como texto."
+    }
+  ]
+}

@@ -90,5 +90,33 @@
  "php-23": [
   "Recursión: caso base y caso recursivo, la pila de llamadas, factorial, suma de dígitos, invertir un texto, Fibonacci (y por qué es lento), aplanar arreglos anidados y cuándo preferir un ciclo.",
   "Funciones con tipos y `return` (lecciones 17 y 18), `substr` y los índices de un texto (lección 3), condicionales (lección 6) y arreglos anidados (lección 14)."
+ ],
+ "php-24": [
+  "`trim`, `substr`, `str_replace`, cambio de mayúsculas, `str_contains`/`str_starts_with`/`str_ends_with`, `strpos` y su trampa con el 0, `str_pad`, `strrev`, las funciones `mb_` para tildes, `ord`/`chr`, `str_split`, `explode` con límite y `wordwrap`.",
+  "Texto, comillas y concatenación (lección 3), `explode`/`implode` (lección 11) y la trampa del 0 con `array_search` (lección 15)."
+ ],
+ "php-25": [
+  "`sprintf`, `printf` y sus marcas (`%s`, `%d`, `%f`, `%x`, `%b`, ancho, relleno, alineación y posiciones `%1$s`), `number_format`, `round`, `floor`, `ceil` y el error de argumentos insuficientes.",
+  "Cadenas (lección 24), decimales y su imprecisión (lecciones 2 y 5) y leer listas de registros con `explode` (lecciones 11 y 14)."
+ ],
+ "php-26": [
+  "Expresiones regulares: delimitadores, `\\d`, `\\w`, `\\s`, clases `[ ]`, cuantificadores, `^` y `$`, grupos y grupos con nombre, la opción `i`, `preg_match`, `preg_match_all`, `preg_replace`, `preg_split` y `filter_var` para validar correos y enteros.",
+  "Funciones de texto (lección 24), arreglos y `array_sum` (lecciones 11 y 15) y condicionales y ternario (lección 6)."
+ ],
+ "php-27": [
+  "`DateTime` y `DateTimeImmutable`, `format` y sus letras, `modify`, `add` con `DateInterval`, `diff` (`days`, `y`, `m`, `invert`), comparar fechas, `checkdate`, timestamps con `strtotime`, `mktime` y `date`, la zona horaria y los errores de fechas mal escritas.",
+  "Funciones y retornos (lecciones 17 a 19), `printf`/`sprintf` y formatos (lección 25) y ordenar con `usort` (lección 22)."
+ ],
+ "php-28": [
+  "`file_put_contents` (con `FILE_APPEND`), `file_get_contents`, `file` con `FILE_IGNORE_NEW_LINES`, `file_exists`, `filesize`, `unlink`, `fopen`/`fgets`/`fwrite`/`fclose` y sus modos, `__DIR__` y el aviso `Failed to open stream`.",
+  "Leer con `fgets(STDIN)` (lección 4), `while` (lección 8), arreglos y `count` (lección 11) y la comparación estricta `!== false` (lecciones 15 y 24)."
+ ],
+ "php-29": [
+  "Qué es JSON, `json_encode` y `json_decode` (con y sin `true`), cuándo sale lista y cuándo objeto, `JSON_UNESCAPED_UNICODE`, `JSON_UNESCAPED_SLASHES`, `JSON_PRETTY_PRINT`, `json_last_error_msg` y guardar datos en un archivo `.json`.",
+  "Arreglos asociativos y de arreglos (lecciones 13 y 14), archivos de texto (lección 28) y leer listas de registros con `explode` (lección 14)."
+ ],
+ "php-30": [
+  "El formato CSV y sus comillas, `fputcsv`, `fgetcsv`, `str_getcsv`, `array_combine`, y manejo de carpetas y rutas con `mkdir`, `scandir`, `glob`, `is_dir`, `is_file`, `basename`, `dirname`, `pathinfo`, `rename`, `copy`, `unlink` y `rmdir`.",
+  "Archivos de texto y `fopen`/`fgets` (lección 28), JSON y arreglos de registros (lecciones 14 y 29) y arreglos asociativos para sumar por categoría (lección 13)."
  ]
 }

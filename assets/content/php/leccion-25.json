@@ -1,0 +1,86 @@
+{
+  "id": "php-25",
+  "title": "Dar formato: sprintf, printf y number_format",
+  "theory": "Los números sin formato se ven mal: `3.14159265`, `1234.5`, `7` donde querías `07`. Para mostrar datos de forma ordenada (precios con dos decimales, columnas alineadas, números con ceros a la izquierda) PHP ofrece `sprintf` y `printf`.\n\n`sprintf($formato, valores...)` devuelve un texto armado a partir de un formato con huecos. `printf` hace lo mismo pero lo muestra directamente. Cada hueco empieza con `%` y termina con una letra que indica el tipo:\n\n```\n<?php\n$nombre = \"Ana\";\n$edad = 20;\necho sprintf(\"%s tiene %d años\", $nombre, $edad), \"\\n\";\necho sprintf(\"%.2f|%8.2f|%08.2f|%5d|%-5d|\", 3.14159, 3.14159, 3.14159, 42, 42), \"\\n\";\necho sprintf(\"%05d %x %b %o %c %%\", 42, 255, 5, 8, 65), \"\\n\";\necho sprintf(\"%2\\$s %1\\$s\", \"mundo\", \"hola\"), \"\\n\";\n```\n\nSalida:\n\n```\nAna tiene 20 años\n3.14|    3.14|00003.14|   42|42   |\n00042 ff 101 10 A %\nhola mundo\n```\n\nLas letras más usadas: `%s` texto, `%d` entero, `%f` decimal, `%x` hexadecimal, `%b` binario, `%o` octal, `%c` el carácter de un código y `%%` un signo de porcentaje.\n\nEntre el `%` y la letra se pueden poner ajustes, en este orden:\n`-` alinea a la izquierda (por defecto se alinea a la derecha)\n`0` rellena con ceros en vez de espacios\nun número es el ancho mínimo total: `%5d` ocupa al menos 5 posiciones\n`.2` (solo con `%f`) es la cantidad de decimales: `%.2f` muestra 3.14\n`%8.2f` es ancho 8 y 2 decimales; `%08.2f` lo rellena con ceros (`00003.14`)\n\n`%2$s %1$s` usa los valores por su posición, útil para repetir o reordenar. Dentro de comillas dobles hay que escribir `\\$` para que PHP no lo tome por una variable.\n\n`printf` es ideal para tablas alineadas:\n\n```\nprintf(\"%-10s|%6.1f|\\n\", \"Pan\", 2.5);\n```\n\nSalida: `Pan       |   2.5|` (el texto a la izquierda en 10 posiciones y el número a la derecha en 6).\n\nDinero y miles. Para mostrar números con separador de miles, usa `number_format($n, decimales, separador_decimal, separador_miles)`:\n\n```\n$precio = 1234.5;\necho number_format($precio), \" \", number_format($precio, 2), \" \", number_format($precio, 2, \",\", \".\"), \"\\n\";\n```\n\nSalida:\n\n```\n1,235 1,234.50 1.234,50\n```\n\nSin más argumentos redondea a entero y usa coma para los miles y punto para los decimales (formato inglés). Para el formato español, se pasan los separadores. Importante: `number_format` devuelve un **texto**, así que se usa solo para mostrar, nunca para seguir calculando.\n\nRedondear. `round($n, decimales)` redondea al más cercano (el .5 sube, en valor absoluto), `floor` redondea hacia abajo y `ceil` hacia arriba:\n\n```\necho round(3.14159, 2), \" \", round(2.5), \" \", round(-2.5), \" \", floor(2.9), \" \", ceil(2.1), \" \", intdiv(7, 2), \"\\n\";\nvar_dump(round(5.0), floor(2.9));\n```\n\nSalida:\n\n```\n3.14 3 -3 2 3 3\nfloat(5)\nfloat(2)\n```\n\nFíjate en que `round`, `floor` y `ceil` devuelven `float` (aunque el valor sea entero); si necesitas un `int`, convierte con `(int)`. `intdiv` divide y devuelve un entero.\n\nPara dinero, usa siempre dos decimales al mostrar: `number_format($total, 2)` o `sprintf(\"%.2f\", $total)`. (Para cálculos monetarios serios se trabaja en centavos con enteros, porque los decimales no son exactos, como vimos en la lección 5.)\n\nErrores comunes:\nDar menos valores de los que pide el formato: `printf(\"%d y %d\", 5)` da `Fatal error: Uncaught ArgumentCountError: 3 arguments are required, 2 given`.\nUsar `%d` con un número con decimales: los corta, no los redondea (`%d` de 3.9 da 3).\nSeguir calculando con el resultado de `number_format` (es un texto con comas).\nEscribir `%2$s` sin escapar el signo de dólar en comillas dobles.\n\nIdea clave: `sprintf` y `printf` arman textos con huecos (`%s`, `%d`, `%.2f`), con ancho, relleno y alineación; `number_format` pone miles y decimales; `round`, `floor` y `ceil` redondean.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "echo sprintf(\"%05.1f|%-4s|%3d\", 3.14159, \"ab\", 7);",
+      "options": [
+        "003.1|  ab|7  ",
+        "003.1|ab  |  7",
+        "3.14|ab|7"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "fill_blank",
+      "question": "Muestra el precio con dos decimales y separador de miles en formato español.",
+      "template": "$precio = 1234.5;\necho ___($precio, ___, \",\", \".\");",
+      "tokens": [
+        "number_format",
+        "round",
+        "3",
+        "sprintf",
+        "2"
+      ],
+      "answers": [
+        "number_format",
+        "2"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena el programa: se compran 3 unidades, se suma un recargo de 0.03 y se muestra el total con dos decimales.",
+      "lines": [
+        "$precio = 9.99;",
+        "$total = $precio * 3;",
+        "$total += 0.03;",
+        "echo sprintf(\"%.2f\", $total);"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Este programa debería mostrar el número con ceros a la izquierda hasta 4 cifras (0042), pero muestra 42. Arréglalo.",
+      "language": "php",
+      "starter": "$n = 42;\necho sprintf(\"%d\", $n);",
+      "tests": [
+        {
+          "input": [],
+          "output": "0042"
+        }
+      ],
+      "solutions": [
+        "$n = 42;\necho sprintf(\"%04d\", $n);"
+      ],
+      "hint": "Hay que pedir un ancho de 4 y que se rellene con ceros."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: recibo. Lee N y después N líneas con el formato producto cantidad precio (por ejemplo: Pan 3 1.5). Muestra cada línea como el producto alineado a la izquierda en 10 posiciones, la cantidad en 3 posiciones y el subtotal con 2 decimales en 8 posiciones, y al final una línea TOTAL con el total con 2 decimales en 8 posiciones, así: Pan         3    4.50",
+      "language": "php",
+      "tests": [
+        {
+          "input": [
+            "2",
+            "Pan 3 1.5",
+            "Leche 2 3.25"
+          ],
+          "output": "Pan         3    4.50\nLeche       2    6.50\nTOTAL           11.00"
+        },
+        {
+          "input": [
+            "1",
+            "Cafe 1 2"
+          ],
+          "output": "Cafe        1    2.00\nTOTAL            2.00"
+        }
+      ],
+      "solutions": [
+        "$n = (int) trim(fgets(STDIN));\n$total = 0;\nfor ($i = 0; $i < $n; $i++) {\n    [$producto, $cantidad, $precio] = explode(\" \", trim(fgets(STDIN)));\n    $subtotal = $cantidad * $precio;\n    $total += $subtotal;\n    printf(\"%-10s%3d%8.2f\\n\", $producto, $cantidad, $subtotal);\n}\nprintf(\"%-10s%3s%8.2f\\n\", \"TOTAL\", \"\", $total);"
+      ],
+      "hint": "Usa printf con %-10s para el nombre, %3d para la cantidad y %8.2f para los importes."
+    }
+  ]
+}

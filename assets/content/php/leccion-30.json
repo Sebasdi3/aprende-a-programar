@@ -1,0 +1,99 @@
+{
+  "id": "php-30",
+  "title": "CSV y carpetas",
+  "theory": "JSON es ideal para datos con estructura. Pero hay otro formato mucho más antiguo y todavía muy usado: el CSV (valores separados por comas), el que producen Excel y Google Sheets al exportar una tabla. Cada línea es una fila y cada valor se separa con una coma:\n\n```\nnombre,edad\nAna,20\n\"Luis, el grande\",30\n```\n\nFíjate en la última línea: el nombre contiene una coma, así que va entre comillas. Esa es la razón por la que no se debe leer un CSV con `explode(\",\", $linea)`: partiría ese nombre en dos. PHP tiene funciones que entienden las comillas.\n\n`fputcsv($archivo, $fila)` escribe una fila (agrega comillas cuando hace falta) y `fgetcsv($archivo)` lee la siguiente y la devuelve como arreglo (o `false` si ya no hay más):\n\n```\n<?php\n$filas = [[\"nombre\", \"edad\"], [\"Ana\", 20], [\"Luis, el grande\", 30]];\n$f = fopen(\"datos.csv\", \"w\");\nforeach ($filas as $fila) {\n    fputcsv($f, $fila);\n}\nfclose($f);\necho file_get_contents(\"datos.csv\");\n$f = fopen(\"datos.csv\", \"r\");\n$cabecera = fgetcsv($f);\nwhile (($fila = fgetcsv($f)) !== false) {\n    $registro = array_combine($cabecera, $fila);\n    echo $registro[\"nombre\"], \"=\", $registro[\"edad\"], \";\";\n}\nfclose($f);\n```\n\nSalida:\n\n```\nnombre,edad\nAna,20\n\"Luis, el grande\",30\nAna=20;Luis, el grande=30;\n```\n\nPaso a paso: la primera fila leída es la cabecera (`[\"nombre\", \"edad\"]`). Por cada fila siguiente, `array_combine($cabecera, $fila)` arma un arreglo asociativo usando la cabecera como claves (`[\"nombre\" => \"Ana\", \"edad\" => \"20\"]`). Así recorres la tabla como una lista de registros, igual que en la lección 14. Un detalle: todo lo que sale de un CSV es texto, aun los números; convierte con `(int)` o `(float)` antes de calcular.\n\nPara un texto que ya tienes en memoria (una línea que leíste), existe `str_getcsv($linea)`. Compara con `explode`:\n\n```\necho count(str_getcsv('a,\"b,c\",d')), \" \", count(explode(\",\", 'a,\"b,c\",d')), \"\\n\";\n```\n\nSalida: `3 4`. `str_getcsv` entiende que `\"b,c\"` es un solo valor; `explode` lo parte en dos. Otro separador distinto de la coma (el punto y coma es común cuando el Excel está en español) se indica con un argumento: `str_getcsv($linea, \";\")`.\n\nCarpetas. Un programa que maneja archivos casi siempre necesita también moverse entre carpetas:\n\n```\nmkdir(\"carpeta\");\nfile_put_contents(\"carpeta/a.txt\", \"1\");\nfile_put_contents(\"carpeta/b.txt\", \"22\");\nfile_put_contents(\"carpeta/nota.md\", \"x\");\necho implode(\",\", scandir(\"carpeta\")), \"\\n\";\necho implode(\",\", array_diff(scandir(\"carpeta\"), [\".\", \"..\"])), \"\\n\";\necho implode(\",\", array_map(\"basename\", glob(\"carpeta/*.txt\"))), \"\\n\";\n```\n\nSalida:\n\n```\n.,..,a.txt,b.txt,nota.md\na.txt,b.txt,nota.md\na.txt,b.txt\n```\n\n`mkdir` crea una carpeta. `scandir` lista lo que hay dentro (siempre incluye `.` y `..`, la carpeta actual y la de arriba; se quitan con `array_diff`). `glob(\"carpeta/*.txt\")` busca por patrón (`*` es «cualquier cosa») y devuelve las rutas completas. `basename` se queda solo con el nombre.\n\nPreguntar y manipular rutas:\n\n```\nvar_dump(is_dir(\"carpeta\"), is_file(\"carpeta\"), is_file(\"carpeta/a.txt\"));\necho basename(\"/x/y/foto.png\"), \" \", dirname(\"/x/y/foto.png\"), \" \", pathinfo(\"/x/y/foto.png\", PATHINFO_EXTENSION), \" \", pathinfo(\"foto.png\", PATHINFO_FILENAME), \"\\n\";\n```\n\nSalida:\n\n```\nbool(true)\nbool(false)\nbool(true)\nfoto.png /x/y png foto\n```\n\n`is_dir` e `is_file` distinguen carpetas de archivos. `basename` da el nombre con extensión, `dirname` la carpeta que lo contiene y `pathinfo` separa extensión (`PATHINFO_EXTENSION`) y nombre sin extensión (`PATHINFO_FILENAME`). Para renombrar o mover se usa `rename($viejo, $nuevo)`, para duplicar `copy($origen, $destino)`, y para borrar `unlink` (archivos) y `rmdir` (carpetas, que deben estar vacías).\n\nErrores comunes:\nLeer un CSV con `explode(\",\")` cuando algún valor puede contener comas.\nOlvidar que `fgetcsv` entrega textos y sumar sin convertir (aunque PHP convierte solo, comparar con `===` fallaría).\nIntentar `rmdir` en una carpeta con archivos dentro: falla con un `Warning`. Hay que borrar primero su contenido.\nProcesar `scandir` sin quitar `.` y `..`: el ciclo trata de abrirlos como archivos.\nConstruir rutas pegando textos a mano con barras equivocadas: usa `__DIR__ . \"/carpeta/archivo.txt\"`.\nAceptar nombres de archivo escritos por un usuario sin comprobar: alguien podría escribir `../../clave.txt` para salir de la carpeta (lo veremos en la lección de seguridad).\n\nIdea clave: usa `fputcsv`, `fgetcsv` y `str_getcsv` (no `explode`) para CSV, `array_combine` para convertir filas en registros, y `scandir`, `glob`, `mkdir`, `rename`, `copy` y `unlink` para manejar carpetas.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "echo count(str_getcsv('x,\"y,z\",w')), \" \", count(explode(\",\", 'x,\"y,z\",w'));",
+      "options": [
+        "3 4",
+        "4 4",
+        "3 3"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "fill_blank",
+      "question": "Convierte cada fila del CSV en un registro con la cabecera como claves.",
+      "template": "$cabecera = [\"producto\", \"precio\"];\n$fila = [\"Pan\", \"1.5\"];\n$registro = ___($cabecera, ___);\necho $registro[\"___\"];",
+      "tokens": [
+        "precio",
+        "producto",
+        "array_merge",
+        "$fila",
+        "array_combine",
+        "$registro"
+      ],
+      "answers": [
+        "array_combine",
+        "$fila",
+        "precio"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena el programa: crea una carpeta, guarda un archivo y muestra su nombre con el comando que lista la carpeta.",
+      "lines": [
+        "mkdir(\"docs\");",
+        "file_put_contents(\"docs/uno.txt\", \"hola\");",
+        "$lista = array_diff(scandir(\"docs\"), [\".\", \"..\"]);",
+        "echo implode(\",\", $lista);"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Este programa debería leer la línea CSV y mostrar el nombre completo (Luis, el grande), pero lo parte. Arréglalo.",
+      "language": "php",
+      "starter": "$linea = '\"Luis, el grande\",30';\n$partes = explode(\",\", $linea);\necho $partes[0];",
+      "tests": [
+        {
+          "input": [],
+          "output": "Luis, el grande"
+        }
+      ],
+      "solutions": [
+        "$linea = '\"Luis, el grande\",30';\n$partes = str_getcsv($linea);\necho $partes[0];"
+      ],
+      "hint": "Hay una función que entiende las comillas de un CSV."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: lee líneas de entrada hasta el final, con el formato categoria,monto (la primera línea es la cabecera). Muestra el total de cada categoría, en el orden en que aparecen por primera vez, con el formato categoria: total.",
+      "language": "php",
+      "tests": [
+        {
+          "input": [
+            "categoria,monto",
+            "comida,10",
+            "ocio,5",
+            "comida,2.5"
+          ],
+          "output": "comida: 12.5\nocio: 5"
+        },
+        {
+          "input": [
+            "categoria,monto",
+            "a,1"
+          ],
+          "output": "a: 1"
+        },
+        {
+          "input": [
+            "categoria,monto",
+            "x,3",
+            "y,4",
+            "x,7"
+          ],
+          "output": "x: 10\ny: 4"
+        }
+      ],
+      "solutions": [
+        "$totales = [];\nfgets(STDIN);\nwhile (($linea = fgets(STDIN)) !== false) {\n    [$categoria, $monto] = str_getcsv(trim($linea));\n    $totales[$categoria] = ($totales[$categoria] ?? 0) + (float) $monto;\n}\nforeach ($totales as $categoria => $total) {\n    echo \"$categoria: $total\\n\";\n}",
+        "$lineas = file(\"php://stdin\", FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);\narray_shift($lineas);\n$totales = [];\nforeach ($lineas as $linea) {\n    $fila = str_getcsv($linea);\n    $totales[$fila[0]] = ($totales[$fila[0]] ?? 0) + $fila[1];\n}\nforeach ($totales as $c => $t) {\n    echo \"$c: $t\\n\";\n}"
+      ],
+      "hint": "Salta la cabecera y lee con fgets hasta que devuelva false; acumula con un arreglo asociativo."
+    }
+  ]
+}

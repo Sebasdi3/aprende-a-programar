@@ -240,7 +240,14 @@
         "php/leccion-20.json",
         "php/leccion-21.json",
         "php/leccion-22.json",
-        "php/leccion-23.json"
+        "php/leccion-23.json",
+        "php/leccion-24.json",
+        "php/leccion-25.json",
+        "php/leccion-26.json",
+        "php/leccion-27.json",
+        "php/leccion-28.json",
+        "php/leccion-29.json",
+        "php/leccion-30.json"
       ],
       "sections": [
         {
@@ -258,6 +265,14 @@
         {
           "from": 17,
           "title": "Funciones"
+        },
+        {
+          "from": 24,
+          "title": "Texto, fechas y formato"
+        },
+        {
+          "from": 28,
+          "title": "Archivos y JSON"
         }
       ]
     },

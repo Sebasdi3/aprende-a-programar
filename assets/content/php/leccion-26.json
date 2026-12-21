@@ -1,0 +1,96 @@
+{
+  "id": "php-26",
+  "title": "Expresiones regulares básicas",
+  "theory": "¿Cómo compruebas que un texto «parece un teléfono»? ¿O que una fecha tiene el formato `2026-12-20`? ¿O sacas todos los números de una frase? Con `strpos` y `substr` sería un enredo. Una expresión regular (regex) es un patrón que describe la forma que debe tener un texto, y PHP lo compara con el texto. Es un mini-lenguaje, algo difícil de leer al principio, pero muy potente. Aquí vemos lo esencial.\n\nUn patrón en PHP se escribe como un texto con delimitadores (casi siempre `/`) y entre comillas simples, para que `\\d` no se confunda con un escape de PHP: `'/\\d+/'`.\n\n```\n<?php\necho preg_match('/\\d+/', \"Pedido 4521 listo\", $m), \" \", $m[0], \"\\n\";\n```\n\nSalida: `1 4521`. `preg_match` devuelve 1 si el patrón aparece y 0 si no; el tercer argumento (`$m`) recibe lo que coincidió (`$m[0]` es todo el trozo encontrado).\n\nPiezas del patrón:\n`\\d` un dígito, `\\w` una letra, un número o `_`, `\\s` un espacio (o tabulador o salto de línea), `.` cualquier carácter\n`[abc]` una de esas letras, `[a-z]` una letra minúscula, `[^0-9]` cualquier cosa menos un dígito\n`+` una o más veces, `*` cero o más, `?` cero o una (opcional), `{4}` exactamente 4 veces, `{2,5}` de 2 a 5\n`^` inicio del texto y `$` final del texto: sirven para exigir que **todo** el texto cumpla el patrón\n`( )` agrupa y captura, `|` significa «o», y `\\` quita el significado especial (`\\.` es un punto de verdad)\n\n```\necho preg_match('/^\\d{4}-\\d{2}-\\d{2}$/', \"2026-12-20\"), preg_match('/^\\d{4}-\\d{2}-\\d{2}$/', \"20/12/2026\"), \"\\n\";\n```\n\nSalida: `10`. El primer texto tiene la forma año-mes-día (1), el segundo no (0). Sin `^` y `$`, el patrón se aceptaría si apareciera en cualquier parte del texto.\n\nLas funciones principales:\n`preg_match` ¿hay una coincidencia? (y qué es)\n`preg_match_all` encuentra todas; devuelve la cantidad\n`preg_replace` reemplaza lo que coincide\n`preg_split` corta el texto donde coincida el patrón\n\n```\necho preg_match_all('/\\d+/', \"a1 b22 c333\", $todos), \" \", implode(\",\", $todos[0]), \"\\n\";\necho preg_replace('/\\s+/', \" \", \"mucho    espacio\\n aquí\"), \"\\n\";\necho preg_replace('/(\\w+) (\\w+)/', '$2 $1', \"hola mundo\"), \"\\n\";\necho implode(\"|\", preg_split('/[,;]\\s*/', \"a, b;c,  d\")), \"\\n\";\n```\n\nSalida:\n\n```\n3 1,22,333\nmucho espacio aquí\nmundo hola\na|b|c|d\n```\n\nEn la segunda línea, `\\s+` reemplaza cualquier cantidad de espacios (o saltos de línea) por uno solo. En la tercera, los paréntesis capturan dos palabras y `$2 $1` las devuelve en orden inverso. En la cuarta, el patrón `[,;]\\s*` corta en cada coma o punto y coma, junto con los espacios que le sigan.\n\nGrupos con nombre y opciones. Un grupo `(?<nombre>...)` se lee luego por su nombre; la opción `i` al final del patrón ignora mayúsculas:\n\n```\necho preg_match('/(?<anio>\\d{4})-(?<mes>\\d{2})/', \"fecha 2026-12\", $f), \" \", $f[\"anio\"], \"/\", $f[\"mes\"], \"\\n\";\necho preg_match('/hola/i', \"HOLA mundo\"), preg_match('/^[a-z]+$/', \"abc1\"), preg_match('/colou?r/', \"color\"), \"\\n\";\n```\n\nSalida:\n\n```\n1 2026/12\n101\n```\n\nPara validar datos comunes no inventes tu propio patrón: PHP tiene `filter_var`, que ya sabe validar correos, enteros, direcciones web:\n\n```\nvar_dump(filter_var(\"ana@correo.com\", FILTER_VALIDATE_EMAIL), filter_var(\"ana@\", FILTER_VALIDATE_EMAIL), filter_var(\"42\", FILTER_VALIDATE_INT));\n```\n\nSalida:\n\n```\nstring(14) \"ana@correo.com\"\nbool(false)\nint(42)\n```\n\nDevuelve el valor (ya convertido) si es válido y `false` si no. Lo usaremos mucho en los formularios.\n\nErrores comunes:\nOlvidar los delimitadores `/ /`, o usar comillas dobles: el `\\d` se mezcla con los escapes de PHP.\nOlvidar `^` y `$` al validar: `'/\\d{4}/'` acepta `\"abc12345xyz\"`.\nIntentar validar un correo con una regex casera: usa `filter_var`.\nEscribir un patrón enorme de una vez: constrúyelo por partes y pruébalo con ejemplos.\nConfundir `preg_match` (devuelve 0 o 1) con el texto encontrado, que queda en el tercer argumento.\n\nIdea clave: una expresión regular describe la forma de un texto; `preg_match`, `preg_match_all`, `preg_replace` y `preg_split` la usan, y `filter_var` ya valida los casos comunes.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "echo preg_match('/^\\d{3}$/', \"123\"), preg_match('/^\\d{3}$/', \"1234\"), preg_match('/^\\d{3}$/', \"12a\");",
+      "options": [
+        "111",
+        "100",
+        "110"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "fill_blank",
+      "question": "Comprueba que el texto sean exactamente 5 dígitos.",
+      "template": "$cp = \"15001\";\necho preg_match('___', $cp) ___ \"válido\" : \"inválido\";",
+      "tokens": [
+        "&&",
+        "/^\\d{5}$/",
+        "/\\d{5}/",
+        "!",
+        "?"
+      ],
+      "answers": [
+        "/^\\d{5}$/",
+        "?"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena el programa: cuenta los números de la frase y muestra su suma.",
+      "lines": [
+        "$texto = \"tengo 3 gatos y 12 peces\";",
+        "preg_match_all('/\\d+/', $texto, $m);",
+        "$suma = array_sum($m[0]);",
+        "echo $suma;"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Este programa debería rechazar «ab12cd» como código de 2 dígitos, pero lo acepta. Arréglalo.",
+      "language": "php",
+      "starter": "$c = \"ab12cd\";\necho preg_match('/\\d{2}/', $c) ? \"ok\" : \"no\";",
+      "tests": [
+        {
+          "input": [],
+          "output": "no"
+        }
+      ],
+      "solutions": [
+        "$c = \"ab12cd\";\necho preg_match('/^\\d{2}$/', $c) ? \"ok\" : \"no\";"
+      ],
+      "hint": "El patrón debe cubrir todo el texto, de principio a fin."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: lee una línea de texto y muestra la suma de todos los números enteros que aparezcan en ella (0 si no hay ninguno).",
+      "language": "php",
+      "tests": [
+        {
+          "input": [
+            "tengo 3 gatos y 12 peces"
+          ],
+          "output": "15"
+        },
+        {
+          "input": [
+            "sin numeros"
+          ],
+          "output": "0"
+        },
+        {
+          "input": [
+            "a1b2c3"
+          ],
+          "output": "6"
+        },
+        {
+          "input": [
+            "100"
+          ],
+          "output": "100"
+        }
+      ],
+      "solutions": [
+        "$texto = trim(fgets(STDIN));\npreg_match_all('/\\d+/', $texto, $m);\necho array_sum($m[0]);",
+        "$texto = trim(fgets(STDIN));\n$cantidad = preg_match_all('/\\d+/', $texto, $encontrados);\n$suma = 0;\nforeach ($encontrados[0] as $numero) {\n    $suma += (int) $numero;\n}\necho $suma;"
+      ],
+      "hint": "preg_match_all deja todos los números encontrados en $m[0]."
+    }
+  ]
+}

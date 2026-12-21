@@ -13,7 +13,7 @@ Documento de referencia para el contenido de la app. Cualquier lección nueva de
 - La dificultad sube de forma gradual. Cada curso sigue la ruta estándar del lenguaje, desde "hola mundo" hasta proyectos grandes.
 - Cada curso cierra con un mini-proyecto y trae una **referencia rápida** que se puede consultar sin internet.
 - La teoría puede incluir videos descargados para uso personal.
-- **Estado actual:** PHP lleva 23 de 67 lecciones (bloques «Primeros pasos», «Control del flujo» y «Arreglos»; rama `php-curso-completo`). Python está completo (lecciones 1–69); Lógica está completa (lecciones 1–21: 19 temas más 2 mini-proyectos); Git, GitHub y consola está completo (lecciones 1–40: consola, Git local, GitHub, GitHub Desktop y el mini-proyecto). Las redactadas se marcan con ✅ en las listas de abajo. Se redactaron con 5 ejercicios cada una (el formato admite de 3 a 5); si se prefiere seguir al pie de la letra la regla de arriba (3 en teoría, 4 en práctica), se pueden recortar. El detalle de cada lección redactada (temas, estructura y descripción de sus ejercicios) está en la sección «Lecciones ya redactadas» al final de este documento.
+- **Estado actual:** PHP lleva 30 de 67 lecciones (bloques «Primeros pasos», «Control del flujo» y «Arreglos»; rama `php-curso-completo`). Python está completo (lecciones 1–69); Lógica está completa (lecciones 1–21: 19 temas más 2 mini-proyectos); Git, GitHub y consola está completo (lecciones 1–40: consola, Git local, GitHub, GitHub Desktop y el mini-proyecto). Las redactadas se marcan con ✅ en las listas de abajo. Se redactaron con 5 ejercicios cada una (el formato admite de 3 a 5); si se prefiere seguir al pie de la letra la regla de arriba (3 en teoría, 4 en práctica), se pueden recortar. El detalle de cada lección redactada (temas, estructura y descripción de sus ejercicios) está en la sección «Lecciones ya redactadas» al final de este documento.
 - Orden de cursos: Lógica y estructuras de datos → Git, GitHub y consola → Python → PHP → SQL → HTML y CSS → JavaScript → Laravel → Java → COBOL → Fortran.
 
 ---
@@ -270,15 +270,15 @@ Convenciones del curso (detalle en `docs/FORMATO-LECCIONES.md`): los ejercicios 
 23. Recursión ✅
 
 **Texto, fechas y formato**
-24. Cadenas a fondo
-25. Dar formato: `sprintf`, `printf` y `number_format`
-26. Expresiones regulares básicas
-27. Fechas y horas con `DateTime`
+24. Cadenas a fondo ✅
+25. Dar formato: `sprintf`, `printf` y `number_format` ✅
+26. Expresiones regulares básicas ✅
+27. Fechas y horas con `DateTime` ✅
 
 **Archivos y JSON**
-28. Archivos de texto
-29. JSON
-30. CSV y carpetas
+28. Archivos de texto ✅
+29. JSON ✅
+30. CSV y carpetas ✅
 
 **La web**
 31. PHP dentro de HTML y el servidor integrado
@@ -543,7 +543,7 @@ El lenguaje de bancos, seguros y gobierno: sigue moviendo millones de transaccio
 Estructura de cada lección redactada: teoría corta con ejemplos y 5 ejercicios. En los cursos de lenguajes el orden habitual es: 1) predecir la salida (opción múltiple), 2) completar con fichas, 3) ordenar líneas, 4) escribir código sencillo, 5) escribir código que mezcla lo anterior. El curso de Lógica usa opción múltiple, completar y ordenar (sin escribir código, porque el pseudocódigo no se puede comprobar). El detalle de cada tipo está en `docs/FORMATO-LECCIONES.md`.
 
 <!-- DETALLE-LECCIONES:INICIO -->
-**Resumen:** Lógica y estructuras de datos: 21 lecciones, Git, GitHub y consola: 40 lecciones, Python: 69 lecciones, PHP: 23 lecciones, SQL: 28 lecciones (total 181).
+**Resumen:** Lógica y estructuras de datos: 21 lecciones, Git, GitHub y consola: 40 lecciones, Python: 69 lecciones, PHP: 30 lecciones, SQL: 28 lecciones (total 188).
 
 
 Generado con `python3 tools/resumen_lecciones.py` a partir de los JSON de `assets/content/`. Las líneas «Qué enseña» y «Retoma» salen de las notas escritas a mano en ese script.
@@ -2544,6 +2544,97 @@ Generado con `python3 tools/resumen_lecciones.py` a partir de los JSON de `asset
   3. **Ordenar líneas** (5 líneas): Ordena la cuenta regresiva recursiva. Llámala con 3 para que muestre 3 2 1.
   4. **Escribir código** (1 soluciones aceptadas, 1 ejemplos): Esta función debería calcular la suma de 1 a n de forma recursiva, pero nunca termina. Arréglala.
   5. **Escribir código** (2 soluciones aceptadas, 5 ejemplos): Reto: escribe una función recursiva esPalindromo(string $t): bool que diga si un texto se lee igual al derecho y al revés (sin usar strrev). Lee una palabra (en minúsculas y sin espacios) y muestra sí o no.
+
+#### PHP · lección 24: Cadenas a fondo
+
+- Identificador y archivo: `php-24` · `assets/content/php/leccion-24.json`
+- Qué enseña: `trim`, `substr`, `str_replace`, cambio de mayúsculas, `str_contains`/`str_starts_with`/`str_ends_with`, `strpos` y su trampa con el 0, `str_pad`, `strrev`, las funciones `mb_` para tildes, `ord`/`chr`, `str_split`, `explode` con límite y `wordwrap`.
+- Retoma de antes: Texto, comillas y concatenación (lección 3), `explode`/`implode` (lección 11) y la trampa del 0 con `array_search` (lección 15).
+- Teoría: 614 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (2 huecos, 5 fichas): Muestra sí si el texto contiene la palabra PHP.
+  3. **Ordenar líneas** (4 líneas): Ordena el programa: quita los espacios, se queda con las dos primeras letras y las muestra en mayúsculas junto con su cantidad.
+  4. **Escribir código** (2 soluciones aceptadas, 1 ejemplos): Este programa debería decir «está» si el texto empieza con la letra h, pero dice «no está». Arréglalo.
+  5. **Escribir código** (2 soluciones aceptadas, 4 ejemplos): Reto: cifrado César. Lee un número N (el desplazamiento) y una palabra en minúsculas sin tildes ni espacios. Muestra la palabra con cada letra desplazada N lugares en el abecedario (después de la z vuelve a la a).
+
+#### PHP · lección 25: Dar formato: sprintf, printf y number_format
+
+- Identificador y archivo: `php-25` · `assets/content/php/leccion-25.json`
+- Qué enseña: `sprintf`, `printf` y sus marcas (`%s`, `%d`, `%f`, `%x`, `%b`, ancho, relleno, alineación y posiciones `%1$s`), `number_format`, `round`, `floor`, `ceil` y el error de argumentos insuficientes.
+- Retoma de antes: Cadenas (lección 24), decimales y su imprecisión (lecciones 2 y 5) y leer listas de registros con `explode` (lecciones 11 y 14).
+- Teoría: 587 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (2 huecos, 5 fichas): Muestra el precio con dos decimales y separador de miles en formato español.
+  3. **Ordenar líneas** (4 líneas): Ordena el programa: se compran 3 unidades, se suma un recargo de 0.03 y se muestra el total con dos decimales.
+  4. **Escribir código** (1 soluciones aceptadas, 1 ejemplos): Este programa debería mostrar el número con ceros a la izquierda hasta 4 cifras (0042), pero muestra 42. Arréglalo.
+  5. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Reto: recibo. Lee N y después N líneas con el formato producto cantidad precio (por ejemplo: Pan 3 1.5). Muestra cada línea como el producto alineado a la izquierda en 10 posiciones, la cantidad en 3 posiciones y el subtotal con 2 decimales en 8 posiciones, y al final una línea TOTAL con el total con 2 decimales en 8 posiciones, así: Pan 3 4.50
+
+#### PHP · lección 26: Expresiones regulares básicas
+
+- Identificador y archivo: `php-26` · `assets/content/php/leccion-26.json`
+- Qué enseña: Expresiones regulares: delimitadores, `\d`, `\w`, `\s`, clases `[ ]`, cuantificadores, `^` y `$`, grupos y grupos con nombre, la opción `i`, `preg_match`, `preg_match_all`, `preg_replace`, `preg_split` y `filter_var` para validar correos y enteros.
+- Retoma de antes: Funciones de texto (lección 24), arreglos y `array_sum` (lecciones 11 y 15) y condicionales y ternario (lección 6).
+- Teoría: 608 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (2 huecos, 5 fichas): Comprueba que el texto sean exactamente 5 dígitos.
+  3. **Ordenar líneas** (4 líneas): Ordena el programa: cuenta los números de la frase y muestra su suma.
+  4. **Escribir código** (1 soluciones aceptadas, 1 ejemplos): Este programa debería rechazar «ab12cd» como código de 2 dígitos, pero lo acepta. Arréglalo.
+  5. **Escribir código** (2 soluciones aceptadas, 4 ejemplos): Reto: lee una línea de texto y muestra la suma de todos los números enteros que aparezcan en ella (0 si no hay ninguno).
+
+#### PHP · lección 27: Fechas y horas con DateTime
+
+- Identificador y archivo: `php-27` · `assets/content/php/leccion-27.json`
+- Qué enseña: `DateTime` y `DateTimeImmutable`, `format` y sus letras, `modify`, `add` con `DateInterval`, `diff` (`days`, `y`, `m`, `invert`), comparar fechas, `checkdate`, timestamps con `strtotime`, `mktime` y `date`, la zona horaria y los errores de fechas mal escritas.
+- Retoma de antes: Funciones y retornos (lecciones 17 a 19), `printf`/`sprintf` y formatos (lección 25) y ordenar con `usort` (lección 22).
+- Teoría: 713 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (2 huecos, 5 fichas): Muestra la fecha en el formato día/mes/año.
+  3. **Ordenar líneas** (4 líneas): Ordena el programa: crea una fecha, calcula otra 30 días después y muestra cuántos días hay entre las dos.
+  4. **Escribir código** (1 soluciones aceptadas, 1 ejemplos): Este programa debería decir si el 29 de febrero de 2026 existe, pero lanza un error. Arréglalo usando checkdate.
+  5. **Escribir código** (2 soluciones aceptadas, 4 ejemplos): Reto: edad. Lee la fecha de nacimiento y la fecha de hoy (las dos con el formato AAAA-MM-DD) y muestra la edad en años cumplidos.
+
+#### PHP · lección 28: Archivos de texto
+
+- Identificador y archivo: `php-28` · `assets/content/php/leccion-28.json`
+- Qué enseña: `file_put_contents` (con `FILE_APPEND`), `file_get_contents`, `file` con `FILE_IGNORE_NEW_LINES`, `file_exists`, `filesize`, `unlink`, `fopen`/`fgets`/`fwrite`/`fclose` y sus modos, `__DIR__` y el aviso `Failed to open stream`.
+- Retoma de antes: Leer con `fgets(STDIN)` (lección 4), `while` (lección 8), arreglos y `count` (lección 11) y la comparación estricta `!== false` (lecciones 15 y 24).
+- Teoría: 609 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (2 huecos, 5 fichas): Agrega una línea al final del archivo sin borrar lo anterior.
+  3. **Ordenar líneas** (3 líneas): Ordena el programa: crea el archivo con «uno», agrega «dos» y muestra el contenido.
+  4. **Escribir código** (1 soluciones aceptadas, 1 ejemplos): Este programa debería guardar las dos líneas a y b, pero el archivo solo tiene b. Arréglalo.
+  5. **Escribir código** (1 soluciones aceptadas, 3 ejemplos): Reto: lee N y luego N nombres. Guárdalos en un archivo (uno por línea), léelos de vuelta del archivo y muestra cuántos hay y cuál es el más largo (si hay empate, el primero), así: 3 Eva
+
+#### PHP · lección 29: JSON
+
+- Identificador y archivo: `php-29` · `assets/content/php/leccion-29.json`
+- Qué enseña: Qué es JSON, `json_encode` y `json_decode` (con y sin `true`), cuándo sale lista y cuándo objeto, `JSON_UNESCAPED_UNICODE`, `JSON_UNESCAPED_SLASHES`, `JSON_PRETTY_PRINT`, `json_last_error_msg` y guardar datos en un archivo `.json`.
+- Retoma de antes: Arreglos asociativos y de arreglos (lecciones 13 y 14), archivos de texto (lección 28) y leer listas de registros con `explode` (lección 14).
+- Teoría: 621 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (3 huecos, 6 fichas): Convierte el texto JSON en un arreglo y muestra el nombre.
+  3. **Ordenar líneas** (4 líneas): Ordena el programa: crea la lista, conviértela a JSON, léela de vuelta y muestra el segundo elemento.
+  4. **Escribir código** (1 soluciones aceptadas, 1 ejemplos): Este programa debería mostrar el nombre del JSON, pero da un error al usarlo como arreglo. Arréglalo.
+  5. **Escribir código** (1 soluciones aceptadas, 3 ejemplos): Reto: lee N y luego N líneas con el formato nombre edad. Muestra la lista como JSON: un arreglo de objetos con las claves nombre (texto) y edad (número), en una sola línea y sin escapar las tildes.
+
+#### PHP · lección 30: CSV y carpetas
+
+- Identificador y archivo: `php-30` · `assets/content/php/leccion-30.json`
+- Qué enseña: El formato CSV y sus comillas, `fputcsv`, `fgetcsv`, `str_getcsv`, `array_combine`, y manejo de carpetas y rutas con `mkdir`, `scandir`, `glob`, `is_dir`, `is_file`, `basename`, `dirname`, `pathinfo`, `rename`, `copy`, `unlink` y `rmdir`.
+- Retoma de antes: Archivos de texto y `fopen`/`fgets` (lección 28), JSON y arreglos de registros (lecciones 14 y 29) y arreglos asociativos para sumar por categoría (lección 13).
+- Teoría: 630 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (3 huecos, 6 fichas): Convierte cada fila del CSV en un registro con la cabecera como claves.
+  3. **Ordenar líneas** (4 líneas): Ordena el programa: crea una carpeta, guarda un archivo y muestra su nombre con el comando que lista la carpeta.
+  4. **Escribir código** (1 soluciones aceptadas, 1 ejemplos): Este programa debería leer la línea CSV y mostrar el nombre completo (Luis, el grande), pero lo parte. Arréglalo.
+  5. **Escribir código** (2 soluciones aceptadas, 3 ejemplos): Reto: lee líneas de entrada hasta el final, con el formato categoria,monto (la primera línea es la cabecera). Muestra el total de cada categoría, en el orden en que aparecen por primera vez, con el formato categoria: total.
 
 ### SQL
 

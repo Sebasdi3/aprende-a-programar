@@ -1,0 +1,94 @@
+{
+  "id": "php-28",
+  "title": "Archivos de texto",
+  "theory": "Las variables viven mientras el programa corre: al terminar, todo desaparece. Para que los datos sobrevivan (una lista de tareas, un contador de visitas, un registro de lo ocurrido) hay que guardarlos en un archivo. PHP lo hace con pocas líneas.\n\nLas tres funciones básicas, que bastan para casi todo:\n`file_put_contents($archivo, $texto)` escribe un texto en un archivo (lo crea, y si existía, lo reemplaza); devuelve cuántos bytes escribió\n`file_put_contents($archivo, $texto, FILE_APPEND)` agrega el texto al final, sin borrar lo que había\n`file_get_contents($archivo)` lee todo el archivo como un texto\n\n```\n<?php\nfile_put_contents(\"notas.txt\", \"Ana\\nLuis\\n\");\nfile_put_contents(\"notas.txt\", \"Eva\\n\", FILE_APPEND);\necho file_get_contents(\"notas.txt\");\n$lineas = file(\"notas.txt\", FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);\necho count($lineas), \" \", $lineas[2], \"\\n\";\n```\n\nSalida:\n\n```\nAna\nLuis\nEva\n3 Eva\n```\n\nPaso a paso:\nLa primera línea crea `notas.txt` con dos nombres (cada uno termina en `\\n`, para que queden en líneas separadas)\nLa segunda agrega un tercer nombre al final (sin `FILE_APPEND` habría reemplazado todo)\n`file_get_contents` devuelve los tres nombres, y `echo` los muestra\n`file($archivo, banderas)` lee el archivo y devuelve un arreglo con una línea por elemento. Las banderas `FILE_IGNORE_NEW_LINES` (quita el `\\n` del final de cada línea) y `FILE_SKIP_EMPTY_LINES` (descarta las vacías) casi siempre se usan juntas, unidas con `|`\n\nOtras funciones útiles: `file_exists($ruta)` dice si algo existe, `filesize($archivo)` da su tamaño en bytes y `unlink($archivo)` lo borra:\n\n```\necho file_put_contents(\"x.txt\", \"hola\"), \" \", filesize(\"x.txt\"), \"\\n\";\nvar_dump(file_exists(\"x.txt\"));\nunlink(\"x.txt\");\nvar_dump(file_exists(\"x.txt\"));\n```\n\nSalida:\n\n```\n4 4\nbool(true)\nbool(false)\n```\n\nLeer o escribir línea por línea. Cuando el archivo es enorme no conviene cargarlo entero en la memoria. Entonces se abre con `fopen($archivo, $modo)`, se trabaja y se cierra con `fclose`. Los modos más comunes: `\"r\"` leer, `\"w\"` escribir (borra lo que había), `\"a\"` agregar al final.\n\n```\n$f = fopen(\"n.txt\", \"r\");\nwhile (($linea = fgets($f)) !== false) {\n    echo strtoupper(trim($linea)), \",\";\n}\nfclose($f);\n```\n\nCon las líneas `Ana`, `Luis` y `Eva`, muestra `ANA,LUIS,EVA,`. `fgets` lee una línea (con su `\\n`, por eso el `trim`) y devuelve `false` cuando se acaba el archivo. Es exactamente lo mismo que `fgets(STDIN)`: la entrada del teclado también es un «archivo» que se lee línea por línea. Para escribir, se usa `fwrite($f, \"texto\")`. Al abrir con `\"a\"` varias veces, lo nuevo se suma al final:\n\n```\n$f = fopen(\"log.txt\", \"a\");\nfwrite($f, \"uno\\n\");\nfwrite($f, \"dos\\n\");\nfclose($f);\n```\n\nRutas. Un nombre como `\"notas.txt\"` se busca en la carpeta desde donde se ejecuta el programa, que puede cambiar. Para apuntar siempre a la carpeta donde está el archivo PHP se usa la constante `__DIR__`: `__DIR__ . \"/notas.txt\"`. En el servidor web esto evita muchos errores de «no encuentro el archivo».\n\nQué puede salir mal. Los archivos fallan por motivos ajenos al programa (no existe, no hay permiso, el disco está lleno), así que las funciones avisan con un `Warning` y devuelven `false`:\n\n```\n$t = file_get_contents(\"noexiste.txt\");\nvar_dump($t);\n```\n\nMuestra `Warning: file_get_contents(noexiste.txt): Failed to open stream: No such file or directory` y luego `bool(false)`. Antes de leer, comprueba con `file_exists`, o revisa si el resultado es `false`.\n\nErrores comunes:\nAbrir con `\"w\"` cuando querías agregar: borra todo el contenido anterior.\nOlvidar el `\\n` al final de cada línea que escribes: todo queda en una sola línea.\nOlvidar `fclose` en el modo de líneas (se cierra solo al terminar el programa, pero es mala costumbre).\nComparar `fgets(...) != false` en lugar de `!== false`: una línea que fuera `\"0\"` se tomaría por falsa y cortaría el ciclo.\nDejar archivos de datos dentro de una carpeta pública del servidor web: cualquiera podría descargarlos.\n\nIdea clave: `file_put_contents` escribe (o agrega con `FILE_APPEND`), `file_get_contents` y `file` leen, `fopen`/`fgets`/`fwrite` trabajan línea por línea, y hay que prever que el archivo puede no existir.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "file_put_contents(\"a.txt\", \"uno\\n\");\nfile_put_contents(\"a.txt\", \"dos\\n\", FILE_APPEND);\necho count(file(\"a.txt\"));",
+      "options": [
+        "1",
+        "0",
+        "2"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "fill_blank",
+      "question": "Agrega una línea al final del archivo sin borrar lo anterior.",
+      "template": "file_put_contents(\"lista.txt\", \"pan\\n\");\nfile_put_contents(\"lista.txt\", \"leche\\n\", ___);\necho ___(\"lista.txt\");",
+      "tokens": [
+        "file_put_contents",
+        "LOCK_EX",
+        "FILE_APPEND",
+        "file_get_contents",
+        "fopen"
+      ],
+      "answers": [
+        "FILE_APPEND",
+        "file_get_contents"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena el programa: crea el archivo con «uno», agrega «dos» y muestra el contenido.",
+      "lines": [
+        "file_put_contents(\"a.txt\", \"uno\\n\");",
+        "file_put_contents(\"a.txt\", \"dos\\n\", FILE_APPEND);",
+        "echo file_get_contents(\"a.txt\");"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Este programa debería guardar las dos líneas a y b, pero el archivo solo tiene b. Arréglalo.",
+      "language": "php",
+      "starter": "$f = fopen(\"log.txt\", \"w\");\nfwrite($f, \"a\\n\");\nfclose($f);\n$f = fopen(\"log.txt\", \"w\");\nfwrite($f, \"b\\n\");\nfclose($f);\necho file_get_contents(\"log.txt\");",
+      "tests": [
+        {
+          "input": [],
+          "output": "a\nb"
+        }
+      ],
+      "solutions": [
+        "$f = fopen(\"log.txt\", \"w\");\nfwrite($f, \"a\\n\");\nfclose($f);\n$f = fopen(\"log.txt\", \"a\");\nfwrite($f, \"b\\n\");\nfclose($f);\necho file_get_contents(\"log.txt\");"
+      ],
+      "hint": "El modo «w» borra lo que había; hay otro modo que agrega al final."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: lee N y luego N nombres. Guárdalos en un archivo (uno por línea), léelos de vuelta del archivo y muestra cuántos hay y cuál es el más largo (si hay empate, el primero), así: 3 Eva",
+      "language": "php",
+      "tests": [
+        {
+          "input": [
+            "3",
+            "Ana",
+            "Luis",
+            "Eva"
+          ],
+          "output": "3 Luis"
+        },
+        {
+          "input": [
+            "1",
+            "Sol"
+          ],
+          "output": "1 Sol"
+        },
+        {
+          "input": [
+            "2",
+            "Ana",
+            "Eva"
+          ],
+          "output": "2 Ana"
+        }
+      ],
+      "solutions": [
+        "$n = (int) trim(fgets(STDIN));\n$texto = \"\";\nfor ($i = 0; $i < $n; $i++) {\n    $texto .= trim(fgets(STDIN)) . \"\\n\";\n}\nfile_put_contents(\"nombres.txt\", $texto);\n$nombres = file(\"nombres.txt\", FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);\n$masLargo = $nombres[0];\nforeach ($nombres as $nombre) {\n    if (strlen($nombre) > strlen($masLargo)) {\n        $masLargo = $nombre;\n    }\n}\necho count($nombres), \" \", $masLargo;"
+      ],
+      "hint": "Escribe con file_put_contents, lee con file y recorre las líneas buscando la de mayor strlen."
+    }
+  ]
+}

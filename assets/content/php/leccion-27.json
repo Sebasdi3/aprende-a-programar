@@ -1,0 +1,100 @@
+{
+  "id": "php-27",
+  "title": "Fechas y horas con DateTime",
+  "theory": "Las fechas parecen fáciles hasta que las programas: meses de 28, 30 y 31 días, años bisiestos, husos horarios. Por eso PHP trae herramientas que ya resuelven todo eso. No calcules fechas «a mano» con números.\n\nLa clase `DateTime` representa un instante. Se crea con un texto de fecha y se muestra con `format`, donde cada letra es una parte de la fecha:\n\n```\n<?php\ndate_default_timezone_set(\"UTC\");\n$f = new DateTime(\"2026-12-20 15:30:00\");\necho $f->format(\"Y-m-d\"), \" \", $f->format(\"d/m/Y H:i\"), \" \", $f->format(\"N\"), \" \", $f->format(\"l, j F Y\"), \"\\n\";\n```\n\nSalida:\n\n```\n2026-12-20 20/12/2026 15:30 7 Sunday, 20 December 2026\n```\n\n(Todavía no hemos visto qué es una clase ni qué significa la flecha `->`: por ahora lee `$f->format(\"Y-m-d\")` como «pídele a `$f` que se muestre con este formato». Lo verás con calma en la lección 39.)\n\nLas letras de `format` más usadas: `Y` año de 4 cifras, `y` de 2, `m` mes con dos cifras, `n` mes sin cero, `d` día con dos cifras, `j` sin cero, `H` hora (00-23), `i` minutos, `s` segundos, `N` día de la semana (1 = lunes … 7 = domingo), `l` nombre del día y `F` nombre del mes (ambos en inglés).\n\nLa zona horaria influye en la hora; para que tu programa no dependa de la configuración, fíjala al inicio con `date_default_timezone_set(\"UTC\")` o la de tu país (por ejemplo `\"America/Lima\"`).\n\nCalcular con fechas. `modify` mueve la fecha con frases como `\"+10 days\"` o `\"-1 month\"`; `diff` calcula la diferencia entre dos fechas:\n\n```\n$f->modify(\"+10 days\");\necho $f->format(\"Y-m-d\"), \" \", (new DateTime(\"2026-01-31\"))->modify(\"+1 month\")->format(\"Y-m-d\"), \"\\n\";\n$a = new DateTime(\"2026-01-01\");\n$b = new DateTime(\"2026-03-01\");\n$d = $a->diff($b);\necho $d->days, \" \", $d->m, \" \", $d->invert, \" \", $b->diff($a)->invert, \"\\n\";\n$nac = new DateTime(\"2000-06-15\");\necho $nac->diff(new DateTime(\"2026-12-20\"))->y, \"\\n\";\n```\n\nSalida:\n\n```\n2026-12-30 2026-03-03\n59 2 0 1\n26\n```\n\nHay detalles que sorprenden: `31 de enero + 1 mes` da 3 de marzo, porque febrero no tiene día 31 y PHP «se pasa» a marzo. La diferencia entre dos fechas tiene varias partes: `days` es el total de días (59), `m` los meses completos (2), `y` los años completos, y `invert` vale 1 si la segunda fecha es anterior a la primera. Con `diff` calculas edades: los años completos entre la fecha de nacimiento y hoy (en el ejemplo, 26).\n\nLas fechas se pueden comparar directamente con `<`, `>` y `==`, y ordenar con `usort` y `<=>`.\n\nValidar y convertir. `checkdate(mes, día, año)` dice si una fecha existe (el 29 de febrero de 2024 sí, el de 2026 no). `strtotime(\"1970-01-02\")` convierte un texto a «timestamp» (los segundos desde el 1 de enero de 1970, la época Unix), `mktime(h, i, s, mes, día, año)` crea uno, y `date(\"Y-m-d\", $timestamp)` lo vuelve a texto. Los timestamps son cómodos para guardar y comparar, pero para el resto de operaciones, usa `DateTime`.\n\n```\nvar_dump(checkdate(2, 29, 2024), checkdate(2, 29, 2026));\necho date(\"Y-m-d\", 86400 * 365), \" \", strtotime(\"1970-01-02\"), \" \", mktime(0, 0, 0, 1, 1, 1971), \"\\n\";\n```\n\nSalida:\n\n```\nbool(true)\nbool(false)\n1971-01-01 86400 31536000\n```\n\n`DateTime` tiene un primo, `DateTimeImmutable`, que **no cambia**: sus métodos devuelven una fecha nueva en vez de modificar la original. Evita errores por modificar una fecha sin querer, así que es la que se recomienda:\n\n```\n$i = new DateTimeImmutable(\"2026-12-20\");\n$j = $i->add(new DateInterval(\"P1M2D\"));\necho $i->format(\"Y-m-d\"), \" \", $j->format(\"Y-m-d\"), \"\\n\";\n```\n\nSalida: `2026-12-20 2027-01-22`. El texto `\"P1M2D\"` es un intervalo: un período (P) de 1 mes (M) y 2 días (D).\n\nErrores comunes:\nCalcular días con restas de números en vez de `diff`.\nMostrar nombres de días y meses y esperar español: `format(\"l\")` da `Sunday`. Para español, arma un arreglo con los nombres y búscalos por el número (por ejemplo `$dias[$f->format(\"N\")]`).\nPasar un texto que PHP no entiende: `new DateTime(\"esto no es una fecha\")` da `Fatal error: Uncaught DateMalformedStringException: Failed to parse time string (esto no es una fecha) at position 0 (e)` (en versiones anteriores a PHP 8.3 la excepción se llama simplemente `Exception`). Valida antes con `checkdate` o `DateTime::createFromFormat`.\nOlvidar la zona horaria y obtener horas distintas en cada computadora.\nCambiar una fecha con `modify` creyendo que se creó una copia.\n\nIdea clave: usa `DateTime` (o `DateTimeImmutable`) para crear, mostrar con `format`, mover con `modify` y comparar con `diff`; `checkdate` valida y los timestamps se usan para guardar.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "$f = new DateTime(\"2026-03-15\");\n$f->modify(\"+20 days\");\necho $f->format(\"d/m/Y\");",
+      "options": [
+        "04/04/2026",
+        "04/03/2026",
+        "35/03/2026"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "fill_blank",
+      "question": "Muestra la fecha en el formato día/mes/año.",
+      "template": "$f = new DateTime(\"2026-12-20\");\necho $f->___(\"___\");",
+      "tokens": [
+        "d/m/Y",
+        "Y-m-d",
+        "format",
+        "diff",
+        "modify"
+      ],
+      "answers": [
+        "format",
+        "d/m/Y"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena el programa: crea una fecha, calcula otra 30 días después y muestra cuántos días hay entre las dos.",
+      "lines": [
+        "$a = new DateTimeImmutable(\"2026-01-01\");",
+        "$b = $a->modify(\"+30 days\");",
+        "$d = $a->diff($b);",
+        "echo $d->days;"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Este programa debería decir si el 29 de febrero de 2026 existe, pero lanza un error. Arréglalo usando checkdate.",
+      "language": "php",
+      "starter": "$f = new DateTime(\"2026-02-30 de febrero\");\necho \"existe\";",
+      "tests": [
+        {
+          "input": [],
+          "output": "no existe"
+        }
+      ],
+      "solutions": [
+        "echo checkdate(2, 29, 2026) ? \"existe\" : \"no existe\";"
+      ],
+      "hint": "Valida con checkdate(mes, día, año) en vez de crear la fecha a ciegas."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: edad. Lee la fecha de nacimiento y la fecha de hoy (las dos con el formato AAAA-MM-DD) y muestra la edad en años cumplidos.",
+      "language": "php",
+      "tests": [
+        {
+          "input": [
+            "2000-06-15",
+            "2026-12-20"
+          ],
+          "output": "26"
+        },
+        {
+          "input": [
+            "2000-12-20",
+            "2026-12-20"
+          ],
+          "output": "26"
+        },
+        {
+          "input": [
+            "2000-12-21",
+            "2026-12-20"
+          ],
+          "output": "25"
+        },
+        {
+          "input": [
+            "2026-01-01",
+            "2026-12-20"
+          ],
+          "output": "0"
+        }
+      ],
+      "solutions": [
+        "$nacimiento = new DateTime(trim(fgets(STDIN)));\n$hoy = new DateTime(trim(fgets(STDIN)));\necho $nacimiento->diff($hoy)->y;",
+        "$nac = new DateTimeImmutable(trim(fgets(STDIN)));\n$hoy = new DateTimeImmutable(trim(fgets(STDIN)));\n$edad = $nac->diff($hoy);\necho $edad->y;"
+      ],
+      "hint": "diff entre las dos fechas tiene la propiedad y con los años completos."
+    }
+  ]
+}

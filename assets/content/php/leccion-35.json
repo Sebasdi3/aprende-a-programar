@@ -1,0 +1,93 @@
+{
+  "id": "php-35",
+  "title": "Redirecciones, cabeceras y códigos HTTP",
+  "theory": "Cuando el navegador pide una página, la respuesta no es solo el HTML. Antes del contenido viajan unas líneas llamadas cabeceras (headers): un código de estado («todo bien», «no existe», «ve a otra página»), el tipo de contenido, las cookies. PHP escribe lo básico solo, pero tú puedes cambiarlo con `header()` y `http_response_code()`.\n\nLos códigos de estado se agrupan por la primera cifra:\n`2xx` éxito (`200 OK` es el normal)\n`3xx` redirección (`301` movida para siempre, `302` movida temporalmente, `303` «ve a ver otra página»)\n`4xx` error del cliente (`400` petición mal hecha, `401` falta identificarse, `403` prohibido, `404` no existe)\n`5xx` error del servidor (`500` falló algo en el programa)\n\nRedirigir. Un caso típico: la persona entra a una página a la que no puede acceder y la mandas al inicio de sesión. Se envía la cabecera `Location` y se **detiene el programa** con `exit`:\n\n```\n<?php\nheader(\"Location: destino.php\");\nexit;\n```\n\nCon el servidor real, pedir `/redirigir.php` da el código `302` con la cabecera `Location: destino.php` y un cuerpo vacío. El navegador sigue solo hasta `destino.php`. El `exit;` es obligatorio: sin él, el resto del programa seguiría ejecutándose (y haciendo lo que no debería) aunque el visitante ya se haya ido.\n\nElegir el código de estado:\n\n```\n<?php\nhttp_response_code(404);\necho \"Página no encontrada\";\n```\n\nDevuelve el código `404` con ese texto. También puedes enviar el contenido de otro tipo, por ejemplo JSON para una API:\n\n```\n<?php\nheader(\"Content-Type: application/json; charset=utf-8\");\necho json_encode([\"ok\" => true]);\n```\n\nLa respuesta lleva `Content-Type: application/json; charset=utf-8` y el cuerpo `{\"ok\":true}`. (Las APIs las construiremos en la lección 61.)\n\nOrden obligatorio: las cabeceras van **antes** de que se escriba cualquier contenido. En cuanto sale el primer carácter de la página, las cabeceras ya se enviaron, y cambiarlas es imposible:\n\n```\n<?php\necho \"Hola\";\nheader(\"Location: x.php\");\n```\n\nEste programa da `Warning: Cannot modify header information - headers already sent by (output started at ...)` y la redirección no ocurre. Causas típicas: un `echo` anterior, un espacio o línea en blanco antes de `<?php`, o un archivo incluido que escribe algo. Por eso se escribe `header()` y `exit` lo primero, y la salida HTML después.\n\nUna advertencia sobre este aviso: depende de la configuración del servidor. PHP trae por defecto `output_buffering = 0` (el contenido sale en cuanto se escribe), y así se hicieron estas pruebas. Pero muchos servidores usan la configuración de producción, que activa `output_buffering = 4096`: PHP guarda en memoria los primeros 4096 bytes de la página antes de enviarlos, así que una página pequeña **sí** puede cambiar sus cabeceras después de un `echo`, y el mismo programa funciona en un servidor y falla en otro (o falla solo cuando la página crece). No cuentes con ese colchón: escribe siempre las cabeceras antes del contenido.\n\nRedirigir después de procesar un formulario (PRG). Si una página procesa un POST y muestra el resultado directamente, al recargar la página el navegador pregunta si vuelve a enviar el formulario, y si se acepta, se repite la acción (¡dos compras!). La solución estándar se llama Post/Redirect/Get: al terminar de procesar el POST, se redirige a otra página que se muestra con un GET inocuo. Se usa el código `303`:\n\n```\n<?php\nif ($_SERVER[\"REQUEST_METHOD\"] === \"POST\") {\n    $n = trim($_POST[\"nombre\"] ?? \"\");\n    header(\"Location: gracias.php?nombre=\" . urlencode($n), true, 303);\n    exit;\n}\necho \"formulario\";\n```\n\nAl enviar `Ana Pérez`, la respuesta es `303` con `Location: gracias.php?nombre=Ana+P%C3%A9rez`, y `gracias.php` muestra `Gracias, Ana Pérez`. Fíjate en tres cosas: el nombre va codificado con `urlencode` (lección 32); el segundo argumento `true` de `header` indica que reemplace una cabecera previa del mismo tipo; y el tercero es el código de estado. En `gracias.php` el nombre se escapa con `htmlspecialchars` al mostrarlo (lección 34). Y como la dirección es pública, no sirve para pasar datos importantes: para eso están las sesiones (lección 37).\n\nErrores comunes:\nOlvidar `exit` después de `header(\"Location: ...\")`: el programa sigue ejecutándose.\nEnviar cabeceras después de haber escrito contenido (`headers already sent`).\nRedirigir a una dirección escrita por el visitante sin comprobarla (`?volver=http://sitio-malo.com`): se llama redirección abierta, y se usa en estafas. Redirige solo a destinos que tú controles.\nDevolver código `200` en una página que no existe: los buscadores y las APIs se confunden. Usa `404`.\n\nIdea clave: las cabeceras viajan antes del contenido; `header(\"Location: ...\")` seguido de `exit` redirige, `http_response_code()` cambia el estado, y tras procesar un POST se redirige con 303 para que recargar no repita la acción.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "$c = 301;\necho match (true) {\n    $c >= 500 => \"servidor\",\n    $c >= 400 => \"cliente\",\n    $c >= 300 => \"redirección\",\n    default => \"ok\",\n};",
+      "options": [
+        "redirección",
+        "cliente",
+        "ok"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "fill_blank",
+      "question": "Completa el texto que corresponde a cada código.",
+      "template": "function textoEstado(int $c): string {\n    return match ($c) {\n        200 => \"OK\",\n        301 => \"Movido\",\n        ___ => \"No encontrado\",\n        default => \"Otro\",\n    };\n}\necho textoEstado(404);",
+      "tokens": [
+        "404",
+        "200",
+        "500",
+        "403"
+      ],
+      "answers": [
+        "404"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena la función salir: debe mostrar el mensaje que recibe y después detener el programa. (Se la llama con salir(\"fin\") y a continuación hay otro echo que no debe verse.)",
+      "lines": [
+        "function salir(string $mensaje) {",
+        "    echo $mensaje;",
+        "    exit;",
+        "}"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Este programa debería enviar la cabecera de tipo de contenido y luego el texto, pero da un aviso de cabeceras ya enviadas. Arréglalo.",
+      "language": "php",
+      "starter": "echo \"Hola\";\nheader(\"Content-Type: text/plain; charset=utf-8\");",
+      "tests": [
+        {
+          "input": [],
+          "output": "Hola"
+        }
+      ],
+      "solutions": [
+        "header(\"Content-Type: text/plain; charset=utf-8\");\necho \"Hola\";"
+      ],
+      "hint": "Las cabeceras van antes que cualquier contenido."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: lee N códigos de estado HTTP (uno por línea) y muestra por cada uno el código y su nombre: 200 OK, 301 Movido, 302 Encontrado, 403 Prohibido, 404 No encontrado, 500 Error del servidor, y desconocido para cualquier otro. Formato: 404 No encontrado",
+      "language": "php",
+      "tests": [
+        {
+          "input": [
+            "3",
+            "200",
+            "404",
+            "418"
+          ],
+          "output": "200 OK\n404 No encontrado\n418 desconocido"
+        },
+        {
+          "input": [
+            "1",
+            "500"
+          ],
+          "output": "500 Error del servidor"
+        },
+        {
+          "input": [
+            "2",
+            "301",
+            "302"
+          ],
+          "output": "301 Movido\n302 Encontrado"
+        }
+      ],
+      "solutions": [
+        "function nombreEstado(int $c): string {\n    return match ($c) {\n        200 => \"OK\",\n        301 => \"Movido\",\n        302 => \"Encontrado\",\n        403 => \"Prohibido\",\n        404 => \"No encontrado\",\n        500 => \"Error del servidor\",\n        default => \"desconocido\",\n    };\n}\n$n = (int) trim(fgets(STDIN));\nfor ($i = 0; $i < $n; $i++) {\n    $c = (int) trim(fgets(STDIN));\n    echo $c, \" \", nombreEstado($c), \"\\n\";\n}"
+      ],
+      "hint": "Usa un match con un caso por código y un default."
+    }
+  ]
+}

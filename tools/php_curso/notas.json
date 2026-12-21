@@ -118,5 +118,37 @@
  "php-30": [
   "El formato CSV y sus comillas, `fputcsv`, `fgetcsv`, `str_getcsv`, `array_combine`, y manejo de carpetas y rutas con `mkdir`, `scandir`, `glob`, `is_dir`, `is_file`, `basename`, `dirname`, `pathinfo`, `rename`, `copy`, `unlink` y `rmdir`.",
   "Archivos de texto y `fopen`/`fgets` (lección 28), JSON y arreglos de registros (lecciones 14 y 29) y arreglos asociativos para sumar por categoría (lección 13)."
+ ],
+ "php-31": [
+  "Cómo se ejecuta PHP en un servidor, `php -S`, mezclar PHP y HTML, `<?= ?>`, la sintaxis alternativa (`foreach:`/`endforeach;`, `if:`/`endif;`), `$_SERVER[\"REQUEST_METHOD\"]` y `REQUEST_URI`, `PHP_SAPI`, y cómo se simulan las peticiones en los ejercicios de esta app.",
+  "`echo` y el HTML generado (lecciones 1 y 3), `foreach` (lección 12) y las funciones (lección 17)."
+ ],
+ "php-32": [
+  "Formularios HTML con `method=\"get\"` y `action`, la cadena de consulta, `$_GET` y `??`, que todo llega como texto, `http_build_query`, `parse_str`, `urlencode`, `urldecode`, `parse_url`, cuándo usar GET y la regla de no confiar en lo que llega.",
+  "PHP dentro de HTML y `$_SERVER` (lección 31), conversión de tipos (lección 4), el operador `??` (lección 5) y arreglos asociativos (lección 13)."
+ ],
+ "php-33": [
+  "Formularios con `method=\"post\"`, `$_POST`, el patrón mostrar o procesar con `$_SERVER[\"REQUEST_METHOD\"]`, qué llega con campos de texto, casillas (`name=\"x[]\"`), radios y selects, y por qué POST no es «más seguro» por sí solo.",
+  "`$_GET`, `??` y los datos como texto (lección 32), `isset` (lección 13), arreglos (lecciones 11 a 13) y `trim` (lección 4)."
+ ],
+ "php-34": [
+  "La regla de no confiar en el visitante, validar con `filter_var` (enteros con rango, correos, decimales, URL, booleanos), el patrón del arreglo de errores, conservar los valores del formulario, escapar la salida con `htmlspecialchars` (XSS), la función `e()` y `strip_tags`.",
+  "Formularios GET y POST (lecciones 32 y 33), `filter_var` (lección 26), funciones con tipos (lecciones 17 y 18) y arreglos asociativos (lección 13)."
+ ],
+ "php-35": [
+  "Códigos de estado HTTP (2xx, 3xx, 4xx, 5xx), `header(\"Location: ...\")` con `exit`, `http_response_code`, `Content-Type`, el aviso `headers already sent`, el patrón Post/Redirect/Get con el código 303 y las redirecciones abiertas.",
+  "Formularios POST (lección 33), `urlencode` (lección 32), `htmlspecialchars` (lección 34) y `match` (lección 7)."
+ ],
+ "php-36": [
+  "Qué es una cookie y por qué HTTP necesita cookies, `setcookie` con `expires`, `path`, `httponly`, `samesite` y `secure`, `$_COOKIE` (y que refleja la petición anterior), borrar una cookie, el formato de la cabecera `Cookie`, y que jamás se confía en ellas.",
+  "Cabeceras (lección 35), `$_GET`/`$_POST` y `??` (lecciones 32 y 33), `explode` y `urlencode` (lecciones 11 y 32) y arreglos asociativos (lección 13)."
+ ],
+ "php-37": [
+  "Por qué existen las sesiones, `session_start()`, `$_SESSION`, la cookie `PHPSESSID`, el flujo de login, panel y logout, proteger páginas con redirección y `exit`, `session_regenerate_id` y la fijación de sesión, y cómo simular `$_SESSION` en los ejercicios.",
+  "Cookies (lección 36), cabeceras y redirecciones (lección 35), formularios POST (lección 33) y arreglos anidados (lección 14)."
+ ],
+ "php-38": [
+  "`include`, `require`, `include_once` y `require_once` y su diferencia, `__DIR__` para las rutas, archivos que devuelven datos con `return`, plantillas con `extract`, `ob_start` y `ob_get_clean`, y los errores de redeclarar funciones y de rutas.",
+  "PHP dentro de HTML y sintaxis alternativa (lección 31), `htmlspecialchars` (lección 34), archivos y `__DIR__` (lección 28) y funciones (lecciones 17 a 19)."
  ]
 }

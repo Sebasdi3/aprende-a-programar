@@ -1,0 +1,99 @@
+{
+  "id": "php-38",
+  "title": "include, require y plantillas",
+  "theory": "Un sitio web tiene muchas páginas, y casi todas comparten partes: el encabezado, el menú, el pie. Si copias ese HTML en cada archivo, un cambio en el menú obliga a editar cincuenta páginas. La solución es escribir cada parte una sola vez en su propio archivo y traerla donde haga falta con `include` o `require`.\n\nImagina que `encabezado.php` contiene `<header><h1><?= $titulo ?></h1></header>` y `pie.php` contiene `<footer>© 2026</footer>`. Una página los usa así:\n\n```\n<?php\n$titulo = \"Inicio\";\nrequire __DIR__ . \"/encabezado.php\";\necho \"<p>Contenido</p>\\n\";\nrequire __DIR__ . \"/pie.php\";\n```\n\nEl resultado es el HTML completo, armado con las tres piezas:\n\n```\n<header><h1>Inicio</h1></header>\n<p>Contenido</p>\n<footer>© 2026</footer>\n```\n\nLo que hace `require` es copiar el contenido del archivo en ese punto y ejecutarlo como si estuviera escrito ahí. Por eso el archivo incluido ve las variables que ya existen (`$titulo`) y puede usar `<?= ?>`. Al principio de un archivo incluido hay que abrir otra vez con `<?php` si lo que tiene es código.\n\nCuatro formas de traer un archivo:\n`include`: si el archivo no existe, da un `Warning` y el programa **sigue**\n`require`: si no existe, es un error fatal y el programa **se detiene**\n`include_once` y `require_once`: como las anteriores, pero no cargan el mismo archivo dos veces\n\n```\necho \"a\";\ninclude \"falta.php\";\necho \"b\";\n```\n\nCon `include`: `Warning: include(falta.php): Failed to open stream: No such file or directory`, y el programa sigue y escribe `b`. Con `require`: `Fatal error: Uncaught Error: Failed opening required 'falta.php'` y se detiene. Usa `require` para lo que el programa no puede vivir sin (configuración, funciones) e `include` para partes opcionales.\n\nEl `_once` evita un error muy común. Si dos archivos traen el mismo archivo de funciones y no usas `_once`, la segunda carga intenta definir de nuevo las mismas funciones:\n\n```\ninclude \"lib.php\";\ninclude \"lib.php\";\n```\n\nda `Fatal error: Cannot redeclare doble() (previously declared in ...)`. Con `include_once \"lib.php\";` repetido, el archivo solo se carga una vez y todo funciona. Para archivos de funciones y de clases, usa siempre `require_once`.\n\nRutas. Una ruta como `\"encabezado.php\"` se busca relativa a donde se ejecutó el programa, no a donde está el archivo que hace el `require`. Cuando un archivo incluido incluye otro, eso se vuelve un lío. La solución es construir la ruta desde `__DIR__` (la carpeta del archivo actual, lección 28): `require __DIR__ . \"/encabezado.php\";`.\n\nArchivos que devuelven datos. Un archivo incluido puede terminar con `return`, y entonces `require` vale ese valor. Es la forma habitual de guardar la configuración:\n\n```\n// config.php\n<?php return [\"app\" => \"Tienda\", \"iva\" => 0.18];\n\n// en otro archivo\n$config = require \"config.php\";\necho $config[\"app\"], \" \", $config[\"iva\"];\n```\n\nSalida: `Tienda 0.18`.\n\nPlantillas. Para separar la lógica (calcular, consultar) del HTML (mostrar), se escribe una función que carga una plantilla pasándole datos. Usa dos herramientas nuevas: `extract($datos)` convierte las claves de un arreglo en variables (`[\"nombre\" => \"Ana\"]` crea `$nombre`), y el buffer de salida (`ob_start()` empieza a guardar todo lo que se escribe en vez de enviarlo, y `ob_get_clean()` entrega lo guardado como un texto y lo borra):\n\n```\nfunction render(string $archivo, array $datos): string {\n    extract($datos);\n    ob_start();\n    require $archivo;\n    return ob_get_clean();\n}\n```\n\nCon una plantilla `saludo.phtml` que contenga `<p>Hola, <?= htmlspecialchars($nombre) ?> (<?= $edad ?>)</p>`, la llamada `echo render(\"saludo.phtml\", [\"nombre\" => \"<Ana>\", \"edad\" => 20]);` produce:\n\n```\n<p>Hola, &lt;Ana&gt; (20)</p>\n```\n\nLas plantillas se suelen guardar con extensión `.phtml` o `.php` y contienen casi solo HTML con `<?= ?>`, ciclos y condicionales con la sintaxis alternativa (lección 31). Fíjate en que **la plantilla es la que escapa** lo que muestra (`htmlspecialchars`). Así lo harán después los frameworks como Laravel, que usan su propio sistema de plantillas.\n\nErrores comunes:\nUsar `include` para algo imprescindible: el programa sigue con la configuración o las funciones sin cargar.\nCargar dos veces un archivo de funciones sin `_once`.\nRutas relativas que dejan de funcionar al mover el archivo: usa `__DIR__`.\nArmar el nombre del archivo con un dato del visitante (`require $_GET[\"pagina\"] . \".php\"`): permite ejecutar archivos no previstos (lección 58). Usa siempre una lista de páginas permitidas.\nQue el archivo incluido escriba contenido antes de que se envíen las cabeceras (lección 35), o que tenga un espacio antes del `<?php`.\n\nIdea clave: `require` (y `require_once`) trae un archivo y lo ejecuta ahí; sirve para repetir encabezados y pies, cargar funciones y configuración, y con `extract`, `ob_start` y `ob_get_clean` se construye un sistema simple de plantillas.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "file_put_contents(\"saludo.php\", '<?php return \"Hola\";');\necho include \"saludo.php\";",
+      "options": [
+        "Hola",
+        "1",
+        "saludo.php"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "fill_blank",
+      "question": "Carga el archivo de funciones una sola vez y úsalo.",
+      "template": "file_put_contents(\"lib.php\", '<?php function doble($n) { return $n * 2; }');\n___ ___ . \"/lib.php\";\necho doble(4);",
+      "tokens": [
+        "include",
+        "__DIR__",
+        "load",
+        "require_once",
+        "__FILE__"
+      ],
+      "answers": [
+        "require_once",
+        "__DIR__"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena el programa: crea el archivo con la función, cárgalo y úsala.",
+      "lines": [
+        "file_put_contents(\"lib.php\", '<?php function triple($n) { return $n * 3; }');",
+        "require \"lib.php\";",
+        "echo triple(5);"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Este programa debería avisar de que falta la configuración y seguir, pero se detiene con un error fatal. Arréglalo.",
+      "language": "php",
+      "starter": "require \"config.php\";\necho \"ok\";",
+      "tests": [
+        {
+          "input": [],
+          "output": "ok"
+        }
+      ],
+      "solutions": [
+        "if (file_exists(\"config.php\")) {\n    require \"config.php\";\n}\necho \"ok\";"
+      ],
+      "hint": "Comprueba que el archivo existe antes de cargarlo."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: escribe una función render(string $plantilla, array $datos): string que reemplace cada {{clave}} de la plantilla por su valor. Lee la plantilla en la primera línea y después líneas con el formato clave=valor hasta el final de la entrada. Muestra el resultado. Las claves que no tengan valor se quedan igual.",
+      "language": "php",
+      "tests": [
+        {
+          "input": [
+            "Hola {{nombre}}, tienes {{edad}} años",
+            "nombre=Ana",
+            "edad=20"
+          ],
+          "output": "Hola Ana, tienes 20 años"
+        },
+        {
+          "input": [
+            "{{a}} y {{b}}",
+            "a=1"
+          ],
+          "output": "1 y {{b}}"
+        },
+        {
+          "input": [
+            "sin marcas"
+          ],
+          "output": "sin marcas"
+        },
+        {
+          "input": [
+            "{{x}}{{x}}",
+            "x=ab"
+          ],
+          "output": "abab"
+        }
+      ],
+      "solutions": [
+        "function render(string $plantilla, array $datos): string {\n    foreach ($datos as $clave => $valor) {\n        $plantilla = str_replace(\"{{\" . $clave . \"}}\", $valor, $plantilla);\n    }\n    return $plantilla;\n}\n$plantilla = trim(fgets(STDIN));\n$datos = [];\nwhile (($linea = fgets(STDIN)) !== false) {\n    $linea = trim($linea);\n    if ($linea === \"\") {\n        continue;\n    }\n    [$clave, $valor] = explode(\"=\", $linea, 2);\n    $datos[$clave] = $valor;\n}\necho render($plantilla, $datos);",
+        "function render(string $plantilla, array $datos): string {\n    return preg_replace_callback('/\\{\\{(\\w+)\\}\\}/', fn($m) => $datos[$m[1]] ?? $m[0], $plantilla);\n}\n$plantilla = trim(fgets(STDIN));\n$datos = [];\nwhile (($linea = fgets(STDIN)) !== false) {\n    if (trim($linea) !== \"\") {\n        [$k, $v] = explode(\"=\", trim($linea), 2);\n        $datos[$k] = $v;\n    }\n}\necho render($plantilla, $datos);"
+      ],
+      "hint": "Recorre los datos y reemplaza cada {{clave}} con str_replace."
+    }
+  ]
+}

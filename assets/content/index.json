@@ -247,7 +247,15 @@
         "php/leccion-27.json",
         "php/leccion-28.json",
         "php/leccion-29.json",
-        "php/leccion-30.json"
+        "php/leccion-30.json",
+        "php/leccion-31.json",
+        "php/leccion-32.json",
+        "php/leccion-33.json",
+        "php/leccion-34.json",
+        "php/leccion-35.json",
+        "php/leccion-36.json",
+        "php/leccion-37.json",
+        "php/leccion-38.json"
       ],
       "sections": [
         {
@@ -273,6 +281,10 @@
         {
           "from": 28,
           "title": "Archivos y JSON"
+        },
+        {
+          "from": 31,
+          "title": "La web"
         }
       ]
     },

@@ -118,7 +118,7 @@ Qué comprueba: cada ejemplo de la teoría (`ej`, `ej_error`, `ej_sonda`, `ej_co
 
 Calificación en la app: `node tools/sql_curso/probar_pglite.mjs` (necesita `tools/descargar_pglite.sh`) carga el mismo `assets/pglite/sql_check.js` que usa la app y comprueba, sobre las 28 lecciones, que cada solución se califique como correcta, que cada código inicial roto se rechace, que la solución de otro ejercicio no pase, que en las lecciones de MySQL ninguna solución use sintaxis solo de PostgreSQL y que la base no quede contaminada. Se ejecuta también en el CI.
 
-El curso de PHP (67 lecciones; hoy 1 a 30) está en `tools/php_curso/` (un script por bloque, `bloque_a.py`, `bloque_b.py`, `bloque_c.py`…, con utilidades en `comun.py`). Necesita el comando `php` (8.x; se probó con 8.3) con las extensiones `mbstring` y `pdo_sqlite`. `verificar.sh` ejecuta los bloques y genera `assets/content/php/leccion-NN.json`:
+El curso de PHP (67 lecciones; hoy 1 a 38) está en `tools/php_curso/` (un script por bloque, `bloque_a.py`, `bloque_b.py`, `bloque_c.py`…, con utilidades en `comun.py`). Necesita el comando `php` (8.x; se probó con 8.3) con las extensiones `mbstring` y `pdo_sqlite`. `verificar.sh` ejecuta los bloques y genera `assets/content/php/leccion-NN.json`:
 
 ```
 tools/php_curso/verificar.sh               # todos los bloques

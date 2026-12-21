@@ -1,0 +1,115 @@
+{
+  "id": "php-32",
+  "title": "Formularios con GET",
+  "theory": "Un formulario es la forma en que una página web recibe datos del visitante: un buscador, un registro, un comentario. Tiene dos partes: el HTML que dibuja los campos, y el PHP que recibe lo que se escribió. Empezamos por el método más simple, GET.\n\n```\n<form method=\"get\" action=\"saludo.php\">\n  <input name=\"nombre\">\n  <input name=\"edad\" type=\"number\">\n  <button>Saludar</button>\n</form>\n```\n\nCuando el visitante pulsa el botón, el navegador pide la página que indica `action` agregando los datos al final de la dirección, después de un signo `?`:\n\n```\nsaludo.php?nombre=Ana&edad=20\n```\n\nEsa parte (`nombre=Ana&edad=20`) se llama cadena de consulta (query string): pares `campo=valor` separados por `&`. Los campos que cuentan son los que tienen atributo `name`, y ese nombre es la clave con la que PHP los guarda en el arreglo `$_GET`.\n\n```\n<?php\n$nombre = trim($_GET[\"nombre\"] ?? \"\");\n$edad = (int) ($_GET[\"edad\"] ?? 0);\nif ($nombre === \"\") {\n    echo \"Escribe tu nombre\";\n} else {\n    echo \"Hola, \", $nombre, \". El año que viene tendrás \", $edad + 1, \".\";\n}\n```\n\nResultados al pedir distintas direcciones (ejecutados con el servidor real):\n\n```\n/saludo.php?nombre=Ana&edad=20             →  Hola, Ana. El año que viene tendrás 21.\n/saludo.php                                →  Escribe tu nombre\n/saludo.php?nombre=Luis%20P%C3%A9rez&edad=x →  Hola, Luis Pérez. El año que viene tendrás 1.\n/saludo.php?nombre=%20%20&edad=5           →  Escribe tu nombre\n```\n\nLo que debes aprender de este ejemplo:\n`$_GET` es un arreglo asociativo que PHP llena solo (por eso se llama superglobal: existe en cualquier parte, incluso dentro de funciones)\nUn dato puede **no existir** (la segunda petición no trae nada). Por eso se lee con `??`, que da un valor por defecto sin avisos\nTodo lo que llega es **texto**: la edad `\"20\"` hay que convertirla con `(int)`. Y un valor que no es número (`x`) se convierte en 0 sin avisar, como vimos en la lección 4\nEl visitante controla lo que llega: `trim` quita espacios, y jamás se debe confiar en el contenido sin revisarlo (lección 34)\nLos caracteres especiales viajan codificados: el espacio se escribe `%20` o `+`, y la `é` es `%C3%A9`. PHP los decodifica solo al llenar `$_GET`\n\nFunciones para direcciones. Para construir direcciones con datos variables, no pegues textos a mano: usa `http_build_query`, que codifica todo bien. Y para el camino inverso hay `parse_str`:\n\n```\necho http_build_query([\"q\" => \"café con leche\", \"pag\" => 2]), \"\\n\";\nparse_str(\"nombre=Ana&edad=20&gustos[]=cine&gustos[]=musica\", $get);\necho $get[\"nombre\"], \" \", $get[\"edad\"] + 1, \" \", implode(\"+\", $get[\"gustos\"]), \" \", count($get), \"\\n\";\n```\n\nSalida:\n\n```\nq=caf%C3%A9+con+leche&pag=2\nAna 21 cine+musica 3\n```\n\n`parse_str` es justo lo que PHP hace al recibir la petición: convierte una cadena de consulta en un arreglo (aquí en `$get`). Lo usaremos en los ejercicios para simular peticiones GET. Otras funciones de utilidad: `urlencode` y `urldecode` para codificar y decodificar un texto suelto, y `parse_url` para separar una dirección completa en sus partes (`host`, `path`, `query`, `fragment`).\n\nCuándo usar GET. Los datos viajan visibles en la dirección: se guardan en el historial, en los marcadores, y se pueden copiar y compartir. Eso es perfecto para búsquedas, filtros y paginación (`?q=gatos&pag=3`), porque el enlace reproduce el resultado. Pero es un mal método para contraseñas, datos personales o acciones que cambian algo (borrar, comprar): para eso se usa POST (lección siguiente). Además la dirección tiene un límite de longitud.\n\nErrores comunes:\nLeer `$_GET[\"x\"]` sin comprobar que existe: `Warning: Undefined array key \"x\"` si alguien entra a la página sin parámetros.\nOlvidar el atributo `name` en un campo: no se envía.\nOlvidar convertir el número y comparar `\"5\" === 5`.\nConfiar en lo que llega: en `?id=5` puede llegar `?id=abc` o `?id=-1`. Siempre se valida.\nEscribir a mano `?q=` + texto del usuario sin codificarlo (se rompe con `&` o `#`): usa `http_build_query`.\n\nIdea clave: `$_GET` contiene los datos de la dirección; siempre llegan como texto y pueden faltar, así que se leen con `??`, se convierten y se validan.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "parse_str(\"a=1&b=hola\", $r);\necho $r[\"b\"], count($r);",
+      "options": [
+        "hola1",
+        "1hola",
+        "hola2"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "fill_blank",
+      "question": "Construye la dirección de búsqueda con sus parámetros.",
+      "template": "echo \"?\" . ___([\"q\" => \"pan\", \"pag\" => ___]);",
+      "tokens": [
+        "pag",
+        "http_build_query",
+        "urlencode",
+        "parse_str",
+        "2"
+      ],
+      "answers": [
+        "http_build_query",
+        "2"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena el programa: interpreta la cadena de consulta y muestra el nombre y la edad del año siguiente.",
+      "lines": [
+        "$consulta = \"nombre=Ana&edad=20\";",
+        "parse_str($consulta, $datos);",
+        "$edad = (int) $datos[\"edad\"];",
+        "echo $datos[\"nombre\"], \" \", $edad + 1;"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Este programa debería saludar por el nombre de la cadena de consulta o a «invitado» si no viene, pero da un aviso cuando falta. Arréglalo.",
+      "language": "php",
+      "starter": "parse_str(trim(fgets(STDIN)), $get);\necho \"Hola, \" . $get[\"nombre\"];",
+      "tests": [
+        {
+          "input": [
+            "nombre=Ana"
+          ],
+          "output": "Hola, Ana"
+        },
+        {
+          "input": [
+            "edad=5"
+          ],
+          "output": "Hola, invitado"
+        }
+      ],
+      "solutions": [
+        "parse_str(trim(fgets(STDIN)), $get);\necho \"Hola, \" . ($get[\"nombre\"] ?? \"invitado\");"
+      ],
+      "hint": "Un dato de GET puede no existir."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: simula un buscador. Lee una cadena de consulta (puede estar vacía). Si no hay q o está vacía, muestra: Escribe algo para buscar. Si hay, muestra: Buscando X (página N), donde N sale de pag (por defecto 1, y nunca menor que 1).",
+      "language": "php",
+      "tests": [
+        {
+          "input": [
+            "q=gatos&pag=3"
+          ],
+          "output": "Buscando gatos (página 3)"
+        },
+        {
+          "input": [
+            "q=gatos"
+          ],
+          "output": "Buscando gatos (página 1)"
+        },
+        {
+          "input": [
+            ""
+          ],
+          "output": "Escribe algo para buscar"
+        },
+        {
+          "input": [
+            "pag=2"
+          ],
+          "output": "Escribe algo para buscar"
+        },
+        {
+          "input": [
+            "q=a&pag=-5"
+          ],
+          "output": "Buscando a (página 1)"
+        },
+        {
+          "input": [
+            "q=perros&pag=x"
+          ],
+          "output": "Buscando perros (página 1)"
+        }
+      ],
+      "solutions": [
+        "parse_str(trim(fgets(STDIN)), $get);\n$q = trim($get[\"q\"] ?? \"\");\n$pagina = max(1, (int) ($get[\"pag\"] ?? 1));\nif ($q === \"\") {\n    echo \"Escribe algo para buscar\";\n} else {\n    echo \"Buscando $q (página $pagina)\";\n}"
+      ],
+      "hint": "Lee con ?? y limita la página con max(1, ...)."
+    }
+  ]
+}

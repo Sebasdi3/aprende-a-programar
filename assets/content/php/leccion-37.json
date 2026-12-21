@@ -1,0 +1,97 @@
+{
+  "id": "php-37",
+  "title": "Sesiones",
+  "theory": "En la lección anterior viste que las cookies viven en el navegador y el visitante puede modificarlas. Entonces, ¿cómo recuerda una tienda quién eres y qué hay en tu carrito sin que puedas hacer trampa? Con una sesión: los datos se guardan en el servidor, y al navegador solo se le da una cookie con un número de identificación largo e imposible de adivinar (una especie de ticket del guardarropa). Cuando vuelves, el navegador muestra el ticket y el servidor te devuelve tu abrigo.\n\nPHP maneja todo esto con tres piezas: `session_start()` abre (o reanuda) la sesión, `$_SESSION` es un arreglo donde guardas lo que quieras recordar, y la cookie `PHPSESSID` lleva el ticket, sin que tengas que tocarla.\n\n```\n<?php\nsession_start();\n$_SESSION[\"n\"] = ($_SESSION[\"n\"] ?? 0) + 1;\necho $_SESSION[\"n\"];\n```\n\nCon el servidor real, tres visitas seguidas muestran `1`, `2` y `3`. La primera respuesta incluye `Set-Cookie: PHPSESSID=...; path=/`, y cada visita siguiente devuelve ese ticket. Los datos (`n`) están en el servidor: el visitante solo ve el ticket.\n\nReglas del uso:\n`session_start()` va **antes** de escribir cualquier contenido (envía cabeceras, como `setcookie`) y en **cada** página que use `$_SESSION`\n`$_SESSION` se usa como cualquier arreglo asociativo: lees, escribes, agregas elementos y haces `unset`. Los arreglos anidados se crean solos: `$_SESSION[\"carrito\"][] = \"pan\"` crea el carrito la primera vez\nSe mantiene mientras el visitante navegue y su cookie de sesión siga viva; cuando pasa un rato sin actividad (configurable), el servidor la descarta\n\nEl uso más típico es el inicio de sesión (login). Un resumen del flujo con cuatro archivos, probado con el servidor real:\n\n```\n// login.php\nsession_start();\nif (($_POST[\"usuario\"] ?? \"\") === \"ana\" && ($_POST[\"clave\"] ?? \"\") === \"1234\") {\n    session_regenerate_id(true);\n    $_SESSION[\"usuario\"] = \"ana\";\n    header(\"Location: panel.php\");\n    exit;\n}\nhttp_response_code(401);\necho \"Datos incorrectos\";\n```\n\n```\n// panel.php\nsession_start();\nif (!isset($_SESSION[\"usuario\"])) {\n    header(\"Location: login.php\");\n    exit;\n}\necho \"Bienvenida, \", htmlspecialchars($_SESSION[\"usuario\"]);\n```\n\n```\n// logout.php\nsession_start();\n$_SESSION = [];\nsession_destroy();\nheader(\"Location: login.php\");\nexit;\n```\n\nQué pasa, paso a paso:\nAlguien entra a `panel.php` sin haber iniciado sesión: no hay `usuario` en `$_SESSION`, así que se redirige a `login.php` (código 302)\nEnvía mal la clave: `login.php` responde 401 y `Datos incorrectos`\nEnvía bien los datos: se guarda `$_SESSION[\"usuario\"] = \"ana\"` y se redirige a `panel.php` (302)\nAhora `panel.php` encuentra al usuario y muestra `Bienvenida, ana`\n`logout.php` vacía el arreglo, destruye la sesión y redirige al login; si entra otra vez a `panel.php`, lo manda al login de nuevo\n\nTodo sitio con «zona privada» sigue este mismo molde: cada página privada empieza comprobando la sesión. (Aquí la clave está escrita en el código solo para el ejemplo; en un sitio real se guarda un hash y se compara con `password_verify`, como verás en la lección 59.)\n\n`session_regenerate_id(true)` cambia el número del ticket justo después de iniciar sesión. Evita un ataque llamado fijación de sesión, en el que alguien te hace usar un ticket que él ya conoce. Hazlo siempre al iniciar sesión (y al subir de privilegios).\n\nPara practicar sin servidor, en los ejercicios simulamos `$_SESSION` como un arreglo normal (así es: sigue siendo un arreglo):\n\n```\n$_SESSION = [];\n$_SESSION[\"carrito\"][] = \"pan\";\n$_SESSION[\"carrito\"][] = \"leche\";\n$_SESSION[\"total\"] = ($_SESSION[\"total\"] ?? 0) + 2;\necho count($_SESSION[\"carrito\"]), \" \", implode(\",\", $_SESSION[\"carrito\"]), \" \", $_SESSION[\"total\"], \"\\n\";\n```\n\nSalida: `2 pan,leche 2`.\n\nErrores comunes:\nOlvidar `session_start()` en una página: `$_SESSION` aparece vacío y el usuario parece «desconectado».\nLlamar a `session_start()` después de haber escrito contenido (`headers already sent`).\nGuardar objetos enormes o datos que cambian mucho en la sesión: se guardan en el servidor en cada petición.\nProteger una página con `if (!isset($_SESSION[\"usuario\"])) { header(...); }` sin el `exit`: el contenido privado se genera igual (lección 35).\nDecidir el rol de una persona leyendo una cookie en vez de `$_SESSION`: la cookie la puede cambiar el visitante.\n\nIdea clave: la sesión guarda los datos en el servidor y le da al navegador solo un identificador (cookie `PHPSESSID`); con `session_start()` y `$_SESSION` se recuerda al visitante, y cada página privada comprueba la sesión y redirige con `exit`.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "$_SESSION = [];\n$_SESSION[\"carrito\"][] = \"pan\";\n$_SESSION[\"carrito\"][] = \"leche\";\necho count($_SESSION[\"carrito\"]);",
+      "options": [
+        "1",
+        "2",
+        "0"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "fill_blank",
+      "question": "Escribe una función que agregue un producto al carrito de la sesión (recibida por referencia).",
+      "template": "function agregar(array ___$sesion, string $item): void {\n    $sesion[\"carrito\"][] = ___;\n}\n$s = [];\nagregar($s, \"pan\");\nagregar($s, \"té\");\necho count($s[\"carrito\"]);",
+      "tokens": [
+        "$sesion",
+        "$item",
+        "*",
+        "&",
+        "global"
+      ],
+      "answers": [
+        "&",
+        "$item"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena el programa: guarda «ab» como usuario en la sesión, agrégale una c al final, dale la vuelta al texto y muéstralo.",
+      "lines": [
+        "$_SESSION[\"usuario\"] = \"ab\";",
+        "$_SESSION[\"usuario\"] .= \"c\";",
+        "$_SESSION[\"usuario\"] = strrev($_SESSION[\"usuario\"]);",
+        "echo $_SESSION[\"usuario\"];"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Este programa debería saludar al usuario de la sesión o a «invitado» si no inició sesión, pero da un aviso. Arréglalo.",
+      "language": "php",
+      "starter": "$_SESSION = [];\necho \"Hola, \" . $_SESSION[\"usuario\"];",
+      "tests": [
+        {
+          "input": [],
+          "output": "Hola, invitado"
+        }
+      ],
+      "solutions": [
+        "$_SESSION = [];\necho \"Hola, \" . ($_SESSION[\"usuario\"] ?? \"invitado\");"
+      ],
+      "hint": "Un dato de la sesión puede no existir todavía."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: simula un carrito de compras en la sesión. Lee comandos hasta el final de la entrada: «agregar X» añade X al carrito, «quitar X» lo quita (si está) y «ver» muestra los productos separados por coma, o vacío si no hay ninguno. Muestra una línea por cada «ver».",
+      "language": "php",
+      "tests": [
+        {
+          "input": [
+            "agregar pan",
+            "agregar leche",
+            "ver",
+            "quitar pan",
+            "ver",
+            "quitar leche",
+            "ver"
+          ],
+          "output": "pan,leche\nleche\nvacío"
+        },
+        {
+          "input": [
+            "ver"
+          ],
+          "output": "vacío"
+        },
+        {
+          "input": [
+            "agregar té",
+            "quitar café",
+            "ver"
+          ],
+          "output": "té"
+        }
+      ],
+      "solutions": [
+        "$_SESSION = [\"carrito\" => []];\nwhile (($linea = fgets(STDIN)) !== false) {\n    $linea = trim($linea);\n    if ($linea === \"ver\") {\n        echo $_SESSION[\"carrito\"] ? implode(\",\", $_SESSION[\"carrito\"]) : \"vacío\", \"\\n\";\n        continue;\n    }\n    [$orden, $producto] = explode(\" \", $linea, 2);\n    if ($orden === \"agregar\") {\n        $_SESSION[\"carrito\"][] = $producto;\n    } elseif ($orden === \"quitar\") {\n        $posicion = array_search($producto, $_SESSION[\"carrito\"]);\n        if ($posicion !== false) {\n            unset($_SESSION[\"carrito\"][$posicion]);\n        }\n    }\n}"
+      ],
+      "hint": "El carrito es un arreglo en $_SESSION: agrega con [], quita con array_search y unset."
+    }
+  ]
+}

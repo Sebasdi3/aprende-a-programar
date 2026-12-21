@@ -208,7 +208,7 @@ def web(archivos, peticiones, cookies=True):
         with socket.socket() as sk:
             sk.bind(("127.0.0.1", 0))
             puerto = sk.getsockname()[1]
-        proc = subprocess.Popen([PHP, *OPCIONES, "-S", f"127.0.0.1:{puerto}", "-t", tmp],
+        proc = subprocess.Popen([PHP, *OPCIONES, "-d", "output_buffering=0", "-S", f"127.0.0.1:{puerto}", "-t", tmp],
                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, cwd=tmp)
         try:
             for _ in range(100):

@@ -1,0 +1,119 @@
+{
+  "id": "php-34",
+  "title": "Validar datos y escapar la salida",
+  "theory": "Esta es una de las lecciones más importantes del curso. Regla de oro de la programación web: **nunca confíes en lo que llega del visitante**. Cualquiera puede escribir lo que quiera en un campo, o saltarse el formulario y enviar la petición a mano. Si tu programa supone que «la edad será un número» o «el nombre será un nombre normal», tarde o temprano alguien te demostrará lo contrario.\n\nHay dos defensas, y se necesitan las dos:\nValidar la entrada: comprobar que lo que llega tiene la forma esperada, antes de usarlo\nEscapar la salida: convertir los caracteres especiales antes de mostrarlos en una página, para que no se interpreten como HTML\n\nValidar. El HTML también puede validar (`required`, `type=\"email\"`), pero eso es solo una comodidad: se puede saltar. La validación que cuenta es la del servidor. PHP ya trae `filter_var`, que valida y convierte según el tipo:\n\n```\nvar_dump(filter_var(\"120\", FILTER_VALIDATE_INT, [\"options\" => [\"min_range\" => 0, \"max_range\" => 120]]));\nvar_dump(filter_var(\"121\", FILTER_VALIDATE_INT, [\"options\" => [\"min_range\" => 0, \"max_range\" => 120]]));\nvar_dump(filter_var(\"3.5\", FILTER_VALIDATE_FLOAT), filter_var(\"https://php.net\", FILTER_VALIDATE_URL));\n```\n\nSalida:\n\n```\nint(120)\nbool(false)\nfloat(3.5)\nstring(15) \"https://php.net\"\n```\n\n`filter_var` devuelve el valor ya convertido (un `int`, un `float`...) si es válido, y `false` si no. Además de `FILTER_VALIDATE_INT` (con rangos mínimo y máximo), tienes `FILTER_VALIDATE_EMAIL`, `FILTER_VALIDATE_FLOAT` y `FILTER_VALIDATE_URL`. Para un booleano (`FILTER_VALIDATE_BOOLEAN`) se agrega `FILTER_NULL_ON_FAILURE` para distinguir «falso» de «inválido». Como `0` también es un entero válido, hay que comparar con `=== false`.\n\nEl patrón para validar un formulario es juntar todos los errores en un arreglo, uno por campo, y decidir al final:\n\n```\nfunction validar(array $d): array {\n    $errores = [];\n    if (trim($d[\"nombre\"] ?? \"\") === \"\") {\n        $errores[\"nombre\"] = \"El nombre es obligatorio\";\n    }\n    if (!filter_var($d[\"correo\"] ?? \"\", FILTER_VALIDATE_EMAIL)) {\n        $errores[\"correo\"] = \"Escribe un correo válido\";\n    }\n    return $errores;\n}\n```\n\nSi el arreglo vuelve vacío, los datos están bien. Si no, se muestra el formulario de nuevo, **conservando lo que la persona escribió** (para que no tenga que repetirlo) y con cada mensaje junto a su campo.\n\nEscapar. Si muestras lo que alguien escribió sin escapar, esa persona puede incluir código HTML o JavaScript que se ejecutará en el navegador de otros visitantes. Se llama XSS (cross-site scripting) y es uno de los fallos más comunes. La defensa es `htmlspecialchars`, que convierte `<`, `>`, `&` y las comillas en entidades que se ven como texto pero no se interpretan:\n\n```\necho htmlspecialchars('<script>alert(\"x\")</script>'), \"\\n\";\necho htmlspecialchars(\"O'Neil & Co\"), \" \", htmlspecialchars(\"a < b\"), \"\\n\";\n```\n\nSalida:\n\n```\n&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt;\nO&#039;Neil &amp; Co a &lt; b\n```\n\n(Desde PHP 8.1 también convierte las comillas simples por defecto.) La página mostrará el texto `<script>alert(\"x\")</script>` tal cual, sin ejecutarlo. Escapar es lo último que se hace, justo al imprimir, y se debe hacer **todo** valor que venga de fuera: el nombre que se muestra en un saludo, el valor que se devuelve al formulario dentro de `value=\"...\"`, los mensajes de error que incluyan datos del usuario. Para no olvidarlo, se suele definir una función corta (`e()`) y usarla en cada `<?= ?>`.\n\nCon el servidor real, el formulario completo da estas respuestas. Con un nombre vacío y el correo `ana@`: los dos mensajes de error y el correo `ana@` conservado en su campo. Con el nombre `<b>\"Ana\"` y un correo válido: el campo vuelve con `value=\"&lt;b&gt;&quot;Ana&quot;\"` (escapado, sin romper el HTML) y aparece `¡Recibido!`.\n\nOtras funciones que ayudan: `trim` (limpiar espacios), `strip_tags` (quitar etiquetas HTML) y `mb_strlen` (medir el largo de un texto con tildes). Pero ojo: `strip_tags` **no** reemplaza a `htmlspecialchars`; para mostrar, siempre escapa.\n\nErrores comunes:\nValidar solo con atributos HTML (`required`): el servidor debe volver a comprobar todo.\nMostrar datos del visitante con `echo $_POST[\"x\"]` sin `htmlspecialchars`.\nEscapar al guardar en lugar de al mostrar: los datos quedan «ensuciados» y se escapan dos veces. Guarda el dato limpio y escápalo cuando lo muestres (en una página HTML; en JSON o en un archivo CSV el escape es otro).\nComprobar `if (filter_var(...))` con un entero válido igual a 0: `0` cuenta como falso. Compara con `=== false`.\nDar mensajes de error vagos («datos incorrectos»): di qué campo y qué hacer.\n\nIdea clave: valida todo lo que llega (con `filter_var` y un arreglo de errores) y escapa todo lo que muestras (con `htmlspecialchars`); nunca confíes en el visitante.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "echo htmlspecialchars(\"<b>Hola & chau</b>\");",
+      "options": [
+        "&lt;b&gt;Hola &amp; chau&lt;/b&gt;",
+        "<b>Hola & chau</b>",
+        "Hola & chau"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "fill_blank",
+      "question": "Comprueba si el correo es válido.",
+      "template": "$correo = trim(fgets(STDIN));\nif (!___($correo, ___)) {\n    echo \"inválido\";\n} else {\n    echo \"válido\";\n}",
+      "tokens": [
+        "FILTER_VALIDATE_EMAIL",
+        "htmlspecialchars",
+        "FILTER_VALIDATE_INT",
+        "filter_var",
+        "trim"
+      ],
+      "answers": [
+        "filter_var",
+        "FILTER_VALIDATE_EMAIL"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena la función que valida una edad entre 0 y 120 (devuelve true o false).",
+      "lines": [
+        "function validarEdad(string $e): bool {",
+        "    $n = filter_var($e, FILTER_VALIDATE_INT);",
+        "    return $n !== false && $n >= 0 && $n <= 120;",
+        "}"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Este programa muestra un comentario escrito por el visitante, pero un comentario con etiquetas se interpretaría como HTML. Arréglalo.",
+      "language": "php",
+      "starter": "$comentario = trim(fgets(STDIN));\necho \"<p>\" . $comentario . \"</p>\";",
+      "tests": [
+        {
+          "input": [
+            "<script>x</script>"
+          ],
+          "output": "<p>&lt;script&gt;x&lt;/script&gt;</p>"
+        },
+        {
+          "input": [
+            "hola"
+          ],
+          "output": "<p>hola</p>"
+        }
+      ],
+      "solutions": [
+        "$comentario = trim(fgets(STDIN));\necho \"<p>\" . htmlspecialchars($comentario) . \"</p>\";"
+      ],
+      "hint": "Todo lo que viene de fuera se escapa al mostrarlo."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: lee tres líneas (nombre, correo, edad). Valida: el nombre no puede estar vacío (mensaje: nombre: obligatorio), el correo debe ser válido (correo: inválido) y la edad debe ser un entero entre 0 y 120 (edad: fuera de rango). Muestra un error por línea en ese orden, o ok si no hay ninguno.",
+      "language": "php",
+      "tests": [
+        {
+          "input": [
+            "Ana",
+            "ana@correo.com",
+            "30"
+          ],
+          "output": "ok"
+        },
+        {
+          "input": [
+            " ",
+            "ana@",
+            "30"
+          ],
+          "output": "nombre: obligatorio\ncorreo: inválido"
+        },
+        {
+          "input": [
+            "Luis",
+            "luis@correo.com",
+            "200"
+          ],
+          "output": "edad: fuera de rango"
+        },
+        {
+          "input": [
+            "Eva",
+            "eva@correo.com",
+            "abc"
+          ],
+          "output": "edad: fuera de rango"
+        },
+        {
+          "input": [
+            "",
+            "x",
+            "-1"
+          ],
+          "output": "nombre: obligatorio\ncorreo: inválido\nedad: fuera de rango"
+        }
+      ],
+      "solutions": [
+        "function validar(array $d): array {\n    $errores = [];\n    if (trim($d[\"nombre\"]) === \"\") {\n        $errores[] = \"nombre: obligatorio\";\n    }\n    if (!filter_var($d[\"correo\"], FILTER_VALIDATE_EMAIL)) {\n        $errores[] = \"correo: inválido\";\n    }\n    $edad = filter_var($d[\"edad\"], FILTER_VALIDATE_INT, [\"options\" => [\"min_range\" => 0, \"max_range\" => 120]]);\n    if ($edad === false) {\n        $errores[] = \"edad: fuera de rango\";\n    }\n    return $errores;\n}\n$datos = [\"nombre\" => fgets(STDIN), \"correo\" => trim(fgets(STDIN)), \"edad\" => trim(fgets(STDIN))];\n$errores = validar($datos);\necho $errores ? implode(\"\\n\", $errores) : \"ok\";"
+      ],
+      "hint": "Junta los mensajes en un arreglo y decide al final con implode."
+    }
+  ]
+}

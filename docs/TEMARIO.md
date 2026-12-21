@@ -13,7 +13,7 @@ Documento de referencia para el contenido de la app. Cualquier lección nueva de
 - La dificultad sube de forma gradual. Cada curso sigue la ruta estándar del lenguaje, desde "hola mundo" hasta proyectos grandes.
 - Cada curso cierra con un mini-proyecto y trae una **referencia rápida** que se puede consultar sin internet.
 - La teoría puede incluir videos descargados para uso personal.
-- **Estado actual:** PHP lleva 30 de 67 lecciones (bloques «Primeros pasos», «Control del flujo» y «Arreglos»; rama `php-curso-completo`). Python está completo (lecciones 1–69); Lógica está completa (lecciones 1–21: 19 temas más 2 mini-proyectos); Git, GitHub y consola está completo (lecciones 1–40: consola, Git local, GitHub, GitHub Desktop y el mini-proyecto). Las redactadas se marcan con ✅ en las listas de abajo. Se redactaron con 5 ejercicios cada una (el formato admite de 3 a 5); si se prefiere seguir al pie de la letra la regla de arriba (3 en teoría, 4 en práctica), se pueden recortar. El detalle de cada lección redactada (temas, estructura y descripción de sus ejercicios) está en la sección «Lecciones ya redactadas» al final de este documento.
+- **Estado actual:** PHP lleva 38 de 67 lecciones (bloques «Primeros pasos», «Control del flujo» y «Arreglos»; rama `php-curso-completo`). Python está completo (lecciones 1–69); Lógica está completa (lecciones 1–21: 19 temas más 2 mini-proyectos); Git, GitHub y consola está completo (lecciones 1–40: consola, Git local, GitHub, GitHub Desktop y el mini-proyecto). Las redactadas se marcan con ✅ en las listas de abajo. Se redactaron con 5 ejercicios cada una (el formato admite de 3 a 5); si se prefiere seguir al pie de la letra la regla de arriba (3 en teoría, 4 en práctica), se pueden recortar. El detalle de cada lección redactada (temas, estructura y descripción de sus ejercicios) está en la sección «Lecciones ya redactadas» al final de este documento.
 - Orden de cursos: Lógica y estructuras de datos → Git, GitHub y consola → Python → PHP → SQL → HTML y CSS → JavaScript → Laravel → Java → COBOL → Fortran.
 
 ---
@@ -281,14 +281,14 @@ Convenciones del curso (detalle en `docs/FORMATO-LECCIONES.md`): los ejercicios 
 30. CSV y carpetas ✅
 
 **La web**
-31. PHP dentro de HTML y el servidor integrado
-32. Formularios con GET
-33. ★ Formularios con POST
-34. Validar datos y escapar la salida
-35. Redirecciones, cabeceras y códigos HTTP
-36. Cookies
-37. ★ Sesiones
-38. `include`, `require` y plantillas
+31. PHP dentro de HTML y el servidor integrado ✅
+32. Formularios con GET ✅
+33. ★ Formularios con POST ✅
+34. Validar datos y escapar la salida ✅
+35. Redirecciones, cabeceras y códigos HTTP ✅
+36. Cookies ✅
+37. ★ Sesiones ✅
+38. `include`, `require` y plantillas ✅
 
 **Programación orientada a objetos**
 39. ★ Clases y objetos
@@ -543,7 +543,7 @@ El lenguaje de bancos, seguros y gobierno: sigue moviendo millones de transaccio
 Estructura de cada lección redactada: teoría corta con ejemplos y 5 ejercicios. En los cursos de lenguajes el orden habitual es: 1) predecir la salida (opción múltiple), 2) completar con fichas, 3) ordenar líneas, 4) escribir código sencillo, 5) escribir código que mezcla lo anterior. El curso de Lógica usa opción múltiple, completar y ordenar (sin escribir código, porque el pseudocódigo no se puede comprobar). El detalle de cada tipo está en `docs/FORMATO-LECCIONES.md`.
 
 <!-- DETALLE-LECCIONES:INICIO -->
-**Resumen:** Lógica y estructuras de datos: 21 lecciones, Git, GitHub y consola: 40 lecciones, Python: 69 lecciones, PHP: 30 lecciones, SQL: 28 lecciones (total 188).
+**Resumen:** Lógica y estructuras de datos: 21 lecciones, Git, GitHub y consola: 40 lecciones, Python: 69 lecciones, PHP: 38 lecciones, SQL: 28 lecciones (total 196).
 
 
 Generado con `python3 tools/resumen_lecciones.py` a partir de los JSON de `assets/content/`. Las líneas «Qué enseña» y «Retoma» salen de las notas escritas a mano en ese script.
@@ -2635,6 +2635,110 @@ Generado con `python3 tools/resumen_lecciones.py` a partir de los JSON de `asset
   3. **Ordenar líneas** (4 líneas): Ordena el programa: crea una carpeta, guarda un archivo y muestra su nombre con el comando que lista la carpeta.
   4. **Escribir código** (1 soluciones aceptadas, 1 ejemplos): Este programa debería leer la línea CSV y mostrar el nombre completo (Luis, el grande), pero lo parte. Arréglalo.
   5. **Escribir código** (2 soluciones aceptadas, 3 ejemplos): Reto: lee líneas de entrada hasta el final, con el formato categoria,monto (la primera línea es la cabecera). Muestra el total de cada categoría, en el orden en que aparecen por primera vez, con el formato categoria: total.
+
+#### PHP · lección 31: PHP dentro de HTML y el servidor integrado
+
+- Identificador y archivo: `php-31` · `assets/content/php/leccion-31.json`
+- Qué enseña: Cómo se ejecuta PHP en un servidor, `php -S`, mezclar PHP y HTML, `<?= ?>`, la sintaxis alternativa (`foreach:`/`endforeach;`, `if:`/`endif;`), `$_SERVER["REQUEST_METHOD"]` y `REQUEST_URI`, `PHP_SAPI`, y cómo se simulan las peticiones en los ejercicios de esta app.
+- Retoma de antes: `echo` y el HTML generado (lecciones 1 y 3), `foreach` (lección 12) y las funciones (lección 17).
+- Teoría: 787 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (2 huecos, 5 fichas): Escribe un párrafo con el texto de la variable.
+  3. **Ordenar líneas** (5 líneas): Ordena el programa que escribe una lista HTML.
+  4. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Este programa debería escribir un párrafo bien cerrado (<p>Hola</p>), pero el navegador se confundiría. Arréglalo.
+  5. **Escribir código** (1 soluciones aceptadas, 3 ejemplos): Reto: lee N y luego N elementos. Muestra una lista HTML: una línea <ul>, una línea <li>…</li> con dos espacios de sangría por elemento, y una línea </ul>. Si N es 0, muestra solo <p>Sin elementos</p>.
+
+#### PHP · lección 32: Formularios con GET
+
+- Identificador y archivo: `php-32` · `assets/content/php/leccion-32.json`
+- Qué enseña: Formularios HTML con `method="get"` y `action`, la cadena de consulta, `$_GET` y `??`, que todo llega como texto, `http_build_query`, `parse_str`, `urlencode`, `urldecode`, `parse_url`, cuándo usar GET y la regla de no confiar en lo que llega.
+- Retoma de antes: PHP dentro de HTML y `$_SERVER` (lección 31), conversión de tipos (lección 4), el operador `??` (lección 5) y arreglos asociativos (lección 13).
+- Teoría: 639 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (2 huecos, 5 fichas): Construye la dirección de búsqueda con sus parámetros.
+  3. **Ordenar líneas** (4 líneas): Ordena el programa: interpreta la cadena de consulta y muestra el nombre y la edad del año siguiente.
+  4. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Este programa debería saludar por el nombre de la cadena de consulta o a «invitado» si no viene, pero da un aviso cuando falta. Arréglalo.
+  5. **Escribir código** (1 soluciones aceptadas, 6 ejemplos): Reto: simula un buscador. Lee una cadena de consulta (puede estar vacía). Si no hay q o está vacía, muestra: Escribe algo para buscar. Si hay, muestra: Buscando X (página N), donde N sale de pag (por defecto 1, y nunca menor que 1).
+
+#### PHP · lección 33: Formularios con POST
+
+- Identificador y archivo: `php-33` · `assets/content/php/leccion-33.json`
+- Qué enseña: Formularios con `method="post"`, `$_POST`, el patrón mostrar o procesar con `$_SERVER["REQUEST_METHOD"]`, qué llega con campos de texto, casillas (`name="x[]"`), radios y selects, y por qué POST no es «más seguro» por sí solo.
+- Retoma de antes: `$_GET`, `??` y los datos como texto (lección 32), `isset` (lección 13), arreglos (lecciones 11 a 13) y `trim` (lección 4).
+- Teoría: 620 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (2 huecos, 5 fichas): Procesa el formulario solo si el método es POST y limpia el nombre.
+  3. **Ordenar líneas** (4 líneas): Ordena el programa: toma el valor enviado (por defecto 0), súmale 1 y muéstralo.
+  4. **Escribir código** (1 soluciones aceptadas, 1 ejemplos): Este programa debería mostrar si la persona marcó el boletín, pero da un aviso cuando no lo marcó. Arréglalo.
+  5. **Escribir código** (1 soluciones aceptadas, 3 ejemplos): Reto: simula el formulario de registro. Lee tres líneas: nombre, edad y boletín (la línea del boletín vale si cuando la casilla está marcada y viene vacía cuando no lo está: en ese caso el campo no se envía). Construye $_POST y muestra: Nombre: X | Edad: N | Boletín: sí/no, limpiando espacios del nombre y convirtiendo la edad.
+
+#### PHP · lección 34: Validar datos y escapar la salida
+
+- Identificador y archivo: `php-34` · `assets/content/php/leccion-34.json`
+- Qué enseña: La regla de no confiar en el visitante, validar con `filter_var` (enteros con rango, correos, decimales, URL, booleanos), el patrón del arreglo de errores, conservar los valores del formulario, escapar la salida con `htmlspecialchars` (XSS), la función `e()` y `strip_tags`.
+- Retoma de antes: Formularios GET y POST (lecciones 32 y 33), `filter_var` (lección 26), funciones con tipos (lecciones 17 y 18) y arreglos asociativos (lección 13).
+- Teoría: 712 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (2 huecos, 5 fichas): Comprueba si el correo es válido.
+  3. **Ordenar líneas** (4 líneas): Ordena la función que valida una edad entre 0 y 120 (devuelve true o false).
+  4. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Este programa muestra un comentario escrito por el visitante, pero un comentario con etiquetas se interpretaría como HTML. Arréglalo.
+  5. **Escribir código** (1 soluciones aceptadas, 5 ejemplos): Reto: lee tres líneas (nombre, correo, edad). Valida: el nombre no puede estar vacío (mensaje: nombre: obligatorio), el correo debe ser válido (correo: inválido) y la edad debe ser un entero entre 0 y 120 (edad: fuera de rango). Muestra un error por línea en ese orden, o ok si no hay ninguno.
+
+#### PHP · lección 35: Redirecciones, cabeceras y códigos HTTP
+
+- Identificador y archivo: `php-35` · `assets/content/php/leccion-35.json`
+- Qué enseña: Códigos de estado HTTP (2xx, 3xx, 4xx, 5xx), `header("Location: ...")` con `exit`, `http_response_code`, `Content-Type`, el aviso `headers already sent`, el patrón Post/Redirect/Get con el código 303 y las redirecciones abiertas.
+- Retoma de antes: Formularios POST (lección 33), `urlencode` (lección 32), `htmlspecialchars` (lección 34) y `match` (lección 7).
+- Teoría: 738 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (1 huecos, 4 fichas): Completa el texto que corresponde a cada código.
+  3. **Ordenar líneas** (4 líneas): Ordena la función salir: debe mostrar el mensaje que recibe y después detener el programa. (Se la llama con salir("fin") y a continuación hay otro echo que no debe verse.)
+  4. **Escribir código** (1 soluciones aceptadas, 1 ejemplos): Este programa debería enviar la cabecera de tipo de contenido y luego el texto, pero da un aviso de cabeceras ya enviadas. Arréglalo.
+  5. **Escribir código** (1 soluciones aceptadas, 3 ejemplos): Reto: lee N códigos de estado HTTP (uno por línea) y muestra por cada uno el código y su nombre: 200 OK, 301 Movido, 302 Encontrado, 403 Prohibido, 404 No encontrado, 500 Error del servidor, y desconocido para cualquier otro. Formato: 404 No encontrado
+
+#### PHP · lección 36: Cookies
+
+- Identificador y archivo: `php-36` · `assets/content/php/leccion-36.json`
+- Qué enseña: Qué es una cookie y por qué HTTP necesita cookies, `setcookie` con `expires`, `path`, `httponly`, `samesite` y `secure`, `$_COOKIE` (y que refleja la petición anterior), borrar una cookie, el formato de la cabecera `Cookie`, y que jamás se confía en ellas.
+- Retoma de antes: Cabeceras (lección 35), `$_GET`/`$_POST` y `??` (lecciones 32 y 33), `explode` y `urlencode` (lecciones 11 y 32) y arreglos asociativos (lección 13).
+- Teoría: 769 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (2 huecos, 5 fichas): Convierte la cabecera Cookie en pares clave y valor.
+  3. **Ordenar líneas** (4 líneas): Ordena el programa: lee el contador de la cookie, súmale uno y muestra el nuevo valor.
+  4. **Escribir código** (1 soluciones aceptadas, 1 ejemplos): Este programa debería mostrar 1 en la primera visita (cuando la cookie todavía no existe), pero da un aviso. Arréglalo.
+  5. **Escribir código** (1 soluciones aceptadas, 4 ejemplos): Reto: lee una cabecera Cookie en una línea (puede estar vacía), con pares como tema=oscuro; idioma=es; visitas=3. Muestra el idioma (por defecto es) y el número de visitas ya incrementado (por defecto empieza en 1), así: idioma=es visitas=4
+
+#### PHP · lección 37: Sesiones
+
+- Identificador y archivo: `php-37` · `assets/content/php/leccion-37.json`
+- Qué enseña: Por qué existen las sesiones, `session_start()`, `$_SESSION`, la cookie `PHPSESSID`, el flujo de login, panel y logout, proteger páginas con redirección y `exit`, `session_regenerate_id` y la fijación de sesión, y cómo simular `$_SESSION` en los ejercicios.
+- Retoma de antes: Cookies (lección 36), cabeceras y redirecciones (lección 35), formularios POST (lección 33) y arreglos anidados (lección 14).
+- Teoría: 671 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (2 huecos, 5 fichas): Escribe una función que agregue un producto al carrito de la sesión (recibida por referencia).
+  3. **Ordenar líneas** (4 líneas): Ordena el programa: guarda «ab» como usuario en la sesión, agrégale una c al final, dale la vuelta al texto y muéstralo.
+  4. **Escribir código** (1 soluciones aceptadas, 1 ejemplos): Este programa debería saludar al usuario de la sesión o a «invitado» si no inició sesión, pero da un aviso. Arréglalo.
+  5. **Escribir código** (1 soluciones aceptadas, 3 ejemplos): Reto: simula un carrito de compras en la sesión. Lee comandos hasta el final de la entrada: «agregar X» añade X al carrito, «quitar X» lo quita (si está) y «ver» muestra los productos separados por coma, o vacío si no hay ninguno. Muestra una línea por cada «ver».
+
+#### PHP · lección 38: include, require y plantillas
+
+- Identificador y archivo: `php-38` · `assets/content/php/leccion-38.json`
+- Qué enseña: `include`, `require`, `include_once` y `require_once` y su diferencia, `__DIR__` para las rutas, archivos que devuelven datos con `return`, plantillas con `extract`, `ob_start` y `ob_get_clean`, y los errores de redeclarar funciones y de rutas.
+- Retoma de antes: PHP dentro de HTML y sintaxis alternativa (lección 31), `htmlspecialchars` (lección 34), archivos y `__DIR__` (lección 28) y funciones (lecciones 17 a 19).
+- Teoría: 736 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (2 huecos, 5 fichas): Carga el archivo de funciones una sola vez y úsalo.
+  3. **Ordenar líneas** (3 líneas): Ordena el programa: crea el archivo con la función, cárgalo y úsala.
+  4. **Escribir código** (1 soluciones aceptadas, 1 ejemplos): Este programa debería avisar de que falta la configuración y seguir, pero se detiene con un error fatal. Arréglalo.
+  5. **Escribir código** (2 soluciones aceptadas, 4 ejemplos): Reto: escribe una función render(string $plantilla, array $datos): string que reemplace cada {{clave}} de la plantilla por su valor. Lee la plantilla en la primera línea y después líneas con el formato clave=valor hasta el final de la entrada. Muestra el resultado. Las claves que no tengan valor se quedan igual.
 
 ### SQL
 

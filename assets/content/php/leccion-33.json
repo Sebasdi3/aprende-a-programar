@@ -1,0 +1,95 @@
+{
+  "id": "php-33",
+  "title": "Formularios con POST",
+  "theory": "GET deja los datos a la vista en la dirección. Cuando el formulario lleva contraseñas, datos personales, mensajes largos o cualquier acción que cambia algo (registrar, comprar, borrar), se usa POST: los datos viajan dentro del cuerpo de la petición, no en la dirección. El HTML cambia en una sola palabra:\n\n```\n<form method=\"post\">\n  <input name=\"nombre\">\n  <label><input type=\"checkbox\" name=\"gustos[]\" value=\"cine\"> Cine</label>\n  <label><input type=\"checkbox\" name=\"gustos[]\" value=\"musica\"> Música</label>\n  <button>Enviar</button>\n</form>\n```\n\nSin `action`, el formulario se envía a la misma página. Y en PHP, los datos llegan en `$_POST`, que funciona igual que `$_GET`. La pregunta ahora es: ¿cómo sabe una misma página si debe mostrar el formulario vacío (primera visita) o procesar lo enviado? Mirando el método de la petición:\n\n```\n<?php\n$mensaje = \"\";\nif ($_SERVER[\"REQUEST_METHOD\"] === \"POST\") {\n    $nombre = trim($_POST[\"nombre\"] ?? \"\");\n    $gustos = $_POST[\"gustos\"] ?? [];\n    $lista = count($gustos) > 0 ? implode(\", \", $gustos) : \"ninguno\";\n    $mensaje = \"Gracias, $nombre. Gustos: $lista\";\n}\n?>\n<form method=\"post\"> ... </form>\n<p><?= $mensaje ?></p>\n```\n\nEste es el patrón de casi toda página con formulario:\nSi el método es `GET`, el visitante acaba de llegar: se muestra el formulario vacío\nSi es `POST`, el visitante envió algo: se procesa, y se vuelve a mostrar el formulario (con un mensaje, con errores, o con otra página)\n\nCon el servidor real, estas fueron las respuestas. Primera visita (GET): el formulario y un `<p></p>` vacío. Al enviar `nombre=\" Ana \"` con los gustos `cine` y `musica`: `<p>Gracias, Ana. Gustos: cine, musica</p>` (el `trim` quitó los espacios). Al enviar solo el nombre `Luis`: `<p>Gracias, Luis. Gustos: ninguno</p>`.\n\nTipos de campos y qué llega:\nTexto (`<input name=\"nombre\">`, `<textarea>`, `type=\"email\"`, `type=\"number\"`): llega un texto, aunque esté vacío (`\"\"`).\nCasillas (`type=\"checkbox\"`): si está marcada, llega con su `value` (o `on` si no tiene); si **no** está marcada, el campo **no llega**. Por eso se comprueba con `isset($_POST[\"boletin\"])`, no leyendo el valor.\nVarias casillas con el mismo nombre terminado en `[]` (`name=\"gustos[]\"`): PHP las junta en un arreglo (`$_POST[\"gustos\"]`). Si no marcan ninguna, la clave no existe: por eso `?? []`.\nOpciones (`<input type=\"radio\">` y `<select>`): llega el valor de la elegida. Un radio sin elegir tampoco llega.\nBotones: si el botón tiene `name` y `value`, llega el de quien se pulsó (sirve para distinguir «guardar» de «borrar»).\n\nLas mismas reglas de GET valen aquí: todo llega como texto, puede faltar y el visitante puede mandar lo que quiera. POST **no** es más seguro por esconder los datos: cualquiera puede construir una petición POST a mano. Solo evita que los datos aparezcan en la dirección y en el historial.\n\nPara practicar sin servidor, en los ejercicios se asigna el arreglo directamente. En PHP los superglobales se pueden escribir como cualquier arreglo:\n\n```\n$_SERVER[\"REQUEST_METHOD\"] = \"POST\";\n$_POST = [\"nombre\" => \"Ana\", \"gustos\" => [\"cine\", \"musica\"]];\nif ($_SERVER[\"REQUEST_METHOD\"] === \"POST\") {\n    echo count($_POST[\"gustos\"]), \" \", $_POST[\"nombre\"], \" \", isset($_POST[\"boletin\"]) ? \"sí\" : \"no\";\n}\n```\n\nSalida: `2 Ana no`. La casilla `boletin` no vino porque «no estaba marcada».\n\nErrores comunes:\nProcesar el formulario sin comprobar el método: una visita normal ejecuta el código de procesamiento con datos vacíos.\nLeer `$_POST[\"casilla\"]` directamente: `Warning: Undefined array key` cuando no está marcada. Usa `isset`.\nQue el visitante recargue la página después de enviar y el navegador repita el envío (compras duplicadas): se soluciona con redirigir después de procesar (lección 35).\nOlvidar `name` en los campos, o que el `name` del HTML y la clave de `$_POST` no coincidan por una mayúscula.\nUsar `method=\"get\"` por descuido en un formulario con contraseña.\n\nIdea clave: POST envía los datos dentro de la petición; una misma página decide con `$_SERVER[\"REQUEST_METHOD\"]` si muestra el formulario o procesa lo enviado, y las casillas no marcadas simplemente no llegan.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "$_POST = [\"nombre\" => \"Ana\", \"gustos\" => [\"cine\", \"musica\"]];\necho count($_POST[\"gustos\"]), \" \", $_POST[\"nombre\"];",
+      "options": [
+        "1 Ana",
+        "2 Ana",
+        "2 cine"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "fill_blank",
+      "question": "Procesa el formulario solo si el método es POST y limpia el nombre.",
+      "template": "$_SERVER[\"REQUEST_METHOD\"] = \"POST\";\n$_POST = [\"nombre\" => \" Eva \"];\nif ($_SERVER[\"REQUEST_METHOD\"] === ___) {\n    $nombre = ___($_POST[\"nombre\"] ?? \"\");\n    echo \"Hola, $nombre\";\n}",
+      "tokens": [
+        "strlen",
+        "\"POST\"",
+        "isset",
+        "\"GET\"",
+        "trim"
+      ],
+      "answers": [
+        "\"POST\"",
+        "trim"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena el programa: toma el valor enviado (por defecto 0), súmale 1 y muéstralo.",
+      "lines": [
+        "$_POST = [\"a\" => \"1\"];",
+        "$envio = $_POST[\"a\"] ?? \"0\";",
+        "$envio = (int) $envio + 1;",
+        "echo $envio;"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Este programa debería mostrar si la persona marcó el boletín, pero da un aviso cuando no lo marcó. Arréglalo.",
+      "language": "php",
+      "starter": "$_POST = [\"nombre\" => \"Ana\"];\necho $_POST[\"nombre\"], \": \", $_POST[\"boletin\"] ? \"sí\" : \"no\";",
+      "tests": [
+        {
+          "input": [],
+          "output": "Ana: no"
+        }
+      ],
+      "solutions": [
+        "$_POST = [\"nombre\" => \"Ana\"];\necho $_POST[\"nombre\"], \": \", isset($_POST[\"boletin\"]) ? \"sí\" : \"no\";"
+      ],
+      "hint": "Una casilla no marcada no se envía."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: simula el formulario de registro. Lee tres líneas: nombre, edad y boletín (la línea del boletín vale si cuando la casilla está marcada y viene vacía cuando no lo está: en ese caso el campo no se envía). Construye $_POST y muestra: Nombre: X | Edad: N | Boletín: sí/no, limpiando espacios del nombre y convirtiendo la edad.",
+      "language": "php",
+      "tests": [
+        {
+          "input": [
+            "  Ana ",
+            "20",
+            "si"
+          ],
+          "output": "Nombre: Ana | Edad: 20 | Boletín: sí"
+        },
+        {
+          "input": [
+            "Luis",
+            "x",
+            ""
+          ],
+          "output": "Nombre: Luis | Edad: 0 | Boletín: no"
+        },
+        {
+          "input": [
+            "Eva",
+            " 31",
+            "si"
+          ],
+          "output": "Nombre: Eva | Edad: 31 | Boletín: sí"
+        }
+      ],
+      "solutions": [
+        "$_POST = [\"nombre\" => trim(fgets(STDIN)), \"edad\" => trim(fgets(STDIN))];\n$marca = trim(fgets(STDIN));\nif ($marca !== \"\") {\n    $_POST[\"boletin\"] = $marca;\n}\n$nombre = trim($_POST[\"nombre\"]);\n$edad = (int) $_POST[\"edad\"];\n$boletin = isset($_POST[\"boletin\"]) ? \"sí\" : \"no\";\necho \"Nombre: $nombre | Edad: $edad | Boletín: $boletin\";"
+      ],
+      "hint": "Una casilla no marcada no existe en $_POST: usa isset."
+    }
+  ]
+}

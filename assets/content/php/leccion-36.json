@@ -1,0 +1,95 @@
+{
+  "id": "php-36",
+  "title": "Cookies",
+  "theory": "HTTP, el protocolo de la web, no tiene memoria: cada petición es independiente y el servidor no recuerda quién eres entre una página y la siguiente. Pero una tienda necesita saber que sigues siendo la misma persona con tu carrito, y un sitio puede querer recordar que prefieres el tema oscuro. Una cookie es un pequeño dato que el servidor le pide al navegador que guarde y que el navegador devuelve en cada petición siguiente al mismo sitio.\n\nEl camino es el siguiente: PHP envía una cabecera `Set-Cookie`, el navegador la guarda, y en las siguientes peticiones envía una cabecera `Cookie` con todo lo guardado. PHP la convierte en el arreglo `$_COOKIE`.\n\n```\n<?php\n$visitas = (int) ($_COOKIE[\"visitas\"] ?? 0) + 1;\nsetcookie(\"visitas\", (string) $visitas, [\n    \"expires\" => time() + 3600,\n    \"path\" => \"/\",\n    \"httponly\" => true,\n    \"samesite\" => \"Lax\",\n]);\necho \"Visita número $visitas\";\n```\n\nCon el servidor real y un cliente que guarda cookies, tres visitas seguidas a esta página responden `Visita número 1`, `Visita número 2` y `Visita número 3`. La primera respuesta incluye la cabecera `Set-Cookie: visitas=1; expires=...; path=/; HttpOnly; SameSite=Lax`.\n\nPaso a paso:\n`$_COOKIE[\"visitas\"] ?? 0` lee la cookie si el navegador la envió; la primera vez no existe, y vale 0 por defecto\nSe le suma 1 y se envía de vuelta con `setcookie(nombre, valor, opciones)`\n`expires` es el momento exacto (un número de segundos desde 1970, como el de `time()`) en que la cookie caduca: `time() + 3600` es dentro de una hora. Sin `expires`, la cookie dura hasta que se cierra el navegador (cookie de sesión). Una semana son `60 * 60 * 24 * 7` = 604800 segundos\n`path` es la parte del sitio donde vale la cookie: con `\"/\"` vale en todo el sitio\n`httponly` impide que el JavaScript de la página lea la cookie; reduce el daño de un fallo XSS (lección 34)\n`samesite` controla si la cookie se envía en peticiones que vienen de otros sitios: `Lax` es un buen valor por defecto, y ayuda a frenar ataques de tipo CSRF (lección 60). También existe `secure`, para que solo viaje por HTTPS: actívalo siempre en producción\n\nUn detalle que confunde a todos: `$_COOKIE` contiene lo que el navegador **envió en esta petición**, no lo que acabas de pedirle guardar. Si llamas a `setcookie(\"x\", \"1\")` y luego lees `$_COOKIE[\"x\"]` en el mismo archivo, no estará: aparecerá en la **siguiente** petición.\n\nPara borrar una cookie, se vuelve a enviar con una fecha de caducidad en el pasado. El navegador la elimina:\n\n```\n<?php\nsetcookie(\"visitas\", \"\", [\"expires\" => time() - 3600, \"path\" => \"/\"]);\n```\n\nLa respuesta lleva `Set-Cookie: visitas=deleted; expires=Thu, 01 Jan 1970 ...; Max-Age=0; path=/`; la visita siguiente a `visitas.php` vuelve a empezar en 1. Observa que `path` debe coincidir con el que usaste al crearla.\n\nCómo es una cookie por dentro. La cabecera `Cookie` que envía el navegador es un solo texto con los pares `nombre=valor` separados por `; `. PHP la convierte en un arreglo, igual que hace con `parse_str` para las direcciones. Para entender el formato, puedes hacerlo a mano:\n\n```\n$cabecera = \"tema=oscuro; idioma=es; visitas=3\";\n$cookies = [];\nforeach (explode(\"; \", $cabecera) as $par) {\n    [$clave, $valor] = explode(\"=\", $par, 2);\n    $cookies[$clave] = urldecode($valor);\n}\necho json_encode($cookies), \" \", ($cookies[\"visitas\"] ?? 0) + 1, \"\\n\";\n```\n\nSalida: `{\"tema\":\"oscuro\",\"idioma\":\"es\",\"visitas\":\"3\"} 4`. (El tercer argumento `2` de `explode` evita partir valores que contienen un `=`.) Los valores van codificados (`urlencode`) para poder llevar espacios o `;`: `urlencode(\"a b;c\")` da `a+b%3Bc`.\n\nLa regla de oro de las cookies: **viven en el navegador del visitante, y el visitante las puede ver y modificar**. Quien quiera, puede abrir las herramientas del navegador y cambiar `visitas=3` por `visitas=300`, o `admin=0` por `admin=1`. Por eso:\nNunca guardes en una cookie datos sensibles (contraseñas) ni cosas que den permisos (`es_admin=1`)\nÚsalas para preferencias y para guardar un identificador de sesión (la lección siguiente)\nTienen un límite de unos 4 KB cada una\n\nErrores comunes:\nLlamar a `setcookie` después de escribir contenido: `headers already sent` (como cualquier cabecera, lección 35).\nEsperar leer la cookie recién creada en la misma petición.\nOlvidar el `path` y que la cookie solo valga en una carpeta del sitio.\nConfiar en el valor de una cookie sin validarlo, como en un formulario.\nGuardar muchos datos en cookies: se envían con **cada** petición y vuelven la página más lenta.\n\nIdea clave: una cookie es un dato que el navegador guarda y devuelve; se crea con `setcookie`, se lee en `$_COOKIE` en la petición siguiente, se configura con `expires`, `httponly`, `samesite` y `secure`, y jamás se debe confiar en su contenido.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "$_COOKIE = [\"visitas\" => \"4\"];\n$v = (int) ($_COOKIE[\"visitas\"] ?? 0) + 1;\necho $v;",
+      "options": [
+        "4",
+        "5",
+        "41"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "fill_blank",
+      "question": "Convierte la cabecera Cookie en pares clave y valor.",
+      "template": "$cabecera = \"a=1; b=2\";\nforeach (___(\"; \", $cabecera) as $par) {\n    [$k, $v] = explode(\"___\", $par);\n    echo $k, \":\", $v, \" \";\n}",
+      "tokens": [
+        "=",
+        ";",
+        "str_split",
+        "implode",
+        "explode"
+      ],
+      "answers": [
+        "explode",
+        "="
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena el programa: lee el contador de la cookie, súmale uno y muestra el nuevo valor.",
+      "lines": [
+        "$_COOKIE = [\"n\" => \"2\"];",
+        "$n = (int) $_COOKIE[\"n\"];",
+        "$n++;",
+        "echo $n;"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Este programa debería mostrar 1 en la primera visita (cuando la cookie todavía no existe), pero da un aviso. Arréglalo.",
+      "language": "php",
+      "starter": "$_COOKIE = [];\necho (int) $_COOKIE[\"visitas\"] + 1;",
+      "tests": [
+        {
+          "input": [],
+          "output": "1"
+        }
+      ],
+      "solutions": [
+        "$_COOKIE = [];\necho (int) ($_COOKIE[\"visitas\"] ?? 0) + 1;"
+      ],
+      "hint": "Una cookie puede no haber llegado."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: lee una cabecera Cookie en una línea (puede estar vacía), con pares como tema=oscuro; idioma=es; visitas=3. Muestra el idioma (por defecto es) y el número de visitas ya incrementado (por defecto empieza en 1), así: idioma=es visitas=4",
+      "language": "php",
+      "tests": [
+        {
+          "input": [
+            "tema=oscuro; idioma=en; visitas=3"
+          ],
+          "output": "idioma=en visitas=4"
+        },
+        {
+          "input": [
+            "tema=claro"
+          ],
+          "output": "idioma=es visitas=1"
+        },
+        {
+          "input": [
+            ""
+          ],
+          "output": "idioma=es visitas=1"
+        },
+        {
+          "input": [
+            "visitas=9"
+          ],
+          "output": "idioma=es visitas=10"
+        }
+      ],
+      "solutions": [
+        "$cabecera = trim(fgets(STDIN));\n$cookies = [];\nif ($cabecera !== \"\") {\n    foreach (explode(\"; \", $cabecera) as $par) {\n        [$clave, $valor] = explode(\"=\", $par, 2);\n        $cookies[$clave] = $valor;\n    }\n}\n$idioma = $cookies[\"idioma\"] ?? \"es\";\n$visitas = (int) ($cookies[\"visitas\"] ?? 0) + 1;\necho \"idioma=$idioma visitas=$visitas\";"
+      ],
+      "hint": "Parte la cabecera por '; ' y cada par por '=', y usa ?? para los valores por defecto."
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "id": "php-31",
+  "title": "PHP dentro de HTML y el servidor integrado",
+  "theory": "Hasta aquí tus programas se ejecutaban en la consola y mostraban texto. Ahora damos el paso a la web, que es para lo que PHP nació. Una página web es un archivo HTML que el navegador dibuja. Con PHP, el HTML se puede generar: el servidor ejecuta tu código, y lo que `echo` escribe (más el HTML que haya fuera de las etiquetas PHP) viaja al navegador.\n\nEsta es la idea del restaurante de la lección 1: el navegador pide una página, el servidor ejecuta el `.php` y le devuelve solo el resultado. El visitante nunca ve tu código PHP, solo el HTML que produjo.\n\nPara practicar, PHP trae un servidor de pruebas. En una carpeta con tus archivos escribe en la consola:\n\n```\nphp -S localhost:8000\n```\n\ny abre `http://localhost:8000/lista.php` en el navegador. Cada archivo `.php` de esa carpeta es una página. (Un servidor real, como Apache o Nginx, hace lo mismo, pero para trabajar en tu computadora el integrado es suficiente.)\n\nEn un archivo `.php` puedes mezclar HTML y PHP. Lo que está fuera de `<?php ... ?>` se envía tal cual, y `<?= $x ?>` es un atajo para `<?php echo $x; ?>`:\n\n```\n<?php\n$frutas = [\"manzana\", \"pera\", \"uva\"];\n$titulo = \"Mis frutas\";\n?>\n<!DOCTYPE html>\n<html lang=\"es\">\n<head><meta charset=\"utf-8\"><title><?= $titulo ?></title></head>\n<body>\n  <h1><?= $titulo ?></h1>\n  <ul>\n  <?php foreach ($frutas as $fruta): ?>\n    <li><?= $fruta ?></li>\n  <?php endforeach; ?>\n  </ul>\n  <p>Hay <?= count($frutas) ?> frutas.</p>\n</body>\n</html>\n```\n\nEl navegador recibe este HTML (sin rastro de PHP):\n\n```\n<!DOCTYPE html>\n<html lang=\"es\">\n<head><meta charset=\"utf-8\"><title>Mis frutas</title></head>\n<body>\n  <h1>Mis frutas</h1>\n  <ul>\n      <li>manzana</li>\n      <li>pera</li>\n      <li>uva</li>\n    </ul>\n  <p>Hay 3 frutas.</p>\n</body>\n</html>\n```\n\nPaso a paso:\nEl primer bloque `<?php ... ?>` prepara los datos y no escribe nada\n`<?= $titulo ?>` escribe el título dentro de la etiqueta `<title>` y dentro del `<h1>`\n`<?php foreach (...): ?> ... <?php endforeach; ?>` repite el trozo de HTML que hay entre las dos etiquetas, una vez por fruta. Esa es la sintaxis alternativa de las estructuras de control (con dos puntos y `endforeach` en lugar de llaves), que se usa en los archivos con mucho HTML porque es más fácil de leer que `}`. Existen también `if (...): ... elseif: ... else: ... endif;` y `for (...): ... endfor;`, `while (...): ... endwhile;`\nLa sangría del resultado queda un poco rara; al navegador no le importa, porque el HTML ignora los espacios sobrantes\n\nDos diferencias importantes con la consola:\nEn HTML los saltos de línea (`\\n`) se ven como un simple espacio. Para un salto visible hay que escribir una etiqueta (`<br>`, `<p>`, `<li>`...). Los `\\n` siguen sirviendo para que el código fuente del HTML se lea ordenado.\nHay información sobre la petición en `$_SERVER`: `$_SERVER[\"REQUEST_METHOD\"]` dice si la petición fue `GET` o `POST` y `$_SERVER[\"REQUEST_URI\"]` dice qué dirección se pidió. La constante `PHP_SAPI` dice cómo se está ejecutando PHP: `cli` en la consola y `cli-server` con `php -S`. Al pedir `/info.php?x=1`, una página que escriba esos tres datos muestra: `GET /info.php?x=1 cli-server`.\n\nCómo practicamos en esta app. El teléfono no tiene un servidor ni un navegador conectados a tu código, así que en los ejercicios de las lecciones de la web **simulamos la petición**: en lugar de que el navegador llene `$_GET` o `$_POST`, el programa los llena con los datos de entrada, y a partir de ahí el código es el mismo que escribirías en una página real. Todo lo que aprendas se traslada tal cual a un servidor de verdad. Los ejemplos de la teoría sí fueron ejecutados con `php -S` y peticiones reales.\n\nGenerar HTML desde el código también es muy común (por ejemplo, desde una función). Mira cómo se construye una lista con `echo`:\n\n```\necho \"<ul>\\n\";\nforeach ($etiquetas as $e) {\n    echo \"  <li>$e</li>\\n\";\n}\necho \"</ul>\";\n```\n\nCon `[\"uno\", \"dos\"]` produce el HTML `<ul>`, `<li>uno</li>`, `<li>dos</li>` y `</ul>` en líneas separadas.\n\nErrores comunes:\nGuardar el archivo como `.html` en vez de `.php`: el servidor no ejecuta el PHP y lo muestra como texto.\nAbrir el archivo con doble clic (dirección `file://...`) en vez de pasar por el servidor (`http://localhost:8000/...`): el PHP no se ejecuta.\nPoner texto o espacios antes de `<?php`: ya salió contenido, y más adelante `header()` dará error (lección 35).\nOlvidar `endforeach;` o `endif;` con la sintaxis alternativa: error de sintaxis al final del archivo.\nConfundir PHP, que se ejecuta una vez en el servidor, con JavaScript, que reacciona en el navegador cuando el visitante hace clic: PHP ya terminó cuando la página llega.\n\nIdea clave: el servidor ejecuta el `.php` y envía solo el HTML resultante; `<?= ?>` escribe un valor, la sintaxis alternativa (`foreach: ... endforeach;`) mezcla bien con el HTML, y `$_SERVER` informa de la petición.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "$items = [\"a\", \"b\"];\nforeach ($items as $i) {\n    echo \"<li>$i</li>\";\n}",
+      "options": [
+        "<ul>a</ul><ul>b</ul>",
+        "<li>a b</li>",
+        "<li>a</li><li>b</li>"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "fill_blank",
+      "question": "Escribe un párrafo con el texto de la variable.",
+      "template": "$texto = \"Hola\";\necho ___ . $texto . ___;",
+      "tokens": [
+        "\"</p>\"",
+        "<p/>",
+        "p",
+        "</ p>",
+        "\"<p>\""
+      ],
+      "answers": [
+        "\"<p>\"",
+        "\"</p>\""
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena el programa que escribe una lista HTML.",
+      "lines": [
+        "echo \"<ul>\\n\";",
+        "foreach ([\"a\", \"b\"] as $x) {",
+        "    echo \"  <li>$x</li>\\n\";",
+        "}",
+        "echo \"</ul>\";"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Este programa debería escribir un párrafo bien cerrado (<p>Hola</p>), pero el navegador se confundiría. Arréglalo.",
+      "language": "php",
+      "starter": "$texto = trim(fgets(STDIN));\necho \"<p>\" . $texto . \"<p>\";",
+      "tests": [
+        {
+          "input": [
+            "Hola"
+          ],
+          "output": "<p>Hola</p>"
+        },
+        {
+          "input": [
+            "Adiós"
+          ],
+          "output": "<p>Adiós</p>"
+        }
+      ],
+      "solutions": [
+        "$texto = trim(fgets(STDIN));\necho \"<p>\" . $texto . \"</p>\";"
+      ],
+      "hint": "Mira la etiqueta de cierre."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: lee N y luego N elementos. Muestra una lista HTML: una línea <ul>, una línea <li>…</li> con dos espacios de sangría por elemento, y una línea </ul>. Si N es 0, muestra solo <p>Sin elementos</p>.",
+      "language": "php",
+      "tests": [
+        {
+          "input": [
+            "2",
+            "pan",
+            "leche"
+          ],
+          "output": "<ul>\n  <li>pan</li>\n  <li>leche</li>\n</ul>"
+        },
+        {
+          "input": [
+            "0"
+          ],
+          "output": "<p>Sin elementos</p>"
+        },
+        {
+          "input": [
+            "1",
+            "té"
+          ],
+          "output": "<ul>\n  <li>té</li>\n</ul>"
+        }
+      ],
+      "solutions": [
+        "$n = (int) trim(fgets(STDIN));\nif ($n === 0) {\n    echo \"<p>Sin elementos</p>\";\n} else {\n    echo \"<ul>\\n\";\n    for ($i = 0; $i < $n; $i++) {\n        echo \"  <li>\" . trim(fgets(STDIN)) . \"</li>\\n\";\n    }\n    echo \"</ul>\";\n}"
+      ],
+      "hint": "Cada <li> lleva dos espacios al principio y termina con un salto de línea."
+    }
+  ]
+}

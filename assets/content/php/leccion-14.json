@@ -1,0 +1,96 @@
+{
+  "id": "php-14",
+  "title": "Arreglos de arreglos",
+  "theory": "Los elementos de un arreglo pueden ser cualquier cosa, incluso otros arreglos. Eso permite representar dos cosas muy comunes:\nUna tabla o matriz: filas y columnas de números (un tablero, una hoja de cálculo).\nUna lista de registros: varias fichas con los mismos campos (una lista de alumnos, productos, pedidos).\n\nLa lista de registros es la que más usarás en la web, porque así es como se ven los datos que vienen de una base de datos: cada fila de la tabla es un arreglo asociativo, y el resultado completo es un arreglo de filas.\n\n```\n<?php\n$alumnos = [\n    [\"nombre\" => \"Ana\", \"nota\" => 15],\n    [\"nombre\" => \"Luis\", \"nota\" => 12],\n];\necho $alumnos[1][\"nombre\"], \"\\n\";\n$alumnos[] = [\"nombre\" => \"Eva\", \"nota\" => 18];\nforeach ($alumnos as $a) {\n    echo \"{$a['nombre']}: {$a['nota']}\\n\";\n}\necho implode(\",\", array_column($alumnos, \"nota\"));\n```\n\nSalida:\n\n```\nLuis\nAna: 15\nLuis: 12\nEva: 18\n15,12,18\n```\n\nPaso a paso:\n`$alumnos[1][\"nombre\"]` se lee de izquierda a derecha: del arreglo `$alumnos` toma el elemento 1 (la ficha de Luis) y de esa ficha toma `\"nombre\"`\n`$alumnos[] = [...]` agrega una ficha nueva al final de la lista\nEn el `foreach`, cada `$a` es una ficha completa (un arreglo asociativo), y se usa con `$a['nombre']`\n`array_column($alumnos, \"nota\")` saca de todas las fichas solo el campo `nota` y los junta en un arreglo (`[15, 12, 18]`)\n\nUna matriz es lo mismo pero con arreglos indexados: para llegar a un número hacen falta dos índices, primero la fila y luego la columna.\n\n```\n$m = [[1, 2, 3], [4, 5, 6]];\necho $m[1][2], \" \", count($m), \" \", count($m[0]), \"\\n\";\nforeach ($m as $fila) {\n    echo implode(\" \", $fila), \" | suma \", array_sum($fila), \"\\n\";\n}\n```\n\nSalida:\n\n```\n6 2 3\n1 2 3 | suma 6\n4 5 6 | suma 15\n```\n\n`$m[1][2]` es la fila 1 (la segunda), columna 2 (la tercera): el 6. `count($m)` cuenta las filas (2) y `count($m[0])` las columnas de la primera fila (3). `array_sum` suma todos los valores de un arreglo (la veremos con más calma más adelante).\n\nPara recorrer todos los elementos de una matriz se anidan dos ciclos, como en la lección 10: el de afuera recorre las filas y el de adentro, las columnas de esa fila. Con `foreach` queda más corto:\n\n```\nforeach ($m as $fila) {\n    foreach ($fila as $valor) {\n        echo $valor * 10, \" \";\n    }\n}\n```\n\nMuestra `10 20 30 40 50 60`. Si necesitas saber en qué fila y columna estás (por ejemplo, para recorrer la diagonal), usa dos `for` con los índices `$m[$f][$c]`.\n\nErrores comunes:\nConfundir el orden de los índices: es `$m[fila][columna]`, no al revés. Y recuerda que empiezan en 0.\nPedir una fila que no existe: `$m[2][1]` en una matriz de 2 filas da `Warning: Undefined array key 2`.\nOlvidar las llaves al interpolar: `\"$a['nombre']\"` es un error de sintaxis; usa `\"{$a['nombre']}\"`.\nMezclar fichas con campos distintos: si una ficha no tiene `\"nota\"`, al leerla da `Undefined array key \"nota\"`. Usa `??` si los campos pueden faltar.\n\nIdea clave: un arreglo puede contener arreglos; una matriz se lee con `$m[fila][columna]` y una lista de registros con `$lista[i][\"campo\"]`; se recorren con `foreach` anidados.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "$m = [[1, 2], [3, 4]];\necho $m[1][0] + $m[0][1];",
+      "options": [
+        "3",
+        "4",
+        "5"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "fill_blank",
+      "question": "Muestra el nombre de cada alumno.",
+      "template": "$alumnos = [[\"nombre\" => \"Ana\"], [\"nombre\" => \"Luis\"]];\nforeach ($alumnos as ___) {\n    echo $alumno[___], \" \";\n}",
+      "tokens": [
+        "nombre",
+        "$alumno",
+        "\"nombre\"",
+        "[0]",
+        "$alumnos"
+      ],
+      "answers": [
+        "$alumno",
+        "\"nombre\""
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena el programa que suma todos los números de la matriz.",
+      "lines": [
+        "$suma = 0;",
+        "foreach ([[1, 2], [3, 4]] as $fila) {",
+        "    foreach ($fila as $x) { $suma += $x; }",
+        "}",
+        "echo $suma;"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Este programa debería mostrar el número de la segunda fila y tercera columna, pero da un aviso. Arréglalo.",
+      "language": "php",
+      "starter": "$m = [[1, 2, 3], [4, 5, 6]];\necho $m[2][1];",
+      "tests": [
+        {
+          "input": [],
+          "output": "6"
+        }
+      ],
+      "solutions": [
+        "$m = [[1, 2, 3], [4, 5, 6]];\necho $m[1][2];"
+      ],
+      "hint": "Las filas y las columnas empiezan en 0 y primero va la fila."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: lee N y después N líneas con el formato nombre nota (por ejemplo: Ana 15). Muestra el nombre y la nota de quien tiene la nota más alta, como: Ana (15). No habrá empates.",
+      "language": "php",
+      "tests": [
+        {
+          "input": [
+            "3",
+            "Ana 15",
+            "Luis 12",
+            "Eva 18"
+          ],
+          "output": "Eva (18)"
+        },
+        {
+          "input": [
+            "1",
+            "Pedro 10"
+          ],
+          "output": "Pedro (10)"
+        },
+        {
+          "input": [
+            "2",
+            "Sol 20",
+            "Dani 9"
+          ],
+          "output": "Sol (20)"
+        }
+      ],
+      "solutions": [
+        "$n = (int) trim(fgets(STDIN));\n$alumnos = [];\nfor ($i = 0; $i < $n; $i++) {\n    $partes = explode(\" \", trim(fgets(STDIN)));\n    $alumnos[] = [\"nombre\" => $partes[0], \"nota\" => (int) $partes[1]];\n}\n$mejor = $alumnos[0];\nforeach ($alumnos as $a) {\n    if ($a[\"nota\"] > $mejor[\"nota\"]) {\n        $mejor = $a;\n    }\n}\necho \"{$mejor['nombre']} ({$mejor['nota']})\";"
+      ],
+      "hint": "Guarda cada línea como una ficha ['nombre' => ..., 'nota' => ...] y busca la mayor como en la lección 10."
+    }
+  ]
+}

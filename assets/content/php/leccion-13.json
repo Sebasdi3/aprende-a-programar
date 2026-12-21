@@ -1,0 +1,100 @@
+{
+  "id": "php-13",
+  "title": "Arreglos asociativos",
+  "theory": "En un arreglo indexado cada elemento se identifica con un número: ¿cuál es el «elemento 3»? Para datos con significado eso es incómodo. En una ficha de persona queremos pedir el `nombre` o la `edad`, no «la posición 0» y «la posición 1». Un arreglo asociativo identifica cada valor con un nombre (una clave) en lugar de un número. Es como una agenda: buscas por nombre, no por número de página. Es el equivalente del diccionario (`dict`) de Python.\n\n```\n<?php\n$persona = [\"nombre\" => \"Ana\", \"edad\" => 20];\necho $persona[\"nombre\"], \"\\n\";\n$persona[\"ciudad\"] = \"Lima\";\n$persona[\"edad\"] = 21;\nforeach ($persona as $clave => $valor) {\n    echo \"$clave: $valor\\n\";\n}\n```\n\nSalida:\n\n```\nAna\nnombre: Ana\nedad: 21\nciudad: Lima\n```\n\nCada elemento se escribe `clave => valor` (la flecha `=>`). Se lee con `$persona[\"nombre\"]`, se cambia o se agrega con la misma forma (`$persona[\"ciudad\"] = \"Lima\"` agrega, `$persona[\"edad\"] = 21` reemplaza), y se recorre con `foreach ($arreglo as $clave => $valor)`. El orden en que agregaste los elementos se conserva.\n\nDentro de un texto con comillas dobles, para usar un elemento hay que ponerlo entre llaves: `\"Hola {$persona['nombre']}\"` (con comillas simples por dentro, para no cerrar las dobles).\n\nPara preguntar si una clave existe, antes de leerla:\n\n```\n$p = [\"nombre\" => \"Ana\", \"nota\" => null];\nvar_dump(isset($p[\"nota\"]), array_key_exists(\"nota\", $p), isset($p[\"otra\"]));\necho $p[\"otra\"] ?? \"sin dato\", \"\\n\";\n```\n\nSalida:\n\n```\nbool(false)\nbool(true)\nbool(false)\nsin dato\n```\n\n`isset($p[\"nota\"])` es `false` aunque la clave exista, porque su valor es `null`: `isset` pregunta «¿existe y no es null?». `array_key_exists(\"nota\", $p)` pregunta solo «¿existe la clave?». En la práctica lo más cómodo es el operador `??` de la lección 5: da el valor si existe y, si no, el valor por defecto, sin avisos.\n\nMás herramientas: `count($p)` cuenta los elementos, `array_keys($p)` devuelve las claves, `array_values($p)` los valores y `unset($p[\"nombre\"])` borra un elemento.\n\nUn uso clásico es contar cuántas veces aparece cada cosa:\n\n```\n$palabras = explode(\" \", \"a b a c b a\");\n$conteo = [];\nforeach ($palabras as $p) {\n    $conteo[$p] = ($conteo[$p] ?? 0) + 1;\n}\nforeach ($conteo as $palabra => $veces) {\n    echo \"$palabra: $veces\\n\";\n}\n```\n\nSalida:\n\n```\na: 3\nb: 2\nc: 1\n```\n\nLa primera vez que aparece una palabra, `$conteo[$p]` no existe: `?? 0` evita el aviso y empieza el conteo en 0.\n\nDos detalles de las claves: pueden ser textos o enteros, y un texto como `\"1\"` se convierte en el entero `1` (por eso `[\"1\" => \"x\"]` tiene la clave `int(1)`). Y las claves no se repiten: guardar con una clave que ya existe reemplaza el valor anterior.\n\nErrores comunes:\nLeer una clave que no existe: `$p[\"edad\"]` da `Warning: Undefined array key \"edad\"`. Usa `$p[\"edad\"] ?? valor` o `isset`.\nEquivocarse de mayúsculas: `\"Nombre\"` y `\"nombre\"` son claves distintas.\nPoner `=>` donde va `=`, o al revés: `=>` solo se usa dentro de `[ ]` y en el `foreach`.\n\nIdea clave: un arreglo asociativo guarda valores con nombre (`clave => valor`); se lee con `$a[\"clave\"]`, se recorre con `$clave => $valor` y `??` evita los avisos por claves ausentes.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "$p = [\"a\" => 1, \"b\" => 2];\n$p[\"a\"] = 10;\n$p[\"c\"] = 3;\necho count($p), \" \", $p[\"a\"];",
+      "options": [
+        "3 10",
+        "2 10",
+        "3 1"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "fill_blank",
+      "question": "Muestra cada persona con su edad.",
+      "template": "$edades = [\"Ana\" => 20, \"Luis\" => 25];\nforeach ($edades ___ ___ ___ $edad) {\n    echo \"$nombre tiene $edad\\n\";\n}",
+      "tokens": [
+        "in",
+        "as",
+        "=>",
+        "->",
+        "$nombre",
+        "=="
+      ],
+      "answers": [
+        "as",
+        "$nombre",
+        "=>"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena el programa del inventario: se venden 2 panes, y se compra leche en doble cantidad que el pan que queda. Muestra el total de unidades.",
+      "lines": [
+        "$stock = [\"pan\" => 5];",
+        "$stock[\"pan\"] -= 2;",
+        "$stock[\"leche\"] = $stock[\"pan\"] * 2;",
+        "echo $stock[\"pan\"] + $stock[\"leche\"];"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Este programa debería decir el precio de un producto, o «no existe» si no está en la lista, pero da un aviso con «queso». Arréglalo.",
+      "language": "php",
+      "starter": "$precios = [\"pan\" => 2, \"leche\" => 3];\n$producto = trim(fgets(STDIN));\necho $precios[$producto];",
+      "tests": [
+        {
+          "input": [
+            "pan"
+          ],
+          "output": "2"
+        },
+        {
+          "input": [
+            "queso"
+          ],
+          "output": "no existe"
+        }
+      ],
+      "solutions": [
+        "$precios = [\"pan\" => 2, \"leche\" => 3];\n$producto = trim(fgets(STDIN));\necho $precios[$producto] ?? \"no existe\";"
+      ],
+      "hint": "Hay un operador que da un valor por defecto cuando la clave falta."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: lee una línea de palabras separadas por espacios y muestra cuántas veces aparece cada una, en el orden en que aparecen por primera vez, con el formato palabra: veces (una por línea).",
+      "language": "php",
+      "tests": [
+        {
+          "input": [
+            "a b a c b a"
+          ],
+          "output": "a: 3\nb: 2\nc: 1"
+        },
+        {
+          "input": [
+            "hola"
+          ],
+          "output": "hola: 1"
+        },
+        {
+          "input": [
+            "si no si si"
+          ],
+          "output": "si: 3\nno: 1"
+        }
+      ],
+      "solutions": [
+        "$palabras = explode(\" \", trim(fgets(STDIN)));\n$conteo = [];\nforeach ($palabras as $p) {\n    $conteo[$p] = ($conteo[$p] ?? 0) + 1;\n}\nforeach ($conteo as $palabra => $veces) {\n    echo \"$palabra: $veces\\n\";\n}",
+        "$palabras = explode(\" \", trim(fgets(STDIN)));\n$conteo = [];\nforeach ($palabras as $p) {\n    if (isset($conteo[$p])) {\n        $conteo[$p]++;\n    } else {\n        $conteo[$p] = 1;\n    }\n}\nforeach ($conteo as $palabra => $veces) {\n    echo $palabra . \": \" . $veces . \"\\n\";\n}"
+      ],
+      "hint": "Corta la línea con explode y usa cada palabra como clave de un arreglo que cuenta."
+    }
+  ]
+}

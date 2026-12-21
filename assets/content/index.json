@@ -227,7 +227,13 @@
         "php/leccion-07.json",
         "php/leccion-08.json",
         "php/leccion-09.json",
-        "php/leccion-10.json"
+        "php/leccion-10.json",
+        "php/leccion-11.json",
+        "php/leccion-12.json",
+        "php/leccion-13.json",
+        "php/leccion-14.json",
+        "php/leccion-15.json",
+        "php/leccion-16.json"
       ],
       "sections": [
         {
@@ -237,6 +243,10 @@
         {
           "from": 6,
           "title": "Control del flujo"
+        },
+        {
+          "from": 11,
+          "title": "Arreglos"
         }
       ]
     },

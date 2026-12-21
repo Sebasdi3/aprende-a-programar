@@ -1,0 +1,105 @@
+{
+  "id": "php-12",
+  "title": "foreach: recorrer arreglos",
+  "theory": "Recorrer un arreglo con `for` funciona, pero obliga a manejar el índice, y es fácil equivocarse con el `<` y el `<=`. Para el caso más común, recorrer todos los elementos de principio a fin, PHP tiene `foreach` («para cada»). Imagina que repartes cartas a cada jugador de una mesa: no cuentas «jugador 0, jugador 1…», dices «a cada jugador, una carta». Es el equivalente del `for x in lista` de Python.\n\n```\n<?php\n$notas = [14, 17, 9];\nforeach ($notas as $nota) {\n    echo $nota, \" \";\n}\necho \"\\n\";\nforeach ($notas as $i => $nota) {\n    echo \"[$i]=$nota \";\n}\n```\n\nSalida:\n\n```\n14 17 9\n[0]=14 [1]=17 [2]=9\n```\n\nSe lee así: «para cada elemento de `$notas`, llámalo `$nota` y haz esto». En cada vuelta `$nota` vale el siguiente elemento. La segunda forma, `$i => $nota`, entrega también la posición (la «clave») de cada elemento.\n\nCon `foreach` salen solos los patrones de la lección 10. Por ejemplo, la suma, el promedio y el mayor de una lista:\n\n```\n$edades = [15, 22, 17, 30];\n$suma = 0;\n$mayor = $edades[0];\nforeach ($edades as $edad) {\n    $suma += $edad;\n    if ($edad > $mayor) {\n        $mayor = $edad;\n    }\n}\necho \"Suma: $suma, promedio: \", $suma / count($edades), \", mayor: $mayor\";\n```\n\nSalida:\n\n```\nSuma: 84, promedio: 21, mayor: 30\n```\n\n`break` y `continue` funcionan igual que en los demás ciclos. Y si el arreglo está vacío, el cuerpo del `foreach` simplemente no se ejecuta ninguna vez.\n\nUna trampa muy importante: la variable del `foreach` es una **copia** del elemento. Cambiarla no cambia el arreglo.\n\n```\n$a = [1, 2, 3];\nforeach ($a as $x) {\n    $x = $x * 2;\n}\necho implode(\",\", $a), \" \", $x, \"\\n\";\nforeach ($a as $i => $x) {\n    $a[$i] = $x * 2;\n}\necho implode(\",\", $a), \"\\n\";\n```\n\nSalida:\n\n```\n1,2,3 6\n2,4,6\n```\n\nEl primer ciclo duplicó la copia `$x`, pero `$a` quedó igual. Para modificar el arreglo hay que escribir en la posición `$a[$i]`, y por eso en el segundo ciclo se usa `$i => $x`. Fíjate también en que `$x` sigue existiendo después del ciclo (en el ejemplo vale 6, el último valor que tomó): no es un error, pero conviene no reutilizar ese nombre por descuido. (En la lección 20 verás otra forma de modificar el arreglo, con referencias.)\n\nUn texto no se puede recorrer directamente con `foreach`. Para recorrer sus letras, primero conviértelo en arreglo con `str_split`:\n\n```\nforeach (str_split(\"PHP\") as $letra) {\n    echo $letra, \"-\";\n}\n```\n\nSalida: `P-H-P-`. (Con tildes usa `mb_str_split`, igual que `mb_strlen` en la lección 3.)\n\nCuándo usar cada ciclo: `foreach` para recorrer todo el arreglo; `for` cuando necesitas el índice para otra cosa (comparar con el elemento anterior, recorrer al revés, saltar de dos en dos); `while` cuando no sabes cuántas vueltas hará falta.\n\nErrores comunes:\nEsperar que cambiar la variable del `foreach` modifique el arreglo (ver arriba).\nUsar `foreach` sobre algo que no es un arreglo (un texto o `null`): da `Warning: foreach() argument must be of type array|object`. Convierte primero con `str_split`, `explode`, etc.\nOlvidar el `as`, o escribir `$nota as $notas` al revés: primero va el arreglo y después el nombre de la variable.\n\nIdea clave: `foreach ($arreglo as $elemento)` recorre todos los elementos; la variable es una copia, y para cambiar el arreglo hay que escribir en `$arreglo[$i]`.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "$a = [3, 5];\nforeach ($a as $x) {\n    echo $x * 2, \" \";\n}",
+      "options": [
+        "6 10",
+        "6 5",
+        "3 5"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "fill_blank",
+      "question": "Suma los precios de la lista.",
+      "template": "$precios = [10, 20, 5];\n$total = 0;\nforeach ($precios ___ ___) {\n    $total ___ $precio;\n}\necho $total;",
+      "tokens": [
+        "in",
+        "$precio",
+        "as",
+        "+=",
+        "=>",
+        ".="
+      ],
+      "answers": [
+        "as",
+        "$precio",
+        "+="
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena el programa que suma los números de la lista.",
+      "lines": [
+        "$total = 0;",
+        "foreach ([4, 6, 10] as $n) {",
+        "    $total += $n;",
+        "}",
+        "echo $total;"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Este programa debería duplicar cada número del arreglo, pero lo muestra sin cambios. Arréglalo.",
+      "language": "php",
+      "starter": "$a = [1, 2, 3];\nforeach ($a as $x) {\n    $x = $x * 2;\n}\necho implode(\" \", $a);",
+      "tests": [
+        {
+          "input": [],
+          "output": "2 4 6"
+        }
+      ],
+      "solutions": [
+        "$a = [1, 2, 3];\nforeach ($a as $i => $x) {\n    $a[$i] = $x * 2;\n}\necho implode(\" \", $a);",
+        "$a = [1, 2, 3];\nforeach ($a as $i => $x) {\n    $a[$i] *= 2;\n}\necho implode(\" \", $a);"
+      ],
+      "hint": "La variable del foreach es una copia: hay que escribir en el arreglo, y para eso necesitas la posición."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: lee N y después N números. Muestra cuántos de ellos son mayores que el promedio.",
+      "language": "php",
+      "tests": [
+        {
+          "input": [
+            "4",
+            "1",
+            "2",
+            "3",
+            "10"
+          ],
+          "output": "1"
+        },
+        {
+          "input": [
+            "3",
+            "5",
+            "5",
+            "5"
+          ],
+          "output": "0"
+        },
+        {
+          "input": [
+            "5",
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ],
+          "output": "2"
+        }
+      ],
+      "solutions": [
+        "$n = (int) trim(fgets(STDIN));\n$numeros = [];\n$suma = 0;\nfor ($i = 0; $i < $n; $i++) {\n    $x = (int) trim(fgets(STDIN));\n    $numeros[] = $x;\n    $suma += $x;\n}\n$promedio = $suma / $n;\n$cuenta = 0;\nforeach ($numeros as $x) {\n    if ($x > $promedio) {\n        $cuenta++;\n    }\n}\necho $cuenta;"
+      ],
+      "hint": "Necesitas dos pasadas: una para calcular el promedio y otra para contar."
+    }
+  ]
+}

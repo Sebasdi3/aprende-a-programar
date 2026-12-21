@@ -1,0 +1,102 @@
+{
+  "id": "php-11",
+  "title": "Arreglos indexados",
+  "theory": "Hasta ahora cada variable guardaba un solo dato. Pero muchas veces tienes una lista: las notas de un curso, los nombres de los invitados, los precios de una tienda. Para eso están los arreglos (arrays): una variable que guarda varios valores en orden. Piensa en un casillero con varias puertas numeradas: el casillero es la variable, y cada puerta guarda un valor. Los números de las puertas empiezan en 0, no en 1.\n\nSi vienes de Python, un arreglo indexado de PHP es parecido a una lista (`list`).\n\n```\n<?php\n$frutas = [\"manzana\", \"pera\", \"uva\"];\necho $frutas[0], \"\\n\";\n$frutas[] = \"kiwi\";\n$frutas[1] = \"mango\";\necho count($frutas), \"\\n\";\necho implode(\", \", $frutas), \"\\n\";\n```\n\nSalida:\n\n```\nmanzana\n4\nmanzana, mango, uva, kiwi\n```\n\nPaso a paso:\n`[\"manzana\", \"pera\", \"uva\"]` crea el arreglo con tres elementos; sus posiciones (índices) son 0, 1 y 2\n`$frutas[0]` es el primer elemento: lo que va entre corchetes es el índice\n`$frutas[] = \"kiwi\"` agrega un elemento nuevo al final (los corchetes vacíos significan «el siguiente lugar libre»)\n`$frutas[1] = \"mango\"` reemplaza el elemento que estaba en la posición 1\n`count($frutas)` dice cuántos elementos hay (4)\n`implode(\", \", $frutas)` junta todos los elementos en un solo texto, con el separador que elijas\n\nPara ver el contenido completo de un arreglo mientras programas, usa `print_r` (o `var_dump`, que además muestra los tipos):\n\n```\nprint_r([10, 20]);\n```\n\nSalida:\n\n```\nArray\n(\n    [0] => 10\n    [1] => 20\n)\n```\n\n`echo` no sirve para mostrar un arreglo entero: necesita un texto. Por eso se usa `implode`, `print_r` o `var_dump`.\n\nOtras herramientas muy útiles:\n`explode(separador, texto)` hace lo contrario de `implode`: corta un texto en pedazos y devuelve un arreglo. `explode(\",\", \"rojo,verde,azul\")` da `[\"rojo\", \"verde\", \"azul\"]`.\n`range(1, 5)` crea `[1, 2, 3, 4, 5]` y `range(0, 10, 5)` crea `[0, 5, 10]` (el tercer número es el paso).\n`end($arreglo)` devuelve el último elemento. También se puede escribir `$arreglo[count($arreglo) - 1]`.\n\nPara recorrer un arreglo con un `for`, el índice va de 0 hasta `count($arreglo) - 1`:\n\n```\n$notas = [14, 17, 9];\nfor ($i = 0; $i < count($notas); $i++) {\n    echo \"Nota \", $i + 1, \": \", $notas[$i], \"\\n\";\n}\n```\n\nSalida:\n\n```\nNota 1: 14\nNota 2: 17\nNota 3: 9\n```\n\nEl `for` usa `<` y no `<=`: el último índice es uno menos que la cantidad de elementos. En la próxima lección verás `foreach`, que es más cómodo para recorrer.\n\nErrores comunes:\nPedir una posición que no existe: `echo $frutas[10];` da `Warning: Undefined array key 10`. El programa sigue, pero muestra una línea vacía. Casi siempre es un error de uno de más o de menos: en un arreglo de 3 elementos, el último índice es 2, no 3.\nMostrar un arreglo con `echo`: da `Warning: Array to string conversion` y escribe la palabra `Array`.\nCreer que los índices empiezan en 1: el primer elemento es `$arreglo[0]`.\n\nIdea clave: un arreglo guarda varios valores en orden; se accede con `$a[indice]` empezando en 0, se agrega con `$a[] = valor` y `count` dice cuántos hay.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "$a = [10, 20, 30];\n$a[] = 40;\necho count($a), \" \", $a[1];",
+      "options": [
+        "4 20",
+        "3 20",
+        "4 10"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "fill_blank",
+      "question": "Crea una lista con dos colores, agrega uno más y muestra cuántos hay.",
+      "template": "$colores = ___\"rojo\", \"verde\"___;\n$colores___ = \"azul\";\necho ___($colores);",
+      "tokens": [
+        "[]",
+        "->",
+        "[",
+        "]",
+        "push",
+        "(",
+        "count"
+      ],
+      "answers": [
+        "[",
+        "]",
+        "[]",
+        "count"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena el programa: crea el arreglo, agrega un número y suma los tres.",
+      "lines": [
+        "$a = [4, 8];",
+        "$a[] = 12;",
+        "$suma = $a[0] + $a[1] + $a[2];",
+        "echo $suma;"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Este programa debería mostrar los tres días, pero también da un aviso al final. Arréglalo.",
+      "language": "php",
+      "starter": "$dias = [\"lunes\", \"martes\", \"miércoles\"];\nfor ($i = 0; $i <= count($dias); $i++) {\n    echo $dias[$i], \" \";\n}",
+      "tests": [
+        {
+          "input": [],
+          "output": "lunes martes miércoles"
+        }
+      ],
+      "solutions": [
+        "$dias = [\"lunes\", \"martes\", \"miércoles\"];\nfor ($i = 0; $i < count($dias); $i++) {\n    echo $dias[$i], \" \";\n}"
+      ],
+      "hint": "¿Cuál es el último índice de un arreglo de 3 elementos?"
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: lee un número N y después N números. Muestra los números en orden inverso, separados por un espacio.",
+      "language": "php",
+      "tests": [
+        {
+          "input": [
+            "3",
+            "1",
+            "2",
+            "3"
+          ],
+          "output": "3 2 1"
+        },
+        {
+          "input": [
+            "1",
+            "7"
+          ],
+          "output": "7"
+        },
+        {
+          "input": [
+            "4",
+            "10",
+            "20",
+            "30",
+            "40"
+          ],
+          "output": "40 30 20 10"
+        }
+      ],
+      "solutions": [
+        "$n = (int) trim(fgets(STDIN));\n$numeros = [];\nfor ($i = 0; $i < $n; $i++) {\n    $numeros[] = (int) trim(fgets(STDIN));\n}\nfor ($i = count($numeros) - 1; $i >= 0; $i--) {\n    echo $numeros[$i], \" \";\n}",
+        "$n = (int) trim(fgets(STDIN));\n$numeros = [];\nfor ($i = 0; $i < $n; $i++) {\n    $numeros[] = (int) trim(fgets(STDIN));\n}\necho implode(\" \", array_reverse($numeros));"
+      ],
+      "hint": "Guarda los números con $numeros[] = ... y recórrelos con un for que vaya de count - 1 hasta 0."
+    }
+  ]
+}

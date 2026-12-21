@@ -1,0 +1,99 @@
+{
+  "id": "php-16",
+  "title": "Ordenar, cortar y unir arreglos",
+  "theory": "Seguimos con las funciones de arreglos: ahora las que reorganizan los datos. Ordenar una lista, quedarte con un pedazo, darla vuelta o unir dos listas son tareas de todos los días.\n\nOrdenar. `sort` ordena de menor a mayor y `rsort` de mayor a menor. Ambas cambian el arreglo original y reasignan los índices (0, 1, 2…).\n\n```\n<?php\n$a = [3, 1, 2];\nsort($a);\necho implode(\" \", $a), \" | \";\nrsort($a);\necho implode(\" \", $a), \" | \";\n$r = sort($a);\nvar_dump($r);\n```\n\nSalida:\n\n```\n1 2 3 | 3 2 1 | bool(true)\n```\n\nFíjate en el último caso: `sort` **no devuelve el arreglo ordenado**, devuelve `true` (para decir que funcionó). Escribir `$ordenado = sort($a)` es un error muy frecuente: `$ordenado` valdría `true`. Se escribe `sort($a);` y se sigue usando `$a`.\n\nEn un arreglo asociativo, `sort` perdería las claves. Para conservarlas hay otras:\n`asort` / `arsort`: ordenan por valor (de menor a mayor / de mayor a menor) y mantienen la clave\n`ksort` / `krsort`: ordenan por clave\n\n```\n$notas = [\"Ana\" => 15, \"Luis\" => 12, \"Eva\" => 18];\nasort($notas);\necho implode(\",\", array_keys($notas)), \" \";\narsort($notas);\necho implode(\",\", array_keys($notas)), \" \";\nksort($notas);\necho implode(\",\", array_keys($notas));\n```\n\nSalida:\n\n```\nLuis,Ana,Eva Eva,Ana,Luis Ana,Eva,Luis\n```\n\nPrimero se ordenó por nota creciente (Luis 12, Ana 15, Eva 18), luego por nota decreciente y por último por nombre en orden alfabético. (Más adelante verás `usort`, que permite ordenar con tu propia regla, por ejemplo los registros de la lección 14 por un campo.)\n\nCortar y dar vuelta:\n`array_slice($a, desde, cantidad)` devuelve un pedazo, sin tocar el original. Con `desde` negativo cuenta desde el final; sin `cantidad`, llega hasta el final.\n`array_reverse($a)` devuelve una copia en orden inverso.\n\n```\n$a = [10, 20, 30, 40, 50];\necho implode(\",\", array_slice($a, 1, 2)), \" \";\necho implode(\",\", array_slice($a, -2)), \" \";\necho implode(\",\", array_reverse($a));\n```\n\nSalida: `20,30 40,50 50,40,30,20,10`. `array_slice($a, 1, 2)` empieza en la posición 1 y toma 2 elementos; `array_slice($a, -2)` toma los 2 últimos.\n\nUnir. `array_merge($a, $b)` junta varios arreglos en uno nuevo. Desde PHP 7.4 también se pueden «desplegar» con tres puntos dentro de otro arreglo (el operador de propagación o spread):\n\n```\necho implode(\",\", array_merge([1, 2], [3, 4])), \" \";\necho implode(\",\", [...[1, 2], ...[5]]);\n```\n\nSalida: `1,2,3,4 1,2,5`. Con `array_merge`, los índices numéricos se renumeran; si hay claves de texto repetidas, gana la última.\n\nCombinando funciones salen soluciones cortas. Los tres mayores de una lista: se ordena de mayor a menor y se corta lo primero.\n\n```\n$top = [10, 20, 30, 40, 50];\nrsort($top);\necho implode(\" \", array_slice($top, 0, 3));\n```\n\nSalida: `50 40 30`. Si la lista tuviera menos de 3 elementos, `array_slice` devolvería solo los que haya, sin error.\n\nErrores comunes:\nEscribir `$ordenado = sort($a);` (guarda `true`).\nUsar `sort` en un arreglo asociativo y perder las claves: usa `asort` o `ksort`.\nEsperar que `array_slice` o `array_reverse` cambien el arreglo original: devuelven uno nuevo y el original queda igual. (En cambio `sort` sí cambia el original.)\nOlvidar que `sort` ordena textos con mayúsculas antes que minúsculas (`\"Zoe\"` antes que `\"ana\"`); para textos con tildes o mayúsculas mezcladas hay que ordenar con más cuidado (lo veremos en la lección 22 con `usort`).\n\nIdea clave: `sort`/`rsort`/`asort`/`arsort`/`ksort` cambian el arreglo y devuelven `true`; `array_slice`, `array_reverse` y `array_merge` devuelven uno nuevo.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "$a = [3, 1, 2];\nsort($a);\necho $a[0], $a[2];",
+      "options": [
+        "13",
+        "31",
+        "12"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "fill_blank",
+      "question": "Muestra los números de mayor a menor.",
+      "template": "$a = [4, 9, 2];\n___($a);\necho ___(\" \", $a);",
+      "tokens": [
+        "array_reverse",
+        "rsort",
+        "implode",
+        "sort",
+        "explode"
+      ],
+      "answers": [
+        "rsort",
+        "implode"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena el programa que muestra los dos primeros de la lista ya ordenada de menor a mayor.",
+      "lines": [
+        "$a = [5, 3, 8, 1];",
+        "sort($a);",
+        "$dos = array_slice($a, 0, 2);",
+        "echo implode(\" \", $dos);"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Este programa debería mostrar los números ordenados, pero muestra 1. Arréglalo.",
+      "language": "php",
+      "starter": "$a = [3, 1, 2];\n$ordenado = sort($a);\necho implode(\" \", $ordenado);",
+      "tests": [
+        {
+          "input": [],
+          "output": "1 2 3"
+        }
+      ],
+      "solutions": [
+        "$a = [3, 1, 2];\nsort($a);\necho implode(\" \", $a);"
+      ],
+      "hint": "sort cambia el arreglo por dentro y devuelve true."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: lee N y después N notas. Muestra las 3 mejores, de mayor a menor, separadas por un espacio. Si hay menos de 3 notas, muestra todas.",
+      "language": "php",
+      "tests": [
+        {
+          "input": [
+            "5",
+            "10",
+            "18",
+            "7",
+            "15",
+            "12"
+          ],
+          "output": "18 15 12"
+        },
+        {
+          "input": [
+            "2",
+            "9",
+            "14"
+          ],
+          "output": "14 9"
+        },
+        {
+          "input": [
+            "3",
+            "5",
+            "5",
+            "6"
+          ],
+          "output": "6 5 5"
+        }
+      ],
+      "solutions": [
+        "$n = (int) trim(fgets(STDIN));\n$notas = [];\nfor ($i = 0; $i < $n; $i++) {\n    $notas[] = (int) trim(fgets(STDIN));\n}\nrsort($notas);\necho implode(\" \", array_slice($notas, 0, 3));"
+      ],
+      "hint": "Ordena de mayor a menor con rsort y quédate con los 3 primeros con array_slice."
+    }
+  ]
+}

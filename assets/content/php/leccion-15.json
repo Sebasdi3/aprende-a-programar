@@ -1,0 +1,102 @@
+{
+  "id": "php-15",
+  "title": "Agregar, quitar y buscar en arreglos",
+  "theory": "PHP trae decenas de funciones para trabajar con arreglos. Las dividimos en dos lecciones: aquí agregar, quitar, buscar y resumir, y en la siguiente ordenar, cortar y unir. No hay que memorizarlas: lo importante es saber que existen y qué hacen, para no reinventarlas con un ciclo.\n\nAgregar y quitar. Un arreglo se puede usar como una pila o como una cola:\n\n```\n<?php\n$cola = [\"Ana\", \"Luis\"];\narray_push($cola, \"Eva\");\n$primero = array_shift($cola);\n$ultimo = array_pop($cola);\narray_unshift($cola, \"Zoe\");\necho \"$primero $ultimo \", implode(\",\", $cola), \"\\n\";\n```\n\nSalida:\n\n```\nAna Eva Zoe,Luis\n```\n\nPaso a paso (el arreglo `$cola` va cambiando):\n`array_push($cola, \"Eva\")` agrega al final: `[Ana, Luis, Eva]` (es lo mismo que `$cola[] = \"Eva\"`)\n`array_shift($cola)` saca y devuelve el primero (`Ana`): queda `[Luis, Eva]`\n`array_pop($cola)` saca y devuelve el último (`Eva`): queda `[Luis]`\n`array_unshift($cola, \"Zoe\")` agrega al principio: `[Zoe, Luis]`\n\nEstas funciones modifican el arreglo original (no devuelven uno nuevo). Para borrar un elemento concreto se usa `unset`, con un detalle: no reacomoda los índices.\n\n```\n$a = [10, 20, 30];\nunset($a[1]);\necho implode(\",\", array_keys($a)), \" \";\n$a = array_values($a);\necho implode(\",\", array_keys($a));\n```\n\nSalida: `0,2 0,1`. Después del `unset` quedó un hueco (los índices son 0 y 2); `array_values` vuelve a numerar desde 0.\n\nBuscar:\n`in_array($valor, $arreglo)` responde `true` o `false`: ¿está el valor? Con un tercer argumento `true` compara también el tipo (como `===`).\n`array_search($valor, $arreglo)` devuelve la posición (la clave) donde lo encontró, o `false` si no está.\n\n```\nvar_dump(in_array(\"5\", [5]), in_array(\"5\", [5], true));\n$n = [\"Ana\", \"Luis\"];\nvar_dump(array_search(\"Luis\", $n), array_search(\"Ana\", $n), array_search(\"Zoe\", $n));\n```\n\nSalida:\n\n```\nbool(true)\nbool(false)\nint(1)\nint(0)\nbool(false)\n```\n\nObserva la trampa de `array_search`: «Ana» está en la posición 0, y `0` en una condición cuenta como falso. Por eso nunca se escribe `if (array_search(...))`, sino `if (array_search(...) !== false)`. Para solo saber si está, `in_array` es más simple. Y conviene pasar `true` para comparar con `===`, como recomendamos en la lección 5.\n\nResumir:\n`array_sum($a)` suma todos los valores. `array_sum([1, 2, 3])` es 6.\n`max($a)` y `min($a)` dan el mayor y el menor (también aceptan varios valores sueltos: `min(4, 9, 2)`).\n`array_unique($a)` quita los valores repetidos: `array_unique([1, 2, 2, 3, 1])` da `[1, 2, 3]`.\n\nCon esto, la suma, el promedio y el máximo de la lección 12 se escriben en una línea cada uno: `array_sum($a)`, `array_sum($a) / count($a)` y `max($a)`.\n\nErrores comunes:\nUsar `array_search` en un `if` sin comparar con `false` (falla cuando el valor está en la posición 0).\nEsperar que `array_pop` o `array_shift` devuelvan el arreglo sin ese elemento: devuelven el elemento sacado, y el arreglo cambia por dentro.\nLlamar a `max` o `min` con un arreglo vacío: da un error (`ValueError`). Comprueba antes con `count`.\nCreer que después de un `unset` los índices se acomodan solos.\n\nIdea clave: `array_push`/`array_pop`/`array_shift`/`array_unshift` agregan y quitan por los extremos; `in_array` y `array_search` buscan (cuidado con el 0); `array_sum`, `max` y `min` resumen.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "$a = [1, 2, 3];\n$x = array_pop($a);\narray_unshift($a, 9);\necho $x, \" \", implode(\",\", $a);",
+      "options": [
+        "1 9,2,3",
+        "3 1,2,9",
+        "3 9,1,2"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "fill_blank",
+      "question": "Muestra si el pan está en la lista de compras.",
+      "template": "$lista = [\"leche\", \"pan\", \"huevos\"];\nif (___(\"pan\", ___, ___)) {\n    echo \"sí\";\n} else {\n    echo \"no\";\n}",
+      "tokens": [
+        "array_search",
+        "true",
+        "$pan",
+        "$lista",
+        "in_array",
+        "false"
+      ],
+      "answers": [
+        "in_array",
+        "$lista",
+        "true"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena el programa: primero sale el primero de la cola y después Eva se pone al principio. Muestra la cola.",
+      "lines": [
+        "$cola = [\"Ana\", \"Luis\"];",
+        "array_shift($cola);",
+        "array_unshift($cola, \"Eva\");",
+        "echo implode(\",\", $cola);"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Este programa debería decir si Ana está en la lista, pero dice «no está» aunque es el primer nombre. Arréglalo.",
+      "language": "php",
+      "starter": "$nombres = [\"Ana\", \"Luis\", \"Eva\"];\nif (array_search(\"Ana\", $nombres)) {\n    echo \"está\";\n} else {\n    echo \"no está\";\n}",
+      "tests": [
+        {
+          "input": [],
+          "output": "está"
+        }
+      ],
+      "solutions": [
+        "$nombres = [\"Ana\", \"Luis\", \"Eva\"];\nif (array_search(\"Ana\", $nombres) !== false) {\n    echo \"está\";\n} else {\n    echo \"no está\";\n}",
+        "$nombres = [\"Ana\", \"Luis\", \"Eva\"];\nif (in_array(\"Ana\", $nombres)) {\n    echo \"está\";\n} else {\n    echo \"no está\";\n}"
+      ],
+      "hint": "El primer elemento está en la posición 0, y 0 cuenta como falso."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: lee N, después N nombres (uno por línea) y por último el nombre a buscar. Muestra su posición contando desde 1, o no está si no aparece.",
+      "language": "php",
+      "tests": [
+        {
+          "input": [
+            "3",
+            "Ana",
+            "Luis",
+            "Eva",
+            "Luis"
+          ],
+          "output": "2"
+        },
+        {
+          "input": [
+            "2",
+            "Ana",
+            "Luis",
+            "Zoe"
+          ],
+          "output": "no está"
+        },
+        {
+          "input": [
+            "1",
+            "Pedro",
+            "Pedro"
+          ],
+          "output": "1"
+        }
+      ],
+      "solutions": [
+        "$n = (int) trim(fgets(STDIN));\n$nombres = [];\nfor ($i = 0; $i < $n; $i++) {\n    $nombres[] = trim(fgets(STDIN));\n}\n$buscado = trim(fgets(STDIN));\n$posicion = array_search($buscado, $nombres);\nif ($posicion !== false) {\n    echo $posicion + 1;\n} else {\n    echo \"no está\";\n}",
+        "$n = (int) trim(fgets(STDIN));\n$nombres = [];\nfor ($i = 0; $i < $n; $i++) {\n    $nombres[] = trim(fgets(STDIN));\n}\n$buscado = trim(fgets(STDIN));\nif (in_array($buscado, $nombres, true)) {\n    echo array_search($buscado, $nombres) + 1;\n} else {\n    echo \"no está\";\n}"
+      ],
+      "hint": "array_search da la posición desde 0 (o false): suma 1 y compara con !== false."
+    }
+  ]
+}

@@ -13,7 +13,7 @@ Documento de referencia para el contenido de la app. Cualquier lección nueva de
 - La dificultad sube de forma gradual. Cada curso sigue la ruta estándar del lenguaje, desde "hola mundo" hasta proyectos grandes.
 - Cada curso cierra con un mini-proyecto y trae una **referencia rápida** que se puede consultar sin internet.
 - La teoría puede incluir videos descargados para uso personal.
-- **Estado actual:** PHP lleva 10 de 66 lecciones propuestas (bloques «Primeros pasos» y «Control del flujo»; rama `php-curso-completo`). Python está completo (lecciones 1–69); Lógica está completa (lecciones 1–21: 19 temas más 2 mini-proyectos); Git, GitHub y consola está completo (lecciones 1–40: consola, Git local, GitHub, GitHub Desktop y el mini-proyecto). Las redactadas se marcan con ✅ en las listas de abajo. Se redactaron con 5 ejercicios cada una (el formato admite de 3 a 5); si se prefiere seguir al pie de la letra la regla de arriba (3 en teoría, 4 en práctica), se pueden recortar. El detalle de cada lección redactada (temas, estructura y descripción de sus ejercicios) está en la sección «Lecciones ya redactadas» al final de este documento.
+- **Estado actual:** PHP lleva 16 de 67 lecciones (bloques «Primeros pasos», «Control del flujo» y «Arreglos»; rama `php-curso-completo`). Python está completo (lecciones 1–69); Lógica está completa (lecciones 1–21: 19 temas más 2 mini-proyectos); Git, GitHub y consola está completo (lecciones 1–40: consola, Git local, GitHub, GitHub Desktop y el mini-proyecto). Las redactadas se marcan con ✅ en las listas de abajo. Se redactaron con 5 ejercicios cada una (el formato admite de 3 a 5); si se prefiere seguir al pie de la letra la regla de arriba (3 en teoría, 4 en práctica), se pueden recortar. El detalle de cada lección redactada (temas, estructura y descripción de sus ejercicios) está en la sección «Lecciones ya redactadas» al final de este documento.
 - Orden de cursos: Lógica y estructuras de datos → Git, GitHub y consola → Python → PHP → SQL → HTML y CSS → JavaScript → Laravel → Java → COBOL → Fortran.
 
 ---
@@ -234,7 +234,7 @@ Ejemplos de ejercicios prácticos:
 
 ## 4. PHP
 
-Curso de **PHP 8** (se verifica con PHP 8.3), pensado para quien ya pasó por Lógica, Git y Python: se parte de cero en PHP, pero no de cero en programación (se comparan ideas con Python cuando ayuda). Va desde «hola mundo» hasta una aplicación web con base de datos, sesiones, seguridad y una API. **Propuesta de temario (66 lecciones), pendiente de aprobación del dueño**; las ✅ ya están redactadas y verificadas con PHP real.
+Curso de **PHP 8** (se verifica con PHP 8.3), pensado para quien ya pasó por Lógica, Git y Python: se parte de cero en PHP, pero no de cero en programación (se comparan ideas con Python cuando ayuda). Va desde «hola mundo» hasta una aplicación web con base de datos, sesiones, seguridad y una API. **Temario de 67 lecciones, aprobado por el dueño el 2026-12-20, que además autorizó ampliarlo si hace falta para que se entienda a la perfección**; las ✅ ya están redactadas y verificadas con PHP real.
 
 Convenciones del curso (detalle en `docs/FORMATO-LECCIONES.md`): los ejercicios de escribir llevan el cuerpo del programa **sin** `<?php` (se antepone solo); la entrada se lee con `fgets(STDIN)` y cada ejemplo de prueba la proporciona; nombres de variables y funciones en español y en `camelCase`; las lecciones ★ llevan analogía, paso a paso, errores comunes con el mensaje real de PHP, idea clave y un ejercicio de corregir el error.
 
@@ -253,84 +253,85 @@ Convenciones del curso (detalle en `docs/FORMATO-LECCIONES.md`): los ejercicios 
 10. Ciclos anidados y patrones comunes ✅
 
 **Arreglos**
-11. Arreglos indexados
-12. ★ `foreach`: recorrer arreglos
-13. Arreglos asociativos
-14. Arreglos de arreglos (multidimensionales)
-15. Funciones de arreglos: contar, buscar, ordenar, unir y cortar
+11. Arreglos indexados ✅
+12. ★ `foreach`: recorrer arreglos ✅
+13. Arreglos asociativos ✅
+14. Arreglos de arreglos (multidimensionales) ✅
+15. Agregar, quitar y buscar en arreglos ✅
+16. Ordenar, cortar y unir arreglos ✅
 
 **Funciones**
-16. ★ Funciones: parámetros y `return`
-17. Tipos en funciones, `strict_types`, `null` y tipos unión
-18. Valores por defecto, argumentos con nombre y variádicas
-19. Alcance de las variables, `static` y referencias
-20. Funciones anónimas, funciones flecha y callbacks
-21. `array_map`, `array_filter`, `array_reduce` y `usort`
-22. Recursión
+17. ★ Funciones: parámetros y `return`
+18. Tipos en funciones, `strict_types`, `null` y tipos unión
+19. Valores por defecto, argumentos con nombre y variádicas
+20. Alcance de las variables, `static` y referencias
+21. Funciones anónimas, funciones flecha y callbacks
+22. `array_map`, `array_filter`, `array_reduce` y `usort`
+23. Recursión
 
 **Texto, fechas y formato**
-23. Cadenas a fondo
-24. Dar formato: `sprintf`, `printf` y `number_format`
-25. Expresiones regulares básicas
-26. Fechas y horas con `DateTime`
+24. Cadenas a fondo
+25. Dar formato: `sprintf`, `printf` y `number_format`
+26. Expresiones regulares básicas
+27. Fechas y horas con `DateTime`
 
 **Archivos y JSON**
-27. Archivos de texto
-28. JSON
-29. CSV y carpetas
+28. Archivos de texto
+29. JSON
+30. CSV y carpetas
 
 **La web**
-30. PHP dentro de HTML y el servidor integrado
-31. Formularios con GET
-32. ★ Formularios con POST
-33. Validar datos y escapar la salida
-34. Redirecciones, cabeceras y códigos HTTP
-35. Cookies
-36. ★ Sesiones
-37. `include`, `require` y plantillas
+31. PHP dentro de HTML y el servidor integrado
+32. Formularios con GET
+33. ★ Formularios con POST
+34. Validar datos y escapar la salida
+35. Redirecciones, cabeceras y códigos HTTP
+36. Cookies
+37. ★ Sesiones
+38. `include`, `require` y plantillas
 
 **Programación orientada a objetos**
-38. ★ Clases y objetos
-39. Constructores y propiedades promovidas
-40. Visibilidad, encapsulación y `readonly`
-41. ★ Herencia
-42. Clases abstractas e interfaces
-43. Traits
-44. `static`, constantes de clase y enums
-45. Polimorfismo y composición
-46. ★ Excepciones
-47. Métodos mágicos, comparar y clonar objetos
+39. ★ Clases y objetos
+40. Constructores y propiedades promovidas
+41. Visibilidad, encapsulación y `readonly`
+42. ★ Herencia
+43. Clases abstractas e interfaces
+44. Traits
+45. `static`, constantes de clase y enums
+46. Polimorfismo y composición
+47. ★ Excepciones
+48. Métodos mágicos, comparar y clonar objetos
 
 **Organización del código**
-48. Namespaces y autoload
-49. Composer y paquetes
-50. Estilo (PSR-12) y pruebas con PHPUnit
+49. Namespaces y autoload
+50. Composer y paquetes
+51. Estilo (PSR-12) y pruebas con PHPUnit
 
 **Base de datos con PDO** (SQLite para practicar sin instalar nada; MySQL como motor de producción, enlazado con el curso de SQL)
-51. PDO: conectarse a la base de datos
-52. ★ Consultas preparadas
-53. CRUD completo
-54. Relaciones y `JOIN` desde PHP
-55. Transacciones
-56. Patrón repositorio
+52. PDO: conectarse a la base de datos
+53. ★ Consultas preparadas
+54. CRUD completo
+55. Relaciones y `JOIN` desde PHP
+56. Transacciones
+57. Patrón repositorio
 
 **Seguridad**
-57. XSS e inyección SQL
-58. ★ Contraseñas con hash y inicio de sesión
-59. CSRF y sesiones seguras
+58. XSS e inyección SQL
+59. ★ Contraseñas con hash y inicio de sesión
+60. CSRF y sesiones seguras
 
 **APIs**
-60. Una API con JSON
-61. Consumir APIs con cURL
-62. Un router y una API REST mínima
+61. Una API con JSON
+62. Consumir APIs con cURL
+63. Un router y una API REST mínima
 
 **Proyectos**
-63. Inventario web: diseño y base de datos
-64. Inventario: CRUD y búsqueda
-65. Inventario: inicio de sesión y permisos
-66. Inventario: API y cierre
+64. Inventario web: diseño y base de datos
+65. Inventario: CRUD y búsqueda
+66. Inventario: inicio de sesión y permisos
+67. Inventario: API y cierre
 
-**Mini-proyecto final:** inventario web con inicio de sesión (lecciones 63 a 66).
+**Mini-proyecto final:** inventario web con inicio de sesión (lecciones 64 a 67).
 
 Ejemplos de ejercicios prácticos:
 - *Ciclos:* tablas de multiplicar, números primos, contar dígitos, triángulos con `str_repeat`.
@@ -542,7 +543,7 @@ El lenguaje de bancos, seguros y gobierno: sigue moviendo millones de transaccio
 Estructura de cada lección redactada: teoría corta con ejemplos y 5 ejercicios. En los cursos de lenguajes el orden habitual es: 1) predecir la salida (opción múltiple), 2) completar con fichas, 3) ordenar líneas, 4) escribir código sencillo, 5) escribir código que mezcla lo anterior. El curso de Lógica usa opción múltiple, completar y ordenar (sin escribir código, porque el pseudocódigo no se puede comprobar). El detalle de cada tipo está en `docs/FORMATO-LECCIONES.md`.
 
 <!-- DETALLE-LECCIONES:INICIO -->
-**Resumen:** Lógica y estructuras de datos: 21 lecciones, Git, GitHub y consola: 40 lecciones, Python: 69 lecciones, PHP: 10 lecciones, SQL: 28 lecciones (total 168).
+**Resumen:** Lógica y estructuras de datos: 21 lecciones, Git, GitHub y consola: 40 lecciones, Python: 69 lecciones, PHP: 16 lecciones, SQL: 28 lecciones (total 174).
 
 
 Generado con `python3 tools/resumen_lecciones.py` a partir de los JSON de `assets/content/`. Las líneas «Qué enseña» y «Retoma» salen de las notas escritas a mano en ese script.
@@ -2374,6 +2375,84 @@ Generado con `python3 tools/resumen_lecciones.py` a partir de los JSON de `asset
   3. **Ordenar líneas** (6 líneas): Ordena el programa que lee tres números y muestra el mayor.
   4. **Escribir código** (1 soluciones aceptadas, 1 ejemplos): Este programa debería mostrar una tabla de multiplicar de 3 filas y 3 columnas, pero todo sale en una sola línea. Arréglalo.
   5. **Escribir código** (2 soluciones aceptadas, 5 ejemplos): Reto: lee un número N y muestra cuántos números de 1 a N contienen al menos un dígito 7 (por ejemplo 7, 17, 70 o 77).
+
+#### PHP · lección 11: Arreglos indexados
+
+- Identificador y archivo: `php-11` · `assets/content/php/leccion-11.json`
+- Qué enseña: Arreglos indexados: crear con `[ ]`, leer y cambiar con `$a[i]`, agregar con `$a[]`, `count`, `implode`, `explode`, `range`, `end`, `print_r`, recorrerlos con `for` y el aviso `Undefined array key`.
+- Retoma de antes: Variables y tipos (lección 2), `for` (lección 9) y leer números con `fgets` y `(int)` (lección 4).
+- Teoría: 509 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (4 huecos, 7 fichas): Crea una lista con dos colores, agrega uno más y muestra cuántos hay.
+  3. **Ordenar líneas** (4 líneas): Ordena el programa: crea el arreglo, agrega un número y suma los tres.
+  4. **Escribir código** (1 soluciones aceptadas, 1 ejemplos): Este programa debería mostrar los tres días, pero también da un aviso al final. Arréglalo.
+  5. **Escribir código** (2 soluciones aceptadas, 3 ejemplos): Reto: lee un número N y después N números. Muestra los números en orden inverso, separados por un espacio.
+
+#### PHP · lección 12: foreach: recorrer arreglos
+
+- Identificador y archivo: `php-12` · `assets/content/php/leccion-12.json`
+- Qué enseña: `foreach` con valor y con clave (`$i => $x`), que la variable del `foreach` es una copia, los patrones suma, promedio y máximo con arreglos, `str_split` y cuándo elegir `for`, `foreach` o `while`.
+- Retoma de antes: Arreglos indexados (lección 11), los patrones contador, acumulador y máximo (lección 10) y `break`/`continue` (lección 9).
+- Teoría: 563 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (3 huecos, 6 fichas): Suma los precios de la lista.
+  3. **Ordenar líneas** (5 líneas): Ordena el programa que suma los números de la lista.
+  4. **Escribir código** (2 soluciones aceptadas, 1 ejemplos): Este programa debería duplicar cada número del arreglo, pero lo muestra sin cambios. Arréglalo.
+  5. **Escribir código** (1 soluciones aceptadas, 3 ejemplos): Reto: lee N y después N números. Muestra cuántos de ellos son mayores que el promedio.
+
+#### PHP · lección 13: Arreglos asociativos
+
+- Identificador y archivo: `php-13` · `assets/content/php/leccion-13.json`
+- Qué enseña: Arreglos asociativos (`clave => valor`), leer y cambiar con `$a["clave"]`, `foreach` con `$clave => $valor`, `isset`, `array_key_exists`, `??`, `array_keys`, `array_values`, `unset`, el patrón de contar frecuencias y el aviso `Undefined array key`.
+- Retoma de antes: Arreglos indexados y `explode` (lección 11), `foreach` (lección 12) y el operador `??` (lección 5).
+- Teoría: 513 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (3 huecos, 6 fichas): Muestra cada persona con su edad.
+  3. **Ordenar líneas** (4 líneas): Ordena el programa del inventario: se venden 2 panes, y se compra leche en doble cantidad que el pan que queda. Muestra el total de unidades.
+  4. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Este programa debería decir el precio de un producto, o «no existe» si no está en la lista, pero da un aviso con «queso». Arréglalo.
+  5. **Escribir código** (2 soluciones aceptadas, 3 ejemplos): Reto: lee una línea de palabras separadas por espacios y muestra cuántas veces aparece cada una, en el orden en que aparecen por primera vez, con el formato palabra: veces (una por línea).
+
+#### PHP · lección 14: Arreglos de arreglos
+
+- Identificador y archivo: `php-14` · `assets/content/php/leccion-14.json`
+- Qué enseña: Arreglos dentro de arreglos: matrices (`$m[fila][columna]`), listas de registros (`$lista[i]["campo"]`), `foreach` anidados, `array_column`, `array_sum` (adelanto) y la interpolación `{$a['campo']}`.
+- Retoma de antes: Arreglos asociativos (lección 13), `foreach` (lección 12), ciclos anidados (lección 10) y `explode` (lección 11).
+- Teoría: 532 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (2 huecos, 5 fichas): Muestra el nombre de cada alumno.
+  3. **Ordenar líneas** (5 líneas): Ordena el programa que suma todos los números de la matriz.
+  4. **Escribir código** (1 soluciones aceptadas, 1 ejemplos): Este programa debería mostrar el número de la segunda fila y tercera columna, pero da un aviso. Arréglalo.
+  5. **Escribir código** (1 soluciones aceptadas, 3 ejemplos): Reto: lee N y después N líneas con el formato nombre nota (por ejemplo: Ana 15). Muestra el nombre y la nota de quien tiene la nota más alta, como: Ana (15). No habrá empates.
+
+#### PHP · lección 15: Agregar, quitar y buscar en arreglos
+
+- Identificador y archivo: `php-15` · `assets/content/php/leccion-15.json`
+- Qué enseña: `array_push`, `array_pop`, `array_shift`, `array_unshift`, `unset` y `array_values`, `in_array` (con `true`), `array_search` y su trampa con la posición 0, `array_sum`, `max`, `min` y `array_unique`.
+- Retoma de antes: Arreglos indexados y asociativos (lecciones 11 y 13), `foreach` (lección 12), la comparación estricta `===` (lección 5) y el ternario/`if` (lección 6).
+- Teoría: 480 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (3 huecos, 6 fichas): Muestra si el pan está en la lista de compras.
+  3. **Ordenar líneas** (4 líneas): Ordena el programa: primero sale el primero de la cola y después Eva se pone al principio. Muestra la cola.
+  4. **Escribir código** (2 soluciones aceptadas, 1 ejemplos): Este programa debería decir si Ana está en la lista, pero dice «no está» aunque es el primer nombre. Arréglalo.
+  5. **Escribir código** (2 soluciones aceptadas, 3 ejemplos): Reto: lee N, después N nombres (uno por línea) y por último el nombre a buscar. Muestra su posición contando desde 1, o no está si no aparece.
+
+#### PHP · lección 16: Ordenar, cortar y unir arreglos
+
+- Identificador y archivo: `php-16` · `assets/content/php/leccion-16.json`
+- Qué enseña: Ordenar con `sort`, `rsort`, `asort`, `arsort`, `ksort` (y que devuelven `true`), cortar con `array_slice`, `array_reverse`, unir con `array_merge` y con `...`, y combinar funciones para obtener los tres mayores.
+- Retoma de antes: Arreglos y sus funciones de búsqueda y resumen (lección 15), asociativos (lección 13) y `implode`/`explode` (lección 11).
+- Teoría: 550 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (2 huecos, 5 fichas): Muestra los números de mayor a menor.
+  3. **Ordenar líneas** (4 líneas): Ordena el programa que muestra los dos primeros de la lista ya ordenada de menor a mayor.
+  4. **Escribir código** (1 soluciones aceptadas, 1 ejemplos): Este programa debería mostrar los números ordenados, pero muestra 1. Arréglalo.
+  5. **Escribir código** (1 soluciones aceptadas, 3 ejemplos): Reto: lee N y después N notas. Muestra las 3 mejores, de mayor a menor, separadas por un espacio. Si hay menos de 3 notas, muestra todas.
 
 ### SQL
 

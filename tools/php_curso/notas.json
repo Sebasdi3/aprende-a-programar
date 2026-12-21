@@ -38,5 +38,29 @@
  "php-10": [
   "Ciclos anidados (y cuántas veces se ejecuta el de adentro), dibujos con `str_repeat`, los patrones contador, acumulador, máximo, bandera y centinela, y `break 2`.",
   "`for` con `break` y `continue` (lección 9), `while` e `intdiv` (lección 8) y las condiciones con `&&` y `||` (lecciones 5 y 6)."
+ ],
+ "php-11": [
+  "Arreglos indexados: crear con `[ ]`, leer y cambiar con `$a[i]`, agregar con `$a[]`, `count`, `implode`, `explode`, `range`, `end`, `print_r`, recorrerlos con `for` y el aviso `Undefined array key`.",
+  "Variables y tipos (lección 2), `for` (lección 9) y leer números con `fgets` y `(int)` (lección 4)."
+ ],
+ "php-12": [
+  "`foreach` con valor y con clave (`$i => $x`), que la variable del `foreach` es una copia, los patrones suma, promedio y máximo con arreglos, `str_split` y cuándo elegir `for`, `foreach` o `while`.",
+  "Arreglos indexados (lección 11), los patrones contador, acumulador y máximo (lección 10) y `break`/`continue` (lección 9)."
+ ],
+ "php-13": [
+  "Arreglos asociativos (`clave => valor`), leer y cambiar con `$a[\"clave\"]`, `foreach` con `$clave => $valor`, `isset`, `array_key_exists`, `??`, `array_keys`, `array_values`, `unset`, el patrón de contar frecuencias y el aviso `Undefined array key`.",
+  "Arreglos indexados y `explode` (lección 11), `foreach` (lección 12) y el operador `??` (lección 5)."
+ ],
+ "php-14": [
+  "Arreglos dentro de arreglos: matrices (`$m[fila][columna]`), listas de registros (`$lista[i][\"campo\"]`), `foreach` anidados, `array_column`, `array_sum` (adelanto) y la interpolación `{$a['campo']}`.",
+  "Arreglos asociativos (lección 13), `foreach` (lección 12), ciclos anidados (lección 10) y `explode` (lección 11)."
+ ],
+ "php-15": [
+  "`array_push`, `array_pop`, `array_shift`, `array_unshift`, `unset` y `array_values`, `in_array` (con `true`), `array_search` y su trampa con la posición 0, `array_sum`, `max`, `min` y `array_unique`.",
+  "Arreglos indexados y asociativos (lecciones 11 y 13), `foreach` (lección 12), la comparación estricta `===` (lección 5) y el ternario/`if` (lección 6)."
+ ],
+ "php-16": [
+  "Ordenar con `sort`, `rsort`, `asort`, `arsort`, `ksort` (y que devuelven `true`), cortar con `array_slice`, `array_reverse`, unir con `array_merge` y con `...`, y combinar funciones para obtener los tres mayores.",
+  "Arreglos y sus funciones de búsqueda y resumen (lección 15), asociativos (lección 13) y `implode`/`explode` (lección 11)."
  ]
 }

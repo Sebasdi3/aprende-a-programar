@@ -1,0 +1,96 @@
+{
+  "id": "php-19",
+  "title": "Valores por defecto, argumentos con nombre y variádicas",
+  "theory": "A veces un parámetro casi siempre vale lo mismo: el saludo es «Hola», el IVA es 18 %. En vez de obligar a escribirlo en cada llamada, la función puede traer un valor por defecto.\n\n```\n<?php\nfunction saludar(string $nombre, string $saludo = \"Hola\"): string {\n    return \"$saludo, $nombre\";\n}\necho saludar(\"Ana\"), \"\\n\";\necho saludar(\"Luis\", \"Buenas\"), \"\\n\";\necho saludar(saludo: \"Qué tal\", nombre: \"Eva\"), \"\\n\";\n```\n\nSalida:\n\n```\nHola, Ana\nBuenas, Luis\nQué tal, Eva\n```\n\nCon `$saludo = \"Hola\"` el parámetro se vuelve opcional: si no lo pasas, vale `\"Hola\"`. Los parámetros opcionales siempre van al final, después de los obligatorios.\n\nLa tercera llamada usa argumentos con nombre (desde PHP 8.0): `saludo: \"Qué tal\"` indica a qué parámetro va cada valor, así que el orden ya no importa. Es muy útil cuando una función tiene varios opcionales y solo quieres cambiar uno:\n\n```\nfunction precioFinal(float $base, float $iva = 0.18, float $descuento = 0): float {\n    return $base * (1 + $iva) - $descuento;\n}\necho precioFinal(100), \" \", precioFinal(100, descuento: 8), \"\\n\";\n```\n\nSalida:\n\n```\n118 110\n```\n\nEn la segunda llamada, el IVA queda con su valor por defecto y solo se cambia el descuento. Sin los nombres habría que escribir `precioFinal(100, 0.18, 8)`, repitiendo un valor que no querías tocar y que además es fácil de confundir con el siguiente. Las llamadas con nombres se leen solas, así que úsalas cuando haya dudas de qué significa cada número.\n\nFunciones variádicas. Si no sabes cuántos argumentos van a llegar, el último parámetro puede llevar tres puntos: recoge todos los que sobren en un arreglo.\n\n```\nfunction sumar(int ...$numeros): int {\n    $total = 0;\n    foreach ($numeros as $n) {\n        $total += $n;\n    }\n    return $total;\n}\necho sumar(), \" \", sumar(5), \" \", sumar(1, 2, 3), \" \";\n$lista = [4, 5, 6];\necho sumar(...$lista), \"\\n\";\n```\n\nSalida:\n\n```\n0 5 6 15\n```\n\nDentro de la función, `$numeros` es un arreglo normal (puede estar vacío). Y al llamar, los tres puntos delante de un arreglo (`...$lista`) hacen lo contrario: «desparraman» el arreglo en argumentos separados. Es el mismo operador de propagación que viste en la lección 16.\n\nDevolver varios valores. Una función solo puede devolver una cosa, pero esa cosa puede ser un arreglo. Y se puede «desarmar» el resultado de golpe (desestructurar):\n\n```\nfunction minMax(array $a): array {\n    return [min($a), max($a)];\n}\n[$menor, $mayor] = minMax([7, 2, 9]);\necho \"$menor $mayor\\n\";\n['x' => $x, 'y' => $y] = ['x' => 1, 'y' => 2];\necho $x + $y;\n```\n\nSalida:\n\n```\n2 9\n3\n```\n\n`[$menor, $mayor] = ...` reparte los elementos del arreglo en variables, por posición. Con claves de texto se desarma por nombre, como en la última línea.\n\nErrores comunes:\nPoner un parámetro opcional antes de uno obligatorio: `function f($a = 1, $b)` da `Deprecated: Optional parameter $a declared before required parameter $b is implicitly treated as a required parameter`. El valor por defecto no sirve de nada ahí, así que acomoda los opcionales al final.\nEscribir mal el nombre de un argumento con nombre (`saludos:` en vez de `saludo:`): da `Unknown named parameter`.\nMezclar argumentos con nombre y sin nombre en mal orden: los de posición van primero y los de nombre después.\nUsar un valor por defecto que se calcula (`$x = date(...)`): solo se permiten valores fijos (números, textos, `null`, arreglos).\n\nIdea clave: los valores por defecto hacen opcional un parámetro, los argumentos con nombre eligen cuál cambiar sin importar el orden, `...$args` recoge un número variable de argumentos y un arreglo permite devolver varios valores.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "function precio(float $base, float $iva = 0.18): float {\n    return $base * (1 + $iva);\n}\necho precio(100, 0), \" \", precio(50);",
+      "options": [
+        "100 50",
+        "100 59",
+        "118 59"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "fill_blank",
+      "question": "Haz que el saludo sea opcional y llámalo con el nombre del parámetro.",
+      "template": "function saludar(string $nombre, string $saludo ___ \"Hola\"): string {\n    return \"$saludo, $nombre\";\n}\necho saludar(nombre: \"Eva\", ___: \"Buenas\");",
+      "tokens": [
+        "saludo",
+        "saludos",
+        "=>",
+        "=",
+        "->"
+      ],
+      "answers": [
+        "=",
+        "saludo"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena la función precio para que precio(100) devuelva 118.",
+      "lines": [
+        "function precio($base, $iva = 0.18) {",
+        "    $total = $base * (1 + $iva);",
+        "    return $total;",
+        "}"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Esta función debería sumar todos los números que reciba, pero da un error con tres argumentos. Arréglala.",
+      "language": "php",
+      "starter": "function sumar($numeros) {\n    $total = 0;\n    foreach ($numeros as $n) {\n        $total += $n;\n    }\n    return $total;\n}\necho sumar(1, 2, 3);",
+      "tests": [
+        {
+          "input": [],
+          "output": "6"
+        }
+      ],
+      "solutions": [
+        "function sumar(...$numeros) {\n    $total = 0;\n    foreach ($numeros as $n) {\n        $total += $n;\n    }\n    return $total;\n}\necho sumar(1, 2, 3);"
+      ],
+      "hint": "El parámetro debe recoger todos los argumentos que sobren."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: escribe una función promedio(float ...$notas): float y úsala con las notas que se lean. La primera línea de la entrada es N y luego vienen N notas. Muestra el promedio redondeado a 1 decimal con round(…, 1).",
+      "language": "php",
+      "tests": [
+        {
+          "input": [
+            "3",
+            "14",
+            "15",
+            "18"
+          ],
+          "output": "15.7"
+        },
+        {
+          "input": [
+            "1",
+            "10"
+          ],
+          "output": "10"
+        },
+        {
+          "input": [
+            "2",
+            "7.5",
+            "8"
+          ],
+          "output": "7.8"
+        }
+      ],
+      "solutions": [
+        "function promedio(float ...$notas): float {\n    return array_sum($notas) / count($notas);\n}\n$n = (int) trim(fgets(STDIN));\n$notas = [];\nfor ($i = 0; $i < $n; $i++) {\n    $notas[] = (float) trim(fgets(STDIN));\n}\necho round(promedio(...$notas), 1);",
+        "function promedio(float ...$notas): float {\n    $suma = 0;\n    foreach ($notas as $nota) {\n        $suma += $nota;\n    }\n    return $suma / count($notas);\n}\n$n = (int) trim(fgets(STDIN));\n$notas = [];\nfor ($i = 0; $i < $n; $i++) {\n    $notas[] = (float) trim(fgets(STDIN));\n}\necho round(promedio(...$notas), 1);"
+      ],
+      "hint": "Desparrama el arreglo de notas con ... al llamar a la función."
+    }
+  ]
+}

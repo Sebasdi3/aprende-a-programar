@@ -1,0 +1,103 @@
+{
+  "id": "php-23",
+  "title": "Recursión",
+  "theory": "Una función recursiva es una función que se llama a sí misma. Suena raro, pero lo has visto en la vida diaria: las muñecas rusas. Para saber si una muñeca está vacía, abres la muñeca y miras la de adentro, que es otra muñeca más pequeña, y repites lo mismo. Llegas a una muñeca sólida que ya no se abre: ahí se acaba.\n\nTodo problema recursivo tiene dos partes:\nEl caso base: la situación más pequeña, que se resuelve directamente y no necesita llamarse a sí misma (la muñeca sólida)\nEl caso recursivo: reduce el problema a uno más pequeño del mismo tipo y se llama a sí misma con él\n\nSi falta el caso base, o el problema no se achica en cada llamada, la función se llamaría para siempre. El factorial es el ejemplo clásico: 5! es 5 × 4!, y 4! es 4 × 3!, y así hasta llegar a 1.\n\n```\n<?php\nfunction factorial(int $n): int {\n    if ($n <= 1) {\n        return 1;\n    }\n    return $n * factorial($n - 1);\n}\necho factorial(5), \" \", factorial(0), \"\\n\";\n```\n\nSalida:\n\n```\n120 1\n```\n\nPaso a paso con `factorial(3)`:\n`factorial(3)` necesita `3 * factorial(2)`, así que queda esperando el resultado\n`factorial(2)` necesita `2 * factorial(1)` y también espera\n`factorial(1)` cae en el caso base y devuelve 1\n`factorial(2)` ya puede calcular 2 × 1 = 2 y lo devuelve\n`factorial(3)` calcula 3 × 2 = 6\n\nPrimero «bajan» las llamadas hasta el caso base y luego «suben» los resultados. Cada llamada pendiente se guarda en la pila de llamadas.\n\nMás ejemplos con el mismo molde:\n\n```\nfunction sumaDigitos(int $n): int {\n    if ($n < 10) {\n        return $n;\n    }\n    return $n % 10 + sumaDigitos(intdiv($n, 10));\n}\necho sumaDigitos(1234), \"\\n\";\nfunction invertir(string $t): string {\n    if (strlen($t) <= 1) {\n        return $t;\n    }\n    return invertir(substr($t, 1)) . $t[0];\n}\necho invertir(\"PHP8\"), \" \", invertir(\"hola\"), \"\\n\";\n```\n\nSalida:\n\n```\n10\n8PHP aloh\n```\n\n`sumaDigitos(1234)` es 4 + `sumaDigitos(123)`, y así hasta el caso base de un solo dígito. `invertir(\"hola\")` es `invertir(\"ola\")` más la primera letra al final (`substr($t, 1)` es el texto sin la primera letra, `$t[0]` es la primera). Y la serie de Fibonacci, donde cada número es la suma de los dos anteriores, se escribe casi igual que su definición:\n\n```\nfunction fibonacci(int $n): int {\n    return $n < 2 ? $n : fibonacci($n - 1) + fibonacci($n - 2);\n}\necho implode(\" \", array_map(\"fibonacci\", range(0, 10)));\n```\n\nSalida: `0 1 1 2 3 5 8 13 21 34 55`. Esta versión es clara pero lenta para números grandes, porque repite los mismos cálculos muchísimas veces (`fibonacci(30)` ya hace más de un millón de llamadas). Es un buen ejemplo de que recursivo no siempre significa eficiente.\n\nLa recursión brilla con datos que tienen forma de árbol o están anidados, donde un ciclo simple no alcanza porque no sabes cuántos niveles hay. Por ejemplo, aplanar un arreglo de arreglos de arreglos:\n\n```\nfunction aplanar(array $a): array {\n    $resultado = [];\n    foreach ($a as $elemento) {\n        if (is_array($elemento)) {\n            $resultado = array_merge($resultado, aplanar($elemento));\n        } else {\n            $resultado[] = $elemento;\n        }\n    }\n    return $resultado;\n}\necho implode(\",\", aplanar([1, [2, [3, 4]], 5, [[6]]]));\n```\n\nSalida: `1,2,3,4,5,6`. Cada vez que aparece un arreglo dentro de otro, la función se llama a sí misma para procesarlo. (Las carpetas dentro de carpetas, los comentarios con respuestas y los menús con submenús tienen esa misma forma.)\n\nCualquier función recursiva se puede escribir con un ciclo, y viceversa. Elige la recursiva cuando el problema se describe naturalmente así; elige el ciclo cuando es igual de simple, porque es más rápido y no consume la pila.\n\nErrores comunes:\nOlvidar el caso base: la función se llama sin fin hasta que PHP la detiene por falta de memoria o tiempo.\nCaso base que nunca se alcanza: `factorial($n)` llamando a `factorial($n + 1)`.\nOlvidar el `return` en la llamada recursiva: `$n * factorial($n - 1)` sin `return` no devuelve nada.\nUsar recursión para repetir miles de veces algo simple, cuando un ciclo bastaba.\n\nIdea clave: una función recursiva se llama a sí misma con un problema más pequeño y se detiene en el caso base; si falta cualquiera de las dos cosas, no funciona.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "function f(int $n): int {\n    if ($n === 0) {\n        return 0;\n    }\n    return $n + f($n - 1);\n}\necho f(4);",
+      "options": [
+        "24",
+        "10",
+        "4"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "fill_blank",
+      "question": "Escribe la potencia de forma recursiva: base elevada a exp.",
+      "template": "function potencia(int $base, int $exp): int {\n    if ($exp === ___) {\n        return 1;\n    }\n    return $base * potencia($base, ___);\n}\necho potencia(2, 5);",
+      "tokens": [
+        "$base",
+        "$exp + 1",
+        "$exp - 1",
+        "1",
+        "0"
+      ],
+      "answers": [
+        "0",
+        "$exp - 1"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena la cuenta regresiva recursiva. Llámala con 3 para que muestre 3 2 1.",
+      "lines": [
+        "function cuenta(int $n): void {",
+        "    if ($n === 0) { return; }",
+        "    echo $n, \" \";",
+        "    cuenta($n - 1);",
+        "}"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Esta función debería calcular la suma de 1 a n de forma recursiva, pero nunca termina. Arréglala.",
+      "language": "php",
+      "starter": "function sumaHasta(int $n): int {\n    return $n + sumaHasta($n - 1);\n}\necho sumaHasta(4);",
+      "tests": [
+        {
+          "input": [],
+          "output": "10"
+        }
+      ],
+      "solutions": [
+        "function sumaHasta(int $n): int {\n    if ($n === 0) {\n        return 0;\n    }\n    return $n + sumaHasta($n - 1);\n}\necho sumaHasta(4);"
+      ],
+      "hint": "¿Cuándo debe dejar de llamarse a sí misma?"
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: escribe una función recursiva esPalindromo(string $t): bool que diga si un texto se lee igual al derecho y al revés (sin usar strrev). Lee una palabra (en minúsculas y sin espacios) y muestra sí o no.",
+      "language": "php",
+      "tests": [
+        {
+          "input": [
+            "reconocer"
+          ],
+          "output": "sí"
+        },
+        {
+          "input": [
+            "hola"
+          ],
+          "output": "no"
+        },
+        {
+          "input": [
+            "a"
+          ],
+          "output": "sí"
+        },
+        {
+          "input": [
+            "abba"
+          ],
+          "output": "sí"
+        },
+        {
+          "input": [
+            "abca"
+          ],
+          "output": "no"
+        }
+      ],
+      "solutions": [
+        "function esPalindromo(string $t): bool {\n    if (strlen($t) <= 1) {\n        return true;\n    }\n    if ($t[0] !== $t[strlen($t) - 1]) {\n        return false;\n    }\n    return esPalindromo(substr($t, 1, -1));\n}\necho esPalindromo(trim(fgets(STDIN))) ? \"sí\" : \"no\";",
+        "function esPalindromo(string $t): bool {\n    if (strlen($t) < 2) {\n        return true;\n    }\n    return $t[0] === substr($t, -1) && esPalindromo(substr($t, 1, -1));\n}\n$palabra = trim(fgets(STDIN));\necho esPalindromo($palabra) ? \"sí\" : \"no\";"
+      ],
+      "hint": "Compara la primera y la última letra; si coinciden, pregunta lo mismo por lo que queda en el medio."
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "id": "php-17",
+  "title": "Funciones: parámetros y return",
+  "theory": "Hasta ahora todo tu código se ejecuta de arriba abajo, una sola vez. Cuando necesitas hacer lo mismo en varios lugares (calcular un precio con IVA, validar un correo, dar formato a una fecha), copiar y pegar es una mala idea: si hay que cambiarlo, hay que acordarse de cambiar todas las copias. Una función es un bloque de código con nombre que escribes una vez y usas cuantas veces quieras.\n\nPiensa en una máquina de café: le entregas ingredientes (agua, café), hace su trabajo por dentro y te devuelve una taza. No necesitas saber cómo funciona por dentro, solo qué le das y qué te devuelve. En una función, lo que le das se llama parámetros, y lo que devuelve se llama valor de retorno.\n\n```\n<?php\nfunction saludar($nombre) {\n    return \"Hola, $nombre\";\n}\necho saludar(\"Ana\"), \"\\n\";\nfunction area($base, $altura) {\n    return $base * $altura / 2;\n}\necho area(6, 4), \"\\n\";\n```\n\nSalida:\n\n```\nHola, Ana\n12\n```\n\nPaso a paso:\n`function saludar($nombre) { ... }` define la función: `saludar` es su nombre y `$nombre` es el parámetro (una variable que existe solo dentro de la función)\n`return \"Hola, $nombre\";` devuelve ese texto a quien llamó a la función, y la función termina ahí\n`saludar(\"Ana\")` llama a la función. El valor `\"Ana\"` se llama argumento y se guarda en `$nombre`\n`echo saludar(\"Ana\")` muestra lo que devolvió. Una llamada a una función con `return` se puede usar donde iría un valor: dentro de un `echo`, de una operación o guardada en una variable\n`area(6, 4)` pasa dos argumentos, que se asignan a los parámetros en orden: `$base` es 6 y `$altura` es 4\n\nCada función debe hacer una sola cosa y tener un nombre que diga qué (`calcularIva`, `esPar`, `saludar`). Usamos `camelCase` en español, igual que con las variables.\n\nTres cosas que conviene saber:\n\n`return` termina la función de inmediato, así que puedes tener varios `return` en distintos caminos:\n\n```\nfunction signo($n) {\n    if ($n < 0) {\n        return \"negativo\";\n    }\n    if ($n === 0) {\n        return \"cero\";\n    }\n    return \"positivo\";\n}\necho signo(-3), \" \", signo(0), \" \", signo(8);\n```\n\nSalida: `negativo cero positivo`.\n\nUna función sin `return` devuelve `null`. Es lo que pasa si usas `echo` dentro de la función en vez de `return`: la función muestra el texto, pero no entrega ningún valor:\n\n```\nfunction mostrar($texto) {\n    echo $texto, \"\\n\";\n}\n$r = mostrar(\"hola\");\nvar_dump($r);\n```\n\nSalida:\n\n```\nhola\nNULL\n```\n\nRegla práctica: si el resultado se va a usar después (guardar, sumar, comparar), usa `return`. Si solo se va a mostrar, puedes usar `echo`, pero casi siempre es mejor devolver el valor y mostrarlo afuera, porque así la función se puede reutilizar.\n\nLas funciones se pueden usar antes de la línea donde están escritas: PHP lee primero todo el archivo. Por eso `echo doble(4);` funciona aunque `doble` se escriba más abajo. Aun así, por orden y claridad, escribe las funciones al principio.\n\nErrores comunes:\nOlvidar el `return`: la función calcula bien pero devuelve `null`, y el `echo` no muestra nada.\nLlamar con menos argumentos de los que pide: `area(6)` da `Fatal error: Uncaught ArgumentCountError: Too few arguments to function area(), 1 passed in ... and exactly 2 expected`.\nEscribir mal el nombre: `saludr(\"Ana\")` da `Fatal error: Uncaught Error: Call to undefined function saludr()`.\nUsar afuera una variable creada adentro: `$x` creada dentro de la función no existe afuera, y da `Warning: Undefined variable $x`. Lo verás con detalle en la lección 20.\n\nIdea clave: una función agrupa código con nombre; recibe parámetros, devuelve un valor con `return` y puede llamarse todas las veces que haga falta.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "function doble($n) {\n    return $n * 2;\n}\necho doble(3) + doble(4);",
+      "options": [
+        "14",
+        "7",
+        "24"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "fill_blank",
+      "question": "Escribe una función que devuelva el cuadrado de un número.",
+      "template": "function cuadrado(___) {\n    ___ $n * $n;\n}\necho cuadrado(5);",
+      "tokens": [
+        "$cuadrado",
+        "$n",
+        "return",
+        "function",
+        "echo"
+      ],
+      "answers": [
+        "$n",
+        "return"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena las líneas de la función triple para que triple(5) devuelva 15.",
+      "lines": [
+        "function triple($n) {",
+        "    $r = $n * 3;",
+        "    return $r;",
+        "}"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Esta función debería devolver la suma, pero el programa no muestra nada. Arréglala.",
+      "language": "php",
+      "starter": "function suma($a, $b) {\n    $a + $b;\n}\necho suma(2, 3);",
+      "tests": [
+        {
+          "input": [],
+          "output": "5"
+        }
+      ],
+      "solutions": [
+        "function suma($a, $b) {\n    return $a + $b;\n}\necho suma(2, 3);"
+      ],
+      "hint": "La función calcula la suma pero no la entrega."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: escribe una función factorial($n) que devuelva el factorial de n (n! = 1 × 2 × … × n, y 0! = 1). Lee un número y muestra su factorial.",
+      "language": "php",
+      "tests": [
+        {
+          "input": [
+            "0"
+          ],
+          "output": "1"
+        },
+        {
+          "input": [
+            "5"
+          ],
+          "output": "120"
+        },
+        {
+          "input": [
+            "1"
+          ],
+          "output": "1"
+        },
+        {
+          "input": [
+            "10"
+          ],
+          "output": "3628800"
+        }
+      ],
+      "solutions": [
+        "function factorial($n) {\n    $resultado = 1;\n    for ($i = 2; $i <= $n; $i++) {\n        $resultado *= $i;\n    }\n    return $resultado;\n}\necho factorial((int) trim(fgets(STDIN)));",
+        "function factorial($n) {\n    $r = 1;\n    while ($n > 1) {\n        $r *= $n;\n        $n--;\n    }\n    return $r;\n}\n$n = (int) trim(fgets(STDIN));\necho factorial($n);"
+      ],
+      "hint": "Multiplica un acumulador por 2, 3, … hasta n y devuélvelo con return."
+    }
+  ]
+}

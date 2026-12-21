@@ -1,0 +1,100 @@
+{
+  "id": "php-18",
+  "title": "Tipos en funciones: strict_types, null y tipos unión",
+  "theory": "En la lección anterior las funciones aceptaban cualquier cosa: `suma(\"hola\", [])` se intentaba ejecutar y fallaba más adelante, en un lugar difícil de rastrear. PHP permite declarar el tipo de cada parámetro y del valor que devuelve la función. Es como poner un cartel en la máquina de café: «solo acepta agua» o «devuelve una taza». Si alguien le da otra cosa, el error aparece al instante y dice exactamente qué pasó.\n\n```\n<?php\nfunction suma(int $a, int $b): int {\n    return $a + $b;\n}\necho suma(2, 3), \" \", suma(\"5\", \"3\"), \" \", suma(2.0, 3), \"\\n\";\n```\n\nSalida:\n\n```\n5 8 5\n```\n\nLos tipos van antes del nombre del parámetro (`int $a`), y el tipo de lo que devuelve la función va después de los paréntesis con dos puntos (`: int`). Los tipos disponibles: `int`, `float`, `string`, `bool`, `array`, y también `mixed` (cualquier cosa) y `void` (la función no devuelve nada).\n\nMira el resultado: `suma(\"5\", \"3\")` dio 8. Por defecto PHP intenta convertir lo que recibe al tipo pedido (esto se llama modo débil o coercitivo): el texto `\"5\"` se convirtió en el entero 5. Funciona, pero puede ocultar errores. Si lo que llega no se puede convertir, sí falla:\n\n```\necho suma(\"abc\", 1);\n```\n\nResultado: `Fatal error: Uncaught TypeError: suma(): Argument #1 ($a) must be of type int, string given`.\n\nPara que PHP sea estricto, se escribe al principio del archivo, como primera instrucción:\n\n```\ndeclare(strict_types=1);\n```\n\nCon esa línea, `suma(\"5\", 3)` también da `TypeError`, porque `\"5\"` es un texto y no un entero. Lo recomendable en proyectos nuevos es activarlo siempre. (La única conversión permitida en modo estricto es de entero a decimal: un `int` se acepta donde se pide un `float`.) También el valor devuelto se comprueba: sin `strict_types`, `return $n / 2;` en una función `: int` solo avisa con `Deprecated: Implicit conversion from float 2.5 to int loses precision`; con `strict_types`, da `TypeError: mitad(): Return value must be of type int, float returned`.\n\nValores que pueden faltar. Un signo `?` delante del tipo significa «este tipo o `null`». Si quieres permitir más de un tipo, se separan con `|` (tipo unión):\n\n```\nfunction descripcion(?int $edad): string {\n    return $edad === null ? \"edad desconocida\" : \"$edad años\";\n}\necho descripcion(20), \", \", descripcion(null), \"\\n\";\nfunction id(int|string $valor): string {\n    return gettype($valor);\n}\necho id(5), \" \", id(\"a\"), \"\\n\";\nfunction saludar(string $n): void {\n    echo \"Hola, $n\\n\";\n}\nsaludar(\"Ana\");\n```\n\nSalida:\n\n```\n20 años, edad desconocida\ninteger string\nHola, Ana\n```\n\n`?int` acepta un entero o `null`. `int|string` acepta cualquiera de los dos. `void` se usa en funciones que solo hacen algo (como mostrar) y no devuelven nada: dentro no se puede escribir `return valor;`.\n\nVentajas de poner tipos: el error aparece donde está el problema (al llamar a la función) y no tres funciones más allá; el código se explica solo (se ve qué espera y qué devuelve la función); y los editores pueden avisarte de errores antes de ejecutar. En el resto del curso usaremos tipos casi siempre.\n\nErrores comunes:\nPoner `declare(strict_types=1);` que no sea la primera instrucción del archivo (después de `<?php`): da un error fatal. Solo puede ir antes que todo lo demás.\nPasar a una función estricta un valor leído con `fgets`: siempre es un texto. Hay que convertir antes con `(int)` o `(float)`.\nDeclarar `: int` y devolver un decimal (como el resultado de una división).\nOlvidar que `?int` obliga a manejar el caso `null` dentro de la función.\n\nIdea clave: los tipos de parámetros y de retorno (`int`, `string`, `?int`, `int|string`, `void`) hacen que los errores aparezcan al instante, y `declare(strict_types=1);` evita las conversiones silenciosas.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "Con el código en modo normal (sin strict_types), ¿qué se imprime?",
+      "code": "function doble(int $n): int {\n    return $n * 2;\n}\necho doble(\"4\");",
+      "options": [
+        "44",
+        "Error",
+        "8"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "fill_blank",
+      "question": "Declara los tipos: dos enteros que entran y un decimal que sale.",
+      "template": "function dividir(___ $a, ___ $b): ___ {\n    return $a / $b;\n}\necho dividir(7, 2);",
+      "tokens": [
+        "int",
+        "void",
+        "int",
+        "float",
+        "string",
+        "bool"
+      ],
+      "answers": [
+        "int",
+        "int",
+        "float"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena la función para que doble(4) devuelva 8. Recuerda dónde va declare(strict_types=1);",
+      "lines": [
+        "declare(strict_types=1);",
+        "function doble(int $n): int {",
+        "    return $n * 2;",
+        "}"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Este programa usa strict_types y falla con un error de tipo al leer el número. Arréglalo.",
+      "language": "php",
+      "starter": "declare(strict_types=1);\nfunction doble(int $n): int {\n    return $n * 2;\n}\n$x = trim(fgets(STDIN));\necho doble($x);",
+      "tests": [
+        {
+          "input": [
+            "4"
+          ],
+          "output": "8"
+        },
+        {
+          "input": [
+            "10"
+          ],
+          "output": "20"
+        }
+      ],
+      "solutions": [
+        "declare(strict_types=1);\nfunction doble(int $n): int {\n    return $n * 2;\n}\n$x = (int) trim(fgets(STDIN));\necho doble($x);"
+      ],
+      "hint": "Lo que se lee con fgets es un texto."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: escribe una función descripcion(?int $edad): string que devuelva «N años» si hay edad, o «edad desconocida» si es null. Lee una línea: si está vacía, la edad es null; si no, es ese número. Muestra el resultado de la función.",
+      "language": "php",
+      "tests": [
+        {
+          "input": [
+            "20"
+          ],
+          "output": "20 años"
+        },
+        {
+          "input": [
+            ""
+          ],
+          "output": "edad desconocida"
+        },
+        {
+          "input": [
+            "0"
+          ],
+          "output": "0 años"
+        }
+      ],
+      "solutions": [
+        "declare(strict_types=1);\nfunction descripcion(?int $edad): string {\n    if ($edad === null) {\n        return \"edad desconocida\";\n    }\n    return \"$edad años\";\n}\n$linea = trim(fgets(STDIN));\n$edad = $linea === \"\" ? null : (int) $linea;\necho descripcion($edad);",
+        "function descripcion(?int $edad): string {\n    return $edad === null ? \"edad desconocida\" : $edad . \" años\";\n}\n$linea = trim(fgets(STDIN));\necho descripcion($linea === \"\" ? null : (int) $linea);"
+      ],
+      "hint": "Convierte la línea a null si está vacía y a (int) si no."
+    }
+  ]
+}

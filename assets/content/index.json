@@ -233,7 +233,14 @@
         "php/leccion-13.json",
         "php/leccion-14.json",
         "php/leccion-15.json",
-        "php/leccion-16.json"
+        "php/leccion-16.json",
+        "php/leccion-17.json",
+        "php/leccion-18.json",
+        "php/leccion-19.json",
+        "php/leccion-20.json",
+        "php/leccion-21.json",
+        "php/leccion-22.json",
+        "php/leccion-23.json"
       ],
       "sections": [
         {
@@ -247,6 +254,10 @@
         {
           "from": 11,
           "title": "Arreglos"
+        },
+        {
+          "from": 17,
+          "title": "Funciones"
         }
       ]
     },

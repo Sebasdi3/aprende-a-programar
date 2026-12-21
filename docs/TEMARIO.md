@@ -13,7 +13,7 @@ Documento de referencia para el contenido de la app. Cualquier lección nueva de
 - La dificultad sube de forma gradual. Cada curso sigue la ruta estándar del lenguaje, desde "hola mundo" hasta proyectos grandes.
 - Cada curso cierra con un mini-proyecto y trae una **referencia rápida** que se puede consultar sin internet.
 - La teoría puede incluir videos descargados para uso personal.
-- **Estado actual:** PHP lleva 16 de 67 lecciones (bloques «Primeros pasos», «Control del flujo» y «Arreglos»; rama `php-curso-completo`). Python está completo (lecciones 1–69); Lógica está completa (lecciones 1–21: 19 temas más 2 mini-proyectos); Git, GitHub y consola está completo (lecciones 1–40: consola, Git local, GitHub, GitHub Desktop y el mini-proyecto). Las redactadas se marcan con ✅ en las listas de abajo. Se redactaron con 5 ejercicios cada una (el formato admite de 3 a 5); si se prefiere seguir al pie de la letra la regla de arriba (3 en teoría, 4 en práctica), se pueden recortar. El detalle de cada lección redactada (temas, estructura y descripción de sus ejercicios) está en la sección «Lecciones ya redactadas» al final de este documento.
+- **Estado actual:** PHP lleva 23 de 67 lecciones (bloques «Primeros pasos», «Control del flujo» y «Arreglos»; rama `php-curso-completo`). Python está completo (lecciones 1–69); Lógica está completa (lecciones 1–21: 19 temas más 2 mini-proyectos); Git, GitHub y consola está completo (lecciones 1–40: consola, Git local, GitHub, GitHub Desktop y el mini-proyecto). Las redactadas se marcan con ✅ en las listas de abajo. Se redactaron con 5 ejercicios cada una (el formato admite de 3 a 5); si se prefiere seguir al pie de la letra la regla de arriba (3 en teoría, 4 en práctica), se pueden recortar. El detalle de cada lección redactada (temas, estructura y descripción de sus ejercicios) está en la sección «Lecciones ya redactadas» al final de este documento.
 - Orden de cursos: Lógica y estructuras de datos → Git, GitHub y consola → Python → PHP → SQL → HTML y CSS → JavaScript → Laravel → Java → COBOL → Fortran.
 
 ---
@@ -261,13 +261,13 @@ Convenciones del curso (detalle en `docs/FORMATO-LECCIONES.md`): los ejercicios 
 16. Ordenar, cortar y unir arreglos ✅
 
 **Funciones**
-17. ★ Funciones: parámetros y `return`
-18. Tipos en funciones, `strict_types`, `null` y tipos unión
-19. Valores por defecto, argumentos con nombre y variádicas
-20. Alcance de las variables, `static` y referencias
-21. Funciones anónimas, funciones flecha y callbacks
-22. `array_map`, `array_filter`, `array_reduce` y `usort`
-23. Recursión
+17. ★ Funciones: parámetros y `return` ✅
+18. Tipos en funciones, `strict_types`, `null` y tipos unión ✅
+19. Valores por defecto, argumentos con nombre y variádicas ✅
+20. Alcance de las variables, `static` y referencias ✅
+21. Funciones anónimas, funciones flecha y callbacks ✅
+22. `array_map`, `array_filter`, `array_reduce` y `usort` ✅
+23. Recursión ✅
 
 **Texto, fechas y formato**
 24. Cadenas a fondo
@@ -543,7 +543,7 @@ El lenguaje de bancos, seguros y gobierno: sigue moviendo millones de transaccio
 Estructura de cada lección redactada: teoría corta con ejemplos y 5 ejercicios. En los cursos de lenguajes el orden habitual es: 1) predecir la salida (opción múltiple), 2) completar con fichas, 3) ordenar líneas, 4) escribir código sencillo, 5) escribir código que mezcla lo anterior. El curso de Lógica usa opción múltiple, completar y ordenar (sin escribir código, porque el pseudocódigo no se puede comprobar). El detalle de cada tipo está en `docs/FORMATO-LECCIONES.md`.
 
 <!-- DETALLE-LECCIONES:INICIO -->
-**Resumen:** Lógica y estructuras de datos: 21 lecciones, Git, GitHub y consola: 40 lecciones, Python: 69 lecciones, PHP: 16 lecciones, SQL: 28 lecciones (total 174).
+**Resumen:** Lógica y estructuras de datos: 21 lecciones, Git, GitHub y consola: 40 lecciones, Python: 69 lecciones, PHP: 23 lecciones, SQL: 28 lecciones (total 181).
 
 
 Generado con `python3 tools/resumen_lecciones.py` a partir de los JSON de `assets/content/`. Las líneas «Qué enseña» y «Retoma» salen de las notas escritas a mano en ese script.
@@ -2453,6 +2453,97 @@ Generado con `python3 tools/resumen_lecciones.py` a partir de los JSON de `asset
   3. **Ordenar líneas** (4 líneas): Ordena el programa que muestra los dos primeros de la lista ya ordenada de menor a mayor.
   4. **Escribir código** (1 soluciones aceptadas, 1 ejemplos): Este programa debería mostrar los números ordenados, pero muestra 1. Arréglalo.
   5. **Escribir código** (1 soluciones aceptadas, 3 ejemplos): Reto: lee N y después N notas. Muestra las 3 mejores, de mayor a menor, separadas por un espacio. Si hay menos de 3 notas, muestra todas.
+
+#### PHP · lección 17: Funciones: parámetros y return
+
+- Identificador y archivo: `php-17` · `assets/content/php/leccion-17.json`
+- Qué enseña: Definir funciones con `function`, parámetros y argumentos, `return` (y varios `return`), que sin `return` se devuelve `null`, usar funciones antes de definirlas y los errores `ArgumentCountError` y `Call to undefined function`.
+- Retoma de antes: Ciclos `for` y `while` (lecciones 8 y 9), condicionales (lección 6) y los patrones acumulador y contador (lección 10).
+- Teoría: 601 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (2 huecos, 5 fichas): Escribe una función que devuelva el cuadrado de un número.
+  3. **Ordenar líneas** (4 líneas): Ordena las líneas de la función triple para que triple(5) devuelva 15.
+  4. **Escribir código** (1 soluciones aceptadas, 1 ejemplos): Esta función debería devolver la suma, pero el programa no muestra nada. Arréglala.
+  5. **Escribir código** (2 soluciones aceptadas, 4 ejemplos): Reto: escribe una función factorial($n) que devuelva el factorial de n (n! = 1 × 2 × … × n, y 0! = 1). Lee un número y muestra su factorial.
+
+#### PHP · lección 18: Tipos en funciones: strict_types, null y tipos unión
+
+- Identificador y archivo: `php-18` · `assets/content/php/leccion-18.json`
+- Qué enseña: Tipos de parámetros y de retorno (`int`, `float`, `string`, `bool`, `array`, `mixed`, `void`), `?tipo` y tipos unión `a|b`, conversión silenciosa frente a `declare(strict_types=1);` y el error `TypeError`.
+- Retoma de antes: Funciones, parámetros y `return` (lección 17), conversión de tipos con `(int)` (lección 4) y el ternario (lección 6).
+- Teoría: 609 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): Con el código en modo normal (sin strict_types), ¿qué se imprime?
+  2. **Completar** (3 huecos, 6 fichas): Declara los tipos: dos enteros que entran y un decimal que sale.
+  3. **Ordenar líneas** (4 líneas): Ordena la función para que doble(4) devuelva 8. Recuerda dónde va declare(strict_types=1);
+  4. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Este programa usa strict_types y falla con un error de tipo al leer el número. Arréglalo.
+  5. **Escribir código** (2 soluciones aceptadas, 3 ejemplos): Reto: escribe una función descripcion(?int $edad): string que devuelva «N años» si hay edad, o «edad desconocida» si es null. Lee una línea: si está vacía, la edad es null; si no, es ese número. Muestra el resultado de la función.
+
+#### PHP · lección 19: Valores por defecto, argumentos con nombre y variádicas
+
+- Identificador y archivo: `php-19` · `assets/content/php/leccion-19.json`
+- Qué enseña: Valores por defecto, argumentos con nombre, funciones variádicas (`...$args`), el operador `...` al llamar, devolver varios valores con un arreglo y desestructurar con `[$a, $b] = ...`.
+- Retoma de antes: Funciones y tipos (lecciones 17 y 18), el operador `...` con arreglos (lección 16) y `array_sum`, `min` y `max` (lección 15).
+- Teoría: 595 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (2 huecos, 5 fichas): Haz que el saludo sea opcional y llámalo con el nombre del parámetro.
+  3. **Ordenar líneas** (4 líneas): Ordena la función precio para que precio(100) devuelva 118.
+  4. **Escribir código** (1 soluciones aceptadas, 1 ejemplos): Esta función debería sumar todos los números que reciba, pero da un error con tres argumentos. Arréglala.
+  5. **Escribir código** (2 soluciones aceptadas, 3 ejemplos): Reto: escribe una función promedio(float ...$notas): float y úsala con las notas que se lean. La primera línea de la entrada es N y luego vienen N notas. Muestra el promedio redondeado a 1 decimal con round(…, 1).
+
+#### PHP · lección 20: Alcance de las variables, static y referencias
+
+- Identificador y archivo: `php-20` · `assets/content/php/leccion-20.json`
+- Qué enseña: Alcance local de las variables, por qué no se ve afuera lo de adentro, pasar lo necesario por parámetro, `global` (y por qué evitarlo), `static`, paso por referencia con `&` y la trampa del `foreach` por referencia.
+- Retoma de antes: Funciones, parámetros y `return` (lecciones 17 a 19), que el `foreach` trabaja con copias (lección 12) y los arreglos (lecciones 11 a 16).
+- Teoría: 644 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (2 huecos, 5 fichas): Haz que la función cambie la variable original, no una copia.
+  3. **Ordenar líneas** (5 líneas): Ordena la función para que el contador recuerde su valor entre llamadas. Después se llama tres veces y se muestra la última.
+  4. **Escribir código** (1 soluciones aceptadas, 1 ejemplos): Esta función debería decir si un número supera el límite, pero da un aviso de variable no definida. Arréglala pasando el límite como parámetro.
+  5. **Escribir código** (2 soluciones aceptadas, 3 ejemplos): Reto: escribe una función intercambiar(&$a, &$b) que cambie los valores de dos variables. Lee dos números, intercámbialos y muestra: primero segundo (con un espacio).
+
+#### PHP · lección 21: Funciones anónimas, funciones flecha y callbacks
+
+- Identificador y archivo: `php-21` · `assets/content/php/leccion-21.json`
+- Qué enseña: Funciones anónimas, `use`, funciones flecha `fn`, `callable`, callbacks con nombre de función como texto y con `strlen(...)`, funciones que devuelven funciones, `call_user_func` y `call_user_func_array`.
+- Retoma de antes: Funciones, tipos y argumentos (lecciones 17 a 19), alcance de las variables (lección 20) y arreglos (lecciones 11 a 16).
+- Teoría: 603 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (3 huecos, 6 fichas): Crea una función flecha que sume 5 y úsala.
+  3. **Ordenar líneas** (4 líneas): Ordena la función multiplicador para que multiplicador(3) devuelva una función que multiplica por 3 (con ella, el 4 da 12).
+  4. **Escribir código** (2 soluciones aceptadas, 1 ejemplos): Esta función anónima debería sumar el IVA, pero da un aviso de variable no definida. Arréglala.
+  5. **Escribir código** (2 soluciones aceptadas, 3 ejemplos): Reto: escribe una función aplicarDosVeces(callable $f, int $x): int que aplique f dos veces (f(f(x))). Lee x y muestra el resultado de aplicarle la función «multiplicar por 3» dos veces.
+
+#### PHP · lección 22: array_map, array_filter, array_reduce y usort
+
+- Identificador y archivo: `php-22` · `assets/content/php/leccion-22.json`
+- Qué enseña: `array_map`, `array_filter` (y que conserva las claves), `array_reduce`, `usort` con `<=>` y `strcmp`, `array_column` y cuándo conviene un `foreach` en lugar de estas funciones.
+- Retoma de antes: Funciones anónimas y flecha (lección 21), listas de registros (lección 14) y `sort`, `array_values` y `array_sum` (lecciones 15 y 16).
+- Teoría: 682 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (2 huecos, 5 fichas): Calcula la suma de los cuadrados.
+  3. **Ordenar líneas** (4 líneas): Ordena el programa: filtra los mayores de 10, duplícalos y muestra el resultado.
+  4. **Escribir código** (1 soluciones aceptadas, 1 ejemplos): Este programa debería ordenar los números de mayor a menor con usort, pero salen de menor a mayor. Arréglalo.
+  5. **Escribir código** (1 soluciones aceptadas, 3 ejemplos): Reto: lee N y luego N líneas con el formato nombre nota. Muestra los nombres de los alumnos con nota 14 o más, ordenados por nota de mayor a menor, separados por coma. Si nadie aprueba, muestra: nadie
+
+#### PHP · lección 23: Recursión
+
+- Identificador y archivo: `php-23` · `assets/content/php/leccion-23.json`
+- Qué enseña: Recursión: caso base y caso recursivo, la pila de llamadas, factorial, suma de dígitos, invertir un texto, Fibonacci (y por qué es lento), aplanar arreglos anidados y cuándo preferir un ciclo.
+- Retoma de antes: Funciones con tipos y `return` (lecciones 17 y 18), `substr` y los índices de un texto (lección 3), condicionales (lección 6) y arreglos anidados (lección 14).
+- Teoría: 708 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (2 huecos, 5 fichas): Escribe la potencia de forma recursiva: base elevada a exp.
+  3. **Ordenar líneas** (5 líneas): Ordena la cuenta regresiva recursiva. Llámala con 3 para que muestre 3 2 1.
+  4. **Escribir código** (1 soluciones aceptadas, 1 ejemplos): Esta función debería calcular la suma de 1 a n de forma recursiva, pero nunca termina. Arréglala.
+  5. **Escribir código** (2 soluciones aceptadas, 5 ejemplos): Reto: escribe una función recursiva esPalindromo(string $t): bool que diga si un texto se lee igual al derecho y al revés (sin usar strrev). Lee una palabra (en minúsculas y sin espacios) y muestra sí o no.
 
 ### SQL
 

@@ -109,17 +109,18 @@ def F(pregunta, marcado, distractores, salida, entradas=(), etiqueta=True):
             "tokens": respuestas + list(distractores), "answers": respuestas}
 
 
-def O(pregunta, lineas, salida, entradas=(), etiqueta=True, mas=()):
+def O(pregunta, lineas, salida, entradas=(), etiqueta=True, mas=(), despues=""):
     """Ordenar líneas. `mas` = otros casos [(entradas, salida), ...]: el orden correcto debe ser
     el ÚNICO que pasa todos los casos (así se descubre si dos órdenes distintos serían válidos)."""
     lineas = lineas.strip("\n").split("\n") if isinstance(lineas, str) else lineas
     assert 2 <= len(lineas) <= 6 and all(l.strip() for l in lineas), lineas
     casos = [(entradas, salida), *mas]
+    union = lambda ls: "\n".join(ls) + (("\n" + despues) if despues else "")
     for en, sa in casos:
-        _exigir("\n".join(lineas), sa, en, etiqueta)
+        _exigir(union(lineas), sa, en, etiqueta)
     validos = set()
     for p in itertools.permutations(lineas):
-        if all((lambda r: r[0] and r[1] == _limpiar(sa))(_correr("\n".join(p), en, etiqueta))
+        if all((lambda r: r[0] and r[1] == _limpiar(sa))(_correr(union(p), en, etiqueta))
                for en, sa in casos):
             validos.add(p)
     assert len(validos) == 1, ("orden no único", sorted(validos))
@@ -179,3 +180,82 @@ def leccion(n, titulo, teoria, ejercicios, ensena, retoma):
     with open(NOTAS, "w", encoding="utf-8") as f:
         json.dump(dict(sorted(notas.items())), f, ensure_ascii=False, indent=1)
     print("ok", n, titulo)
+
+
+# ----------------------------------------------------------------------------- web
+import http.client, socket, time, shutil
+
+
+class Resp:
+    def __init__(self, estado, cabeceras, cuerpo):
+        self.estado, self.cabeceras, self.cuerpo = estado, cabeceras, cuerpo
+
+    def __repr__(self):
+        return f"Resp({self.estado}, {self.cabeceras}, {self.cuerpo!r})"
+
+
+def web(archivos, peticiones, cookies=True):
+    """Levanta `php -S` con `archivos` {ruta: contenido}, hace las `peticiones` en orden y
+    devuelve una lista de Resp. Cada petición: (metodo, ruta) o (metodo, ruta, datos_dict).
+    No sigue redirecciones (para poder verlas) y guarda las cookies entre peticiones."""
+    import urllib.parse
+    with tempfile.TemporaryDirectory() as tmp:
+        for nombre, contenido in archivos.items():
+            ruta = os.path.join(tmp, nombre)
+            os.makedirs(os.path.dirname(ruta), exist_ok=True)
+            with open(ruta, "w", encoding="utf-8") as f:
+                f.write(contenido)
+        with socket.socket() as sk:
+            sk.bind(("127.0.0.1", 0))
+            puerto = sk.getsockname()[1]
+        proc = subprocess.Popen([PHP, *OPCIONES, "-S", f"127.0.0.1:{puerto}", "-t", tmp],
+                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, cwd=tmp)
+        try:
+            for _ in range(100):
+                try:
+                    socket.create_connection(("127.0.0.1", puerto), 0.2).close()
+                    break
+                except OSError:
+                    time.sleep(0.05)
+            jar, salida = {}, []
+            for p in peticiones:
+                metodo, ruta = p[0], p[1]
+                datos = p[2] if len(p) > 2 else None
+                cab = {}
+                if cookies and jar:
+                    cab["Cookie"] = "; ".join(f"{k}={v}" for k, v in jar.items())
+                cuerpo = None
+                if datos is not None:
+                    cuerpo = urllib.parse.urlencode(datos)
+                    cab["Content-Type"] = "application/x-www-form-urlencoded"
+                con = http.client.HTTPConnection("127.0.0.1", puerto, timeout=10)
+                con.request(metodo, ruta, body=cuerpo, headers=cab)
+                r = con.getresponse()
+                texto = r.read().decode("utf-8", "replace")
+                cabeceras = {}
+                for k, v in r.getheaders():
+                    cabeceras.setdefault(k.lower(), []).append(v)
+                    if k.lower() == "set-cookie":
+                        nombre, _, resto = v.partition("=")
+                        valor = resto.split(";")[0]
+                        if "max-age=0" in v.lower() or "expires=thu, 01 jan 1970" in v.lower():
+                            jar.pop(nombre, None)
+                        else:
+                            jar[nombre] = valor
+                con.close()
+                salida.append(Resp(r.status, cabeceras, texto))
+            return salida
+        finally:
+            proc.kill()
+            proc.wait()
+
+
+def ej_web(archivos, peticiones, esperado, cookies=True):
+    """`esperado`: lista con, por petición, el cuerpo exacto (str) o una función(Resp)->bool."""
+    rs = web(archivos, peticiones, cookies)
+    assert len(rs) == len(esperado)
+    for r, e in zip(rs, esperado):
+        if callable(e):
+            assert e(r), r
+        else:
+            assert r.cuerpo.strip() == e.strip(), (r.cuerpo, e)

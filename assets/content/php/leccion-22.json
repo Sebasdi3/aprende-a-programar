@@ -1,0 +1,95 @@
+{
+  "id": "php-22",
+  "title": "array_map, array_filter, array_reduce y usort",
+  "theory": "En la lección anterior viste que una función puede recibir otra función. PHP aprovecha eso en cuatro funciones de arreglos que reemplazan casi todos los ciclos `foreach` que escribiste hasta ahora, con un código más corto y que dice qué quieres lograr en vez de cómo hacerlo.\n\n`array_map($función, $arreglo)` transforma cada elemento y devuelve un arreglo nuevo del mismo tamaño. `array_filter($arreglo, $función)` se queda con los elementos para los que la función devuelve verdadero. `array_reduce($arreglo, $función, $inicial)` reduce todo el arreglo a un solo valor.\n\n```\n<?php\n$numeros = [1, 2, 3, 4, 5, 6];\n$dobles = array_map(fn($n) => $n * 2, $numeros);\necho implode(\",\", $dobles), \"\\n\";\n$pares = array_filter($numeros, fn($n) => $n % 2 === 0);\necho implode(\",\", $pares), \" | claves: \", implode(\",\", array_keys($pares)), \"\\n\";\n$pares = array_values($pares);\necho implode(\",\", $pares), \"\\n\";\n$suma = array_reduce($numeros, fn($acumulado, $n) => $acumulado + $n, 0);\necho $suma, \"\\n\";\necho implode(\" \", array_map(\"strtoupper\", [\"ana\", \"luis\"])), \"\\n\";\n```\n\nSalida:\n\n```\n2,4,6,8,10,12\n2,4,6 | claves: 1,3,5\n2,4,6\n21\nANA LUIS\n```\n\nPaso a paso:\n`array_map` aplica `fn($n) => $n * 2` a cada elemento: `[2, 4, 6, 8, 10, 12]`. Observa que el arreglo va **segundo** en `array_map` y **primero** en `array_filter` (un descuido histórico de PHP; hay que fijarse)\n`array_filter` conserva los pares, y **mantiene sus claves originales** (1, 3 y 5). Si necesitas claves 0, 1, 2…, se aplica `array_values`\n`array_reduce` recibe una función de dos parámetros: lo acumulado hasta ahora y el elemento actual. Devuelve el nuevo acumulado. El tercer argumento (0) es el valor inicial\nEn `array_map(\"strtoupper\", ...)` la función puede ser el nombre de una existente\n\nEl patrón de `array_reduce` es el del acumulador de la lección 10: `$total = 0; foreach (...) { $total += ...; }`.\n\nOrdenar con tu propia regla. `sort` solo sabe ordenar números y textos simples. Para ordenar registros por un campo se usa `usort($arreglo, $comparar)`. La función recibe dos elementos y devuelve un número negativo, cero o positivo, según el primero deba ir antes, igual o después del segundo. El operador `<=>` (lección 5) hace justo eso:\n\n```\n$alumnos = [\n    [\"nombre\" => \"Luis\", \"nota\" => 12],\n    [\"nombre\" => \"Ana\", \"nota\" => 15],\n    [\"nombre\" => \"Eva\", \"nota\" => 18],\n];\nusort($alumnos, fn($a, $b) => $b[\"nota\"] <=> $a[\"nota\"]);\necho implode(\",\", array_column($alumnos, \"nombre\")), \"\\n\";\nusort($alumnos, fn($a, $b) => strcmp($a[\"nombre\"], $b[\"nombre\"]));\necho implode(\",\", array_column($alumnos, \"nombre\")), \"\\n\";\n```\n\nSalida:\n\n```\nEva,Ana,Luis\nAna,Eva,Luis\n```\n\nPara ordenar de mayor a menor se invierten los operandos (`$b <=> $a`). Para textos se usa `strcmp($a, $b)`, que da lo mismo que `<=>` para textos. Igual que `sort`, `usort` cambia el arreglo original y devuelve `true`. Existen también `uasort` (conserva las claves) y `uksort` (ordena por clave con tu regla).\n\nCombinar varias de estas funciones permite expresar una idea completa en pocas líneas:\n\n```\n$aprobados = array_filter($alumnos, fn($a) => $a[\"nota\"] >= 14);\necho count($aprobados), \" \", array_sum(array_column($alumnos, \"nota\")) / count($alumnos);\n```\n\nSalida: `2 15`: dos aprobados y un promedio de 15.\n\nCon `array_map` y `array_filter` sobre arreglos asociativos, el comportamiento con las claves es distinto: `array_filter` mantiene las claves, y `array_map` con un solo arreglo también las mantiene:\n\n```\n$edades = [\"Ana\" => 20, \"Luis\" => 15];\necho implode(\",\", array_keys(array_filter($edades, fn($e) => $e >= 18))), \" \";\necho implode(\",\", array_map(fn($e) => $e + 1, $edades)), \" \";\necho implode(\",\", array_keys(array_map(fn($e) => $e + 1, $edades)));\n```\n\nSalida: `Ana 21,16 Ana,Luis`.\n\n¿`foreach` o estas funciones? Si solo transformas, filtras o resumes, las funciones son más claras. Si necesitas `break`, varios resultados a la vez o lógica complicada, un `foreach` es mejor. Ninguna es «la correcta»: busca la que se lea más fácil.\n\nErrores comunes:\nCambiar el orden de los argumentos (en `array_map` va primero la función; en `array_filter`, el arreglo).\nOlvidar que `array_filter` conserva las claves: un `for` con `$i` sobre el resultado puede fallar. Usa `array_values`.\nEsperar que `usort` devuelva el arreglo ordenado: devuelve `true`, y cambia el original.\nQue la función de `array_reduce` olvide devolver el acumulado: el siguiente paso recibe `null`.\n\nIdea clave: `array_map` transforma, `array_filter` filtra, `array_reduce` resume y `usort` ordena con una regla propia; todas reciben una función como argumento.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "$a = [1, 2, 3, 4];\n$r = array_filter($a, fn($n) => $n > 2);\necho implode(\",\", $r), \" \", implode(\",\", array_keys($r));",
+      "options": [
+        "3,4 0,1",
+        "1,2 0,1",
+        "3,4 2,3"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "fill_blank",
+      "question": "Calcula la suma de los cuadrados.",
+      "template": "$n = [1, 2, 3];\n$cuadrados = ___(fn($x) => $x * $x, $n);\necho ___($cuadrados);",
+      "tokens": [
+        "array_sum",
+        "array_filter",
+        "implode",
+        "array_reduce",
+        "array_map"
+      ],
+      "answers": [
+        "array_map",
+        "array_sum"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena el programa: filtra los mayores de 10, duplícalos y muestra el resultado.",
+      "lines": [
+        "$a = [5, 12, 8, 20];",
+        "$grandes = array_filter($a, fn($n) => $n > 10);",
+        "$dobles = array_map(fn($n) => $n * 2, $grandes);",
+        "echo implode(\",\", $dobles);"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Este programa debería ordenar los números de mayor a menor con usort, pero salen de menor a mayor. Arréglalo.",
+      "language": "php",
+      "starter": "$a = [3, 9, 1];\nusort($a, fn($x, $y) => $x <=> $y);\necho implode(\" \", $a);",
+      "tests": [
+        {
+          "input": [],
+          "output": "9 3 1"
+        }
+      ],
+      "solutions": [
+        "$a = [3, 9, 1];\nusort($a, fn($x, $y) => $y <=> $x);\necho implode(\" \", $a);"
+      ],
+      "hint": "Para invertir el orden se cambian los operandos."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: lee N y luego N líneas con el formato nombre nota. Muestra los nombres de los alumnos con nota 14 o más, ordenados por nota de mayor a menor, separados por coma. Si nadie aprueba, muestra: nadie",
+      "language": "php",
+      "tests": [
+        {
+          "input": [
+            "3",
+            "Luis 12",
+            "Ana 15",
+            "Eva 18"
+          ],
+          "output": "Eva,Ana"
+        },
+        {
+          "input": [
+            "2",
+            "Sol 10",
+            "Dani 9"
+          ],
+          "output": "nadie"
+        },
+        {
+          "input": [
+            "1",
+            "Pedro 14"
+          ],
+          "output": "Pedro"
+        }
+      ],
+      "solutions": [
+        "$n = (int) trim(fgets(STDIN));\n$alumnos = [];\nfor ($i = 0; $i < $n; $i++) {\n    [$nombre, $nota] = explode(\" \", trim(fgets(STDIN)));\n    $alumnos[] = [\"nombre\" => $nombre, \"nota\" => (int) $nota];\n}\n$aprobados = array_filter($alumnos, fn($a) => $a[\"nota\"] >= 14);\nusort($aprobados, fn($a, $b) => $b[\"nota\"] <=> $a[\"nota\"]);\necho $aprobados ? implode(\",\", array_column($aprobados, \"nombre\")) : \"nadie\";"
+      ],
+      "hint": "Filtra con array_filter, ordena con usort y saca los nombres con array_column."
+    }
+  ]
+}

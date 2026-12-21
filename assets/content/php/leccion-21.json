@@ -1,0 +1,93 @@
+{
+  "id": "php-21",
+  "title": "Funciones anónimas, funciones flecha y callbacks",
+  "theory": "Hasta ahora, toda función tenía nombre. Pero a veces necesitas una función pequeña y pasajera, para usarla una sola vez o para entregársela a otra función. Para eso existen las funciones anónimas (también llamadas closures o cierres): funciones sin nombre que se guardan en una variable.\n\n```\n<?php\n$doble = function (int $n): int {\n    return $n * 2;\n};\necho $doble(5), \"\\n\";\n```\n\nSalida: `10`. Se escribe `function (...) { ... }` sin nombre, se guarda en una variable (con `;` al final, porque es una asignación) y se llama como cualquier función: `$doble(5)`. En Python equivale a `lambda`.\n\nUna función anónima, igual que cualquier función, no ve las variables de afuera. Para que las use hay que declararlo con `use`:\n\n```\n$iva = 0.18;\n$conIva = function (float $precio) use ($iva): float {\n    return $precio * (1 + $iva);\n};\necho $conIva(100), \"\\n\";\n```\n\nSalida: `118`. Con `use ($iva)` la función se queda con una copia del valor que tenía `$iva` en el momento de crearla. Sin el `use` da `Warning: Undefined variable $iva`.\n\nCuando la función es de una sola expresión, hay una forma más corta, la función flecha (arrow function, PHP 7.4):\n\n```\n$triple = fn($n) => $n * 3;\necho $triple(4), \" \", (fn($a, $b) => $a + $b)(2, 3), \"\\n\";\n```\n\nSalida: `12 5`. `fn(parámetros) => expresión`: devuelve el resultado de la expresión, sin `return` ni llaves. Y a diferencia de las anónimas normales, la flecha captura automáticamente las variables de afuera (por valor, sin `use`):\n\n```\n$descuento = 10;\n$restar = fn($n) => $n - $descuento;\n$descuento = 99;\necho $restar(50), \"\\n\";\n```\n\nSalida: `40`. Tomó el valor de `$descuento` (10) cuando se creó, y no le afectó el cambio posterior. Si necesitas varias instrucciones, usa la forma larga con `function` y `use`.\n\nPara qué sirven: para pasar comportamiento a otra función, lo que se llama callback. Una función que recibe otra como parámetro se declara con el tipo `callable`:\n\n```\nfunction aplicar(array $lista, callable $f): array {\n    $resultado = [];\n    foreach ($lista as $x) {\n        $resultado[] = $f($x);\n    }\n    return $resultado;\n}\necho implode(\",\", aplicar([1, 2, 3], fn($x) => $x * $x)), \" \";\necho implode(\",\", aplicar([\"a\", \"b\"], \"strtoupper\")), \" \";\n$largo = strlen(...);\necho $largo(\"hola\"), \"\\n\";\n```\n\nSalida:\n\n```\n1,4,9 A,B 4\n```\n\n`aplicar` no sabe qué hace con cada elemento: lo decide quien la llama. Un callable puede ser una función anónima, una flecha, o el nombre de una función existente escrito como texto (`\"strtoupper\"`). Con los tres puntos (`strlen(...)`, desde PHP 8.1) obtienes una función ya existente como valor, sin usar texto.\n\nTambién puede ser al revés: una función puede devolver otra función.\n\n```\nfunction multiplicador(int $factor): callable {\n    return fn($n) => $n * $factor;\n}\n$porCinco = multiplicador(5);\necho $porCinco(3), \" \", multiplicador(2)(8), \" \";\necho call_user_func(\"strtoupper\", \"x\"), call_user_func_array(\"max\", [3, 9, 4]);\n```\n\nSalida:\n\n```\n15 16 X9\n```\n\n`multiplicador(5)` devuelve una función que multiplica por 5, y se puede llamar directamente: `multiplicador(2)(8)`. `call_user_func` y `call_user_func_array` llaman a un callable pasándole argumentos sueltos o un arreglo.\n\nErrores comunes:\nOlvidar el `;` después de la llave de cierre cuando una función anónima se guarda en una variable.\nOlvidar `use` en una función anónima normal que usa una variable de afuera (con `fn` no hace falta).\nUsar `fn` con varias instrucciones: solo admite una expresión.\nEsperar que una variable capturada se actualice si cambia después: la función guardó una copia.\n\nIdea clave: una función anónima (`function () use ($x) {}`) o flecha (`fn($x) => ...`) es un valor que se guarda, se pasa y se devuelve; con `callable` una función puede recibir comportamiento.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "$n = 10;\n$suma = fn($x) => $x + $n;\n$n = 100;\necho $suma(1);",
+      "options": [
+        "1",
+        "101",
+        "11"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "fill_blank",
+      "question": "Crea una función flecha que sume 5 y úsala.",
+      "template": "$masCinco = ___($n) ___ $n + 5;\necho ___(10);",
+      "tokens": [
+        "->",
+        "fn",
+        "=>",
+        "$masCinco",
+        "function",
+        "masCinco"
+      ],
+      "answers": [
+        "fn",
+        "=>",
+        "$masCinco"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena la función multiplicador para que multiplicador(3) devuelva una función que multiplica por 3 (con ella, el 4 da 12).",
+      "lines": [
+        "function multiplicador(int $f): callable {",
+        "    $m = fn($n) => $n * $f;",
+        "    return $m;",
+        "}"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Esta función anónima debería sumar el IVA, pero da un aviso de variable no definida. Arréglala.",
+      "language": "php",
+      "starter": "$iva = 0.18;\n$conIva = function ($p) {\n    return $p * (1 + $iva);\n};\necho $conIva(100);",
+      "tests": [
+        {
+          "input": [],
+          "output": "118"
+        }
+      ],
+      "solutions": [
+        "$iva = 0.18;\n$conIva = function ($p) use ($iva) {\n    return $p * (1 + $iva);\n};\necho $conIva(100);",
+        "$iva = 0.18;\n$conIva = fn($p) => $p * (1 + $iva);\necho $conIva(100);"
+      ],
+      "hint": "Una función anónima normal necesita decir qué variables de afuera va a usar."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: escribe una función aplicarDosVeces(callable $f, int $x): int que aplique f dos veces (f(f(x))). Lee x y muestra el resultado de aplicarle la función «multiplicar por 3» dos veces.",
+      "language": "php",
+      "tests": [
+        {
+          "input": [
+            "2"
+          ],
+          "output": "18"
+        },
+        {
+          "input": [
+            "0"
+          ],
+          "output": "0"
+        },
+        {
+          "input": [
+            "5"
+          ],
+          "output": "45"
+        }
+      ],
+      "solutions": [
+        "function aplicarDosVeces(callable $f, int $x): int {\n    return $f($f($x));\n}\n$x = (int) trim(fgets(STDIN));\necho aplicarDosVeces(fn($n) => $n * 3, $x);",
+        "function aplicarDosVeces(callable $f, int $x): int {\n    $primero = $f($x);\n    return $f($primero);\n}\n$x = (int) trim(fgets(STDIN));\necho aplicarDosVeces(function ($n) {\n    return $n * 3;\n}, $x);"
+      ],
+      "hint": "La función recibe otra función y la llama dos veces."
+    }
+  ]
+}

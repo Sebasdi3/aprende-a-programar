@@ -62,5 +62,33 @@
  "php-16": [
   "Ordenar con `sort`, `rsort`, `asort`, `arsort`, `ksort` (y que devuelven `true`), cortar con `array_slice`, `array_reverse`, unir con `array_merge` y con `...`, y combinar funciones para obtener los tres mayores.",
   "Arreglos y sus funciones de búsqueda y resumen (lección 15), asociativos (lección 13) y `implode`/`explode` (lección 11)."
+ ],
+ "php-17": [
+  "Definir funciones con `function`, parámetros y argumentos, `return` (y varios `return`), que sin `return` se devuelve `null`, usar funciones antes de definirlas y los errores `ArgumentCountError` y `Call to undefined function`.",
+  "Ciclos `for` y `while` (lecciones 8 y 9), condicionales (lección 6) y los patrones acumulador y contador (lección 10)."
+ ],
+ "php-18": [
+  "Tipos de parámetros y de retorno (`int`, `float`, `string`, `bool`, `array`, `mixed`, `void`), `?tipo` y tipos unión `a|b`, conversión silenciosa frente a `declare(strict_types=1);` y el error `TypeError`.",
+  "Funciones, parámetros y `return` (lección 17), conversión de tipos con `(int)` (lección 4) y el ternario (lección 6)."
+ ],
+ "php-19": [
+  "Valores por defecto, argumentos con nombre, funciones variádicas (`...$args`), el operador `...` al llamar, devolver varios valores con un arreglo y desestructurar con `[$a, $b] = ...`.",
+  "Funciones y tipos (lecciones 17 y 18), el operador `...` con arreglos (lección 16) y `array_sum`, `min` y `max` (lección 15)."
+ ],
+ "php-20": [
+  "Alcance local de las variables, por qué no se ve afuera lo de adentro, pasar lo necesario por parámetro, `global` (y por qué evitarlo), `static`, paso por referencia con `&` y la trampa del `foreach` por referencia.",
+  "Funciones, parámetros y `return` (lecciones 17 a 19), que el `foreach` trabaja con copias (lección 12) y los arreglos (lecciones 11 a 16)."
+ ],
+ "php-21": [
+  "Funciones anónimas, `use`, funciones flecha `fn`, `callable`, callbacks con nombre de función como texto y con `strlen(...)`, funciones que devuelven funciones, `call_user_func` y `call_user_func_array`.",
+  "Funciones, tipos y argumentos (lecciones 17 a 19), alcance de las variables (lección 20) y arreglos (lecciones 11 a 16)."
+ ],
+ "php-22": [
+  "`array_map`, `array_filter` (y que conserva las claves), `array_reduce`, `usort` con `<=>` y `strcmp`, `array_column` y cuándo conviene un `foreach` en lugar de estas funciones.",
+  "Funciones anónimas y flecha (lección 21), listas de registros (lección 14) y `sort`, `array_values` y `array_sum` (lecciones 15 y 16)."
+ ],
+ "php-23": [
+  "Recursión: caso base y caso recursivo, la pila de llamadas, factorial, suma de dígitos, invertir un texto, Fibonacci (y por qué es lento), aplanar arreglos anidados y cuándo preferir un ciclo.",
+  "Funciones con tipos y `return` (lecciones 17 y 18), `substr` y los índices de un texto (lección 3), condicionales (lección 6) y arreglos anidados (lección 14)."
  ]
 }

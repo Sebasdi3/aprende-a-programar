@@ -1,0 +1,94 @@
+{
+  "id": "php-20",
+  "title": "Alcance de las variables, static y referencias",
+  "theory": "Las variables de una función son privadas: existen solo mientras la función se ejecuta y nadie de afuera puede verlas. A eso se le llama alcance (scope). Imagina que cada función es una habitación con la puerta cerrada: lo que está adentro no se ve desde el pasillo, y viceversa.\n\n```\n<?php\n$contador = 10;\nfunction sumarUno() {\n    $contador = 1;\n    $contador++;\n    return $contador;\n}\necho sumarUno(), \" \", $contador, \"\\n\";\n```\n\nSalida:\n\n```\n2 10\n```\n\nLa `$contador` de la función no es la misma que la de afuera: son dos variables distintas con el mismo nombre. La de afuera sigue valiendo 10. Esto es una ventaja: puedes usar nombres cortos adentro sin pisar nada. Pero también significa que una función no puede leer una variable de afuera si no se la pasas:\n\n```\n$limite = 5;\nfunction superaLimite($n) {\n    return $n > $limite;\n}\n```\n\nAquí `$limite` dentro de la función no existe, y da `Warning: Undefined variable $limite`. La solución limpia es pasarla como parámetro: `function superaLimite($n, $limite)`. PHP tiene `global $limite;` para saltarse la regla (y `$GLOBALS[\"limite\"]`), pero se desaconseja: las funciones que leen variables ocultas son difíciles de probar y de entender. Pasa siempre lo que la función necesita como parámetro.\n\nVariables static. Normalmente una variable local se destruye al terminar la función. Con `static` se conserva entre llamadas:\n\n```\nfunction llamadas() {\n    static $veces = 0;\n    $veces++;\n    return $veces;\n}\necho llamadas(), llamadas(), llamadas(), \"\\n\";\n```\n\nSalida: `123`. La línea `static $veces = 0;` solo se ejecuta la primera vez; después `$veces` conserva el valor que tenía. Sirve para contadores y para guardar resultados ya calculados (caché) sin usar variables globales.\n\nPaso de parámetros por valor y por referencia. Normalmente una función recibe una copia del valor: si la cambia, el original queda igual. Si antepones `&` al parámetro, la función recibe la variable misma (una referencia) y los cambios sí afectan al original:\n\n```\nfunction intercambiar(&$a, &$b) {\n    $tmp = $a;\n    $a = $b;\n    $b = $tmp;\n}\n$x = 1;\n$y = 2;\nintercambiar($x, $y);\necho \"$x $y\\n\";\nfunction duplicar(array &$lista) {\n    foreach ($lista as $i => $v) {\n        $lista[$i] = $v * 2;\n    }\n}\n$datos = [1, 2, 3];\nduplicar($datos);\necho implode(\",\", $datos), \"\\n\";\n```\n\nSalida:\n\n```\n2 1\n2,4,6\n```\n\nLas referencias son útiles, pero hacen que una función tenga efectos «a escondidas», así que úsalas solo cuando el nombre de la función lo deje claro (`intercambiar`, `agregarElemento`). En general es más claro devolver el valor nuevo con `return` y que quien llama lo guarde: `$datos = duplicar($datos);`.\n\nUna referencia también existe en el `foreach`, y tiene una trampa famosa:\n\n```\n$a = [1, 2, 3];\nforeach ($a as &$x) {\n    $x *= 2;\n}\nunset($x);\necho implode(\",\", $a), \"\\n\";\n```\n\nSalida: `2,4,6`. Con `&$x` el elemento no es una copia (como vimos en la lección 12) sino el elemento mismo, así que sí se modifica el arreglo. Y `unset($x)` después es obligatorio: `$x` queda enlazada al último elemento, y si luego se reutiliza el nombre `$x` en otro `foreach`, ese último elemento se sobrescribe:\n\n```\n$b = [1, 2, 3];\nforeach ($b as &$y) {\n}\nforeach ($b as $y) {\n}\necho implode(\",\", $b);\n```\n\nSalida: `1,2,2`. El segundo ciclo, sin querer, copió valores sobre el último elemento. Por eso se recomienda evitar `&` en `foreach`: usa `$a[$i] = ...` como en la lección 12.\n\nErrores comunes:\nLeer afuera una variable creada adentro (o al revés): da `Warning: Undefined variable`.\nEsperar que una función cambie un argumento sin haber declarado `&`.\nOlvidar `unset($x)` después de un `foreach` por referencia.\nAbusar de `global`: dificulta saber quién cambia qué.\n\nIdea clave: cada función tiene sus propias variables (alcance local); lo que necesita lo recibe por parámetro; `static` conserva un valor entre llamadas y `&` pasa la variable original en vez de una copia.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "function contar() {\n    static $n = 0;\n    $n++;\n    return $n;\n}\ncontar();\ncontar();\necho contar();",
+      "options": [
+        "1",
+        "3",
+        "0"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "fill_blank",
+      "question": "Haz que la función cambie la variable original, no una copia.",
+      "template": "function agregarUno(___$n) {\n    $n++;\n}\n$x = 5;\nagregarUno(___);\necho $x;",
+      "tokens": [
+        "global",
+        "$n",
+        "$x",
+        "&",
+        "*"
+      ],
+      "answers": [
+        "&",
+        "$x"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena la función para que el contador recuerde su valor entre llamadas. Después se llama tres veces y se muestra la última.",
+      "lines": [
+        "function siguiente() {",
+        "    static $n = 0;",
+        "    $n++;",
+        "    return $n;",
+        "}"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Esta función debería decir si un número supera el límite, pero da un aviso de variable no definida. Arréglala pasando el límite como parámetro.",
+      "language": "php",
+      "starter": "$limite = 5;\nfunction superaLimite($n) {\n    return $n > $limite;\n}\nvar_dump(superaLimite(9));",
+      "tests": [
+        {
+          "input": [],
+          "output": "bool(true)"
+        }
+      ],
+      "solutions": [
+        "$limite = 5;\nfunction superaLimite($n, $limite) {\n    return $n > $limite;\n}\nvar_dump(superaLimite(9, $limite));"
+      ],
+      "hint": "Lo que la función necesita debe llegarle como argumento."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: escribe una función intercambiar(&$a, &$b) que cambie los valores de dos variables. Lee dos números, intercámbialos y muestra: primero segundo (con un espacio).",
+      "language": "php",
+      "tests": [
+        {
+          "input": [
+            "1",
+            "2"
+          ],
+          "output": "2 1"
+        },
+        {
+          "input": [
+            "hola",
+            "adios"
+          ],
+          "output": "adios hola"
+        },
+        {
+          "input": [
+            "7",
+            "7"
+          ],
+          "output": "7 7"
+        }
+      ],
+      "solutions": [
+        "function intercambiar(&$a, &$b) {\n    $tmp = $a;\n    $a = $b;\n    $b = $tmp;\n}\n$x = trim(fgets(STDIN));\n$y = trim(fgets(STDIN));\nintercambiar($x, $y);\necho \"$x $y\";",
+        "function intercambiar(&$a, &$b) {\n    [$a, $b] = [$b, $a];\n}\n$x = trim(fgets(STDIN));\n$y = trim(fgets(STDIN));\nintercambiar($x, $y);\necho $x . \" \" . $y;"
+      ],
+      "hint": "Los parámetros deben ir con & para modificar las variables de afuera."
+    }
+  ]
+}

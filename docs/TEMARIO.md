@@ -13,7 +13,7 @@ Documento de referencia para el contenido de la app. Cualquier lección nueva de
 - La dificultad sube de forma gradual. Cada curso sigue la ruta estándar del lenguaje, desde "hola mundo" hasta proyectos grandes.
 - Cada curso cierra con un mini-proyecto y trae una **referencia rápida** que se puede consultar sin internet.
 - La teoría puede incluir videos descargados para uso personal.
-- **Estado actual:** PHP lleva 48 de 67 lecciones (bloques «Primeros pasos», «Control del flujo» y «Arreglos»; rama `php-curso-completo`). Python está completo (lecciones 1–69); Lógica está completa (lecciones 1–21: 19 temas más 2 mini-proyectos); Git, GitHub y consola está completo (lecciones 1–40: consola, Git local, GitHub, GitHub Desktop y el mini-proyecto). Las redactadas se marcan con ✅ en las listas de abajo. Se redactaron con 5 ejercicios cada una (el formato admite de 3 a 5); si se prefiere seguir al pie de la letra la regla de arriba (3 en teoría, 4 en práctica), se pueden recortar. El detalle de cada lección redactada (temas, estructura y descripción de sus ejercicios) está en la sección «Lecciones ya redactadas» al final de este documento.
+- **Estado actual:** PHP lleva 51 de 67 lecciones (bloques «Primeros pasos», «Control del flujo» y «Arreglos»; rama `php-curso-completo`). Python está completo (lecciones 1–69); Lógica está completa (lecciones 1–21: 19 temas más 2 mini-proyectos); Git, GitHub y consola está completo (lecciones 1–40: consola, Git local, GitHub, GitHub Desktop y el mini-proyecto). Las redactadas se marcan con ✅ en las listas de abajo. Se redactaron con 5 ejercicios cada una (el formato admite de 3 a 5); si se prefiere seguir al pie de la letra la regla de arriba (3 en teoría, 4 en práctica), se pueden recortar. El detalle de cada lección redactada (temas, estructura y descripción de sus ejercicios) está en la sección «Lecciones ya redactadas» al final de este documento.
 - Orden de cursos: Lógica y estructuras de datos → Git, GitHub y consola → Python → PHP → SQL → HTML y CSS → JavaScript → Laravel → Java → COBOL → Fortran.
 
 ---
@@ -303,9 +303,9 @@ Convenciones del curso (detalle en `docs/FORMATO-LECCIONES.md`): los ejercicios 
 48. Métodos mágicos, comparar y clonar objetos ✅
 
 **Organización del código**
-49. Namespaces y autoload
-50. Composer y paquetes
-51. Estilo (PSR-12) y pruebas con PHPUnit
+49. Namespaces y autoload ✅
+50. Composer y paquetes ✅
+51. Estilo (PSR-12) y pruebas con PHPUnit ✅
 
 **Base de datos con PDO** (SQLite para practicar sin instalar nada; MySQL como motor de producción, enlazado con el curso de SQL)
 52. PDO: conectarse a la base de datos
@@ -543,7 +543,7 @@ El lenguaje de bancos, seguros y gobierno: sigue moviendo millones de transaccio
 Estructura de cada lección redactada: teoría corta con ejemplos y 5 ejercicios. En los cursos de lenguajes el orden habitual es: 1) predecir la salida (opción múltiple), 2) completar con fichas, 3) ordenar líneas, 4) escribir código sencillo, 5) escribir código que mezcla lo anterior. El curso de Lógica usa opción múltiple, completar y ordenar (sin escribir código, porque el pseudocódigo no se puede comprobar). El detalle de cada tipo está en `docs/FORMATO-LECCIONES.md`.
 
 <!-- DETALLE-LECCIONES:INICIO -->
-**Resumen:** Lógica y estructuras de datos: 21 lecciones, Git, GitHub y consola: 40 lecciones, Python: 69 lecciones, PHP: 48 lecciones, SQL: 28 lecciones (total 206).
+**Resumen:** Lógica y estructuras de datos: 21 lecciones, Git, GitHub y consola: 40 lecciones, Python: 69 lecciones, PHP: 51 lecciones, SQL: 28 lecciones (total 209).
 
 
 Generado con `python3 tools/resumen_lecciones.py` a partir de los JSON de `assets/content/`. Las líneas «Qué enseña» y «Retoma» salen de las notas escritas a mano en ese script.
@@ -2869,6 +2869,45 @@ Generado con `python3 tools/resumen_lecciones.py` a partir de los JSON de `asset
   3. **Ordenar líneas** (4 líneas): Ordena el programa: crea una caja, clónala, cambia el valor de la copia y muestra los dos valores (original y copia).
   4. **Escribir código** (1 soluciones aceptadas, 1 ejemplos): Este programa debería dejar el pedido original en Lima al cambiar la ciudad de la copia, pero el original cambia también. Arréglalo con __clone.
   5. **Escribir código** (1 soluciones aceptadas, 5 ejemplos): Reto: fracciones. Escribe una clase Fraccion (numerador y denominador, siempre simplificada con el máximo común divisor) con el método sumar(Fraccion): Fraccion que devuelva una fracción nueva y __toString que muestre «n/d» (o solo «n» si el denominador es 1). Lee dos fracciones con el formato n/d y muestra su suma.
+
+#### PHP · lección 49: Namespaces y autoload
+
+- Identificador y archivo: `php-49` · `assets/content/php/leccion-49.json`
+- Qué enseña: Namespaces (`namespace`, nombres completamente calificados), `use` (con `as`, agrupado, para funciones y constantes), la barra inicial para clases globales, `::class` y `__NAMESPACE__`, `spl_autoload_register` y la convención PSR-4 de un archivo por clase.
+- Retoma de antes: Clases (lecciones 39 a 43), `require` y `__DIR__` (lección 38) y funciones de texto como `substr` y `str_replace` (lección 24).
+- Teoría: 829 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (2 huecos, 5 fichas): Declara un namespace, y desde otro bloque importa la clase con su nombre corto.
+  3. **Ordenar líneas** (5 líneas): Ordena la función que arma la ruta del archivo de una clase (con PSR-4), quitando el prefijo del namespace.
+  4. **Escribir código** (2 soluciones aceptadas, 1 ejemplos): Este programa, dentro de un namespace, usa la clase DateTime y falla con «Class not found». Arréglalo (debe mostrar el año 2026).
+  5. **Escribir código** (1 soluciones aceptadas, 3 ejemplos): Reto: resolutor de clases. La primera línea es N; después van N líneas con el formato prefijo=carpeta (por ejemplo App\=src/); después, nombres de clases hasta el final de la entrada. Por cada clase muestra el archivo que le corresponde (la carpeta del prefijo más largo que coincida + el resto del nombre con barras normales + .php), o no encontrada si ningún prefijo coincide.
+
+#### PHP · lección 50: Composer y paquetes
+
+- Identificador y archivo: `php-50` · `assets/content/php/leccion-50.json`
+- Qué enseña: Qué es Composer y Packagist, `composer.json` (`name`, `require`, `autoload`, `scripts`), `composer init`, `require`, `install`, `update`, `remove`, `show`, `validate`, `dump-autoload` y `run-script`, `vendor/` y `composer.lock` (qué se sube a Git), `vendor/autoload.php` y el versionado semántico con `^`, `~` y `*`.
+- Retoma de antes: Namespaces y autoload PSR-4 (lección 49), JSON (lección 29) y `require` (lección 38).
+- Teoría: 929 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (2 huecos, 5 fichas): Recorre las dependencias de composer.json y muestra cada paquete con su versión.
+  3. **Ordenar líneas** (4 líneas): Ordena el programa: lee las dependencias, agrega monolog y muestra los nombres en orden alfabético.
+  4. **Escribir código** (1 soluciones aceptadas, 3 ejemplos): Esta función debería decir si una versión cumple la restricción ^X.Y.Z (misma versión mayor, igual o más nueva), pero acepta la 2.0.0 para ^1.2.3. Arréglala.
+  5. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Reto: comprobador de versiones. Lee N y después N líneas con el formato «versión restricción». La restricción puede ser ^X.Y.Z (X mayor que 0: igual o más nueva sin cambiar X), ~X.Y.Z (igual o más nueva sin cambiar X.Y) o una versión exacta. Muestra sí o no para cada una.
+
+#### PHP · lección 51: Estilo (PSR-12) y pruebas con PHPUnit
+
+- Identificador y archivo: `php-51` · `assets/content/php/leccion-51.json`
+- Qué enseña: El estilo PSR-12 (sangría, nombres, llaves de clases y métodos, orden del archivo), `php -l`, qué son las pruebas automáticas, PHPUnit (`TestCase`, métodos `test...`, `assertSame`, `assertEqualsWithDelta`, `expectException`, `@dataProvider`, `--testdox`), cómo leer un fallo y un probador de juguete con callables y excepciones.
+- Retoma de antes: Excepciones (lección 47), callables y funciones flecha (lección 21), Composer y `require-dev` (lección 50) y clases con dependencias inyectadas (lección 46).
+- Teoría: 1145 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (2 huecos, 5 fichas): Convierte un nombre de snake_case a camelCase.
+  3. **Ordenar líneas** (4 líneas): Ordena el programa que convierte «obtener_nombre_usuario» a camelCase paso a paso.
+  4. **Escribir código** (1 soluciones aceptadas, 1 ejemplos): Este probador debería mostrar «FALLÓ suma: esperaba 3» cuando una prueba falla, pero no muestra nada. Arréglalo.
+  5. **Escribir código** (1 soluciones aceptadas, 3 ejemplos): Reto: probador de juguete. Lee N y después N líneas con el formato nombre esperado actual (números enteros). Por cada una, ejecuta una prueba que compare con === (convierte a entero) y muestra OK nombre o FALLÓ nombre: esperaba X y fue Y. Al final muestra N pruebas, F fallos.
 
 ### SQL
 

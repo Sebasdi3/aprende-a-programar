@@ -265,7 +265,10 @@
         "php/leccion-45.json",
         "php/leccion-46.json",
         "php/leccion-47.json",
-        "php/leccion-48.json"
+        "php/leccion-48.json",
+        "php/leccion-49.json",
+        "php/leccion-50.json",
+        "php/leccion-51.json"
       ],
       "sections": [
         {
@@ -299,6 +302,10 @@
         {
           "from": 39,
           "title": "Programación orientada a objetos"
+        },
+        {
+          "from": 49,
+          "title": "Organización del código"
         }
       ]
     },

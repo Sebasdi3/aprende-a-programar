@@ -194,7 +194,7 @@ class Resp:
         return f"Resp({self.estado}, {self.cabeceras}, {self.cuerpo!r})"
 
 
-def web(archivos, peticiones, cookies=True):
+def web(archivos, peticiones, cookies=True, router=None):
     """Levanta `php -S` con `archivos` {ruta: contenido}, hace las `peticiones` en orden y
     devuelve una lista de Resp. Cada petición: (metodo, ruta) o (metodo, ruta, datos_dict).
     No sigue redirecciones (para poder verlas) y guarda las cookies entre peticiones."""
@@ -208,7 +208,8 @@ def web(archivos, peticiones, cookies=True):
         with socket.socket() as sk:
             sk.bind(("127.0.0.1", 0))
             puerto = sk.getsockname()[1]
-        proc = subprocess.Popen([PHP, *OPCIONES, "-d", "output_buffering=0", "-S", f"127.0.0.1:{puerto}", "-t", tmp],
+        proc = subprocess.Popen([PHP, *OPCIONES, "-d", "output_buffering=0", "-S", f"127.0.0.1:{puerto}", "-t", tmp,
+                                *([router] if router else [])],
                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, cwd=tmp)
         try:
             for _ in range(100):
@@ -221,13 +222,15 @@ def web(archivos, peticiones, cookies=True):
             for p in peticiones:
                 metodo, ruta = p[0], p[1]
                 datos = p[2] if len(p) > 2 else None
-                cab = {}
+                cab = dict(p[3]) if len(p) > 3 else {}
                 if cookies and jar:
                     cab["Cookie"] = "; ".join(f"{k}={v}" for k, v in jar.items())
                 cuerpo = None
-                if datos is not None:
+                if isinstance(datos, (str, bytes)):
+                    cuerpo = datos
+                elif datos is not None:
                     cuerpo = urllib.parse.urlencode(datos)
-                    cab["Content-Type"] = "application/x-www-form-urlencoded"
+                    cab.setdefault("Content-Type", "application/x-www-form-urlencoded")
                 con = http.client.HTTPConnection("127.0.0.1", puerto, timeout=10)
                 con.request(metodo, ruta, body=cuerpo, headers=cab)
                 r = con.getresponse()
@@ -250,12 +253,59 @@ def web(archivos, peticiones, cookies=True):
             proc.wait()
 
 
-def ej_web(archivos, peticiones, esperado, cookies=True):
+def ej_web(archivos, peticiones, esperado, cookies=True, router=None):
     """`esperado`: lista con, por petición, el cuerpo exacto (str) o una función(Resp)->bool."""
-    rs = web(archivos, peticiones, cookies)
+    rs = web(archivos, peticiones, cookies, router)
     assert len(rs) == len(esperado)
     for r, e in zip(rs, esperado):
         if callable(e):
             assert e(r), r
         else:
             assert r.cuerpo.strip() == e.strip(), (r.cuerpo, e)
+
+
+def cmd(archivos, comandos, env=None, carpeta_fija="/proyecto"):
+    """Ejecuta comandos de consola (bash) en una carpeta temporal con `archivos`.
+    Devuelve [(codigo_de_salida, salida_combinada), ...]. La ruta temporal se muestra como /proyecto."""
+    ent = dict(os.environ, COMPOSER_ALLOW_SUPERUSER="1", COMPOSER_NO_INTERACTION="1", COMPOSER_HOME="/tmp/composer-home")
+    ent.update(env or {})
+    with tempfile.TemporaryDirectory() as tmp:
+        for nombre, contenido in archivos.items():
+            ruta = os.path.join(tmp, nombre)
+            os.makedirs(os.path.dirname(ruta), exist_ok=True)
+            with open(ruta, "w", encoding="utf-8") as f:
+                f.write(contenido)
+        resultados = []
+        for c in comandos:
+            r = subprocess.run(["bash", "-c", c], cwd=tmp, capture_output=True, text=True, timeout=120, env=ent)
+            resultados.append((r.returncode, (r.stdout + r.stderr).replace(tmp, carpeta_fija).strip()))
+        return resultados
+
+
+def ej_cliente(archivos, codigo, salida, entradas=()):
+    """Levanta `php -S` con `archivos` y ejecuta un programa cliente (cuerpo PHP) en el que
+    {URL} se reemplaza por la dirección del servidor. Compara la salida."""
+    with tempfile.TemporaryDirectory() as tmp:
+        for nombre, contenido in archivos.items():
+            ruta = os.path.join(tmp, nombre)
+            os.makedirs(os.path.dirname(ruta), exist_ok=True)
+            with open(ruta, "w", encoding="utf-8") as f:
+                f.write(contenido)
+        with socket.socket() as sk:
+            sk.bind(("127.0.0.1", 0))
+            puerto = sk.getsockname()[1]
+        proc = subprocess.Popen([PHP, *OPCIONES, "-d", "output_buffering=0", "-S", f"127.0.0.1:{puerto}", "-t", tmp],
+                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, cwd=tmp)
+        try:
+            for _ in range(100):
+                try:
+                    socket.create_connection(("127.0.0.1", puerto), 0.2).close()
+                    break
+                except OSError:
+                    time.sleep(0.05)
+            codigo = codigo.replace("{URL}", f"http://127.0.0.1:{puerto}")
+            ok, got = _correr(codigo.strip("\n"), entradas)
+            assert ok and got == _limpiar(salida), (codigo, salida, got)
+        finally:
+            proc.kill()
+            proc.wait()

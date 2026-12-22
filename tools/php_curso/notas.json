@@ -190,5 +190,17 @@
  "php-48": [
   "`__toString` y `Stringable`, `__invoke`, `__get`/`__isset` (y por qué usarlos poco), comparar objetos con `==` y `===`, copia superficial y profunda con `clone` y `__clone`, y `JsonSerializable`.",
   "Clases y constructores (lecciones 39 y 40), interfaces (lección 43), funciones callable (lección 21) y JSON (lección 29)."
+ ],
+ "php-49": [
+  "Namespaces (`namespace`, nombres completamente calificados), `use` (con `as`, agrupado, para funciones y constantes), la barra inicial para clases globales, `::class` y `__NAMESPACE__`, `spl_autoload_register` y la convención PSR-4 de un archivo por clase.",
+  "Clases (lecciones 39 a 43), `require` y `__DIR__` (lección 38) y funciones de texto como `substr` y `str_replace` (lección 24)."
+ ],
+ "php-50": [
+  "Qué es Composer y Packagist, `composer.json` (`name`, `require`, `autoload`, `scripts`), `composer init`, `require`, `install`, `update`, `remove`, `show`, `validate`, `dump-autoload` y `run-script`, `vendor/` y `composer.lock` (qué se sube a Git), `vendor/autoload.php` y el versionado semántico con `^`, `~` y `*`.",
+  "Namespaces y autoload PSR-4 (lección 49), JSON (lección 29) y `require` (lección 38)."
+ ],
+ "php-51": [
+  "El estilo PSR-12 (sangría, nombres, llaves de clases y métodos, orden del archivo), `php -l`, qué son las pruebas automáticas, PHPUnit (`TestCase`, métodos `test...`, `assertSame`, `assertEqualsWithDelta`, `expectException`, `@dataProvider`, `--testdox`), cómo leer un fallo y un probador de juguete con callables y excepciones.",
+  "Excepciones (lección 47), callables y funciones flecha (lección 21), Composer y `require-dev` (lección 50) y clases con dependencias inyectadas (lección 46)."
  ]
 }

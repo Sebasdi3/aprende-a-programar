@@ -1,0 +1,106 @@
+{
+  "id": "php-50",
+  "title": "Composer y paquetes",
+  "theory": "Casi nadie escribe todo desde cero. Para enviar correos, generar PDF, hablar con una API de pagos, guardar registros de lo que pasa o hacer pruebas, ya existe código escrito, probado y gratuito, publicado por otras personas como paquetes (también llamados bibliotecas o librerías). Composer es el administrador de paquetes de PHP: descarga los paquetes que tu proyecto necesita, descarga los que ellos necesitan a su vez (sus dependencias) y escribe el autoload de todo. Es el equivalente de `pip` en Python o `npm` en JavaScript. Los paquetes se publican en un catálogo público llamado Packagist (`packagist.org`).\n\nTodo gira alrededor de un archivo, `composer.json`, que describe tu proyecto:\n\n```\n{\n    \"name\": \"demo/tienda\",\n    \"description\": \"Tienda de prueba\",\n    \"type\": \"project\",\n    \"autoload\": {\"psr-4\": {\"App\\\\\": \"src/\"}},\n    \"require\": {\"php\": \">=8.1\"}\n}\n```\n\n`name` tiene la forma `vendedor/proyecto`. `require` lista lo que tu programa necesita para funcionar (la versión de PHP, extensiones y paquetes). `autoload` le dice a Composer que el namespace `App\\` vive en la carpeta `src/`, la misma regla PSR-4 que escribiste a mano en la lección anterior. Para crear un `composer.json` desde cero: `composer init`.\n\n`composer dump-autoload` genera la carpeta `vendor/` con el autoloader (y muestra `Generating autoload files` y `Generated autoload files`). A partir de ahí, basta una línea al inicio de tu programa para tener todas las clases:\n\n```\n<?php\nrequire __DIR__ . \"/vendor/autoload.php\";\n\necho (new App\\Modelo\\Usuario(\"Ana\"))->nombre;\n```\n\nInstalar un paquete. El comando es `composer require vendedor/paquete`. Por ejemplo, el popular sistema de registros Monolog se instalaría con:\n\n```\ncomposer require monolog/monolog\n```\n\n(Este comando descarga desde Packagist, así que necesita internet.) Composer elige la versión más reciente compatible, la descarga a `vendor/`, la anota en `composer.json` y regenera el autoload. Cualquier clase del paquete ya se puede usar con su namespace, sin ningún `require`.\n\nPara que veas la salida real de estos comandos sin depender de internet, usaremos un paquete local, que Composer trata igual que uno de Packagist (el paquete `demo/saludos` vive en una carpeta `paquetes/saludos` de tu proyecto). Así se ve instalarlo:\n\n```\n$ composer require demo/saludos:@dev\n...\nPackage operations: 1 install, 0 updates, 0 removals\n  - Installing demo/saludos (1.0.0): Symlinking from paquetes/saludos\nGenerating autoload files\n$ php index.php\nAna Hola, Eva\n```\n\nLo que dejó el comando en tu carpeta:\n`vendor/`: el código de los paquetes y el autoload. **No se edita a mano ni se sube al repositorio Git**: se puede regenerar\n`composer.lock`: el registro exacto de qué versión de cada paquete quedó instalada. **Sí se sube a Git**, para que todo el equipo (y el servidor) use exactamente las mismas versiones\n`composer.json`: ahora con `demo/saludos` dentro de `require`\n\nLos comandos que usarás todo el tiempo:\n`composer install`: instala lo que dice `composer.lock` (si no existe, lo crea). Es lo que se ejecuta al clonar un proyecto o en el servidor\n`composer update`: busca versiones nuevas dentro de lo permitido por `composer.json` y actualiza `composer.lock`\n`composer require paquete`: agrega un paquete nuevo. Con `--dev` lo agrega como dependencia solo de desarrollo (por ejemplo, PHPUnit), dentro de `require-dev`\n`composer remove paquete`: lo quita (muestra `Removing demo/saludos (1.0.0)`)\n`composer show`: lista los paquetes instalados (`demo/saludos 1.0.0`)\n`composer validate`: revisa que `composer.json` esté bien escrito (`./composer.json is valid`)\n`composer run-script nombre` (o `composer nombre`): ejecuta un script que definas en `\"scripts\"`, para atajar tareas largas (por ejemplo `\"test\": \"phpunit\"`)\n\nPor eso los equipos hacen lo siguiente: borrar `vendor/` no tiene ninguna importancia, porque `composer install` lo reconstruye idéntico a partir del `composer.lock`:\n\n```\n$ rm -rf vendor && composer install\nInstalling dependencies from lock file (including require-dev)\n...\n  - Installing demo/saludos (1.0.0): Symlinking from paquetes/saludos\nGenerating autoload files\n```\n\nVersiones y SemVer. Los paquetes numeran sus versiones como `MAYOR.MENOR.PARCHE` (versionado semántico): el PARCHE sube con correcciones, el MENOR con funciones nuevas que no rompen nada, y el MAYOR cuando hay cambios que **rompen** el código que lo usaba. En `composer.json` no pides una versión exacta, sino un rango que expresa en qué cambios confías:\n\n```\nVersión  Restricción   ¿Cumple?\n1.2.3    ^1.2.3        sí\n1.9.0    ^1.2.3        sí\n2.0.0    ^1.2.3        no\n1.2.2    ^1.2.3        no\n1.2.9    ~1.2.3        sí\n1.3.0    ~1.2.3        no\n1.9.0    ~1.2          sí\n2.0.0    ~1.2          no\n0.3.5    ^0.3          sí\n0.4.0    ^0.3          no\n1.5.2    1.5.*         sí\n1.6.0    1.5.*         no\n```\n\n(Esta tabla se comprobó con la propia biblioteca de versiones de Composer.) Se lee así:\n`^1.2.3` (acento circunflejo): «esta versión o una más nueva, sin pasar al siguiente MAYOR»; es la más usada. Equivale a `>=1.2.3 <2.0.0`. Con `0.x` es más estricta: `^0.3` es `>=0.3.0 <0.4.0`\n`~1.2.3` (tilde): «esta versión o más nueva, pero solo parches»: `>=1.2.3 <1.3.0`. Con dos números (`~1.2`) permite subir el menor: `>=1.2 <2.0`\n`1.5.*`: cualquier versión 1.5\nSe pueden combinar: `>=1.2 <1.6`\n\nUn archivo `composer.json` se puede leer con lo que ya sabes, porque es JSON (lección 29):\n\n```\n$c = json_decode($json, true);\nforeach ($c[\"require\"] as $paquete => $version) {\n    echo $paquete, \" \", $version, \"\\n\";\n}\n```\n\nErrores comunes:\nSubir `vendor/` a Git (pesa miles de archivos y se regenera). Se agrega a `.gitignore`.\nNo subir `composer.lock` en un proyecto: cada persona instalaría versiones distintas.\nEditar archivos dentro de `vendor/`: se pierden en la siguiente instalación.\nOlvidar `require __DIR__ . \"/vendor/autoload.php\";` y que no se encuentren las clases.\nCambiar `autoload` en `composer.json` (por ejemplo, agregar un namespace nuevo) y no ejecutar `composer dump-autoload`.\nInstalar paquetes sin mirar: un paquete es código de otras personas que se ejecuta en tu programa. Revisa su popularidad, su mantenimiento y su licencia.\n\nIdea clave: Composer descarga los paquetes de `composer.json` a `vendor/`, deja las versiones exactas en `composer.lock` y genera `vendor/autoload.php`; las restricciones de versión (`^`, `~`) dicen cuántos cambios aceptas.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "$json = '{\"require\": {\"php\": \">=8.1\", \"monolog/monolog\": \"^3.0\"}}';\n$c = json_decode($json, true);\necho count($c[\"require\"]), \" \", implode(\",\", array_keys($c[\"require\"]));",
+      "options": [
+        "2 php,monolog/monolog",
+        "1 monolog/monolog",
+        "2 >=8.1,^3.0"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "fill_blank",
+      "question": "Recorre las dependencias de composer.json y muestra cada paquete con su versión.",
+      "template": "$c = [\"require\" => [\"php\" => \">=8.1\", \"monolog/monolog\" => \"^3.0\"], \"autoload\" => []];\nforeach (___ as ___ => $version) {\n    echo $paquete, \" \", $version, \"\\n\";\n}",
+      "tokens": [
+        "$c[\"require\"]",
+        "$version",
+        "$c",
+        "$paquete",
+        "$c[\"autoload\"]"
+      ],
+      "answers": [
+        "$c[\"require\"]",
+        "$paquete"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena el programa: lee las dependencias, agrega monolog y muestra los nombres en orden alfabético.",
+      "lines": [
+        "$c = json_decode('{\"require\":{\"php\":\">=8.1\"}}', true);",
+        "$c[\"require\"][\"monolog/monolog\"] = \"^3.0\";",
+        "ksort($c[\"require\"]);",
+        "echo implode(\",\", array_keys($c[\"require\"]));"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Esta función debería decir si una versión cumple la restricción ^X.Y.Z (misma versión mayor, igual o más nueva), pero acepta la 2.0.0 para ^1.2.3. Arréglala.",
+      "language": "php",
+      "starter": "function cumpleCaret(string $version, string $base): bool {\n    return version_compare($version, $base, \">=\");\n}\n[$version, $base] = explode(\" \", trim(fgets(STDIN)));\necho cumpleCaret($version, $base) ? \"sí\" : \"no\";",
+      "tests": [
+        {
+          "input": [
+            "1.9.0 1.2.3"
+          ],
+          "output": "sí"
+        },
+        {
+          "input": [
+            "2.0.0 1.2.3"
+          ],
+          "output": "no"
+        },
+        {
+          "input": [
+            "1.2.2 1.2.3"
+          ],
+          "output": "no"
+        }
+      ],
+      "solutions": [
+        "function cumpleCaret(string $version, string $base): bool {\n    $mayor = (int) explode(\".\", $base)[0];\n    return version_compare($version, $base, \">=\") && version_compare($version, ($mayor + 1) . \".0.0\", \"<\");\n}\n[$version, $base] = explode(\" \", trim(fgets(STDIN)));\necho cumpleCaret($version, $base) ? \"sí\" : \"no\";"
+      ],
+      "hint": "Además de «igual o más nueva», debe ser menor que el siguiente número mayor."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: comprobador de versiones. Lee N y después N líneas con el formato «versión restricción». La restricción puede ser ^X.Y.Z (X mayor que 0: igual o más nueva sin cambiar X), ~X.Y.Z (igual o más nueva sin cambiar X.Y) o una versión exacta. Muestra sí o no para cada una.",
+      "language": "php",
+      "tests": [
+        {
+          "input": [
+            "8",
+            "1.2.3 ^1.2.3",
+            "1.9.0 ^1.2.3",
+            "2.0.0 ^1.2.3",
+            "1.2.2 ^1.2.3",
+            "1.2.9 ~1.2.3",
+            "1.3.0 ~1.2.3",
+            "1.2.3 1.2.3",
+            "1.2.4 1.2.3"
+          ],
+          "output": "sí\nsí\nno\nno\nsí\nno\nsí\nno"
+        },
+        {
+          "input": [
+            "1",
+            "3.0.0 ^2.5.0"
+          ],
+          "output": "no"
+        }
+      ],
+      "solutions": [
+        "function cumple(string $version, string $restriccion): bool {\n    $tipo = $restriccion[0];\n    if ($tipo === \"^\") {\n        $base = substr($restriccion, 1);\n        $mayor = (int) explode(\".\", $base)[0];\n        return version_compare($version, $base, \">=\") && version_compare($version, ($mayor + 1) . \".0.0\", \"<\");\n    }\n    if ($tipo === \"~\") {\n        $base = substr($restriccion, 1);\n        [$mayor, $menor] = explode(\".\", $base);\n        return version_compare($version, $base, \">=\") && version_compare($version, $mayor . \".\" . ($menor + 1) . \".0\", \"<\");\n    }\n    return version_compare($version, $restriccion, \"==\");\n}\n$n = (int) trim(fgets(STDIN));\nfor ($i = 0; $i < $n; $i++) {\n    [$version, $restriccion] = explode(\" \", trim(fgets(STDIN)));\n    echo cumple($version, $restriccion) ? \"sí\" : \"no\", \"\\n\";\n}"
+      ],
+      "hint": "Con ^ el límite es el siguiente número mayor; con ~ es el siguiente número menor."
+    }
+  ]
+}

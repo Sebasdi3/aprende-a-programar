@@ -1,0 +1,93 @@
+{
+  "id": "php-51",
+  "title": "Estilo (PSR-12) y pruebas con PHPUnit",
+  "theory": "Escribir un programa que funcione es la mitad del trabajo. La otra mitad es que otras personas (y tú mismo dentro de seis meses) puedan leerlo, y que puedas cambiarlo sin romper lo que ya funcionaba. Dos herramientas lo logran: un estilo de código común y las pruebas automáticas.\n\nEstilo: PSR-12. En PHP existe un acuerdo de la comunidad sobre cómo escribir el código, llamado PSR-12. Sus reglas más importantes:\nSangría de 4 espacios (nunca tabuladores), una instrucción por línea, y sin la etiqueta de cierre `?>` en archivos que solo tienen PHP\nUn archivo, una clase; el archivo empieza con `<?php`, una línea en blanco, `declare(strict_types=1);` si lo usas, `namespace`, los `use`, y luego la clase\nNombres: clases en `StudlyCaps` (`UsuarioAdmin`), métodos y variables en `camelCase` (`obtenerNombre`, `$precioFinal`), constantes en `MAYUSCULAS_CON_GUION` (`MAX_INTENTOS`)\nEspacio después de las comas y alrededor de los operadores, y una línea en blanco entre métodos\nLa llave de apertura de las **clases y los métodos** va en una línea aparte; la de `if`, `foreach`, `while`, etc., va en la misma línea\nLíneas de hasta unos 120 caracteres\n\nUna nota honesta sobre este curso: para ahorrar espacio, en las lecciones de objetos escribimos `class Persona {` y `public function saludar(): string {` con la llave en la misma línea. Eso **no** es PSR-12 para clases ni métodos: en tus proyectos sigue la regla. Fíjate en los archivos de la lección 49 y en los de esta lección, que sí lo respetan:\n\n```\nclass Calculadora\n{\n    public function sumar(int $a, int $b): int\n    {\n        return $a + $b;\n    }\n}\n```\n\nNo hace falta memorizarlo ni revisarlo a mano: existen herramientas que arreglan el estilo automáticamente (como PHP CS Fixer o PHP_CodeSniffer, que se instalan con Composer) y que se ejecutan al guardar. Y PHP incluye una comprobación básica de sintaxis sin ejecutar el programa: `php -l archivo.php` responde `No syntax errors detected in src/Calculadora.php`.\n\nPruebas automáticas. Cada vez que cambias algo en un programa, ¿cómo sabes que no rompiste otra cosa? Probando a mano todo de nuevo, es lento y se olvidan casos. Una prueba automática es un pequeño programa que llama a tu código con datos conocidos y comprueba que el resultado es el esperado. Se escriben una vez y se ejecutan en segundos, todas las veces que haga falta.\n\nLa herramienta estándar de PHP se llama PHPUnit. Se instala como dependencia de desarrollo (`composer require --dev phpunit/phpunit`) y se ejecuta con `vendor/bin/phpunit`. Veamos un ejemplo con esta clase:\n\n```\n<?php\n\ndeclare(strict_types=1);\n\nnamespace App;\n\nuse InvalidArgumentException;\n\nclass Calculadora\n{\n    public function sumar(int $a, int $b): int\n    {\n        return $a + $b;\n    }\n\n    public function dividir(float $a, float $b): float\n    {\n        if ($b === 0.0) {\n            throw new InvalidArgumentException(\"No se puede dividir entre cero\");\n        }\n        return $a / $b;\n    }\n}\n```\n\nY su archivo de pruebas, en `tests/CalculadoraTest.php`:\n\n```\n<?php\n\ndeclare(strict_types=1);\n\nnamespace Tests;\n\nuse App\\Calculadora;\nuse InvalidArgumentException;\nuse PHPUnit\\Framework\\TestCase;\n\nclass CalculadoraTest extends TestCase\n{\n    public function testSumaDosNumeros(): void\n    {\n        $calc = new Calculadora();\n        $this->assertSame(5, $calc->sumar(2, 3));\n    }\n\n    public function testDividirEntreCeroLanzaExcepcion(): void\n    {\n        $this->expectException(InvalidArgumentException::class);\n        (new Calculadora())->dividir(1, 0);\n    }\n\n    /**\n     * @dataProvider casosDeDivision\n     */\n    public function testDivision(float $a, float $b, float $esperado): void\n    {\n        $this->assertEqualsWithDelta($esperado, (new Calculadora())->dividir($a, $b), 0.0001);\n    }\n\n    public static function casosDeDivision(): array\n    {\n        return [\n            \"exacta\" => [10, 2, 5],\n            \"decimal\" => [1, 3, 0.3333],\n        ];\n    }\n}\n```\n\nLas reglas: una clase que termina en `Test` y extiende `TestCase`; cada método que empieza con `test` es una prueba; dentro, se prepara algo, se ejecuta, y se afirma lo esperado con métodos `assert...`. Los más usados: `assertSame($esperado, $actual)` (igual y del mismo tipo, como `===`), `assertTrue`, `assertCount`, `assertEqualsWithDelta` (decimales con tolerancia, por lo que vimos de la imprecisión en la lección 5) y `expectException` (se espera que el código lance esa excepción). Con un proveedor de datos (`@dataProvider`) la misma prueba se repite con varios conjuntos de valores.\n\nAl ejecutarlo, con la versión 9.6 de PHPUnit:\n\n```\nPHPUnit 9.6.17 by Sebastian Bergmann and contributors.\n\n....                                                                4 / 4 (100%)\n\nTime: 00:00.003, Memory: 6.00 MB\n\nOK (4 tests, 4 assertions)\n```\n\nCada punto es una prueba que pasó (los tiempos cambian de un equipo a otro). Con `--testdox` se ve en forma de lista legible: `✔ Suma dos numeros`, `✔ Dividir entre cero lanza excepcion`, `✔ Division with data set \"exacta\"`. Y cuando una prueba falla, PHPUnit dice cuál y por qué:\n\n```\nThere was 1 failure:\n\n1) Tests\\FallaTest::testQueFalla\nFailed asserting that 3 is identical to 4.\n\n/proyecto/tests/FallaTest.php:11\n\nFAILURES!\nTests: 1, Assertions: 1, Failures: 1.\n```\n\n(En PHPUnit 10 y posteriores la presentación cambia un poco, y los comentarios `@dataProvider` se escriben como atributos de PHP: `#[DataProvider('casosDeDivision')]`. La idea es la misma.)\n\nCómo pensar las pruebas. Prueba el camino normal, los casos límite (cero, vacío, el mayor y el menor valor) y los errores (que lance la excepción esperada). Una buena prueba es pequeña, comprueba una cosa y tiene un nombre que dice qué se espera. Y cuando encuentres un fallo en tu programa, escribe primero una prueba que lo reproduzca; así no volverá a aparecer sin que lo notes. El código que se escribe en clases pequeñas, con dependencias recibidas por el constructor (lección 46), es el más fácil de probar.\n\nPara entender cómo funciona por dentro, es muy instructivo escribir un probador de juguete con lo que ya sabes: funciones, callables y excepciones.\n\n```\nfunction probar(string $nombre, callable $prueba): bool {\n    try {\n        $prueba();\n        echo \"OK $nombre\\n\";\n        return true;\n    } catch (Exception $e) {\n        echo \"FALLÓ $nombre: \", $e->getMessage(), \"\\n\";\n        return false;\n    }\n}\nfunction afirmarIgual(mixed $esperado, mixed $actual): void {\n    if ($esperado !== $actual) {\n        throw new Exception(\"esperaba \" . var_export($esperado, true) . \" y fue \" . var_export($actual, true));\n    }\n}\n$resultados = [\n    probar(\"suma\", fn() => afirmarIgual(5, 2 + 3)),\n    probar(\"tipos\", fn() => afirmarIgual(5, \"5\")),\n    probar(\"texto\", fn() => afirmarIgual(\"HOLA\", strtoupper(\"hola\"))),\n];\necho count(array_filter($resultados)), \" de \", count($resultados), \" pasaron\\n\";\n```\n\nSalida:\n\n```\nOK suma\nFALLÓ tipos: esperaba 5 y fue '5'\nOK texto\n2 de 3 pasaron\n```\n\nUna aserción es solo una comparación que lanza una excepción si no se cumple, y el probador es un ciclo que las atrapa. PHPUnit hace exactamente eso, con muchas más funciones.\n\nErrores comunes:\nEscribir pruebas que dependen unas de otras o del orden: cada prueba debe valerse por sí sola.\nProbar demasiado en una sola prueba: cuando falla, no se sabe qué falló.\nComparar decimales con `assertSame`: usa `assertEqualsWithDelta`.\nNo ejecutar las pruebas nunca: sirven si se ejecutan siempre (antes de cada cambio importante, y en cada subida de código).\nPerseguir el 100 % de cobertura: es mejor probar bien lo importante que probar todo de cualquier manera.\n\nIdea clave: PSR-12 da un estilo común (4 espacios, camelCase, llaves de clases y métodos en su línea) y PHPUnit ejecuta pruebas automáticas (`assertSame`, `expectException`, `--testdox`); una prueba es una comparación que lanza una excepción cuando no se cumple.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "function afirmarIgual($esperado, $actual): string {\n    return $esperado === $actual ? \"OK\" : \"FALLA\";\n}\necho afirmarIgual(5, 5), afirmarIgual(\"5\", 5);",
+      "options": [
+        "OKOK",
+        "FALLAFALLA",
+        "OKFALLA"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "fill_blank",
+      "question": "Convierte un nombre de snake_case a camelCase.",
+      "template": "$nombre = \"obtener_nombre_usuario\";\necho ___(str_replace(\" \", \"\", ___(str_replace(\"_\", \" \", $nombre))));",
+      "tokens": [
+        "lcfirst",
+        "strtolower",
+        "ucfirst",
+        "strtoupper",
+        "ucwords"
+      ],
+      "answers": [
+        "lcfirst",
+        "ucwords"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena el programa que convierte «obtener_nombre_usuario» a camelCase paso a paso.",
+      "lines": [
+        "$partes = explode(\"_\", \"obtener_nombre_usuario\");",
+        "$partes = array_map(\"ucfirst\", $partes);",
+        "$texto = lcfirst(implode(\"\", $partes));",
+        "echo $texto;"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Este probador debería mostrar «FALLÓ suma: esperaba 3» cuando una prueba falla, pero no muestra nada. Arréglalo.",
+      "language": "php",
+      "starter": "function probar(string $nombre, callable $prueba): void {\n    try {\n        $prueba();\n        echo \"OK $nombre\\n\";\n    } catch (Exception $e) {\n    }\n}\nprobar(\"suma\", fn() => throw new Exception(\"esperaba 3\"));",
+      "tests": [
+        {
+          "input": [],
+          "output": "FALLÓ suma: esperaba 3"
+        }
+      ],
+      "solutions": [
+        "function probar(string $nombre, callable $prueba): void {\n    try {\n        $prueba();\n        echo \"OK $nombre\\n\";\n    } catch (Exception $e) {\n        echo \"FALLÓ $nombre: \" . $e->getMessage() . \"\\n\";\n    }\n}\nprobar(\"suma\", fn() => throw new Exception(\"esperaba 3\"));"
+      ],
+      "hint": "Un catch vacío esconde los fallos."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: probador de juguete. Lee N y después N líneas con el formato nombre esperado actual (números enteros). Por cada una, ejecuta una prueba que compare con === (convierte a entero) y muestra OK nombre o FALLÓ nombre: esperaba X y fue Y. Al final muestra N pruebas, F fallos.",
+      "language": "php",
+      "tests": [
+        {
+          "input": [
+            "3",
+            "suma 5 5",
+            "resta 3 4",
+            "doble 10 10"
+          ],
+          "output": "OK suma\nFALLÓ resta: esperaba 3 y fue 4\nOK doble\n3 pruebas, 1 fallos"
+        },
+        {
+          "input": [
+            "1",
+            "a 1 1"
+          ],
+          "output": "OK a\n1 pruebas, 0 fallos"
+        },
+        {
+          "input": [
+            "0"
+          ],
+          "output": "0 pruebas, 0 fallos"
+        }
+      ],
+      "solutions": [
+        "function probar(string $nombre, callable $prueba): bool {\n    try {\n        $prueba();\n        echo \"OK $nombre\\n\";\n        return true;\n    } catch (Exception $e) {\n        echo \"FALLÓ $nombre: \", $e->getMessage(), \"\\n\";\n        return false;\n    }\n}\n$n = (int) trim(fgets(STDIN));\n$fallos = 0;\nfor ($i = 0; $i < $n; $i++) {\n    [$nombre, $esperado, $actual] = explode(\" \", trim(fgets(STDIN)));\n    $esperado = (int) $esperado;\n    $actual = (int) $actual;\n    $paso = probar($nombre, function () use ($esperado, $actual) {\n        if ($esperado !== $actual) {\n            throw new Exception(\"esperaba $esperado y fue $actual\");\n        }\n    });\n    if (!$paso) {\n        $fallos++;\n    }\n}\necho \"$n pruebas, $fallos fallos\";"
+      ],
+      "hint": "Cada prueba es un callable que lanza una excepción si esperado y actual no coinciden."
+    }
+  ]
+}

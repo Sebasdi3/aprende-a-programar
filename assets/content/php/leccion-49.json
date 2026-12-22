@@ -1,0 +1,99 @@
+{
+  "id": "php-49",
+  "title": "Namespaces y autoload",
+  "theory": "Cuando un proyecto crece, aparecen dos problemas. El primero: ¿qué pasa si dos partes del programa necesitan una clase llamada `Usuario` (la de tu tienda y la de una biblioteca que descargaste)? No pueden llamarse igual. El segundo: tener decenas de archivos, cada uno con una clase, y que cada archivo tenga que empezar con diez `require` para traer lo que usa. Los namespaces y el autoload resuelven ambos.\n\nUn namespace (espacio de nombres) es como una carpeta para los nombres. Igual que puedes tener dos archivos `foto.png` en carpetas distintas, puedes tener dos clases `Usuario` en namespaces distintos: `App\\Modelo\\Usuario` y `Biblioteca\\Usuario`. El nombre completo, con todos sus niveles, se llama nombre completamente calificado (FQN, de «fully qualified name»), y los niveles se separan con barra invertida `\\`.\n\nSe declara con `namespace` en la primera línea del archivo, justo después de `<?php`, y desde ahí todo lo que defines pertenece a ese namespace:\n\n```\n<?php\n\nnamespace App\\Modelo;\n\nclass Usuario\n{\n    public function __construct(public string $nombre)\n    {\n    }\n}\n```\n\nEste archivo define la clase `App\\Modelo\\Usuario`. Para usarla desde otro lugar, hay dos formas: escribir el nombre completo (`new \\App\\Modelo\\Usuario(\"Ana\")`), o importarla con `use` al principio del archivo y escribir solo el nombre corto:\n\n```\n<?php\n\nnamespace App\\Servicio;\n\nuse App\\Modelo\\Usuario;\n\nclass Saludo\n{\n    public function para(Usuario $u): string\n    {\n        return \"Hola, \" . $u->nombre;\n    }\n}\n```\n\nCosas que debes saber de `use`:\nSolo importa el nombre para este archivo (no carga ningún archivo ni crea nada)\nSe puede cambiar el nombre al importar: `use App\\Modelo\\Usuario as U;`\nSe pueden agrupar: `use App\\{Caja, Otra};`\nTambién importa funciones (`use function App\\Util\\doble;`) y constantes (`use const App\\Util\\VERSION;`)\nUna barra inicial (`\\DateTime`, `\\strlen`) significa «desde la raíz, el espacio global»\n\nUna regla que sorprende a todos: dentro de un namespace, las funciones y constantes globales de PHP se encuentran solas (puedes escribir `strlen()` sin más), pero las **clases** no. Si escribes `new DateTime()` dentro de `namespace App\\Servicio;`, PHP busca `App\\Servicio\\DateTime` y falla:\n\n```\nnamespace App\\Servicio;\n\necho strlen(\"abc\"), \"\\n\";\n$f = new DateTime(\"2026-01-01\");\n```\n\nMuestra `3` y luego `Fatal error: Uncaught Error: Class \"App\\Servicio\\DateTime\" not found`. La solución: `new \\DateTime(...)` o `use DateTime;` al principio. Un error parecido ocurre cuando se escribe mal un nombre: `Class \"App\\Modelo\\Falta\" not found`.\n\nLa constante `__NAMESPACE__` da el namespace actual, y `Usuario::class` da el nombre completo de la clase como texto (`App\\Modelo\\Usuario`), lo que sirve para no escribirlo a mano. Un archivo puede tener varios namespaces si los escribes con llaves (`namespace App\\Util { ... }`), pero lo normal es un namespace por archivo y una clase por archivo.\n\nAutoload. Para no escribir `require` por cada clase, PHP permite registrar una función que se ejecuta **cuando se usa una clase que todavía no existe**, y su trabajo es encontrar el archivo y cargarlo (`spl_autoload_register`). La convención que todos siguen se llama PSR-4: el namespace refleja la estructura de carpetas. Con la raíz `App\\` apuntando a la carpeta `src/`:\n\n```\nproyecto/\n├── index.php\n└── src/\n    ├── Modelo/\n    │   └── Usuario.php          →  App\\Modelo\\Usuario\n    └── Servicio/\n        └── Saludo.php           →  App\\Servicio\\Saludo\n```\n\nY el `index.php`, con un autoload que aplica esa regla:\n\n```\n<?php\n\nuse App\\Modelo\\Usuario;\nuse App\\Servicio\\Saludo;\n\nspl_autoload_register(function (string $clase): void {\n    $prefijo = \"App\\\\\";\n    if (!str_starts_with($clase, $prefijo)) {\n        return;\n    }\n    $ruta = __DIR__ . \"/src/\" . str_replace(\"\\\\\", \"/\", substr($clase, strlen($prefijo))) . \".php\";\n    if (is_file($ruta)) {\n        require $ruta;\n    }\n});\n\necho (new Saludo())->para(new Usuario(\"Ana\")), \"\\n\";\necho Usuario::class, \"\\n\";\n```\n\nSalida:\n\n```\nHola, Ana\nApp\\Modelo\\Usuario\n```\n\nPaso a paso:\nAl ejecutar `new Saludo()`, PHP no conoce la clase `App\\Servicio\\Saludo` y llama a la función registrada con ese nombre\nLa función quita el prefijo `App\\` (queda `Servicio\\Saludo`), cambia las barras invertidas por barras normales (`Servicio/Saludo`) y arma la ruta: `/src/Servicio/Saludo.php`\nSi el archivo existe, lo carga con `require`, y ahora la clase ya está definida\nLo mismo ocurre con `Usuario` al usarlo dentro de `Saludo`: nadie escribió ningún `require` a mano\n\nGracias a esto, mover o agregar una clase es solo crear un archivo en la carpeta correcta con el namespace correcto. Esa regla de «un archivo por clase, con la ruta igual al namespace» es lo que hace el código fácil de encontrar. En la próxima lección, Composer escribirá este autoload por ti.\n\nErrores comunes:\nPoner `namespace` después de otras instrucciones: debe ser lo primero (solo se permite antes `declare(strict_types=1);`).\nOlvidar la barra invertida en las clases globales (`DateTime`, `Exception`) dentro de un namespace: `Class \"App\\X\\Exception\" not found`.\nQue el nombre del archivo no coincida con el de la clase, o la carpeta con el namespace: el autoload no la encuentra (mayúsculas incluidas en Linux).\nCreer que `use` carga el archivo: solo da un nombre corto; la carga la hace el autoload.\nPoner en el mismo archivo varias clases: rompe la regla de una clase por archivo.\n\nIdea clave: un namespace agrupa nombres (`namespace App\\Modelo;`), `use` los importa con nombre corto, y el autoload (PSR-4: el namespace es la ruta de carpetas) carga cada clase en el momento en que se usa.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "namespace App\\Modelo;\n\nclass Usuario {}\necho Usuario::class, \" \", \\strlen(\"abc\"), \" \", __NAMESPACE__;",
+      "options": [
+        "Usuario 3 Modelo",
+        "Usuario 3 App",
+        "App\\Modelo\\Usuario 3 App\\Modelo"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "fill_blank",
+      "question": "Declara un namespace, y desde otro bloque importa la clase con su nombre corto.",
+      "template": "___ App\\Modelo {\n    class Usuario { public string $n = \"Ana\"; }\n}\nnamespace {\n    ___ App\\Modelo\\Usuario;\n    echo (new Usuario())->n;\n}",
+      "tokens": [
+        "import",
+        "require",
+        "use",
+        "namespace",
+        "using"
+      ],
+      "answers": [
+        "namespace",
+        "use"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena la función que arma la ruta del archivo de una clase (con PSR-4), quitando el prefijo del namespace.",
+      "lines": [
+        "function rutaDeClase(string $clase, string $prefijo, string $base): string {",
+        "    $relativa = substr($clase, strlen($prefijo));",
+        "    $ruta = str_replace(\"\\\\\", \"/\", $relativa);",
+        "    return $base . \"/\" . $ruta . \".php\";",
+        "}"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Este programa, dentro de un namespace, usa la clase DateTime y falla con «Class not found». Arréglalo (debe mostrar el año 2026).",
+      "language": "php",
+      "starter": "namespace App\\Servicio;\n\n$f = new DateTime(\"2026-01-01\");\necho $f->format(\"Y\");",
+      "tests": [
+        {
+          "input": [],
+          "output": "2026"
+        }
+      ],
+      "solutions": [
+        "namespace App\\Servicio;\n\n$f = new \\DateTime(\"2026-01-01\");\necho $f->format(\"Y\");",
+        "namespace App\\Servicio;\n\nuse DateTime;\n\n$f = new DateTime(\"2026-01-01\");\necho $f->format(\"Y\");"
+      ],
+      "hint": "Las clases globales de PHP necesitan una barra invertida al principio, o un use."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: resolutor de clases. La primera línea es N; después van N líneas con el formato prefijo=carpeta (por ejemplo App\\=src/); después, nombres de clases hasta el final de la entrada. Por cada clase muestra el archivo que le corresponde (la carpeta del prefijo más largo que coincida + el resto del nombre con barras normales + .php), o no encontrada si ningún prefijo coincide.",
+      "language": "php",
+      "tests": [
+        {
+          "input": [
+            "2",
+            "App\\=src/",
+            "App\\Modelo\\=src/modelos/",
+            "App\\Servicio\\Saludo",
+            "App\\Modelo\\Usuario",
+            "Otra\\Cosa"
+          ],
+          "output": "src/Servicio/Saludo.php\nsrc/modelos/Usuario.php\nno encontrada"
+        },
+        {
+          "input": [
+            "1",
+            "Lib\\=vendor/lib/",
+            "Lib\\A\\B"
+          ],
+          "output": "vendor/lib/A/B.php"
+        },
+        {
+          "input": [
+            "0",
+            "X"
+          ],
+          "output": "no encontrada"
+        }
+      ],
+      "solutions": [
+        "$n = (int) trim(fgets(STDIN));\n$mapa = [];\nfor ($i = 0; $i < $n; $i++) {\n    [$prefijo, $carpeta] = explode(\"=\", trim(fgets(STDIN)), 2);\n    $mapa[$prefijo] = $carpeta;\n}\nwhile (($linea = fgets(STDIN)) !== false) {\n    $clase = trim($linea);\n    if ($clase === \"\") {\n        continue;\n    }\n    $mejor = null;\n    foreach ($mapa as $prefijo => $carpeta) {\n        if (str_starts_with($clase, $prefijo) && ($mejor === null || strlen($prefijo) > strlen($mejor))) {\n            $mejor = $prefijo;\n        }\n    }\n    if ($mejor === null) {\n        echo \"no encontrada\\n\";\n        continue;\n    }\n    echo $mapa[$mejor], str_replace(\"\\\\\", \"/\", substr($clase, strlen($mejor))), \".php\\n\";\n}"
+      ],
+      "hint": "Elige el prefijo más largo que coincida con el inicio del nombre."
+    }
+  ]
+}

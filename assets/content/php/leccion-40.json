@@ -1,0 +1,98 @@
+{
+  "id": "php-40",
+  "title": "Constructores y propiedades promovidas",
+  "theory": "En la lección anterior creabas un objeto vacío y después le ibas dando valores línea por línea. Eso tiene un riesgo: es fácil olvidar uno, y el objeto queda a medias (como una persona sin nombre). Un constructor es un método especial que se ejecuta automáticamente al crear el objeto con `new`, y sirve para que el objeto nazca completo y válido.\n\nSe llama siempre `__construct`, y los argumentos que le pasas a `new` llegan a él:\n\n```\nclass Antes {\n    public string $nombre;\n    public int $edad;\n    public function __construct(string $nombre, int $edad) {\n        $this->nombre = $nombre;\n        $this->edad = $edad;\n    }\n}\n```\n\nLo creas con `new Antes(\"Ana\", 20)`. Hay que escribir cada dato tres veces (propiedad, parámetro y asignación), lo que es repetitivo. Desde PHP 8.0, el constructor puede declarar las propiedades directamente en sus parámetros, escribiendo la visibilidad delante: se llama promoción de propiedades.\n\n```\n<?php\nclass Producto {\n    public function __construct(\n        public string $nombre,\n        public float $precio = 1.5,\n        private int $stock = 0,\n    ) {\n    }\n\n    public function stock(): int {\n        return $this->stock;\n    }\n}\n$a = new Producto(\"Pan\");\n$b = new Producto(\"Leche\", 3.2, 10);\n$c = new Producto(nombre: \"Té\", stock: 4);\necho $a->nombre, \" \", $a->precio, \" \", $a->stock(), \"\\n\";\necho $b->nombre, \" \", $b->precio, \" \", $b->stock(), \"\\n\";\necho $c->nombre, \" \", $c->precio, \" \", $c->stock(), \"\\n\";\n```\n\nSalida:\n\n```\nPan 1.5 0\nLeche 3.2 10\nTé 1.5 4\n```\n\nPaso a paso:\nCada parámetro con `public`, `private` o `protected` delante se convierte automáticamente en una propiedad de ese nombre, con ese tipo y con el valor recibido. No hace falta declararla ni asignarla; el cuerpo del constructor puede quedar vacío (`{ }`) o usarse para otras cosas\nFuncionan igual que en las funciones: valores por defecto (`$precio = 1.5`) y argumentos con nombre (`new Producto(nombre: \"Té\", stock: 4)`)\n`private int $stock` es una propiedad privada: solo se puede leer desde dentro de la clase. Desde fuera se usa el método `stock()`. Lo explicamos en la lección 41\nUna coma después del último parámetro (`private int $stock = 0,`) es opcional, pero cómoda para agregar parámetros después\n\nLos dos estilos producen objetos equivalentes. Dos objetos son `==` si son de la misma clase y tienen las mismas propiedades con los mismos valores, y `===` solo si son literalmente el mismo objeto:\n\n```\n$x = new Antes(\"Ana\", 20);\n$y = new Despues(\"Ana\", 20);\nvar_dump($x == $y, $x === $y, $x == new Antes(\"Ana\", 20));\n```\n\nSalida: `bool(false)`, `bool(false)` y `bool(true)`. El primero da `false` porque son de clases distintas (`Antes` y `Despues`), aunque tengan los mismos datos; el segundo, porque son objetos distintos; y el tercero da `true`: misma clase, mismos valores.\n\nUn constructor es también el lugar para comprobar que los datos son correctos (por ejemplo, que el precio no sea negativo). Cuando algo está mal, la forma correcta de avisar es lanzar una excepción, que verás en la lección 47.\n\nEl destructor. El método `__destruct` es el opuesto: se ejecuta automáticamente cuando el objeto deja de existir (porque ya nadie lo usa, o porque el programa termina). Sirve para cerrar lo que el objeto abrió (un archivo, una conexión):\n\n```\nclass Archivo {\n    public function __construct(public string $ruta) {\n        echo \"abriendo $ruta\\n\";\n    }\n    public function __destruct() {\n        echo \"cerrando {$this->ruta}\\n\";\n    }\n}\nfunction usar() {\n    $f = new Archivo(\"a.txt\");\n    echo \"usando\\n\";\n}\nusar();\necho \"fin\";\n```\n\nSalida:\n\n```\nabriendo a.txt\nusando\ncerrando a.txt\nfin\n```\n\nLa variable `$f` existía solo dentro de la función `usar`; al terminar la función, el objeto se destruyó y se ejecutó `__destruct`, antes de `fin`. En la práctica se necesita pocas veces.\n\nErrores comunes:\nOlvidar un argumento obligatorio: `new Producto()` da `Fatal error: Uncaught ArgumentCountError: Too few arguments to function Producto::__construct(), 0 passed in ... and at least 1 expected`.\nEscribir `public` en el parámetro **y** declarar de nuevo la propiedad en la clase: error de propiedad redeclarada.\nDar la visibilidad a un parámetro de una función normal (la promoción solo funciona en `__construct`).\nHacer demasiado en el constructor (consultar bases de datos, leer archivos): debe dejar el objeto listo, nada más.\n\nIdea clave: `__construct` crea el objeto ya completo, y con la promoción (`public string $nombre` dentro de los paréntesis) cada parámetro se vuelve una propiedad sin escribirla tres veces.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "class Producto {\n    public function __construct(public string $nombre, public float $precio = 1.5) {\n    }\n}\n$p = new Producto(\"Pan\");\necho $p->nombre, \" \", $p->precio;",
+      "options": [
+        "1.5 Pan",
+        "Pan 1.5",
+        "Pan 0"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "fill_blank",
+      "question": "Escribe el constructor con propiedades promovidas.",
+      "template": "class Persona {\n    public function ___(public string $nombre, ___ int $edad = 0) {\n    }\n}\n$p = new Persona(\"Eva\", 30);\necho $p->nombre, \" \", $p->edad;",
+      "tokens": [
+        "new",
+        "__construct",
+        "private",
+        "__init__",
+        "public"
+      ],
+      "answers": [
+        "__construct",
+        "public"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena el programa: crea un producto, duplica su precio, crea otro con ese precio y el nombre con una exclamación, y muéstralo.",
+      "lines": [
+        "$a = new Producto(\"Pan\", 2);",
+        "$a->precio *= 2;",
+        "$b = new Producto($a->nombre . \"!\", $a->precio);",
+        "echo $b->nombre, $b->precio;"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Este programa debería crear un producto de nombre Pan, pero da un error por falta de argumentos. Arréglalo.",
+      "language": "php",
+      "starter": "class Producto {\n    public function __construct(public string $nombre, public float $precio = 1.5) {\n    }\n}\n$p = new Producto();\necho $p->nombre;",
+      "tests": [
+        {
+          "input": [],
+          "output": "Pan"
+        }
+      ],
+      "solutions": [
+        "class Producto {\n    public function __construct(public string $nombre, public float $precio = 1.5) {\n    }\n}\n$p = new Producto(\"Pan\");\necho $p->nombre;"
+      ],
+      "hint": "El nombre es obligatorio; el precio no."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: escribe una clase Libro con constructor promovido (titulo, autor, anio) y dos métodos: descripcion() que devuelve «Título (Autor, año)» y esAntiguo(int $anioActual) que devuelve true si tiene más de 50 años (estrictamente más). Lee título, autor, año y el año actual (una línea cada uno) y muestra la descripción y, en otra línea, antiguo o moderno.",
+      "language": "php",
+      "tests": [
+        {
+          "input": [
+            "Rayuela",
+            "Cortázar",
+            "1963",
+            "2026"
+          ],
+          "output": "Rayuela (Cortázar, 1963)\nantiguo"
+        },
+        {
+          "input": [
+            "Dune",
+            "Herbert",
+            "1976",
+            "2026"
+          ],
+          "output": "Dune (Herbert, 1976)\nmoderno"
+        },
+        {
+          "input": [
+            "Libro",
+            "Autor",
+            "1976",
+            "2027"
+          ],
+          "output": "Libro (Autor, 1976)\nantiguo"
+        }
+      ],
+      "solutions": [
+        "class Libro {\n    public function __construct(public string $titulo, public string $autor, public int $anio) {\n    }\n\n    public function descripcion(): string {\n        return \"{$this->titulo} ({$this->autor}, {$this->anio})\";\n    }\n\n    public function esAntiguo(int $anioActual): bool {\n        return $anioActual - $this->anio > 50;\n    }\n}\n$libro = new Libro(trim(fgets(STDIN)), trim(fgets(STDIN)), (int) trim(fgets(STDIN)));\n$actual = (int) trim(fgets(STDIN));\necho $libro->descripcion(), \"\\n\", $libro->esAntiguo($actual) ? \"antiguo\" : \"moderno\";"
+      ],
+      "hint": "Con promoción, el constructor solo lista los parámetros con public delante."
+    }
+  ]
+}

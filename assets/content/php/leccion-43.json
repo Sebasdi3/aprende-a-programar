@@ -1,0 +1,103 @@
+{
+  "id": "php-43",
+  "title": "Clases abstractas e interfaces",
+  "theory": "A veces quieres decir «todas las figuras tienen un área», sin saber todavía cómo se calcula en cada caso: depende de si es un cuadrado o un círculo. O quieres garantizar que cualquier cosa que se pueda imprimir tenga un método `imprimir()`, sin importar qué clase sea. Para eso existen las clases abstractas y las interfaces: son contratos que obligan a las demás clases a ofrecer ciertos métodos.\n\nUna clase abstracta es una clase incompleta: puede tener métodos con código y también métodos abstractos, que solo se anuncian (nombre, parámetros, tipo) y que cada hija debe escribir. No se puede crear un objeto directamente de una clase abstracta: solo sirve para heredar de ella.\n\n```\n<?php\nabstract class Figura {\n    abstract public function area(): float;\n\n    public function describir(): string {\n        return static::class . \": \" . round($this->area(), 2);\n    }\n}\nclass Cuadrado extends Figura {\n    public function __construct(private float $lado) {\n    }\n\n    public function area(): float {\n        return $this->lado ** 2;\n    }\n}\nclass Circulo extends Figura {\n    public function __construct(private float $radio) {\n    }\n\n    public function area(): float {\n        return M_PI * $this->radio ** 2;\n    }\n}\necho (new Cuadrado(3))->describir(), \"\\n\", (new Circulo(2))->describir(), \"\\n\";\n```\n\nSalida:\n\n```\nCuadrado: 9\nCirculo: 12.57\n```\n\n`describir()` está escrito una vez en `Figura` y funciona para todas las hijas, porque llama a `$this->area()`, que cada hija define a su manera. `static::class` da el nombre de la clase real del objeto (`Cuadrado`, `Circulo`) y `M_PI` es la constante pi. Si una hija olvida escribir `area()`, PHP no la deja existir.\n\nUna interfaz es todavía más pura: solo declara qué métodos debe tener una clase, sin escribir nada de código. Se usa la palabra `interface`, y las clases la adoptan con `implements`. Una clase puede implementar varias interfaces (pero solo puede heredar de una clase):\n\n```\ninterface Imprimible {\n    public function imprimir(): string;\n}\ninterface Contable {\n    const MAXIMO = 100;\n    public function contar(): int;\n}\nclass Lista implements Imprimible, Contable {\n    public function __construct(private array $items) {\n    }\n\n    public function imprimir(): string {\n        return implode(\", \", $this->items);\n    }\n\n    public function contar(): int {\n        return count($this->items);\n    }\n}\n$l = new Lista([\"a\", \"b\"]);\necho $l->imprimir(), \" (\", $l->contar(), \") \", Contable::MAXIMO, \"\\n\";\nvar_dump($l instanceof Imprimible, $l instanceof Figura);\nfunction mostrar(Imprimible $x): void {\n    echo \"> \", $x->imprimir(), \"\\n\";\n}\nmostrar($l);\n```\n\nSalida:\n\n```\na, b (2) 100\nbool(true)\nbool(false)\n> a, b\n```\n\nUna interfaz puede tener constantes (`Contable::MAXIMO`) y todos sus métodos son públicos. Lo más valioso: puedes usar la interfaz **como tipo** de un parámetro (`function mostrar(Imprimible $x)`). Esa función acepta cualquier objeto que cumpla el contrato, de cualquier clase, y solo le importa lo que promete (`imprimir()`), no cómo está hecho por dentro.\n\n¿Abstracta o interfaz?\nClase abstracta: cuando las hijas comparten código real (propiedades, métodos ya escritos) y hay una relación «es un». Solo se hereda de una\nInterfaz: cuando solo quieres exigir un comportamiento, sin importar de qué familia sea la clase («puede imprimirse», «puede contarse», «puede guardarse»). Una clase puede cumplir muchas\nSe pueden combinar: una clase abstracta puede implementar una interfaz y dejar partes sin escribir.\n\nLos nombres de interfaces suelen describir una capacidad (`Imprimible`, `Contable`, `JsonSerializable`) y a veces se escriben con el prefijo `I` o el sufijo `Interface` en proyectos grandes; en este curso usaremos solo el nombre.\n\nErrores comunes:\nCrear un objeto de una clase abstracta o de una interfaz: `new Figura()` da `Fatal error: Uncaught Error: Cannot instantiate abstract class Figura`.\nImplementar una interfaz y olvidar un método: `Fatal error: Class Cuadrado contains 1 abstract method and must therefore be declared abstract or implement the remaining methods (Figura::area)`.\nCambiar el tipo de retorno o los parámetros del método respecto al contrato: debe ser compatible.\nEscribir código dentro de los métodos de una interfaz: no se puede; solo se declaran.\nCrear una interfaz para cada clase «por si acaso»: úsalas cuando de verdad haya, o vaya a haber, varias implementaciones.\n\nIdea clave: una clase abstracta es una base incompleta que obliga a sus hijas a escribir ciertos métodos; una interfaz es un contrato de métodos que cualquier clase puede cumplir, y sirve como tipo para aceptar objetos distintos.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "abstract class Figura {\n    abstract public function area(): float;\n    public function describir(): string {\n        return \"Área: \" . $this->area();\n    }\n}\nclass Cuadrado extends Figura {\n    public function __construct(private float $lado) {}\n    public function area(): float { return $this->lado * $this->lado; }\n}\necho (new Cuadrado(4))->describir();",
+      "options": [
+        "Área: 8",
+        "Área: 4",
+        "Área: 16"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "fill_blank",
+      "question": "Declara la interfaz y haz que la clase la cumpla.",
+      "template": "___ Volador {\n    public function volar(): string;\n}\nclass Pajaro ___ Volador {\n    public function volar(): string { return \"vuelo\"; }\n}\necho (new Pajaro())->volar();",
+      "tokens": [
+        "abstract",
+        "interface",
+        "trait",
+        "extends",
+        "implements"
+      ],
+      "answers": [
+        "interface",
+        "implements"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena el programa: crea la lista, agrégale un elemento, y muestra la cantidad antes y después usando el método de la interfaz.",
+      "lines": [
+        "$l = new Lista([\"a\"]);",
+        "echo $l->contar(), \" \";",
+        "$l->agregar(\"b\");",
+        "echo $l->contar();"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Este programa intenta crear una Figura directamente y da un error. Arréglalo creando un Cuadrado de lado 2 (la clase Cuadrado ya existe).",
+      "language": "php",
+      "starter": "abstract class Figura {\n    abstract public function area(): float;\n}\nclass Cuadrado extends Figura {\n    public function __construct(private float $lado) {}\n    public function area(): float { return $this->lado ** 2; }\n}\n$f = new Figura();\necho $f->area();",
+      "tests": [
+        {
+          "input": [],
+          "output": "4"
+        }
+      ],
+      "solutions": [
+        "abstract class Figura {\n    abstract public function area(): float;\n}\nclass Cuadrado extends Figura {\n    public function __construct(private float $lado) {}\n    public function area(): float { return $this->lado ** 2; }\n}\n$f = new Cuadrado(2);\necho $f->area();"
+      ],
+      "hint": "Una clase abstracta no se puede instanciar; hay que usar una hija."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: descuentos. Declara la interfaz Descuento con el método aplicar(float $precio): float y tres clases que la cumplan: SinDescuento (devuelve el precio igual), Porcentaje (recibe un porcentaje y lo descuenta) y Fijo (recibe un monto y lo resta, sin bajar de 0). Escribe una función total(float $precio, Descuento $d): float. Lee el precio, el tipo (ninguno, porcentaje o fijo) y el valor, y muestra el precio final.",
+      "language": "php",
+      "tests": [
+        {
+          "input": [
+            "200",
+            "porcentaje",
+            "25"
+          ],
+          "output": "150"
+        },
+        {
+          "input": [
+            "100",
+            "fijo",
+            "30"
+          ],
+          "output": "70"
+        },
+        {
+          "input": [
+            "50",
+            "fijo",
+            "80"
+          ],
+          "output": "0"
+        },
+        {
+          "input": [
+            "80",
+            "ninguno",
+            "0"
+          ],
+          "output": "80"
+        }
+      ],
+      "solutions": [
+        "interface Descuento {\n    public function aplicar(float $precio): float;\n}\nclass SinDescuento implements Descuento {\n    public function aplicar(float $precio): float {\n        return $precio;\n    }\n}\nclass Porcentaje implements Descuento {\n    public function __construct(private float $porcentaje) {\n    }\n\n    public function aplicar(float $precio): float {\n        return $precio * (1 - $this->porcentaje / 100);\n    }\n}\nclass Fijo implements Descuento {\n    public function __construct(private float $monto) {\n    }\n\n    public function aplicar(float $precio): float {\n        return max(0, $precio - $this->monto);\n    }\n}\nfunction total(float $precio, Descuento $d): float {\n    return $d->aplicar($precio);\n}\n$precio = (float) trim(fgets(STDIN));\n$tipo = trim(fgets(STDIN));\n$valor = (float) trim(fgets(STDIN));\n$descuento = match ($tipo) {\n    \"porcentaje\" => new Porcentaje($valor),\n    \"fijo\" => new Fijo($valor),\n    default => new SinDescuento(),\n};\necho total($precio, $descuento);"
+      ],
+      "hint": "Las tres clases cumplen la misma interfaz, así que total() las acepta a todas."
+    }
+  ]
+}

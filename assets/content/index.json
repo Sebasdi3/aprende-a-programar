@@ -255,7 +255,17 @@
         "php/leccion-35.json",
         "php/leccion-36.json",
         "php/leccion-37.json",
-        "php/leccion-38.json"
+        "php/leccion-38.json",
+        "php/leccion-39.json",
+        "php/leccion-40.json",
+        "php/leccion-41.json",
+        "php/leccion-42.json",
+        "php/leccion-43.json",
+        "php/leccion-44.json",
+        "php/leccion-45.json",
+        "php/leccion-46.json",
+        "php/leccion-47.json",
+        "php/leccion-48.json"
       ],
       "sections": [
         {
@@ -285,6 +295,10 @@
         {
           "from": 31,
           "title": "La web"
+        },
+        {
+          "from": 39,
+          "title": "Programación orientada a objetos"
         }
       ]
     },

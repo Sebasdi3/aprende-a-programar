@@ -1,0 +1,93 @@
+{
+  "id": "php-42",
+  "title": "Herencia",
+  "theory": "Un perro, un gato y un pájaro son animales: todos tienen nombre y emiten un sonido, aunque cada uno suene distinto. Escribir tres clases desde cero repitiendo lo común sería un desperdicio. La herencia permite crear una clase nueva a partir de otra, aprovechando todo lo que ya tiene y agregando o cambiando solo lo que es distinto.\n\n```\n<?php\nclass Animal {\n    public function __construct(protected string $nombre) {\n    }\n\n    public function sonido(): string {\n        return \"...\";\n    }\n\n    public function presentarse(): string {\n        return \"{$this->nombre} dice \" . $this->sonido();\n    }\n}\nclass Perro extends Animal {\n    public function sonido(): string {\n        return \"guau\";\n    }\n}\nclass Gato extends Animal {\n    public function __construct(string $nombre, private int $vidas = 7) {\n        parent::__construct($nombre);\n    }\n\n    public function sonido(): string {\n        return parent::sonido() . \"miau\";\n    }\n\n    public function vidas(): int {\n        return $this->vidas;\n    }\n}\n$animales = [new Animal(\"Bicho\"), new Perro(\"Rex\"), new Gato(\"Misi\")];\nforeach ($animales as $a) {\n    echo $a->presentarse(), \"\\n\";\n}\n```\n\nSalida:\n\n```\nBicho dice ...\nRex dice guau\nMisi dice ...miau\n```\n\nPaso a paso:\n`class Perro extends Animal` significa «Perro es un Animal». `Animal` se llama clase padre (o base) y `Perro` clase hija (o derivada). La hija recibe todas las propiedades y métodos públicos y protegidos del padre: `Perro` puede usar `presentarse()` sin escribirlo\nSi la hija define un método con el mismo nombre (`sonido`), lo reemplaza: se llama sobrescribir (override). Fíjate en lo que pasa con `presentarse()`: está escrito **una sola vez**, en `Animal`, y llama a `$this->sonido()`; cuando el objeto es un `Perro`, `$this->sonido()` ejecuta la versión de `Perro`. Cada objeto usa su propia versión\n`parent::` llama a la versión del padre. En `Gato`, `parent::sonido()` da `\"...\"` y se le agrega `\"miau\"`; así se extiende un comportamiento en vez de reemplazarlo\nEl constructor de la hija **reemplaza** al del padre, así que si la hija define uno, debe llamar al del padre con `parent::__construct(...)`. `Gato` agrega `$vidas` y le pasa el nombre a `Animal`\n`protected string $nombre` permite que las clases hijas lean `$this->nombre` (con `private` no podrían)\n\nPara preguntar por las relaciones:\n\n```\n$g = $animales[2];\nvar_dump($g instanceof Gato, $g instanceof Animal, $animales[1] instanceof Gato);\necho $g->vidas(), \" \", get_parent_class($g), \" \", implode(\",\", class_parents($g)), \"\\n\";\n```\n\nSalida: `bool(true)`, `bool(true)`, `bool(false)` y `7 Animal Animal`. Un `Gato` es un `Gato` y también es un `Animal`; un `Perro` no es un `Gato`. Esta propiedad (poder usar una hija donde se espera un padre) es la base del polimorfismo que verás en la lección 46: el arreglo de arriba mezcla tres clases y el `foreach` los trata a todos como animales.\n\nCuándo usar herencia. La prueba es la frase «X **es un** Y»: un perro es un animal, un cuadrado es una figura, un administrador es un usuario. Si la frase suena rara («un carrito es un producto»), no es herencia. Y si solo quieres reutilizar código, suele ser mejor la composición (que un objeto tenga otro dentro), que veremos en la lección 46. La herencia crea una relación muy fuerte: un cambio en el padre afecta a todos los hijos. Además, las jerarquías profundas se vuelven difíciles de entender: casi nunca hace falta pasar de dos o tres niveles.\n\n`final` evita que algo se pueda sobrescribir. Un método `final` no se puede cambiar en las hijas, y una clase `final` no se puede heredar:\n\n```\nclass A {\n    final public function fijo(): string { return \"no se puede cambiar\"; }\n}\n```\n\nIntentar sobrescribirlo da `Fatal error: Cannot override final method A::f()` (con el nombre del método). Se usa para proteger partes críticas, y en las clases que no están pensadas para heredarse.\n\nErrores comunes:\nOlvidar llamar a `parent::__construct()` en el constructor de la hija: las propiedades del padre quedan sin valor y da `Typed property Vehiculo::$marca must not be accessed before initialization`.\nHeredar cuando la relación no es «es un».\nUsar `private` en el padre y esperar que la hija lo vea (necesita `protected`).\nCambiar la firma de un método al sobrescribirlo (otros parámetros o tipos): PHP lo prohíbe si no es compatible con el original.\nCrear jerarquías enormes «por si acaso».\n\nIdea clave: `extends` crea una clase que hereda lo del padre; se sobrescriben métodos, se extiende con `parent::`, el constructor hijo debe llamar a `parent::__construct`, y se hereda solo cuando se cumple «es un».",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "class Animal {\n    public function sonido(): string { return \"...\"; }\n    public function presentarse(): string { return \"Hago \" . $this->sonido(); }\n}\nclass Perro extends Animal {\n    public function sonido(): string { return \"guau\"; }\n}\necho (new Perro())->presentarse();",
+      "options": [
+        "Hago ...",
+        "Hago guau",
+        "Hago guauguau"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "fill_blank",
+      "question": "Haz que Gato herede de Animal y que agregue «miau» al sonido del padre.",
+      "template": "class Animal {\n    public function sonido(): string { return \"...\"; }\n}\nclass Gato ___ Animal {\n    public function sonido(): string {\n        return ___::sonido() . \"miau\";\n    }\n}\necho (new Gato())->sonido();",
+      "tokens": [
+        "parent",
+        "self",
+        "super",
+        "implements",
+        "extends"
+      ],
+      "answers": [
+        "extends",
+        "parent"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena el programa: crea el perro, guarda lo que dice, ponlo en mayúsculas y muéstralo.",
+      "lines": [
+        "$p = new Perro(\"Rex\");",
+        "$texto = $p->hablar();",
+        "$texto = strtoupper($texto);",
+        "echo $texto;"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Este programa debería mostrar la marca del coche, pero da un error de propiedad sin inicializar. Arréglalo (el coche es un Fiat de 4 puertas).",
+      "language": "php",
+      "starter": "class Vehiculo {\n    public function __construct(protected string $marca) {\n    }\n    public function marca(): string {\n        return $this->marca;\n    }\n}\nclass Coche extends Vehiculo {\n    public function __construct(private int $puertas) {\n    }\n}\n$c = new Coche(4);\necho $c->marca();",
+      "tests": [
+        {
+          "input": [],
+          "output": "Fiat"
+        }
+      ],
+      "solutions": [
+        "class Vehiculo {\n    public function __construct(protected string $marca) {\n    }\n    public function marca(): string {\n        return $this->marca;\n    }\n}\nclass Coche extends Vehiculo {\n    public function __construct(string $marca, private int $puertas) {\n        parent::__construct($marca);\n    }\n}\n$c = new Coche(\"Fiat\", 4);\necho $c->marca();"
+      ],
+      "hint": "El constructor de la hija debe pasarle la marca al del padre."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: nómina. Escribe la clase Empleado (nombre y sueldo base, con método sueldo() que devuelve el sueldo base) y dos hijas: Programador, cuyo sueldo suma 200 de bono, y Gerente, cuyo sueldo es el base multiplicado por 1.5. Lee N y después N líneas con el formato tipo nombre base (tipo: empleado, programador o gerente). Muestra por cada uno: nombre: sueldo, y al final: Total: suma.",
+      "language": "php",
+      "tests": [
+        {
+          "input": [
+            "3",
+            "empleado Ana 1000",
+            "programador Luis 1500",
+            "gerente Eva 2000"
+          ],
+          "output": "Ana: 1000\nLuis: 1700\nEva: 3000\nTotal: 5700"
+        },
+        {
+          "input": [
+            "1",
+            "gerente Sol 1000"
+          ],
+          "output": "Sol: 1500\nTotal: 1500"
+        },
+        {
+          "input": [
+            "0"
+          ],
+          "output": "Total: 0"
+        }
+      ],
+      "solutions": [
+        "class Empleado {\n    public function __construct(protected string $nombre, protected float $base) {\n    }\n\n    public function nombre(): string {\n        return $this->nombre;\n    }\n\n    public function sueldo(): float {\n        return $this->base;\n    }\n}\nclass Programador extends Empleado {\n    public function sueldo(): float {\n        return parent::sueldo() + 200;\n    }\n}\nclass Gerente extends Empleado {\n    public function sueldo(): float {\n        return $this->base * 1.5;\n    }\n}\n$n = (int) trim(fgets(STDIN));\n$total = 0;\nfor ($i = 0; $i < $n; $i++) {\n    [$tipo, $nombre, $base] = explode(\" \", trim(fgets(STDIN)));\n    $empleado = match ($tipo) {\n        \"programador\" => new Programador($nombre, (float) $base),\n        \"gerente\" => new Gerente($nombre, (float) $base),\n        default => new Empleado($nombre, (float) $base),\n    };\n    echo $empleado->nombre(), \": \", $empleado->sueldo(), \"\\n\";\n    $total += $empleado->sueldo();\n}\necho \"Total: \", $total;"
+      ],
+      "hint": "Las hijas sobrescriben sueldo(); crea cada objeto con match según el tipo."
+    }
+  ]
+}

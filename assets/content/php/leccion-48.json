@@ -1,0 +1,106 @@
+{
+  "id": "php-48",
+  "title": "Métodos mágicos, comparar y clonar objetos",
+  "theory": "PHP reserva unos métodos cuyo nombre empieza con dos guiones bajos (`__`). Se llaman métodos mágicos, y PHP los llama solo cuando ocurre algo concreto con el objeto. Ya conoces `__construct` y `__destruct`. Aquí vemos los más útiles, y cómo se comparan y se copian los objetos.\n\n`__toString` se ejecuta cuando el objeto se usa donde se esperaba un texto (un `echo`, una concatenación):\n\n```\n<?php\nclass Punto {\n    public function __construct(public int $x, public int $y) {\n    }\n\n    public function __toString(): string {\n        return \"({$this->x}, {$this->y})\";\n    }\n}\n$p = new Punto(1, 2);\necho $p, \" \", \"Punto: \" . new Punto(3, 4), \" \", strlen((string) $p), \"\\n\";\nvar_dump($p instanceof Stringable);\n```\n\nSalida:\n\n```\n(1, 2) Punto: (3, 4) 6\nbool(true)\n```\n\nSin `__toString`, hacer `echo $p` daría un error. Al definirlo, el objeto sabe cómo «mostrarse». Y PHP además marca automáticamente la clase como `Stringable` (una interfaz que existe en el lenguaje).\n\n`__invoke` permite usar un objeto como si fuera una función: `$f(10)`. Eso lo hace un callable que puede pasarse a `array_map` y compañía, y además guarda datos propios (estado):\n\n```\nclass Suma {\n    public function __construct(private int $n) {\n    }\n\n    public function __invoke(int $x): int {\n        return $x + $this->n;\n    }\n}\n$f = new Suma(5);\necho $f(10), \" \", implode(\",\", array_map($f, [1, 2, 3])), \"\\n\";\n```\n\nSalida: `15 6,7,8`.\n\n`__get`, `__set` e `__isset` se ejecutan cuando se lee, se escribe o se pregunta por una propiedad que **no existe** o que no es accesible. Permiten comportamientos «dinámicos»:\n\n```\nclass Config {\n    private array $datos = [\"nombre\" => \"App\", \"version\" => 2];\n\n    public function __get(string $clave): mixed {\n        return $this->datos[$clave] ?? null;\n    }\n\n    public function __isset(string $clave): bool {\n        return isset($this->datos[$clave]);\n    }\n}\n$c = new Config();\necho $c->nombre, $c->version, \" \", isset($c->nombre) ? \"sí\" : \"no\", \"\\n\";\n```\n\nSalida: `App2 sí`. Son poderosos pero **muy fáciles de abusar**: esconden de dónde viene cada dato, desorientan a los editores y dificultan encontrar errores (un error de escritura en `$c->nmbre` ya no avisa, devuelve `null`). Úsalos con moderación; casi siempre son mejores los métodos explícitos y las propiedades declaradas. Existe también `__call` (para llamadas a métodos que no existen), con los mismos riesgos.\n\nComparar objetos. Ya viste que `==` compara clase y valores, y `===` compara si es literalmente el mismo objeto:\n\n```\nclass Caja {\n    public function __construct(public int $valor) {}\n}\nvar_dump(new Caja(1) == new Caja(1), new Caja(1) === new Caja(1), new Caja(1) == new Caja(2));\n$x = new Caja(1);\n$y = $x;\nvar_dump($x === $y);\n```\n\nSalida: `true`, `false`, `false` y `true`. Dos cajas con el mismo valor son «iguales» (`==`) pero no «la misma» (`===`); `$x` e `$y` sí son la misma, porque apuntan al mismo objeto.\n\nClonar objetos. Ya viste que `clone` crea un objeto nuevo con las mismas propiedades. Pero la copia es superficial (shallow): si una propiedad es **otro objeto**, la copia comparte ese objeto interno con el original. Es una trampa muy común:\n\n```\n$a = new Pedido(new Direccion(\"Lima\"));\n$b = clone $a;\n$b->dir->ciudad = \"Cusco\";\necho $a->dir->ciudad, \"\\n\";\n```\n\nMuestra `Cusco`: al cambiar la dirección del pedido copiado se cambió también la del original, porque ambos pedidos apuntan a la misma `Direccion`. Se arregla con el método mágico `__clone`, que PHP llama sobre la copia recién creada, para que clone también lo que haga falta (copia profunda):\n\n```\nclass PedidoSeguro {\n    public function __construct(public Direccion $dir) {\n    }\n\n    public function __clone() {\n        $this->dir = clone $this->dir;\n    }\n}\n```\n\nCon esa clase, `$c = new PedidoSeguro(new Direccion(\"Lima\")); $d = clone $c; $d->dir->ciudad = \"Cusco\";` deja `$c` en `Lima` y `$d` en `Cusco`.\n\nObjetos y JSON. `json_encode` sobre un objeto incluye solo sus propiedades **públicas**. Si quieres decidir qué se exporta (por ejemplo, ocultar una contraseña), implementa la interfaz `JsonSerializable` con el método `jsonSerialize()`, que devuelve el arreglo que se convertirá:\n\n```\nclass Usuario implements JsonSerializable {\n    public function __construct(public string $nombre, private string $clave) {\n    }\n\n    public function jsonSerialize(): array {\n        return [\"nombre\" => $this->nombre];\n    }\n}\necho json_encode(new Usuario(\"Ana\", \"secreta\"));\n```\n\nMuestra `{\"nombre\":\"Ana\"}`; la clave nunca sale. (Sin la interfaz, una clase con una propiedad pública `a` y otras protegidas o privadas exporta solo `{\"a\":\"x\"}`.)\n\nErrores comunes:\nUsar `echo $objeto` sin definir `__toString`.\nHacer demasiado en `__get` y `__set`: el código se vuelve un misterio.\nOlvidar que `clone` es superficial: los objetos dentro del objeto se comparten.\nComparar objetos con `==` cuando querías saber si son el mismo (usa `===`), o con `===` cuando querías saber si tienen los mismos datos (usa `==`).\nExportar un objeto con `json_encode` sin revisar qué propiedades públicas se van a filtrar.\n\nIdea clave: los métodos mágicos (`__toString`, `__invoke`, `__get`, `__clone`) personalizan cómo se comporta un objeto en situaciones concretas; `==` compara valores y `===` identidad, `clone` copia solo la primera capa (usa `__clone` para copiar a fondo), y `JsonSerializable` controla el JSON.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "class Punto {\n    public function __construct(public int $x, public int $y) {}\n    public function __toString(): string { return \"($this->x,$this->y)\"; }\n}\necho \"P=\" . new Punto(1, 2);",
+      "options": [
+        "P=(1,2)",
+        "P=Punto",
+        "P="
+      ],
+      "answer": 0
+    },
+    {
+      "type": "fill_blank",
+      "question": "Haz que el objeto se pueda mostrar como texto.",
+      "template": "class Etiqueta {\n    public function __construct(private string $t) {}\n    public function ___(): string { return \"[\" . $this->t . \"]\"; }\n}\n$e = new Etiqueta(\"hola\");\necho \"Etiqueta: \" . ___;",
+      "tokens": [
+        "$this",
+        "__toString",
+        "__get",
+        "__invoke",
+        "$e"
+      ],
+      "answers": [
+        "__toString",
+        "$e"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena el programa: crea una caja, clónala, cambia el valor de la copia y muestra los dos valores (original y copia).",
+      "lines": [
+        "$a = new Caja(5);",
+        "$b = clone $a;",
+        "$b->valor = 9;",
+        "echo $a->valor, $b->valor;"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Este programa debería dejar el pedido original en Lima al cambiar la ciudad de la copia, pero el original cambia también. Arréglalo con __clone.",
+      "language": "php",
+      "starter": "class Direccion {\n    public function __construct(public string $ciudad) {}\n}\nclass Pedido {\n    public function __construct(public Direccion $dir) {}\n}\n$a = new Pedido(new Direccion(\"Lima\"));\n$b = clone $a;\n$b->dir->ciudad = \"Cusco\";\necho $a->dir->ciudad;",
+      "tests": [
+        {
+          "input": [],
+          "output": "Lima"
+        }
+      ],
+      "solutions": [
+        "class Direccion {\n    public function __construct(public string $ciudad) {}\n}\nclass Pedido {\n    public function __construct(public Direccion $dir) {}\n    public function __clone() {\n        $this->dir = clone $this->dir;\n    }\n}\n$a = new Pedido(new Direccion(\"Lima\"));\n$b = clone $a;\n$b->dir->ciudad = \"Cusco\";\necho $a->dir->ciudad;"
+      ],
+      "hint": "La copia comparte el objeto interno con el original."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: fracciones. Escribe una clase Fraccion (numerador y denominador, siempre simplificada con el máximo común divisor) con el método sumar(Fraccion): Fraccion que devuelva una fracción nueva y __toString que muestre «n/d» (o solo «n» si el denominador es 1). Lee dos fracciones con el formato n/d y muestra su suma.",
+      "language": "php",
+      "tests": [
+        {
+          "input": [
+            "1/2",
+            "1/3"
+          ],
+          "output": "5/6"
+        },
+        {
+          "input": [
+            "1/2",
+            "1/2"
+          ],
+          "output": "1"
+        },
+        {
+          "input": [
+            "2/4",
+            "1/4"
+          ],
+          "output": "3/4"
+        },
+        {
+          "input": [
+            "1/6",
+            "1/3"
+          ],
+          "output": "1/2"
+        },
+        {
+          "input": [
+            "3/4",
+            "5/4"
+          ],
+          "output": "2"
+        }
+      ],
+      "solutions": [
+        "class Fraccion {\n    public readonly int $n;\n    public readonly int $d;\n\n    public function __construct(int $n, int $d) {\n        $mcd = self::mcd(abs($n), abs($d));\n        $this->n = intdiv($n, $mcd);\n        $this->d = intdiv($d, $mcd);\n    }\n\n    private static function mcd(int $a, int $b): int {\n        while ($b !== 0) {\n            [$a, $b] = [$b, $a % $b];\n        }\n        return $a === 0 ? 1 : $a;\n    }\n\n    public function sumar(Fraccion $otra): Fraccion {\n        return new Fraccion($this->n * $otra->d + $otra->n * $this->d, $this->d * $otra->d);\n    }\n\n    public function __toString(): string {\n        return $this->d === 1 ? (string) $this->n : \"{$this->n}/{$this->d}\";\n    }\n}\n[$n1, $d1] = explode(\"/\", trim(fgets(STDIN)));\n[$n2, $d2] = explode(\"/\", trim(fgets(STDIN)));\necho (new Fraccion((int) $n1, (int) $d1))->sumar(new Fraccion((int) $n2, (int) $d2));"
+      ],
+      "hint": "Simplifica en el constructor dividiendo entre el máximo común divisor (algoritmo de Euclides)."
+    }
+  ]
+}

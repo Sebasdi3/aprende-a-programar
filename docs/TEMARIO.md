@@ -13,7 +13,7 @@ Documento de referencia para el contenido de la app. Cualquier lección nueva de
 - La dificultad sube de forma gradual. Cada curso sigue la ruta estándar del lenguaje, desde "hola mundo" hasta proyectos grandes.
 - Cada curso cierra con un mini-proyecto y trae una **referencia rápida** que se puede consultar sin internet.
 - La teoría puede incluir videos descargados para uso personal.
-- **Estado actual:** PHP lleva 38 de 67 lecciones (bloques «Primeros pasos», «Control del flujo» y «Arreglos»; rama `php-curso-completo`). Python está completo (lecciones 1–69); Lógica está completa (lecciones 1–21: 19 temas más 2 mini-proyectos); Git, GitHub y consola está completo (lecciones 1–40: consola, Git local, GitHub, GitHub Desktop y el mini-proyecto). Las redactadas se marcan con ✅ en las listas de abajo. Se redactaron con 5 ejercicios cada una (el formato admite de 3 a 5); si se prefiere seguir al pie de la letra la regla de arriba (3 en teoría, 4 en práctica), se pueden recortar. El detalle de cada lección redactada (temas, estructura y descripción de sus ejercicios) está en la sección «Lecciones ya redactadas» al final de este documento.
+- **Estado actual:** PHP lleva 48 de 67 lecciones (bloques «Primeros pasos», «Control del flujo» y «Arreglos»; rama `php-curso-completo`). Python está completo (lecciones 1–69); Lógica está completa (lecciones 1–21: 19 temas más 2 mini-proyectos); Git, GitHub y consola está completo (lecciones 1–40: consola, Git local, GitHub, GitHub Desktop y el mini-proyecto). Las redactadas se marcan con ✅ en las listas de abajo. Se redactaron con 5 ejercicios cada una (el formato admite de 3 a 5); si se prefiere seguir al pie de la letra la regla de arriba (3 en teoría, 4 en práctica), se pueden recortar. El detalle de cada lección redactada (temas, estructura y descripción de sus ejercicios) está en la sección «Lecciones ya redactadas» al final de este documento.
 - Orden de cursos: Lógica y estructuras de datos → Git, GitHub y consola → Python → PHP → SQL → HTML y CSS → JavaScript → Laravel → Java → COBOL → Fortran.
 
 ---
@@ -291,16 +291,16 @@ Convenciones del curso (detalle en `docs/FORMATO-LECCIONES.md`): los ejercicios 
 38. `include`, `require` y plantillas ✅
 
 **Programación orientada a objetos**
-39. ★ Clases y objetos
-40. Constructores y propiedades promovidas
-41. Visibilidad, encapsulación y `readonly`
-42. ★ Herencia
-43. Clases abstractas e interfaces
-44. Traits
-45. `static`, constantes de clase y enums
-46. Polimorfismo y composición
-47. ★ Excepciones
-48. Métodos mágicos, comparar y clonar objetos
+39. ★ Clases y objetos ✅
+40. Constructores y propiedades promovidas ✅
+41. Visibilidad, encapsulación y `readonly` ✅
+42. ★ Herencia ✅
+43. Clases abstractas e interfaces ✅
+44. Traits ✅
+45. `static`, constantes de clase y enums ✅
+46. Polimorfismo y composición ✅
+47. ★ Excepciones ✅
+48. Métodos mágicos, comparar y clonar objetos ✅
 
 **Organización del código**
 49. Namespaces y autoload
@@ -543,7 +543,7 @@ El lenguaje de bancos, seguros y gobierno: sigue moviendo millones de transaccio
 Estructura de cada lección redactada: teoría corta con ejemplos y 5 ejercicios. En los cursos de lenguajes el orden habitual es: 1) predecir la salida (opción múltiple), 2) completar con fichas, 3) ordenar líneas, 4) escribir código sencillo, 5) escribir código que mezcla lo anterior. El curso de Lógica usa opción múltiple, completar y ordenar (sin escribir código, porque el pseudocódigo no se puede comprobar). El detalle de cada tipo está en `docs/FORMATO-LECCIONES.md`.
 
 <!-- DETALLE-LECCIONES:INICIO -->
-**Resumen:** Lógica y estructuras de datos: 21 lecciones, Git, GitHub y consola: 40 lecciones, Python: 69 lecciones, PHP: 38 lecciones, SQL: 28 lecciones (total 196).
+**Resumen:** Lógica y estructuras de datos: 21 lecciones, Git, GitHub y consola: 40 lecciones, Python: 69 lecciones, PHP: 48 lecciones, SQL: 28 lecciones (total 206).
 
 
 Generado con `python3 tools/resumen_lecciones.py` a partir de los JSON de `assets/content/`. Las líneas «Qué enseña» y «Retoma» salen de las notas escritas a mano en ese script.
@@ -2739,6 +2739,136 @@ Generado con `python3 tools/resumen_lecciones.py` a partir de los JSON de `asset
   3. **Ordenar líneas** (3 líneas): Ordena el programa: crea el archivo con la función, cárgalo y úsala.
   4. **Escribir código** (1 soluciones aceptadas, 1 ejemplos): Este programa debería avisar de que falta la configuración y seguir, pero se detiene con un error fatal. Arréglalo.
   5. **Escribir código** (2 soluciones aceptadas, 4 ejemplos): Reto: escribe una función render(string $plantilla, array $datos): string que reemplace cada {{clave}} de la plantilla por su valor. Lee la plantilla en la primera línea y después líneas con el formato clave=valor hasta el final de la entrada. Muestra el resultado. Las claves que no tengan valor se quedan igual.
+
+#### PHP · lección 39: Clases y objetos
+
+- Identificador y archivo: `php-39` · `assets/content/php/leccion-39.json`
+- Qué enseña: Clases y objetos con `class` y `new`, propiedades y métodos, `->`, `$this`, `instanceof` y `get_class`, que los objetos se comparten al asignarlos y se copian con `clone`, `stdClass` y el error de propiedad con tipo sin inicializar.
+- Retoma de antes: Funciones, tipos y retornos (lecciones 17 y 18), arreglos asociativos (lección 13) y `json_decode` (lección 29).
+- Teoría: 752 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (2 huecos, 5 fichas): Completa la clase: el método debe usar la propiedad del objeto.
+  3. **Ordenar líneas** (4 líneas): Ordena el programa que usa un contador: lo crea, lo sube dos veces y muestra su valor.
+  4. **Escribir código** (1 soluciones aceptadas, 1 ejemplos): Este programa debería mostrar el nombre, pero da un error de propiedad sin inicializar. Arréglalo.
+  5. **Escribir código** (1 soluciones aceptadas, 3 ejemplos): Reto: escribe una clase Rectangulo con las propiedades públicas ancho y alto (decimales) y los métodos area(), perimetro() y esCuadrado(). Lee el ancho y el alto y muestra: área, perímetro y sí o no si es cuadrado, separados por un espacio.
+
+#### PHP · lección 40: Constructores y propiedades promovidas
+
+- Identificador y archivo: `php-40` · `assets/content/php/leccion-40.json`
+- Qué enseña: Constructores con `__construct`, propiedades promovidas (visibilidad en los parámetros), valores por defecto y argumentos con nombre al crear objetos, comparar objetos con `==` y `===`, destructores con `__destruct` y el error de argumentos faltantes.
+- Retoma de antes: Clases, objetos y `$this` (lección 39), valores por defecto y argumentos con nombre (lección 19) y tipos (lección 18).
+- Teoría: 713 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (2 huecos, 5 fichas): Escribe el constructor con propiedades promovidas.
+  3. **Ordenar líneas** (4 líneas): Ordena el programa: crea un producto, duplica su precio, crea otro con ese precio y el nombre con una exclamación, y muéstralo.
+  4. **Escribir código** (1 soluciones aceptadas, 1 ejemplos): Este programa debería crear un producto de nombre Pan, pero da un error por falta de argumentos. Arréglalo.
+  5. **Escribir código** (1 soluciones aceptadas, 3 ejemplos): Reto: escribe una clase Libro con constructor promovido (titulo, autor, anio) y dos métodos: descripcion() que devuelve «Título (Autor, año)» y esAntiguo(int $anioActual) que devuelve true si tiene más de 50 años (estrictamente más). Lee título, autor, año y el año actual (una línea cada uno) y muestra la descripción y, en otra línea, antiguo o moderno.
+
+#### PHP · lección 41: Visibilidad, encapsulación y readonly
+
+- Identificador y archivo: `php-41` · `assets/content/php/leccion-41.json`
+- Qué enseña: Encapsulación, `public`, `private` y `protected`, getters y métodos con nombre de acción en lugar de setters automáticos, propiedades `readonly`, y los errores `Cannot access private property` y `Cannot modify readonly property`.
+- Retoma de antes: Clases y constructores (lecciones 39 y 40), `max` y `min` (lección 15) y condiciones con `&&` y `||` (lección 6).
+- Teoría: 731 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (2 huecos, 5 fichas): Haz que el saldo solo se pueda leer con el método.
+  3. **Ordenar líneas** (4 líneas): Ordena el programa: crea la cuenta con 100, deposita 50, retira 130 y muestra el saldo.
+  4. **Escribir código** (1 soluciones aceptadas, 1 ejemplos): Este programa intenta leer el saldo privado directamente y da un error. Arréglalo usando el método de lectura.
+  5. **Escribir código** (1 soluciones aceptadas, 4 ejemplos): Reto: escribe una clase Termostato con una temperatura privada (empieza en 20). Su método ajustar(int $grados) suma o resta grados, pero la temperatura nunca baja de 10 ni sube de 30 (se queda en el límite). Un método temperatura() la devuelve. Lee N y después N ajustes (pueden ser negativos) y muestra la temperatura final.
+
+#### PHP · lección 42: Herencia
+
+- Identificador y archivo: `php-42` · `assets/content/php/leccion-42.json`
+- Qué enseña: Herencia con `extends`, sobrescribir métodos, `parent::` y `parent::__construct`, `protected`, `instanceof`, `get_parent_class`, `class_parents`, `final`, la prueba «es un» y los peligros de las jerarquías profundas.
+- Retoma de antes: Clases, constructores y encapsulación (lecciones 39 a 41), `match` (lección 7) y listas de objetos con `foreach` (lección 12).
+- Teoría: 719 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (2 huecos, 5 fichas): Haz que Gato herede de Animal y que agregue «miau» al sonido del padre.
+  3. **Ordenar líneas** (4 líneas): Ordena el programa: crea el perro, guarda lo que dice, ponlo en mayúsculas y muéstralo.
+  4. **Escribir código** (1 soluciones aceptadas, 1 ejemplos): Este programa debería mostrar la marca del coche, pero da un error de propiedad sin inicializar. Arréglalo (el coche es un Fiat de 4 puertas).
+  5. **Escribir código** (1 soluciones aceptadas, 3 ejemplos): Reto: nómina. Escribe la clase Empleado (nombre y sueldo base, con método sueldo() que devuelve el sueldo base) y dos hijas: Programador, cuyo sueldo suma 200 de bono, y Gerente, cuyo sueldo es el base multiplicado por 1.5. Lee N y después N líneas con el formato tipo nombre base (tipo: empleado, programador o gerente). Muestra por cada uno: nombre: sueldo, y al final: Total: suma.
+
+#### PHP · lección 43: Clases abstractas e interfaces
+
+- Identificador y archivo: `php-43` · `assets/content/php/leccion-43.json`
+- Qué enseña: Clases abstractas y métodos abstractos, interfaces con `interface` e `implements`, varias interfaces por clase, constantes de interfaz, usar la interfaz como tipo de parámetro, `static::class`, cuándo elegir cada una y los errores de instanciar una abstracta o de no implementar un método.
+- Retoma de antes: Herencia y `parent` (lección 42), encapsulación (lección 41), constructores promovidos (lección 40) y `match` (lección 7).
+- Teoría: 693 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (2 huecos, 5 fichas): Declara la interfaz y haz que la clase la cumpla.
+  3. **Ordenar líneas** (4 líneas): Ordena el programa: crea la lista, agrégale un elemento, y muestra la cantidad antes y después usando el método de la interfaz.
+  4. **Escribir código** (1 soluciones aceptadas, 1 ejemplos): Este programa intenta crear una Figura directamente y da un error. Arréglalo creando un Cuadrado de lado 2 (la clase Cuadrado ya existe).
+  5. **Escribir código** (1 soluciones aceptadas, 4 ejemplos): Reto: descuentos. Declara la interfaz Descuento con el método aplicar(float $precio): float y tres clases que la cumplan: SinDescuento (devuelve el precio igual), Porcentaje (recibe un porcentaje y lo descuenta) y Fijo (recibe un monto y lo resta, sin bajar de 0). Escribe una función total(float $precio, Descuento $d): float. Lee el precio, el tipo (ninguno, porcentaje o fijo) y el valor, y muestra el precio final.
+
+#### PHP · lección 44: Traits
+
+- Identificador y archivo: `php-44` · `assets/content/php/leccion-44.json`
+- Qué enseña: Traits con `trait` y `use`, varios traits por clase, métodos y propiedades en traits (también `static` y abstractos), `class_uses`, la diferencia con herencia e interfaces, y cómo resolver colisiones con `insteadof` y `as` y cambiar la visibilidad.
+- Retoma de antes: Herencia (lección 42), interfaces (lección 43), encapsulación (lección 41) y arreglos (lección 11).
+- Teoría: 824 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (2 huecos, 5 fichas): Declara el trait y úsalo dentro de la clase.
+  3. **Ordenar líneas** (4 líneas): Ordena el programa: crea el servicio, registra «a» y después «b», y muestra los mensajes separados por coma.
+  4. **Escribir código** (1 soluciones aceptadas, 1 ejemplos): Este programa debería mostrar AB, pero da un error de colisión entre los dos traits. Arréglalo.
+  5. **Escribir código** (1 soluciones aceptadas, 3 ejemplos): Reto: escribe un trait ConHistorial (con un arreglo privado de anotaciones, un método protegido anotar(string) y un método público historial(): array) y una clase Calculadora que lo use y tenga sumar(int $a, int $b): int, que anota «a+b» cada vez. Lee N y después N líneas con dos números; muestra cada resultado en su línea y, al final, Historial: seguido de las anotaciones separadas por coma y espacio.
+
+#### PHP · lección 45: static, constantes de clase y enums
+
+- Identificador y archivo: `php-45` · `assets/content/php/leccion-45.json`
+- Qué enseña: Propiedades y métodos `static`, el operador `::`, constantes de clase (con visibilidad), `self` frente a `static`, y enums respaldados y puros con `case`, `->value`, `->name`, `from`, `tryFrom`, `cases()`, métodos en enums y su uso como tipos.
+- Retoma de antes: Clases y herencia (lecciones 39 y 42), `match` (lección 7) y tipos de parámetros (lección 18).
+- Teoría: 827 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (2 huecos, 5 fichas): Usa la constante de la clase dentro del método estático.
+  3. **Ordenar líneas** (3 líneas): Ordena el programa: lee un texto y conviértelo a Estado (si no es válido da null), usa Activo por defecto en ese caso y muestra el valor.
+  4. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Este programa debería mostrar la etiqueta del estado, o «desconocido» si el texto no es un estado válido, pero se detiene con un ValueError con «zzz». Arréglalo.
+  5. **Escribir código** (1 soluciones aceptadas, 3 ejemplos): Reto: escribe un enum Talla respaldado por texto con los casos S (valor «s»), M («m») y L («l») y un método precio() que devuelva 10, 12.5 y 15. Lee N y después N tallas en texto. Muestra por cada una: talla: precio (con la talla en mayúsculas) o talla: inválida (tal cual se escribió), y al final Total: suma de los precios válidos.
+
+#### PHP · lección 46: Polimorfismo y composición
+
+- Identificador y archivo: `php-46` · `assets/content/php/leccion-46.json`
+- Qué enseña: Polimorfismo (tratar objetos distintos por su interfaz común), composición («tiene un») frente a herencia («es un»), inyección de dependencias por el constructor, objetos que contienen a otros y la regla de preferir composición.
+- Retoma de antes: Herencia (lección 42), interfaces (lección 43), encapsulación (lección 41) y listas de registros (lección 14).
+- Teoría: 804 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (2 huecos, 5 fichas): Haz que Aviso reciba cualquier canal a través de la interfaz.
+  3. **Ordenar líneas** (4 líneas): Ordena el programa: crea el canal, entrégaselo al aviso, pide que envíe «hola» y muestra lo que devolvió.
+  4. **Escribir código** (1 soluciones aceptadas, 1 ejemplos): Esta clase dice implementar la interfaz Canal pero le falta un método, y el programa no arranca. Arréglalo agregando nombre() que devuelva «sms».
+  5. **Escribir código** (1 soluciones aceptadas, 3 ejemplos): Reto: tienda. Escribe la interfaz Descuento (aplicar(float $subtotal): float), las clases Ninguno, Porcentaje (recibe el porcentaje) y Fijo (recibe el monto, sin bajar el total de 0), y una clase Carrito que reciba un Descuento por el constructor, guarde productos (agregar(string $nombre, float $precio, int $cantidad)) y tenga subtotal(), descuento() y total(). Lee el descuento (ninguno, porcentaje o fijo y su valor, una línea cada uno) y luego N con N líneas «nombre precio cantidad». Muestra tres líneas: Subtotal: X, Descuento: Y y Total: Z.
+
+#### PHP · lección 47: Excepciones
+
+- Identificador y archivo: `php-47` · `assets/content/php/leccion-47.json`
+- Qué enseña: Excepciones con `throw`, `try`, `catch` y `finally`, `getMessage`, `getCode` y `getPrevious`, la jerarquía `Exception` y `Error` con `Throwable`, excepciones propias con `extends`, varios `catch` y uniones con `|`, `JSON_THROW_ON_ERROR`, encadenar excepciones y las buenas prácticas.
+- Retoma de antes: Herencia (lección 42), clases y encapsulación (lecciones 39 a 41), ciclos de lectura de entrada (lección 30) y errores de PHP (lecciones 17 a 19).
+- Teoría: 923 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (2 huecos, 5 fichas): Atrapa el error de división entre cero.
+  3. **Ordenar líneas** (5 líneas): Ordena el bloque: intenta dividir entre cero, atrapa el error mostrando su mensaje y siempre muestra «fin».
+  4. **Escribir código** (1 soluciones aceptadas, 1 ejemplos): Esta función lanza una excepción con una edad inválida y el programa termina con un error fatal. Arréglalo atrapándola y mostrando «Error: » seguido del mensaje.
+  5. **Escribir código** (1 soluciones aceptadas, 3 ejemplos): Reto: cuenta bancaria con excepciones. Escribe la excepción SaldoInsuficiente (con el monto que falta) y la clase Cuenta (saldo inicial 0) con depositar(float) y retirar(float): ambos lanzan InvalidArgumentException con «Monto inválido» si el monto no es mayor que 0, y retirar lanza SaldoInsuficiente («Saldo insuficiente: faltan X») si no alcanza. Lee comandos hasta el final de la entrada («depositar 100», «retirar 30»). Muestra una línea Error: mensaje por cada fallo, y al final Saldo: N.
+
+#### PHP · lección 48: Métodos mágicos, comparar y clonar objetos
+
+- Identificador y archivo: `php-48` · `assets/content/php/leccion-48.json`
+- Qué enseña: `__toString` y `Stringable`, `__invoke`, `__get`/`__isset` (y por qué usarlos poco), comparar objetos con `==` y `===`, copia superficial y profunda con `clone` y `__clone`, y `JsonSerializable`.
+- Retoma de antes: Clases y constructores (lecciones 39 y 40), interfaces (lección 43), funciones callable (lección 21) y JSON (lección 29).
+- Teoría: 811 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (2 huecos, 5 fichas): Haz que el objeto se pueda mostrar como texto.
+  3. **Ordenar líneas** (4 líneas): Ordena el programa: crea una caja, clónala, cambia el valor de la copia y muestra los dos valores (original y copia).
+  4. **Escribir código** (1 soluciones aceptadas, 1 ejemplos): Este programa debería dejar el pedido original en Lima al cambiar la ciudad de la copia, pero el original cambia también. Arréglalo con __clone.
+  5. **Escribir código** (1 soluciones aceptadas, 5 ejemplos): Reto: fracciones. Escribe una clase Fraccion (numerador y denominador, siempre simplificada con el máximo común divisor) con el método sumar(Fraccion): Fraccion que devuelva una fracción nueva y __toString que muestre «n/d» (o solo «n» si el denominador es 1). Lee dos fracciones con el formato n/d y muestra su suma.
 
 ### SQL
 

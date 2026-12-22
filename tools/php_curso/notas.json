@@ -150,5 +150,45 @@
  "php-38": [
   "`include`, `require`, `include_once` y `require_once` y su diferencia, `__DIR__` para las rutas, archivos que devuelven datos con `return`, plantillas con `extract`, `ob_start` y `ob_get_clean`, y los errores de redeclarar funciones y de rutas.",
   "PHP dentro de HTML y sintaxis alternativa (lección 31), `htmlspecialchars` (lección 34), archivos y `__DIR__` (lección 28) y funciones (lecciones 17 a 19)."
+ ],
+ "php-39": [
+  "Clases y objetos con `class` y `new`, propiedades y métodos, `->`, `$this`, `instanceof` y `get_class`, que los objetos se comparten al asignarlos y se copian con `clone`, `stdClass` y el error de propiedad con tipo sin inicializar.",
+  "Funciones, tipos y retornos (lecciones 17 y 18), arreglos asociativos (lección 13) y `json_decode` (lección 29)."
+ ],
+ "php-40": [
+  "Constructores con `__construct`, propiedades promovidas (visibilidad en los parámetros), valores por defecto y argumentos con nombre al crear objetos, comparar objetos con `==` y `===`, destructores con `__destruct` y el error de argumentos faltantes.",
+  "Clases, objetos y `$this` (lección 39), valores por defecto y argumentos con nombre (lección 19) y tipos (lección 18)."
+ ],
+ "php-41": [
+  "Encapsulación, `public`, `private` y `protected`, getters y métodos con nombre de acción en lugar de setters automáticos, propiedades `readonly`, y los errores `Cannot access private property` y `Cannot modify readonly property`.",
+  "Clases y constructores (lecciones 39 y 40), `max` y `min` (lección 15) y condiciones con `&&` y `||` (lección 6)."
+ ],
+ "php-42": [
+  "Herencia con `extends`, sobrescribir métodos, `parent::` y `parent::__construct`, `protected`, `instanceof`, `get_parent_class`, `class_parents`, `final`, la prueba «es un» y los peligros de las jerarquías profundas.",
+  "Clases, constructores y encapsulación (lecciones 39 a 41), `match` (lección 7) y listas de objetos con `foreach` (lección 12)."
+ ],
+ "php-43": [
+  "Clases abstractas y métodos abstractos, interfaces con `interface` e `implements`, varias interfaces por clase, constantes de interfaz, usar la interfaz como tipo de parámetro, `static::class`, cuándo elegir cada una y los errores de instanciar una abstracta o de no implementar un método.",
+  "Herencia y `parent` (lección 42), encapsulación (lección 41), constructores promovidos (lección 40) y `match` (lección 7)."
+ ],
+ "php-44": [
+  "Traits con `trait` y `use`, varios traits por clase, métodos y propiedades en traits (también `static` y abstractos), `class_uses`, la diferencia con herencia e interfaces, y cómo resolver colisiones con `insteadof` y `as` y cambiar la visibilidad.",
+  "Herencia (lección 42), interfaces (lección 43), encapsulación (lección 41) y arreglos (lección 11)."
+ ],
+ "php-45": [
+  "Propiedades y métodos `static`, el operador `::`, constantes de clase (con visibilidad), `self` frente a `static`, y enums respaldados y puros con `case`, `->value`, `->name`, `from`, `tryFrom`, `cases()`, métodos en enums y su uso como tipos.",
+  "Clases y herencia (lecciones 39 y 42), `match` (lección 7) y tipos de parámetros (lección 18)."
+ ],
+ "php-46": [
+  "Polimorfismo (tratar objetos distintos por su interfaz común), composición («tiene un») frente a herencia («es un»), inyección de dependencias por el constructor, objetos que contienen a otros y la regla de preferir composición.",
+  "Herencia (lección 42), interfaces (lección 43), encapsulación (lección 41) y listas de registros (lección 14)."
+ ],
+ "php-47": [
+  "Excepciones con `throw`, `try`, `catch` y `finally`, `getMessage`, `getCode` y `getPrevious`, la jerarquía `Exception` y `Error` con `Throwable`, excepciones propias con `extends`, varios `catch` y uniones con `|`, `JSON_THROW_ON_ERROR`, encadenar excepciones y las buenas prácticas.",
+  "Herencia (lección 42), clases y encapsulación (lecciones 39 a 41), ciclos de lectura de entrada (lección 30) y errores de PHP (lecciones 17 a 19)."
+ ],
+ "php-48": [
+  "`__toString` y `Stringable`, `__invoke`, `__get`/`__isset` (y por qué usarlos poco), comparar objetos con `==` y `===`, copia superficial y profunda con `clone` y `__clone`, y `JsonSerializable`.",
+  "Clases y constructores (lecciones 39 y 40), interfaces (lección 43), funciones callable (lección 21) y JSON (lección 29)."
  ]
 }

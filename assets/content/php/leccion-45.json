@@ -1,0 +1,100 @@
+{
+  "id": "php-45",
+  "title": "static, constantes de clase y enums",
+  "theory": "Hasta ahora, todo lo que había en una clase pertenecía a cada objeto: el nombre de `$ana` es suyo y no de `$luis`. Pero hay cosas que pertenecen a la clase en conjunto, no a un objeto en particular: cuántos objetos se han creado, el valor del IVA, una función de utilidad que no necesita ningún dato de un objeto. Para eso sirven `static` y las constantes de clase.\n\nLos miembros estáticos se usan con el nombre de la clase y dos puntos dobles (`::`), sin crear ningún objeto. Dentro de la clase, se llega a ellos con `self::`:\n\n```\n<?php\nclass Contador {\n    public static int $total = 0;\n\n    public function __construct() {\n        self::$total++;\n    }\n\n    public static function reiniciar(): void {\n        self::$total = 0;\n    }\n}\nnew Contador();\nnew Contador();\necho Contador::$total, \" \";\nContador::reiniciar();\necho Contador::$total, \"\\n\";\n```\n\nSalida: `2 0`. La propiedad `static $total` existe una sola vez para toda la clase y todos los objetos la comparten. Cada `new Contador()` la sube en 1. Observa que un método `static` **no tiene `$this`**: no pertenece a ningún objeto, así que no puede leer propiedades normales.\n\nConstantes de clase. Un valor que nunca cambia se guarda con `const`, y se lee con `Clase::NOMBRE`. Pueden ser `public` (por defecto), `private` o `protected`:\n\n```\nclass Calc {\n    const IVA = 0.18;\n    private const REDONDEO = 2;\n\n    public static function conIva(float $precio): float {\n        return round($precio * (1 + self::IVA), self::REDONDEO);\n    }\n}\necho Calc::conIva(100), \" \", Calc::IVA, \"\\n\";\n```\n\nSalida: `118 0.18`. Las constantes se escriben en mayúsculas por convención, no llevan `$` y no se pueden modificar.\n\n`self` y `static`. Dentro de una clase, `self` significa «la clase donde está escrito este código», y `static` significa «la clase que se está usando en realidad». La diferencia se nota con la herencia:\n\n```\nclass A {\n    public static function crear(): static { return new static(); }\n    public static function crearA(): self { return new self(); }\n}\nclass B extends A {}\necho get_class(B::crear()), \" \", get_class(B::crearA()), \"\\n\";\n```\n\nSalida: `B A`. Llamado a través de `B`, `new static()` crea una `B`, y `new self()` crea una `A` (porque ese código está escrito en `A`). Casi siempre quieres `static` en estos «métodos de fábrica» heredables.\n\nÚsalo con moderación: los datos estáticos son como variables globales disfrazadas, y vuelven el código difícil de probar, porque cualquier parte puede cambiarlos. Las constantes y las funciones de utilidad sin estado están bien; el estado compartido, mejor evitarlo.\n\nEnums (PHP 8.1). Muchas veces un valor solo puede ser uno de unos pocos: el estado de un pedido (pendiente, pagado, enviado), un palo de la baraja, un rol. Si lo guardas como texto, nada impide escribir `\"pagdo\"` por error. Un enum (enumeración) define el conjunto cerrado de opciones válidas:\n\n```\nenum Estado: string {\n    case Activo = \"activo\";\n    case Inactivo = \"inactivo\";\n\n    public function etiqueta(): string {\n        return match ($this) {\n            self::Activo => \"Activo ✔\",\n            self::Inactivo => \"Inactivo ✘\",\n        };\n    }\n\n    public static function porDefecto(): self {\n        return self::Activo;\n    }\n}\necho Estado::Activo->value, \" \", Estado::from(\"inactivo\")->name, \" \", Estado::Inactivo->etiqueta(), \"\\n\";\nvar_dump(Estado::tryFrom(\"zzz\"));\necho count(Estado::cases()), \" \", Estado::porDefecto()->name, \"\\n\";\n```\n\nSalida:\n\n```\nactivo Inactivo Inactivo ✘\nNULL\n2 Activo\n```\n\nLo esencial de un enum:\nCada opción se declara con `case` y se usa como `Estado::Activo`. Es un objeto único: `Estado::Activo === Estado::Activo` es siempre `true`\nUn enum con tipo (`: string` o `: int`) se llama «respaldado»: cada opción tiene un valor asociado, que se lee con `->value`. El nombre del caso se lee con `->name`\n`Estado::from(\"activo\")` busca la opción por su valor y falla con `ValueError` si no existe; `Estado::tryFrom(\"zzz\")` devuelve `null` en ese caso\n`Estado::cases()` devuelve todas las opciones en un arreglo\nUn enum puede tener métodos (incluso estáticos), constantes e implementar interfaces. No puede tener propiedades ni crearse con `new`\nUn enum sin tipo (`enum Palo { case Corazones; case Picas; }`) solo tiene nombres, sin valores asociados\nSe pueden usar como tipo de un parámetro (`function activo(Estado $e)`): así nadie puede pasar un valor inválido\n\nEl paso típico entre texto y enum: lees un valor de fuera (formulario, base de datos) con `tryFrom` y manejas el caso de que no exista. Dentro del programa, usas el enum.\n\nErrores comunes:\nIntentar usar `$this` dentro de un método `static`.\nEscribir `$this->constante` o `$this::CONST` por costumbre: las constantes se leen con `self::CONST` o `Clase::CONST`.\nUsar `Estado::from($valorDelUsuario)` sin pensar: si el valor no existe, lanza `Fatal error: Uncaught ValueError: \"zzz\" is not a valid backing value for enum Estado`. Con datos de fuera usa `tryFrom`.\nUsar enums para cosas que cambian a menudo (una lista de países que crece): son para conjuntos pequeños y fijos.\nGuardar estado compartido en `static` sin necesidad.\n\nIdea clave: `static` y `const` pertenecen a la clase y se usan con `::`; `self` es la clase donde está el código y `static` la que se usa; un enum define un conjunto cerrado de opciones, con `from`, `tryFrom` y `cases`.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "class Contador {\n    public static int $total = 0;\n    public function __construct() { self::$total++; }\n}\nnew Contador();\nnew Contador();\nnew Contador();\necho Contador::$total;",
+      "options": [
+        "3",
+        "0",
+        "1"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "fill_blank",
+      "question": "Usa la constante de la clase dentro del método estático.",
+      "template": "class Calc {\n    const IVA = 0.18;\n    public static function conIva(float $p): float {\n        return $p * (1 + ___::IVA);\n    }\n}\necho ___::conIva(100);",
+      "tokens": [
+        "IVA",
+        "Calc",
+        "self",
+        "this",
+        "static"
+      ],
+      "answers": [
+        "self",
+        "Calc"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena el programa: lee un texto y conviértelo a Estado (si no es válido da null), usa Activo por defecto en ese caso y muestra el valor.",
+      "lines": [
+        "$e = Estado::tryFrom(trim(fgets(STDIN)));",
+        "$e ??= Estado::Activo;",
+        "echo $e->value;"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Este programa debería mostrar la etiqueta del estado, o «desconocido» si el texto no es un estado válido, pero se detiene con un ValueError con «zzz». Arréglalo.",
+      "language": "php",
+      "starter": "enum Estado: string {\n    case Activo = \"activo\";\n    case Inactivo = \"inactivo\";\n\n    public function etiqueta(): string {\n        return ucfirst($this->value);\n    }\n}\n$e = Estado::from(trim(fgets(STDIN)));\necho $e->etiqueta();",
+      "tests": [
+        {
+          "input": [
+            "activo"
+          ],
+          "output": "Activo"
+        },
+        {
+          "input": [
+            "zzz"
+          ],
+          "output": "desconocido"
+        }
+      ],
+      "solutions": [
+        "enum Estado: string {\n    case Activo = \"activo\";\n    case Inactivo = \"inactivo\";\n\n    public function etiqueta(): string {\n        return ucfirst($this->value);\n    }\n}\n$e = Estado::tryFrom(trim(fgets(STDIN)));\necho $e === null ? \"desconocido\" : $e->etiqueta();"
+      ],
+      "hint": "Hay una forma de convertir que devuelve null en vez de fallar."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: escribe un enum Talla respaldado por texto con los casos S (valor «s»), M («m») y L («l») y un método precio() que devuelva 10, 12.5 y 15. Lee N y después N tallas en texto. Muestra por cada una: talla: precio (con la talla en mayúsculas) o talla: inválida (tal cual se escribió), y al final Total: suma de los precios válidos.",
+      "language": "php",
+      "tests": [
+        {
+          "input": [
+            "3",
+            "s",
+            "l",
+            "xl"
+          ],
+          "output": "S: 10\nL: 15\nxl: inválida\nTotal: 25"
+        },
+        {
+          "input": [
+            "1",
+            "m"
+          ],
+          "output": "M: 12.5\nTotal: 12.5"
+        },
+        {
+          "input": [
+            "0"
+          ],
+          "output": "Total: 0"
+        }
+      ],
+      "solutions": [
+        "enum Talla: string {\n    case S = \"s\";\n    case M = \"m\";\n    case L = \"l\";\n\n    public function precio(): float {\n        return match ($this) {\n            self::S => 10,\n            self::M => 12.5,\n            self::L => 15,\n        };\n    }\n}\n$n = (int) trim(fgets(STDIN));\n$total = 0;\nfor ($i = 0; $i < $n; $i++) {\n    $texto = trim(fgets(STDIN));\n    $talla = Talla::tryFrom($texto);\n    if ($talla === null) {\n        echo \"$texto: inválida\\n\";\n        continue;\n    }\n    echo strtoupper($texto), \": \", $talla->precio(), \"\\n\";\n    $total += $talla->precio();\n}\necho \"Total: \", $total;"
+      ],
+      "hint": "tryFrom devuelve null cuando el texto no es una talla."
+    }
+  ]
+}

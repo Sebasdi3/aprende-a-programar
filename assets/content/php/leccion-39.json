@@ -1,0 +1,92 @@
+{
+  "id": "php-39",
+  "title": "Clases y objetos",
+  "theory": "Hasta ahora guardabas datos en variables y arreglos, y las acciones en funciones, todo por separado. Pero muchas cosas del mundo real juntan las dos: una persona tiene nombre y edad (datos) y puede saludar o cumplir años (acciones). La programación orientada a objetos (POO) agrupa los datos y las acciones que van juntos en una sola cosa.\n\nPiensa en el molde de galletas. El molde es la clase: describe la forma, pero no es una galleta. Con él haces cuantas galletas quieras, y cada galleta es un objeto: tiene la forma del molde, pero cada una puede tener su propio color o su propio relleno.\n\n```\n<?php\nclass Persona {\n    public string $nombre = \"\";\n    public int $edad = 0;\n\n    public function saludar(): string {\n        return \"Hola, soy {$this->nombre} y tengo {$this->edad} años\";\n    }\n\n    public function cumplirAnios(): void {\n        $this->edad++;\n    }\n}\n$ana = new Persona();\n$ana->nombre = \"Ana\";\n$ana->edad = 20;\n$luis = new Persona();\n$luis->nombre = \"Luis\";\necho $ana->saludar(), \"\\n\";\n$ana->cumplirAnios();\necho $ana->edad, \" \", $luis->edad, \"\\n\";\n```\n\nSalida:\n\n```\nHola, soy Ana y tengo 20 años\n21 0\n```\n\nPaso a paso:\n`class Persona { ... }` define la clase (por convención, con mayúscula inicial)\nLas variables de la clase se llaman propiedades (`public string $nombre`); las funciones, métodos (`public function saludar()`). `public` significa que se pueden usar desde fuera (en la lección 41 vemos las otras opciones)\n`new Persona()` crea un objeto a partir de la clase. `$ana` y `$luis` son dos objetos distintos, cada uno con sus propios datos\nLa flecha `->` sirve para llegar a lo que hay dentro de un objeto: `$ana->nombre` es la propiedad, `$ana->saludar()` el método\nDentro de un método, `$this` es «este objeto»: el que recibió la llamada. En `$ana->saludar()`, `$this->nombre` es el nombre de Ana. Por eso `$ana->cumplirAnios()` subió la edad de Ana (a 21) y no la de Luis (que sigue en 0)\n\nPara comprobar de qué clase es un objeto: `$ana instanceof Persona` da `true` y `get_class($ana)` devuelve `Persona`.\n\nUna diferencia importante con los arreglos: al asignar un objeto a otra variable no se copia, se comparte. Ambas variables apuntan al mismo objeto (como dos controles remotos del mismo televisor):\n\n```\nclass Punto {\n    public int $x = 0;\n}\n$p = new Punto();\n$p->x = 3;\n$q = $p;\n$q->x = 9;\necho $p->x, \" \";\n$r = clone $p;\n$r->x = 1;\necho $p->x, \" \", $r->x, \"\\n\";\n```\n\nSalida: `9 9 1`. Cambiar `$q->x` cambió también `$p->x`, porque son el mismo objeto. Para obtener una copia independiente se usa `clone` (así `$r` es otro objeto y cambiarlo no afecta a `$p`). Los arreglos, en cambio, sí se copian al asignarlos.\n\nLos tipos de las propiedades (`string`, `int`...) funcionan igual que en los parámetros: si intentas guardar algo incompatible, PHP avisa. Y una propiedad con tipo **sin valor inicial** no tiene ningún valor hasta que se le asigne uno; leerla antes da un error:\n\n```\nclass P {\n    public string $nombre;\n}\n$p = new P();\necho $p->nombre;\n```\n\nResultado: `Fatal error: Uncaught Error: Typed property P::$nombre must not be accessed before initialization`. La solución más limpia es dar el valor al crear el objeto con un constructor, que vemos en la lección siguiente.\n\nExiste también un objeto genérico sin clase, `stdClass`, que sirve para guardar datos sueltos (`$o = new stdClass(); $o->color = \"rojo\";`), y es el que devuelve `json_decode` cuando no pasas el `true` (lección 29). Pero cuando hay datos y acciones que van juntos, define una clase.\n\n¿Cuándo conviene una clase? Cuando tienes varias cosas del mismo tipo (usuarios, productos, pedidos), cuando los datos y las operaciones sobre ellos van juntos (`Cuenta` con su saldo y sus `depositar` y `retirar`), o cuando quieres que el código se parezca al problema. No hace falta usar clases para todo: un cálculo simple puede quedarse en una función.\n\nErrores comunes:\nOlvidar `$this->` dentro de un método: `nombre` o `$nombre` sin `$this` es otra variable local, no la propiedad del objeto.\nEscribir `$this->$nombre` (con `$` extra): busca una propiedad cuyo nombre está guardado en `$nombre`. Es `$this->nombre`.\nEsperar que `$b = $a` copie un objeto: ambos apuntan al mismo.\nOlvidar los paréntesis de `new Persona()` (funcionan sin ellos, pero se escribe con ellos).\nLeer una propiedad con tipo que nunca recibió valor.\n\nIdea clave: una clase es el molde (propiedades y métodos), un objeto es una instancia creada con `new`, `->` accede a sus partes, `$this` es el objeto actual, y asignar un objeto no lo copia.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "class Punto {\n    public int $x = 0;\n}\n$p = new Punto();\n$p->x = 3;\n$q = $p;\n$q->x = 9;\necho $p->x;",
+      "options": [
+        "0",
+        "3",
+        "9"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "fill_blank",
+      "question": "Completa la clase: el método debe usar la propiedad del objeto.",
+      "template": "class Persona {\n    public string ___ = \"\";\n    public function saludar(): string {\n        return \"Hola, \" . ___->nombre;\n    }\n}\n$p = new Persona();\n$p->nombre = \"Ana\";\necho $p->saludar();",
+      "tokens": [
+        "$this",
+        "$this->",
+        "nombre",
+        "$nombre",
+        "self"
+      ],
+      "answers": [
+        "$nombre",
+        "$this"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena el programa que usa un contador: lo crea, lo sube dos veces y muestra su valor.",
+      "lines": [
+        "$c = new Contador();",
+        "$c->subir();",
+        "$c->subir();",
+        "echo $c->valor();"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Este programa debería mostrar el nombre, pero da un error de propiedad sin inicializar. Arréglalo.",
+      "language": "php",
+      "starter": "class P {\n    public string $nombre;\n}\n$p = new P();\necho $p->nombre;",
+      "tests": [
+        {
+          "input": [],
+          "output": "Ana"
+        }
+      ],
+      "solutions": [
+        "class P {\n    public string $nombre;\n}\n$p = new P();\n$p->nombre = \"Ana\";\necho $p->nombre;"
+      ],
+      "hint": "La propiedad no tiene valor hasta que se le asigna uno."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: escribe una clase Rectangulo con las propiedades públicas ancho y alto (decimales) y los métodos area(), perimetro() y esCuadrado(). Lee el ancho y el alto y muestra: área, perímetro y sí o no si es cuadrado, separados por un espacio.",
+      "language": "php",
+      "tests": [
+        {
+          "input": [
+            "3",
+            "4"
+          ],
+          "output": "12 14 no"
+        },
+        {
+          "input": [
+            "5",
+            "5"
+          ],
+          "output": "25 20 sí"
+        },
+        {
+          "input": [
+            "2.5",
+            "2"
+          ],
+          "output": "5 9 no"
+        }
+      ],
+      "solutions": [
+        "class Rectangulo {\n    public float $ancho = 0;\n    public float $alto = 0;\n\n    public function area(): float {\n        return $this->ancho * $this->alto;\n    }\n\n    public function perimetro(): float {\n        return 2 * ($this->ancho + $this->alto);\n    }\n\n    public function esCuadrado(): bool {\n        return $this->ancho == $this->alto;\n    }\n}\n$r = new Rectangulo();\n$r->ancho = (float) trim(fgets(STDIN));\n$r->alto = (float) trim(fgets(STDIN));\necho $r->area(), \" \", $r->perimetro(), \" \", $r->esCuadrado() ? \"sí\" : \"no\";"
+      ],
+      "hint": "Dentro de cada método usa $this->ancho y $this->alto."
+    }
+  ]
+}

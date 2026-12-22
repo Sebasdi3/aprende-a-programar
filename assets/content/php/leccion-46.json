@@ -1,0 +1,99 @@
+{
+  "id": "php-46",
+  "title": "Polimorfismo y composición",
+  "theory": "Polimorfismo significa «muchas formas». En programación es la capacidad de tratar a objetos de clases distintas de la misma manera, porque todos cumplen el mismo contrato, y que cada uno responda a su manera. Ya lo viste sin darle nombre: el arreglo de animales de la lección 42 mezclaba perros y gatos, y `presentarse()` se comportaba distinto en cada uno.\n\nAquí está el valor práctico. Imagina una tienda que acepta varios métodos de pago, cada uno con su propia comisión. Sin polimorfismo, el código que cobra tendría un `if` o un `match` para cada método, y agregar uno nuevo obligaría a tocar todo ese código. Con polimorfismo, defines un contrato y cada método de pago lo cumple:\n\n```\n<?php\ninterface Pago {\n    public function comision(float $monto): float;\n}\nclass Efectivo implements Pago {\n    public function comision(float $monto): float { return 0; }\n}\nclass Tarjeta implements Pago {\n    public function __construct(private float $tasa = 0.03) {}\n    public function comision(float $monto): float { return $monto * $this->tasa; }\n}\nclass Transferencia implements Pago {\n    public function comision(float $monto): float { return 1.5; }\n}\nfunction totalConComision(array $pagos, float $monto): float {\n    return array_sum(array_map(fn(Pago $p) => $p->comision($monto), $pagos));\n}\n$metodos = [new Efectivo(), new Tarjeta(), new Transferencia(), new Tarjeta(0.05)];\nforeach ($metodos as $m) {\n    echo get_class($m), \": \", $m->comision(200), \"\\n\";\n}\necho totalConComision($metodos, 200), \"\\n\";\n```\n\nSalida:\n\n```\nEfectivo: 0\nTarjeta: 6\nTransferencia: 1.5\nTarjeta: 10\n17.5\n```\n\nObserva que `totalConComision` solo sabe de la interfaz `Pago`: no le importa si es efectivo, tarjeta o algo que todavía no existe. Si mañana agregas `Criptomoneda implements Pago`, esa función sigue funcionando sin cambiar una sola línea. Esa es la gran ventaja: el código se abre a nuevas variantes sin modificar el que ya funciona. Cuando veas un `match` o una cadena de `if` que pregunta «¿de qué tipo es esto?» para decidir qué hacer, piensa si no se resolvería mejor con polimorfismo.\n\nComposición. La herencia dice «es un». La composición dice «tiene un»: un objeto contiene a otros y les delega parte del trabajo. Un coche tiene un motor (no es un motor). Un aviso tiene un canal de envío (no es un canal).\n\n```\ninterface Canal {\n    public function enviar(string $mensaje): string;\n}\nclass Email implements Canal {\n    public function enviar(string $mensaje): string { return \"email: $mensaje\"; }\n}\nclass Sms implements Canal {\n    public function enviar(string $mensaje): string { return \"sms: $mensaje\"; }\n}\nclass Aviso {\n    public function __construct(private Canal $canal) {\n    }\n    public function avisar(string $texto): string {\n        return $this->canal->enviar(strtoupper($texto));\n    }\n}\necho (new Aviso(new Email()))->avisar(\"hola\"), \" | \", (new Aviso(new Sms()))->avisar(\"hola\"), \"\\n\";\n```\n\nSalida: `email: HOLA | sms: HOLA`. `Aviso` no sabe cómo se envía nada: recibe un `Canal` por el constructor y le pide que envíe. Esto se llama inyección de dependencias: en vez de que `Aviso` cree internamente su canal (`new Email()` adentro, y quedaría atado a él para siempre), se lo entregan desde afuera. Así, cambiar de email a SMS es cambiar una línea, y para probar `Aviso` puedes darle un canal falso.\n\nHay dos formas de componer: que el objeto reciba a su colaborador de fuera (inyección, lo que acabas de ver), o que lo cree él mismo cuando es un detalle interno que nadie más debe conocer (un `Coche` que crea su propio `Motor` en el constructor).\n\n```\nclass Coche {\n    private Motor $motor;\n    public function __construct(int $caballos) {\n        $this->motor = new Motor($caballos);\n    }\n    public function describir(): string { return \"Coche con \" . $this->motor->describir(); }\n}\n```\n\n`(new Coche(90))->describir()` da `Coche con motor de 90 cv`.\n\nUna regla muy repetida en programación: prefiere composición sobre herencia. La herencia ata a las clases hijas al padre de forma muy rígida, y las jerarquías crecen y se enredan. Con composición juntas piezas pequeñas e intercambiables. Cuando dudes entre las dos, pregunta: ¿la relación es realmente «es un»? Si solo quieres reutilizar código, usa composición.\n\nLas dos ideas trabajan juntas: componer objetos que cumplen interfaces. Ese es el estilo de casi todo el código PHP moderno.\n\nErrores comunes:\nCrear con `new` dentro de una clase todas sus dependencias: queda imposible de cambiar y de probar.\nHeredar solo para reutilizar código, aunque no haya relación «es un».\nDeclarar el tipo del parámetro con la clase concreta (`Email $canal`) en vez de la interfaz (`Canal $canal`): pierdes el polimorfismo.\nPreguntar el tipo con `instanceof` por todas partes para decidir qué hacer: señal de que falta polimorfismo.\nOlvidar un método de la interfaz en una clase nueva: `Fatal error: Class Sms contains 1 abstract method and must therefore be declared abstract or implement the remaining methods (Canal::nombre)`.\n\nIdea clave: el polimorfismo trata objetos distintos igual porque cumplen el mismo contrato (interfaz); la composición arma objetos con piezas (que recibe por el constructor), y casi siempre es mejor que la herencia para reutilizar.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "interface Pago { public function comision(float $m): float; }\nclass Efectivo implements Pago { public function comision(float $m): float { return 0; } }\nclass Tarjeta implements Pago { public function comision(float $m): float { return $m * 0.1; } }\n$ms = [new Efectivo(), new Tarjeta()];\n$t = 0;\nforeach ($ms as $m) {\n    $t += $m->comision(100);\n}\necho $t;",
+      "options": [
+        "110",
+        "0",
+        "10"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "fill_blank",
+      "question": "Haz que Aviso reciba cualquier canal a través de la interfaz.",
+      "template": "interface Canal { public function enviar(string $m): string; }\nclass Email implements Canal {\n    public function enviar(string $m): string { return \"email: $m\"; }\n}\nclass Aviso {\n    public function __construct(private ___ $canal) {}\n    public function avisar(string $t): string { return $this->canal->___($t); }\n}\necho (new Aviso(new Email()))->avisar(\"hola\");",
+      "tokens": [
+        "send",
+        "interface",
+        "Email",
+        "enviar",
+        "Canal"
+      ],
+      "answers": [
+        "Canal",
+        "enviar"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena el programa: crea el canal, entrégaselo al aviso, pide que envíe «hola» y muestra lo que devolvió.",
+      "lines": [
+        "$canal = new Email();",
+        "$aviso = new Aviso($canal);",
+        "$texto = $aviso->enviar(\"hola\");",
+        "echo $texto;"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Esta clase dice implementar la interfaz Canal pero le falta un método, y el programa no arranca. Arréglalo agregando nombre() que devuelva «sms».",
+      "language": "php",
+      "starter": "interface Canal {\n    public function enviar(string $m): string;\n    public function nombre(): string;\n}\nclass Sms implements Canal {\n    public function enviar(string $m): string { return $m; }\n}\necho (new Sms())->nombre();",
+      "tests": [
+        {
+          "input": [],
+          "output": "sms"
+        }
+      ],
+      "solutions": [
+        "interface Canal {\n    public function enviar(string $m): string;\n    public function nombre(): string;\n}\nclass Sms implements Canal {\n    public function enviar(string $m): string { return $m; }\n    public function nombre(): string { return \"sms\"; }\n}\necho (new Sms())->nombre();"
+      ],
+      "hint": "Toda clase que implementa una interfaz debe escribir todos sus métodos."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: tienda. Escribe la interfaz Descuento (aplicar(float $subtotal): float), las clases Ninguno, Porcentaje (recibe el porcentaje) y Fijo (recibe el monto, sin bajar el total de 0), y una clase Carrito que reciba un Descuento por el constructor, guarde productos (agregar(string $nombre, float $precio, int $cantidad)) y tenga subtotal(), descuento() y total(). Lee el descuento (ninguno, porcentaje o fijo y su valor, una línea cada uno) y luego N con N líneas «nombre precio cantidad». Muestra tres líneas: Subtotal: X, Descuento: Y y Total: Z.",
+      "language": "php",
+      "tests": [
+        {
+          "input": [
+            "porcentaje",
+            "10",
+            "2",
+            "pan 2 5",
+            "leche 3.5 2"
+          ],
+          "output": "Subtotal: 17\nDescuento: 1.7\nTotal: 15.3"
+        },
+        {
+          "input": [
+            "fijo",
+            "20",
+            "1",
+            "libro 15 1"
+          ],
+          "output": "Subtotal: 15\nDescuento: 15\nTotal: 0"
+        },
+        {
+          "input": [
+            "ninguno",
+            "0",
+            "1",
+            "te 4 3"
+          ],
+          "output": "Subtotal: 12\nDescuento: 0\nTotal: 12"
+        }
+      ],
+      "solutions": [
+        "interface Descuento {\n    public function aplicar(float $subtotal): float;\n}\nclass Ninguno implements Descuento {\n    public function aplicar(float $subtotal): float {\n        return $subtotal;\n    }\n}\nclass Porcentaje implements Descuento {\n    public function __construct(private float $porcentaje) {\n    }\n\n    public function aplicar(float $subtotal): float {\n        return $subtotal * (1 - $this->porcentaje / 100);\n    }\n}\nclass Fijo implements Descuento {\n    public function __construct(private float $monto) {\n    }\n\n    public function aplicar(float $subtotal): float {\n        return max(0, $subtotal - $this->monto);\n    }\n}\nclass Carrito {\n    private array $lineas = [];\n\n    public function __construct(private Descuento $descuento) {\n    }\n\n    public function agregar(string $nombre, float $precio, int $cantidad): void {\n        $this->lineas[] = [\"nombre\" => $nombre, \"precio\" => $precio, \"cantidad\" => $cantidad];\n    }\n\n    public function subtotal(): float {\n        $suma = 0;\n        foreach ($this->lineas as $linea) {\n            $suma += $linea[\"precio\"] * $linea[\"cantidad\"];\n        }\n        return $suma;\n    }\n\n    public function total(): float {\n        return $this->descuento->aplicar($this->subtotal());\n    }\n\n    public function descuento(): float {\n        return $this->subtotal() - $this->total();\n    }\n}\n$tipo = trim(fgets(STDIN));\n$valor = (float) trim(fgets(STDIN));\n$d = match ($tipo) {\n    \"porcentaje\" => new Porcentaje($valor),\n    \"fijo\" => new Fijo($valor),\n    default => new Ninguno(),\n};\n$carrito = new Carrito($d);\n$n = (int) trim(fgets(STDIN));\nfor ($i = 0; $i < $n; $i++) {\n    [$nombre, $precio, $cantidad] = explode(\" \", trim(fgets(STDIN)));\n    $carrito->agregar($nombre, (float) $precio, (int) $cantidad);\n}\necho \"Subtotal: \", $carrito->subtotal(), \"\\n\";\necho \"Descuento: \", $carrito->descuento(), \"\\n\";\necho \"Total: \", $carrito->total();"
+      ],
+      "hint": "Carrito no sabe qué tipo de descuento recibe: solo le pide aplicar()."
+    }
+  ]
+}

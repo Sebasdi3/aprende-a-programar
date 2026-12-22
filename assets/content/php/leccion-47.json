@@ -1,0 +1,93 @@
+{
+  "id": "php-47",
+  "title": "Excepciones",
+  "theory": "Un programa puede fallar de muchas maneras: dividir entre cero, abrir un archivo que no existe, recibir un dato inválido, perder la conexión con la base de datos. Hasta ahora devolvías `false` o un mensaje para avisar del problema, pero eso tiene dos defectos: quien llama puede olvidarse de comprobar el resultado y seguir como si nada, y a veces el error ocurre muy adentro, y habría que ir pasando el aviso por cada nivel. Una excepción es la forma moderna de avisar de un fallo: se lanza (`throw`) y, o alguien la atrapa (`catch`), o el programa se detiene con un error.\n\nImagina una alarma de incendio: en cuanto suena, todos dejan lo que hacen y alguien con la responsabilidad adecuada se encarga.\n\n```\n<?php\nfunction dividir(float $a, float $b): float {\n    if ($b == 0) {\n        throw new InvalidArgumentException(\"No se puede dividir entre cero\");\n    }\n    return $a / $b;\n}\ntry {\n    echo dividir(10, 2), \"\\n\";\n    echo dividir(1, 0), \"\\n\";\n    echo \"no llega\\n\";\n} catch (InvalidArgumentException $e) {\n    echo \"Error: \", $e->getMessage(), \"\\n\";\n} finally {\n    echo \"fin\\n\";\n}\n```\n\nSalida:\n\n```\n5\nError: No se puede dividir entre cero\nfin\n```\n\nPaso a paso:\n`throw new InvalidArgumentException(\"mensaje\")` crea un objeto excepción y lo lanza: la función se interrumpe en ese punto\nDentro de `try { ... }` se escribe el código que puede fallar. En cuanto algo lanza una excepción, el resto del bloque se salta (por eso nunca se escribe `no llega`)\n`catch (InvalidArgumentException $e) { ... }` atrapa las excepciones de ese tipo; `$e` es el objeto, y con `$e->getMessage()` se lee su mensaje\n`finally { ... }` se ejecuta **siempre**, con o sin error: sirve para limpiar (cerrar un archivo, soltar una conexión)\n\nFíjate en que la excepción «saltó» desde dentro de `dividir` hasta el `catch`, sin que `dividir` ni quien la llama tuvieran que ir pasando ningún aviso: viaja hacia arriba por la cadena de llamadas hasta que alguien la atrapa. Si nadie la atrapa, el programa termina con `Fatal error: Uncaught RuntimeException: falló in ...` y la lista de llamadas que llevó hasta ahí.\n\nTipos de excepciones. Las excepciones son clases, organizadas por herencia. Las más usadas son `Exception` (la base), `InvalidArgumentException` (argumento inválido), `RuntimeException` (error al ejecutar), `LogicException` y `DomainException`. Puedes crear las tuyas heredando de ellas, con los datos extra que necesites:\n\n```\nclass SaldoInsuficiente extends Exception {\n    public function __construct(public readonly float $faltante) {\n        parent::__construct(\"Faltan $faltante\");\n    }\n}\n```\n\nY se pueden poner varios `catch` seguidos para tratar cada tipo de forma distinta (PHP elige el primero que coincide), o unir tipos con `|`:\n\n```\ntry {\n    $c->retirar($monto);\n    echo \"retiró $monto\\n\";\n} catch (SaldoInsuficiente $e) {\n    echo $e->getMessage(), \" (\", $e->faltante, \")\\n\";\n} catch (InvalidArgumentException | TypeError $e) {\n    echo get_class($e), \" \", $e->getCode(), \" \", $e->getMessage(), \"\\n\";\n}\n```\n\nCon una cuenta de 100 y los montos 30, 500 y −1 se ve: `retiró 30`, `Faltan 430 (430)` y `InvalidArgumentException 10 Monto inválido` (el 10 es el código que se pasó como segundo argumento al crearla; se lee con `getCode()`). Pon siempre los `catch` más específicos primero y los más generales después.\n\nException y Error. PHP tiene dos ramas de «cosas lanzables», que comparten la interfaz `Throwable`: `Exception` (los errores que tú lanzas y esperas manejar) y `Error` (los errores del propio lenguaje, como `TypeError` o `DivisionByZeroError`). Un `catch (Exception $e)` **no** atrapa un `Error`; para atrapar ambos, `catch (Throwable $e)`.\n\n```\ntry {\n    echo intdiv(1, 0);\n} catch (DivisionByZeroError $e) {\n    echo $e->getMessage();\n}\n```\n\nMuestra `Division by zero`. Algunas funciones de PHP pueden lanzar excepciones si se lo pides: `json_decode($texto, false, 512, JSON_THROW_ON_ERROR)` lanza `JsonException` (con el mensaje `Syntax error`) en vez de devolver `null`, lo que evita el error silencioso de la lección 29.\n\nEncadenar excepciones. Cuando atrapas una excepción de bajo nivel y lanzas otra más significativa para quien la reciba, conserva la original pasándola como tercer argumento; se lee con `getPrevious()`:\n\n```\ntry {\n    try {\n        throw new RuntimeException(\"interno\");\n    } catch (RuntimeException $e) {\n        throw new LogicException(\"externo\", 0, $e);\n    }\n} catch (Exception $e) {\n    echo $e->getMessage(), \" <- \", $e->getPrevious()->getMessage(), \"\\n\";\n}\n```\n\nMuestra `externo <- interno`.\n\nSobre `finally`: se ejecuta incluso si el `try` termina con `return`. En una función cuyo `try` hace `return \"try\";`, el `finally` imprime su texto antes de que la función devuelva el valor.\n\nBuenas prácticas:\nLanza excepciones para situaciones **excepcionales** (algo salió mal), no para controlar el flujo normal («si no hay resultados» no es una excepción).\nAtrapa solo lo que sabes manejar. Un `catch` vacío (que se traga el error) es de las peores cosas que puedes escribir: oculta fallos y los vuelve imposibles de encontrar.\nEscribe mensajes que expliquen el problema y con qué dato ocurrió.\nAtrapa en el nivel donde puedas hacer algo útil (mostrar un mensaje, reintentar), no en cada función.\nAplica esto a lo que dejaste pendiente: los métodos `retirar` y `depositar` de la lección 41 devolvían `false`; con excepciones, quien los use no puede ignorar el fallo por descuido.\n\nErrores comunes:\nAtrapar `Exception` esperando atrapar un `TypeError` (es un `Error`).\nPoner un `catch` general antes que uno específico: el específico nunca se ejecuta.\nUn `catch` que no hace nada.\nOlvidar que `finally` se ejecuta también cuando hay `return` o `throw`.\nLanzar `Exception` para todo, en vez de usar tipos con significado.\n\nIdea clave: `throw` lanza una excepción, `try`/`catch` la atrapa y `finally` se ejecuta siempre; se organizan en clases que puedes extender, y no se debe atrapar lo que no se sabe manejar.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "try {\n    echo \"a\";\n    throw new Exception(\"x\");\n    echo \"b\";\n} catch (Exception $e) {\n    echo \"c\";\n} finally {\n    echo \"d\";\n}",
+      "options": [
+        "ac",
+        "acd",
+        "abcd"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "fill_blank",
+      "question": "Atrapa el error de división entre cero.",
+      "template": "try {\n    echo intdiv(10, 0);\n} ___ (___ $e) {\n    echo \"no se puede\";\n}",
+      "tokens": [
+        "catch",
+        "DivisionByZeroError",
+        "Exception",
+        "finally",
+        "except"
+      ],
+      "answers": [
+        "catch",
+        "DivisionByZeroError"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena el bloque: intenta dividir entre cero, atrapa el error mostrando su mensaje y siempre muestra «fin».",
+      "lines": [
+        "try {",
+        "    echo intdiv(10, 0);",
+        "} catch (DivisionByZeroError $e) {",
+        "    echo $e->getMessage();",
+        "} finally { echo \" fin\"; }"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Esta función lanza una excepción con una edad inválida y el programa termina con un error fatal. Arréglalo atrapándola y mostrando «Error: » seguido del mensaje.",
+      "language": "php",
+      "starter": "function validarEdad(int $e): int {\n    if ($e < 0) {\n        throw new InvalidArgumentException(\"Edad inválida\");\n    }\n    return $e;\n}\necho validarEdad(-5);",
+      "tests": [
+        {
+          "input": [],
+          "output": "Error: Edad inválida"
+        }
+      ],
+      "solutions": [
+        "function validarEdad(int $e): int {\n    if ($e < 0) {\n        throw new InvalidArgumentException(\"Edad inválida\");\n    }\n    return $e;\n}\ntry {\n    echo validarEdad(-5);\n} catch (InvalidArgumentException $e) {\n    echo \"Error: \" . $e->getMessage();\n}"
+      ],
+      "hint": "Rodea la llamada con try y catch."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: cuenta bancaria con excepciones. Escribe la excepción SaldoInsuficiente (con el monto que falta) y la clase Cuenta (saldo inicial 0) con depositar(float) y retirar(float): ambos lanzan InvalidArgumentException con «Monto inválido» si el monto no es mayor que 0, y retirar lanza SaldoInsuficiente («Saldo insuficiente: faltan X») si no alcanza. Lee comandos hasta el final de la entrada («depositar 100», «retirar 30»). Muestra una línea Error: mensaje por cada fallo, y al final Saldo: N.",
+      "language": "php",
+      "tests": [
+        {
+          "input": [
+            "depositar 100",
+            "retirar 30",
+            "retirar 500",
+            "depositar -5"
+          ],
+          "output": "Error: Saldo insuficiente: faltan 430\nError: Monto inválido\nSaldo: 70"
+        },
+        {
+          "input": [
+            "retirar 10"
+          ],
+          "output": "Error: Saldo insuficiente: faltan 10\nSaldo: 0"
+        },
+        {
+          "input": [
+            "depositar 50.5"
+          ],
+          "output": "Saldo: 50.5"
+        }
+      ],
+      "solutions": [
+        "class SaldoInsuficiente extends Exception {\n    public function __construct(public readonly float $faltante) {\n        parent::__construct(\"Saldo insuficiente: faltan $faltante\");\n    }\n}\nclass Cuenta {\n    private float $saldo = 0;\n\n    public function depositar(float $monto): void {\n        if ($monto <= 0) {\n            throw new InvalidArgumentException(\"Monto inválido\");\n        }\n        $this->saldo += $monto;\n    }\n\n    public function retirar(float $monto): void {\n        if ($monto <= 0) {\n            throw new InvalidArgumentException(\"Monto inválido\");\n        }\n        if ($monto > $this->saldo) {\n            throw new SaldoInsuficiente($monto - $this->saldo);\n        }\n        $this->saldo -= $monto;\n    }\n\n    public function saldo(): float {\n        return $this->saldo;\n    }\n}\n$cuenta = new Cuenta();\nwhile (($linea = fgets(STDIN)) !== false) {\n    [$orden, $monto] = explode(\" \", trim($linea));\n    try {\n        if ($orden === \"depositar\") {\n            $cuenta->depositar((float) $monto);\n        } else {\n            $cuenta->retirar((float) $monto);\n        }\n    } catch (SaldoInsuficiente | InvalidArgumentException $e) {\n        echo \"Error: \", $e->getMessage(), \"\\n\";\n    }\n}\necho \"Saldo: \", $cuenta->saldo();"
+      ],
+      "hint": "Cada método lanza su excepción; el bucle principal las atrapa y sigue con el siguiente comando."
+    }
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "id": "php-44",
+  "title": "Traits",
+  "theory": "La herencia tiene un límite: una clase solo puede heredar de **una** clase. Pero a veces tienes un comportamiento que quieres compartir entre clases que no tienen nada que ver entre sí: guardar un registro de lo que ocurre, tener un contador, convertirse en texto. No sería natural hacer que `Usuario` y `Pedido` hereden de una misma clase solo por eso. Para esto existen los traits: paquetes de propiedades y métodos que se «pegan» dentro de una clase con la palabra `use`. Piensa en ellos como piezas de lego que enganchas donde las necesites.\n\n```\n<?php\ntrait Saludable {\n    public function saludar(): string {\n        return \"Hola, \" . $this->nombre;\n    }\n}\ntrait Registro {\n    private array $mensajes = [];\n\n    public function registrar(string $m): void {\n        $this->mensajes[] = $m;\n    }\n\n    public function mensajes(): array {\n        return $this->mensajes;\n    }\n}\nclass Usuario {\n    use Saludable, Registro;\n\n    public function __construct(public string $nombre) {\n    }\n}\n$u = new Usuario(\"Ana\");\necho $u->saludar(), \"\\n\";\n$u->registrar(\"entró\");\n$u->registrar(\"salió\");\necho implode(\",\", $u->mensajes()), \"\\n\";\n```\n\nSalida:\n\n```\nHola, Ana\nentró,salió\n```\n\nPaso a paso:\n`trait Saludable { ... }` declara el paquete: puede tener propiedades, métodos (incluso `static` y abstractos) y se escribe como una clase\n`use Saludable, Registro;` **dentro** de la clase copia, de forma efectiva, todo el contenido de los traits en la clase, como si lo hubieras escrito ahí. Se pueden usar varios, separados por coma\nLos métodos del trait usan `$this` y ven las propiedades de la clase que lo usa. Por eso `saludar()` puede leer `$this->nombre`, que declara `Usuario`\nCada clase que usa el trait obtiene **su propia copia** de las propiedades: dos usuarios con `Registro` tienen cada uno su lista de mensajes\n`class_uses($objeto)` devuelve la lista de traits que usa una clase\n\nUn trait no es un tipo: no se puede crear con `new`, ni se puede usar con `instanceof` ni como tipo de un parámetro (para eso están las interfaces). Es solo una forma de **reutilizar código**. Esa es la diferencia clave: la herencia dice «es un», la interfaz dice «promete poder hacer», el trait dice «trae estas funciones ya escritas».\n\nConflictos de nombres. Si dos traits tienen un método con el mismo nombre y una clase usa los dos, PHP no sabe cuál elegir:\n\n```\ntrait A { public function hola(): string { return \"A\"; } }\ntrait B { public function hola(): string { return \"B\"; } }\nclass C { use A, B; }\n```\n\nEso da `Fatal error: Trait method B::hola has not been applied as C::hola, because of collision with A::hola`. Se resuelve diciendo cuál gana (`insteadof`) y, si quieres, dando otro nombre al que pierde (`as`):\n\n```\nclass C {\n    use A, B {\n        A::hola insteadof B;\n        B::hola as holaB;\n    }\n}\n$c = new C();\necho $c->hola(), $c->holaB(), \"\\n\";\n```\n\nSalida: `AB`. `A::hola insteadof B` elige el de `A`, y `B::hola as holaB` conserva el de `B` con otro nombre.\n\nTambién se puede cambiar la visibilidad al adoptarlo (`use Privado { interno as public; }` convierte un método privado del trait en público). Los traits pueden declarar métodos abstractos, que obligan a la clase que lo usa a escribirlos (`abstract public function id(): int;`), y propiedades `static`: **cada clase que usa el trait tiene su propia propiedad estática**, no se comparte entre ellas:\n\n```\ntrait Contador {\n    private static int $total = 0;\n    public static function sumar(): int { return ++self::$total; }\n    abstract public function id(): int;\n}\nclass X { use Contador; public function id(): int { return 1; } }\nclass Y { use Contador; public function id(): int { return 2; } }\nX::sumar();\nX::sumar();\necho X::sumar(), Y::sumar(), \"\\n\";\n```\n\nSalida: `31`. `X` llevó su cuenta hasta 3 y `Y` llevó la suya, que va en 1.\n\nCuándo usar traits. Pocas veces, y para comportamientos pequeños y claros que se repiten (registros, marcas de tiempo, conversiones). Si abusas, tus clases se vuelven una sopa de piezas difíciles de seguir, y es difícil saber de dónde viene cada método. Si el comportamiento es importante y tiene reglas propias, suele ser mejor un objeto aparte que la clase use (composición, lección 46).\n\nErrores comunes:\nIntentar `new Saludable()` o usar un trait como tipo: no es una clase.\nUsar un trait que lee `$this->nombre` en una clase que no tiene esa propiedad: falla al ejecutarse. Un trait bien hecho declara lo que necesita con un método abstracto o con su propia propiedad.\nColisiones de nombres entre traits sin resolver.\nEsperar que dos clases con el mismo trait compartan sus propiedades `static`: cada una tiene la suya.\nUsar `use` fuera de la clase (en la raíz del archivo `use` sirve para otra cosa, que verás con los namespaces en la lección 49).\n\nIdea clave: un trait es un paquete de propiedades y métodos que se pega en una clase con `use`, para reutilizar código entre clases sin relación de herencia; los conflictos de nombres se resuelven con `insteadof` y `as`.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "trait Saludable {\n    public function saludar(): string {\n        return \"Hola, \" . $this->nombre;\n    }\n}\nclass A {\n    use Saludable;\n    public function __construct(public string $nombre) {}\n}\necho (new A(\"Ana\"))->saludar();",
+      "options": [
+        "Saludable",
+        "Hola, Ana",
+        "Hola, "
+      ],
+      "answer": 1
+    },
+    {
+      "type": "fill_blank",
+      "question": "Declara el trait y úsalo dentro de la clase.",
+      "template": "___ Contador {\n    private int $n = 0;\n    public function subir(): int { return ++$this->n; }\n}\nclass Visitas {\n    ___ Contador;\n}\n$v = new Visitas();\n$v->subir();\necho $v->subir();",
+      "tokens": [
+        "interface",
+        "implements",
+        "trait",
+        "extends",
+        "use"
+      ],
+      "answers": [
+        "trait",
+        "use"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena el programa: crea el servicio, registra «a» y después «b», y muestra los mensajes separados por coma.",
+      "lines": [
+        "$s = new Servicio();",
+        "$s->registrar(\"a\");",
+        "$s->registrar(\"b\");",
+        "echo implode(\",\", $s->mensajes());"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Este programa debería mostrar AB, pero da un error de colisión entre los dos traits. Arréglalo.",
+      "language": "php",
+      "starter": "trait A { public function hola(): string { return \"A\"; } }\ntrait B { public function hola(): string { return \"B\"; } }\nclass C { use A, B; }\n$c = new C();\necho $c->hola(), $c->holaB();",
+      "tests": [
+        {
+          "input": [],
+          "output": "AB"
+        }
+      ],
+      "solutions": [
+        "trait A { public function hola(): string { return \"A\"; } }\ntrait B { public function hola(): string { return \"B\"; } }\nclass C {\n    use A, B {\n        A::hola insteadof B;\n        B::hola as holaB;\n    }\n}\n$c = new C();\necho $c->hola(), $c->holaB();"
+      ],
+      "hint": "Hay que elegir cuál gana y darle otro nombre al otro."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: escribe un trait ConHistorial (con un arreglo privado de anotaciones, un método protegido anotar(string) y un método público historial(): array) y una clase Calculadora que lo use y tenga sumar(int $a, int $b): int, que anota «a+b» cada vez. Lee N y después N líneas con dos números; muestra cada resultado en su línea y, al final, Historial: seguido de las anotaciones separadas por coma y espacio.",
+      "language": "php",
+      "tests": [
+        {
+          "input": [
+            "2",
+            "1 2",
+            "3 4"
+          ],
+          "output": "3\n7\nHistorial: 1+2, 3+4"
+        },
+        {
+          "input": [
+            "1",
+            "10 -4"
+          ],
+          "output": "6\nHistorial: 10+-4"
+        },
+        {
+          "input": [
+            "0"
+          ],
+          "output": "Historial: "
+        }
+      ],
+      "solutions": [
+        "trait ConHistorial {\n    private array $anotaciones = [];\n\n    protected function anotar(string $texto): void {\n        $this->anotaciones[] = $texto;\n    }\n\n    public function historial(): array {\n        return $this->anotaciones;\n    }\n}\nclass Calculadora {\n    use ConHistorial;\n\n    public function sumar(int $a, int $b): int {\n        $this->anotar(\"$a+$b\");\n        return $a + $b;\n    }\n}\n$calc = new Calculadora();\n$n = (int) trim(fgets(STDIN));\nfor ($i = 0; $i < $n; $i++) {\n    [$a, $b] = explode(\" \", trim(fgets(STDIN)));\n    echo $calc->sumar((int) $a, (int) $b), \"\\n\";\n}\necho \"Historial: \", implode(\", \", $calc->historial());"
+      ],
+      "hint": "El trait guarda las anotaciones; la clase las agrega con $this->anotar(...)."
+    }
+  ]
+}

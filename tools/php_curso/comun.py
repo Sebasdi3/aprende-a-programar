@@ -109,13 +109,13 @@ def F(pregunta, marcado, distractores, salida, entradas=(), etiqueta=True):
             "tokens": respuestas + list(distractores), "answers": respuestas}
 
 
-def O(pregunta, lineas, salida, entradas=(), etiqueta=True, mas=(), despues=""):
+def O(pregunta, lineas, salida, entradas=(), etiqueta=True, mas=(), despues="", antes=""):
     """Ordenar líneas. `mas` = otros casos [(entradas, salida), ...]: el orden correcto debe ser
     el ÚNICO que pasa todos los casos (así se descubre si dos órdenes distintos serían válidos)."""
     lineas = lineas.strip("\n").split("\n") if isinstance(lineas, str) else lineas
     assert 2 <= len(lineas) <= 6 and all(l.strip() for l in lineas), lineas
     casos = [(entradas, salida), *mas]
-    union = lambda ls: "\n".join(ls) + (("\n" + despues) if despues else "")
+    union = lambda ls: ((antes + "\n") if antes else "") + "\n".join(ls) + (("\n" + despues) if despues else "")
     for en, sa in casos:
         _exigir(union(lineas), sa, en, etiqueta)
     validos = set()

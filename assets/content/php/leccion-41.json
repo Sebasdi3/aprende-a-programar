@@ -1,0 +1,103 @@
+{
+  "id": "php-41",
+  "title": "Visibilidad, encapsulación y readonly",
+  "theory": "Imagina un cajero automático. Tú puedes depositar, retirar y consultar el saldo, pero no puedes abrir la máquina y cambiar el número del saldo con la mano. Hay botones (la parte pública) y un mecanismo interno protegido (la parte privada). Esa separación es la encapsulación: la clase oculta sus datos internos y solo ofrece operaciones controladas para usarlos.\n\n¿Por qué? Porque si cualquiera puede escribir `$cuenta->saldo = 1000000;` desde fuera, la clase no puede garantizar nunca que sus datos sean válidos. Si el saldo solo cambia a través de `depositar` y `retirar`, esos métodos pueden comprobar las reglas (no depositar montos negativos, no retirar más de lo que hay) en un solo lugar.\n\nLa visibilidad se declara antes de cada propiedad o método:\n`public`: se puede usar desde cualquier parte\n`private`: solo se puede usar dentro de la misma clase\n`protected`: dentro de la clase y de las clases que heredan de ella (lección 42)\n\n```\n<?php\nclass Cuenta {\n    private float $saldo = 0;\n\n    public function __construct(private string $titular, float $inicial = 0) {\n        if ($inicial > 0) {\n            $this->saldo = $inicial;\n        }\n    }\n\n    public function depositar(float $monto): bool {\n        if ($monto <= 0) {\n            return false;\n        }\n        $this->saldo += $monto;\n        return true;\n    }\n\n    public function retirar(float $monto): bool {\n        if ($monto <= 0 || $monto > $this->saldo) {\n            return false;\n        }\n        $this->saldo -= $monto;\n        return true;\n    }\n\n    public function saldo(): float {\n        return $this->saldo;\n    }\n}\n$c = new Cuenta(\"Ana\", 100);\nvar_dump($c->depositar(50), $c->retirar(500), $c->depositar(-5));\necho $c->saldo(), \"\\n\";\n```\n\nSalida:\n\n```\nbool(true)\nbool(false)\nbool(false)\n150\n```\n\nEl saldo es privado: solo `depositar` y `retirar` lo cambian, y ambos rechazan lo inválido (devuelven `false`; en la lección 47 veremos que lo ideal es lanzar una excepción). Para consultarlo se ofrece un método de lectura, `saldo()`, llamado getter. Si el código de afuera intenta saltarse las reglas, PHP lo impide:\n\n```\necho $c->saldo;\n```\n\nda `Fatal error: Uncaught Error: Cannot access private property Cuenta::$saldo`. Con una propiedad `protected`, el mensaje equivalente es `Cannot access protected property`.\n\nGetters y setters. Un getter lee y un setter cambia una propiedad privada, **con control**. La clave está en no escribir setters automáticos para todo: solo agrega un método de escritura si tiene sentido y si valida. A menudo es mejor un método con nombre de acción (`depositar`, `cambiarCorreo`, `marcarComoPagado`) que un genérico `setSaldo`.\n\nPropiedades readonly. A veces un dato no debe cambiar nunca después de crear el objeto: el identificador de un usuario, la fecha de un pedido. Desde PHP 8.1, `readonly` lo garantiza:\n\n```\nclass Usuario {\n    public function __construct(public readonly int $id, public string $nombre) {\n    }\n}\n$u = new Usuario(7, \"Ana\");\n$u->nombre = \"Anita\";\necho $u->id, \" \", $u->nombre, \"\\n\";\n```\n\nSalida: `7 Anita`. El nombre se pudo cambiar, pero intentar `$u->id = 8;` da `Fatal error: Uncaught Error: Cannot modify readonly property Usuario::$id`. Una propiedad `readonly` es pública y de solo lectura: se puede leer desde fuera sin getter, y solo se puede dar valor una vez (normalmente en el constructor). Es una forma muy cómoda de tener objetos que no cambian (objetos de valor). Una propiedad `readonly` siempre debe tener tipo.\n\nY `protected` frente a `private`. Los hijos de una clase pueden usar lo `protected` del padre, pero no lo `private`:\n\n```\nclass Base {\n    public $a = \"pública\";\n    protected $b = \"protegida\";\n    private $c = \"privada\";\n    public function leer(): string {\n        return \"$this->a $this->b $this->c\";\n    }\n}\nclass Hija extends Base {\n    public function ver(): string {\n        return $this->a . \" \" . $this->b;\n    }\n}\necho (new Base())->leer(), \" | \", (new Hija())->ver(), \"\\n\";\n```\n\nSalida: `pública protegida privada | pública protegida`. `Base` ve sus tres propiedades; `Hija` solo ve la pública y la protegida. Como regla práctica: empieza con todo `private` y abre solo lo necesario.\n\nErrores comunes:\nDejar todas las propiedades `public` «por comodidad»: pierdes la garantía de que los datos sean válidos.\nEscribir un getter y un setter para cada propiedad sin pensarlo: es lo mismo que hacerlas públicas, solo que con más código.\nIntentar modificar una propiedad `readonly` fuera del constructor.\nOlvidar que `private` es por clase, no por objeto: un método de `Cuenta` puede leer el saldo privado de **otra** cuenta del mismo tipo.\n\nIdea clave: oculta los datos con `private` y ofrece métodos que los usen con reglas; `protected` es para los hijos, y `readonly` fija un valor después de crearlo.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "class Cuenta {\n    private float $saldo = 100;\n    public function retirar(float $m): bool {\n        if ($m > $this->saldo) {\n            return false;\n        }\n        $this->saldo -= $m;\n        return true;\n    }\n    public function saldo(): float {\n        return $this->saldo;\n    }\n}\n$c = new Cuenta();\n$c->retirar(30);\n$c->retirar(500);\necho $c->saldo();",
+      "options": [
+        "70",
+        "-430",
+        "100"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "fill_blank",
+      "question": "Haz que el saldo solo se pueda leer con el método.",
+      "template": "class Cuenta {\n    ___ float $saldo = 50;\n    public function saldo(): float {\n        return $this->___;\n    }\n}\necho (new Cuenta())->saldo();",
+      "tokens": [
+        "private",
+        "public",
+        "$saldo",
+        "static",
+        "saldo"
+      ],
+      "answers": [
+        "private",
+        "saldo"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena el programa: crea la cuenta con 100, deposita 50, retira 130 y muestra el saldo.",
+      "lines": [
+        "$c = new Cuenta(100);",
+        "$c->depositar(50);",
+        "$c->retirar(130);",
+        "echo $c->saldo();"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Este programa intenta leer el saldo privado directamente y da un error. Arréglalo usando el método de lectura.",
+      "language": "php",
+      "starter": "class Cuenta {\n    private float $saldo = 5;\n    public function saldo(): float {\n        return $this->saldo;\n    }\n}\n$c = new Cuenta();\necho $c->saldo;",
+      "tests": [
+        {
+          "input": [],
+          "output": "5"
+        }
+      ],
+      "solutions": [
+        "class Cuenta {\n    private float $saldo = 5;\n    public function saldo(): float {\n        return $this->saldo;\n    }\n}\n$c = new Cuenta();\necho $c->saldo();"
+      ],
+      "hint": "Desde afuera no se ve la propiedad, pero sí el método público."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: escribe una clase Termostato con una temperatura privada (empieza en 20). Su método ajustar(int $grados) suma o resta grados, pero la temperatura nunca baja de 10 ni sube de 30 (se queda en el límite). Un método temperatura() la devuelve. Lee N y después N ajustes (pueden ser negativos) y muestra la temperatura final.",
+      "language": "php",
+      "tests": [
+        {
+          "input": [
+            "3",
+            "5",
+            "5",
+            "5"
+          ],
+          "output": "30"
+        },
+        {
+          "input": [
+            "2",
+            "-4",
+            "-10"
+          ],
+          "output": "10"
+        },
+        {
+          "input": [
+            "0"
+          ],
+          "output": "20"
+        },
+        {
+          "input": [
+            "3",
+            "4",
+            "-2",
+            "1"
+          ],
+          "output": "23"
+        }
+      ],
+      "solutions": [
+        "class Termostato {\n    private int $temperatura = 20;\n\n    public function ajustar(int $grados): void {\n        $this->temperatura = max(10, min(30, $this->temperatura + $grados));\n    }\n\n    public function temperatura(): int {\n        return $this->temperatura;\n    }\n}\n$t = new Termostato();\n$n = (int) trim(fgets(STDIN));\nfor ($i = 0; $i < $n; $i++) {\n    $t->ajustar((int) trim(fgets(STDIN)));\n}\necho $t->temperatura();"
+      ],
+      "hint": "Limita el valor con max() y min() dentro de ajustar."
+    }
+  ]
+}

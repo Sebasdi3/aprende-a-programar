@@ -1,0 +1,119 @@
+{
+  "id": "php-53",
+  "title": "Consultas preparadas",
+  "theory": "Esta es la lección más importante del bloque de base de datos, porque trata del fallo de seguridad más grave y frecuente en las aplicaciones web: la inyección SQL.\n\nImagina que tienes una página con un buscador de usuarios, y escribes la consulta pegando lo que escribió el visitante:\n\n```\n$consulta = \"SELECT nombre FROM usuarios WHERE nombre = '\" . $entrada . \"'\";\n```\n\nSi el visitante escribe `ana`, la consulta es `... WHERE nombre = 'ana'`, que está bien. Pero si escribe `zzz' OR '1'='1`, la consulta queda `... WHERE nombre = 'zzz' OR '1'='1'`, que es verdadera para **todas** las filas. Con un poco más de ingenio, alguien puede leer cualquier tabla, saltarse un inicio de sesión o incluso borrar datos. El visitante no escribió un nombre: escribió código SQL, y tu programa lo ejecutó.\n\n```\n$entrada = \"zzz' OR '1'='1\";\n$mal = $pdo->query(\"SELECT nombre FROM usuarios WHERE nombre = '\" . $entrada . \"'\")->fetchAll(PDO::FETCH_COLUMN);\necho \"concatenando: \", count($mal), \" filas\\n\";\n$st = $pdo->prepare(\"SELECT nombre FROM usuarios WHERE nombre = ?\");\n$st->execute([$entrada]);\necho \"preparada: \", count($st->fetchAll(PDO::FETCH_COLUMN)), \" filas\\n\";\n```\n\nCon una tabla de dos usuarios, la salida es:\n\n```\nconcatenando: 2 filas\npreparada: 0 filas\n```\n\nCon la concatenación el truco funcionó y devolvió a **todos** los usuarios. Con la consulta preparada, el mismo texto se trató como un nombre (que no existe) y devolvió 0 filas. Esa es la solución, y es muy simple: **nunca pegues datos de fuera dentro del texto SQL; usa consultas preparadas.**\n\nCómo funcionan. Se hace en dos pasos:\n`prepare(\"...\")` envía la consulta a la base de datos **con huecos** (llamados marcadores) donde irán los datos. La base la analiza y la deja lista, sin ningún dato\n`execute([...])` envía los datos por separado. Se entregan como valores, nunca como código: no hay forma de que un dato «se convierta» en parte de la instrucción\n\nHay dos tipos de marcadores. Con signos de interrogación (`?`), los valores van en orden. Con nombres (`:nombre`), los valores van en un arreglo asociativo, y el orden da igual:\n\n```\n$st = $pdo->prepare(\"SELECT nombre FROM productos WHERE categoria = :cat AND precio < :max ORDER BY id\");\n$st->execute([\"cat\" => \"Periféricos\", \"max\" => 20]);\necho implode(\",\", $st->fetchAll(PDO::FETCH_COLUMN)), \"\\n\";\n$st = $pdo->prepare(\"SELECT nombre FROM productos WHERE precio > ? AND stock < ? ORDER BY id\");\n$st->execute([10, 100]);\necho implode(\",\", $st->fetchAll(PDO::FETCH_COLUMN)), \"\\n\";\n```\n\nSalida:\n\n```\nRatón\nTeclado,Monitor\n```\n\nLos nombrados son más claros cuando hay varios datos. Una misma consulta preparada se puede ejecutar muchas veces con datos distintos (es más rápido, y es el estilo natural para insertar muchas filas). Además, como los datos no son código, las comillas y los caracteres especiales dejan de ser un problema:\n\n```\n$insertar = $pdo->prepare(\"INSERT INTO productos (nombre, categoria, precio, stock) VALUES (?, ?, ?, ?)\");\n$insertar->execute([\"Alfombrilla\", \"Accesorios\", 7.9, 30]);\n$insertar->execute([\"O'Brien (edición \\\"especial\\\")\", \"Accesorios\", 1, 1]);\necho $pdo->lastInsertId(), \" \", $insertar->rowCount(), \"\\n\";\n```\n\nSalida: `6 1`. El producto con comilla simple y comillas dobles en el nombre se guardó sin problema; con concatenación habría roto la consulta.\n\nCasos que confunden:\nBúsquedas con `LIKE`: el comodín `%` va **dentro del valor**, no de la consulta: `prepare(\"... WHERE nombre LIKE ?\")` y `execute([\"%on%\"])` (devuelve solo `Monitor`: «Ratón» no aparece porque la `ó` con tilde es una letra distinta de la `o` para la base de datos; si necesitas ignorar tildes hay que normalizar el texto o usar las opciones de ordenación del motor). Los marcadores no pueden ir entre comillas en la consulta (`'?'` es un texto literal)\nListas con `IN`: hay que generar tantos marcadores como valores:\n\n```\n$ids = [1, 3, 4];\n$marcas = implode(\",\", array_fill(0, count($ids), \"?\"));\n$st = $pdo->prepare(\"SELECT nombre FROM productos WHERE id IN ($marcas) ORDER BY id\");\n$st->execute($ids);\n```\n\nAquí `$marcas` vale `?,?,?` (lo generas tú, sin datos del usuario), y el resultado es `Teclado,Monitor,Cable HDMI`.\nNúmeros en `LIMIT` y `OFFSET`: en algunos motores deben enviarse como enteros, y para eso se usa `bindValue` con el tipo: `$st->bindValue(\":n\", 2, PDO::PARAM_INT);`. Es la forma larga de asociar un valor a un marcador (la corta es el arreglo de `execute`); luego se llama a `execute()` sin argumentos\nNombres de tablas y columnas: **no** se pueden poner con marcadores (un marcador representa un valor, no un nombre). Si el usuario elige por qué columna ordenar, compara su elección con una lista fija de columnas permitidas y usa la de la lista (lo verás en el CRUD)\n\nCuando una consulta preparada no devuelve filas (un `INSERT`, `UPDATE` o `DELETE`), `$st->rowCount()` dice cuántas afectó, y `$pdo->lastInsertId()` el id de la última fila insertada.\n\nCon esto, se cierra el círculo de seguridad que empezó en la lección 34: **validar** lo que llega, **escapar** (`htmlspecialchars`) lo que se muestra en HTML y **preparar** lo que va a la base de datos. Cada uno defiende un lugar distinto: una consulta preparada no te protege de XSS, y escapar HTML no te protege de una inyección SQL.\n\nErrores comunes:\nConcatenar o interpolar variables dentro del SQL (`\"... WHERE id = $id\"`): la mayor vulnerabilidad de las páginas web, y la más fácil de evitar.\nCreer que `(int)` o `addslashes` o quitar comillas bastan: las consultas preparadas son la forma correcta y no hay atajo equivalente.\nPoner comillas alrededor del marcador: `WHERE nombre = '?'` busca literalmente un signo de interrogación.\nDar a `execute` menos o más valores que marcadores: `PDOException: SQLSTATE[HY000]: General error: 25 column index out of range`.\nPreparar la consulta dentro de un ciclo largo en vez de una vez, y reutilizarla.\n\nIdea clave: separa siempre la consulta (con marcadores `?` o `:nombre`) de los datos (`execute([...])`); así un dato jamás puede convertirse en código SQL.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "$pdo = new PDO(\"sqlite::memory:\", options: [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);\n$pdo->exec(\"CREATE TABLE productos (id INTEGER PRIMARY KEY AUTOINCREMENT, nombre TEXT NOT NULL, categoria TEXT NOT NULL, precio REAL NOT NULL, stock INTEGER NOT NULL DEFAULT 0)\");\n$pdo->exec(\"INSERT INTO productos (nombre, categoria, precio, stock) VALUES ('Teclado', 'Periféricos', 25.5, 40), ('Ratón', 'Periféricos', 12, 100), ('Monitor', 'Pantallas', 150, 15), ('Cable HDMI', 'Accesorios', 5.25, 200)\");\n$st = $pdo->prepare(\"SELECT nombre FROM productos WHERE precio > ? ORDER BY id\");\n$st->execute([20]);\necho implode(\",\", $st->fetchAll(PDO::FETCH_COLUMN));",
+      "options": [
+        "Monitor",
+        "Teclado,Monitor",
+        "Teclado,Ratón,Monitor,Cable HDMI"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "fill_blank",
+      "question": "Busca los productos de una categoría con un marcador con nombre.",
+      "template": "$pdo = new PDO(\"sqlite::memory:\", options: [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);\n$pdo->exec(\"CREATE TABLE productos (id INTEGER PRIMARY KEY AUTOINCREMENT, nombre TEXT NOT NULL, categoria TEXT NOT NULL, precio REAL NOT NULL, stock INTEGER NOT NULL DEFAULT 0)\");\n$pdo->exec(\"INSERT INTO productos (nombre, categoria, precio, stock) VALUES ('Teclado', 'Periféricos', 25.5, 40), ('Ratón', 'Periféricos', 12, 100), ('Monitor', 'Pantallas', 150, 15), ('Cable HDMI', 'Accesorios', 5.25, 200)\");\n$st = $pdo->___(\"SELECT nombre FROM productos WHERE categoria = ___ ORDER BY id\");\n$st->execute([\"cat\" => \"Pantallas\"]);\necho $st->fetchColumn();",
+      "tokens": [
+        "prepare",
+        ":cat",
+        "query",
+        "exec",
+        "?cat"
+      ],
+      "answers": [
+        "prepare",
+        ":cat"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena el programa: prepara la consulta del precio de un producto, ejecútala con el nombre, lee el valor y muéstralo.",
+      "lines": [
+        "$st = $pdo->prepare(\"SELECT precio FROM productos WHERE nombre = ?\");",
+        "$st->execute([\"Monitor\"]);",
+        "$precio = $st->fetchColumn();",
+        "echo $precio;"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Este programa busca un producto por el nombre escrito, pero con «x' OR '1'='1» devuelve productos que no deberían salir (es una inyección SQL). Arréglalo con una consulta preparada.",
+      "language": "php",
+      "starter": "$pdo = new PDO(\"sqlite::memory:\", options: [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);\n$pdo->exec(\"CREATE TABLE productos (id INTEGER PRIMARY KEY AUTOINCREMENT, nombre TEXT NOT NULL, categoria TEXT NOT NULL, precio REAL NOT NULL, stock INTEGER NOT NULL DEFAULT 0)\");\n$pdo->exec(\"INSERT INTO productos (nombre, categoria, precio, stock) VALUES ('Teclado', 'Periféricos', 25.5, 40), ('Ratón', 'Periféricos', 12, 100), ('Monitor', 'Pantallas', 150, 15), ('Cable HDMI', 'Accesorios', 5.25, 200)\");\n$nombre = trim(fgets(STDIN));\n$filas = $pdo->query(\"SELECT nombre FROM productos WHERE nombre = '\" . $nombre . \"'\")->fetchAll(PDO::FETCH_COLUMN);\necho count($filas);",
+      "tests": [
+        {
+          "input": [
+            "Monitor"
+          ],
+          "output": "1"
+        },
+        {
+          "input": [
+            "x' OR '1'='1"
+          ],
+          "output": "0"
+        }
+      ],
+      "solutions": [
+        "$pdo = new PDO(\"sqlite::memory:\", options: [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);\n$pdo->exec(\"CREATE TABLE productos (id INTEGER PRIMARY KEY AUTOINCREMENT, nombre TEXT NOT NULL, categoria TEXT NOT NULL, precio REAL NOT NULL, stock INTEGER NOT NULL DEFAULT 0)\");\n$pdo->exec(\"INSERT INTO productos (nombre, categoria, precio, stock) VALUES ('Teclado', 'Periféricos', 25.5, 40), ('Ratón', 'Periféricos', 12, 100), ('Monitor', 'Pantallas', 150, 15), ('Cable HDMI', 'Accesorios', 5.25, 200)\");\n$nombre = trim(fgets(STDIN));\n$st = $pdo->prepare(\"SELECT nombre FROM productos WHERE nombre = ?\");\n$st->execute([$nombre]);\necho count($st->fetchAll(PDO::FETCH_COLUMN));"
+      ],
+      "hint": "Los datos van en execute, nunca dentro del texto de la consulta."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: buscador con filtros. Con la tabla productos, lee tres líneas: un texto a buscar dentro del nombre (puede estar vacío), una categoría (puede estar vacía) y un precio máximo (puede estar vacío). Muestra los nombres que cumplan todos los filtros indicados, ordenados por id y separados por coma, o ninguno. Arma el WHERE solo con los filtros no vacíos y usa marcadores.",
+      "language": "php",
+      "tests": [
+        {
+          "input": [
+            "",
+            "",
+            ""
+          ],
+          "output": "Teclado,Ratón,Monitor,Cable HDMI"
+        },
+        {
+          "input": [
+            "t",
+            "",
+            ""
+          ],
+          "output": "Teclado,Ratón,Monitor"
+        },
+        {
+          "input": [
+            "",
+            "Periféricos",
+            "20"
+          ],
+          "output": "Ratón"
+        },
+        {
+          "input": [
+            "c",
+            "Pantallas",
+            "100"
+          ],
+          "output": "ninguno"
+        },
+        {
+          "input": [
+            "",
+            "",
+            "10"
+          ],
+          "output": "Cable HDMI"
+        }
+      ],
+      "solutions": [
+        "$pdo = new PDO(\"sqlite::memory:\", options: [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);\n$pdo->exec(\"CREATE TABLE productos (id INTEGER PRIMARY KEY AUTOINCREMENT, nombre TEXT NOT NULL, categoria TEXT NOT NULL, precio REAL NOT NULL, stock INTEGER NOT NULL DEFAULT 0)\");\n$pdo->exec(\"INSERT INTO productos (nombre, categoria, precio, stock) VALUES ('Teclado', 'Periféricos', 25.5, 40), ('Ratón', 'Periféricos', 12, 100), ('Monitor', 'Pantallas', 150, 15), ('Cable HDMI', 'Accesorios', 5.25, 200)\");\n$texto = trim(fgets(STDIN));\n$categoria = trim(fgets(STDIN));\n$maximo = trim(fgets(STDIN));\n$condiciones = [];\n$valores = [];\nif ($texto !== \"\") {\n    $condiciones[] = \"nombre LIKE ?\";\n    $valores[] = \"%\" . $texto . \"%\";\n}\nif ($categoria !== \"\") {\n    $condiciones[] = \"categoria = ?\";\n    $valores[] = $categoria;\n}\nif ($maximo !== \"\") {\n    $condiciones[] = \"precio <= ?\";\n    $valores[] = (float) $maximo;\n}\n$sql = \"SELECT nombre FROM productos\";\nif ($condiciones) {\n    $sql .= \" WHERE \" . implode(\" AND \", $condiciones);\n}\n$st = $pdo->prepare($sql . \" ORDER BY id\");\n$st->execute($valores);\n$nombres = $st->fetchAll(PDO::FETCH_COLUMN);\necho $nombres ? implode(\",\", $nombres) : \"ninguno\";"
+      ],
+      "hint": "Junta las condiciones que apliquen con AND y guarda sus valores en un arreglo en el mismo orden."
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "id": "php-54",
+  "title": "CRUD completo",
+  "theory": "Casi todas las aplicaciones con datos hacen cuatro cosas con ellos: **C**rear, **R**eer, **A**ctualizar (Update) y **B**orrar (Delete). Son las siglas CRUD en inglés (Create, Read, Update, Delete), y las cuatro corresponden directamente a las instrucciones SQL `INSERT`, `SELECT`, `UPDATE` y `DELETE`. En esta lección las juntas con consultas preparadas, y las ves funcionando en una página web real.\n\nPara ordenar el código, cada operación se escribe como una función pequeña que recibe la conexión (`PDO $pdo`) y los datos que necesita. Observa qué devuelve cada una: eso permite que quien la llama sepa qué pasó.\n\n```\nfunction crear(PDO $pdo, string $nombre, string $categoria, float $precio, int $stock): int {\n    $st = $pdo->prepare(\"INSERT INTO productos (nombre, categoria, precio, stock) VALUES (?, ?, ?, ?)\");\n    $st->execute([$nombre, $categoria, $precio, $stock]);\n    return (int) $pdo->lastInsertId();\n}\nfunction obtener(PDO $pdo, int $id): ?array {\n    $st = $pdo->prepare(\"SELECT * FROM productos WHERE id = ?\");\n    $st->execute([$id]);\n    return $st->fetch() ?: null;\n}\nfunction actualizarStock(PDO $pdo, int $id, int $stock): bool {\n    $st = $pdo->prepare(\"UPDATE productos SET stock = ? WHERE id = ?\");\n    $st->execute([$stock, $id]);\n    return $st->rowCount() > 0;\n}\nfunction borrar(PDO $pdo, int $id): bool {\n    $st = $pdo->prepare(\"DELETE FROM productos WHERE id = ?\");\n    $st->execute([$id]);\n    return $st->rowCount() > 0;\n}\n```\n\nCon la tabla de la lección 52 (cuatro productos), esto da:\n\n```\n$nuevo = crear($pdo, \"Alfombrilla\", \"Accesorios\", 7.9, 30);\necho $nuevo, \" \", obtener($pdo, $nuevo)[\"nombre\"], \" \", var_export(obtener($pdo, 99), true);\n```\n\nSalida: `5 Alfombrilla NULL`. `crear` devolvió el id nuevo (5), `obtener` encontró la fila, y para un id que no existe devuelve `null`, porque `fetch()` da `false` y `?:` lo convierte en `null`. Y estas dos:\n\n```\nvar_dump(actualizarStock($pdo, 1, 55), actualizarStock($pdo, 99, 1), borrar($pdo, 2), borrar($pdo, 2));\n```\n\nSalida: `true`, `false`, `true`, `false`. Las funciones usan `rowCount()` para decir si **algo cambió**: actualizar el id 1 sí, el id 99 (que no existe) no; borrar el id 2 la primera vez sí, la segunda ya no estaba.\n\nUna advertencia clásica sobre `UPDATE` y `DELETE`: **sin `WHERE`, afectan a todas las filas**. `UPDATE productos SET stock = 0` deja todo el inventario en cero, y `DELETE FROM productos` vacía la tabla. Es un descuido que ha costado mucho dinero a mucha gente. Escribe primero el `WHERE`, comprueba con un `SELECT` que elige lo que quieres, y solo entonces cambia el `SELECT` por `UPDATE` o `DELETE`.\n\nListar con orden y páginas. Cuando hay muchos registros, no se muestran todos a la vez: se muestran por páginas (con `LIMIT` y `OFFSET`) y a veces el visitante elige el orden. Aquí aparece el caso que vimos: **el nombre de una columna no se puede pasar como marcador**. La solución es una lista de valores permitidos:\n\n```\nfunction listar(PDO $pdo, string $ordenarPor = \"id\", int $pagina = 1, int $porPagina = 2): array {\n    $permitidas = [\"id\", \"nombre\", \"precio\", \"stock\"];\n    if (!in_array($ordenarPor, $permitidas, true)) {\n        $ordenarPor = \"id\";\n    }\n    $st = $pdo->prepare(\"SELECT nombre FROM productos ORDER BY $ordenarPor LIMIT :n OFFSET :o\");\n    $st->bindValue(\":n\", $porPagina, PDO::PARAM_INT);\n    $st->bindValue(\":o\", ($pagina - 1) * $porPagina, PDO::PARAM_INT);\n    $st->execute();\n    return $st->fetchAll(PDO::FETCH_COLUMN);\n}\n```\n\n`$ordenarPor` se compara con la lista, y si no está, se usa `id`. Así, aunque alguien envíe `precio; DROP TABLE productos`, no es una columna permitida y se ignora. El resultado: `listar($pdo)` da `Teclado,Monitor` (página 1, ordenada por id), `listar($pdo, \"precio\")` da `Cable HDMI,Alfombrilla`, y `listar($pdo, \"nombre\", 2)` da la página 2 ordenada por nombre. Para pasar de página, el `OFFSET` es `(página - 1) × porPágina`.\n\nEl CRUD en una página web. Con lo aprendido en la unidad de la web, toda la aplicación cabe en un solo archivo, `productos.php`: una página que lista los productos, y un formulario que envía por POST las acciones. Este es el patrón completo:\n\n```\n<?php\n$pdo = new PDO(\"sqlite:\" . __DIR__ . \"/tienda.db\", options: [\n    PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,\n    PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,\n]);\n$pdo->exec(\"CREATE TABLE IF NOT EXISTS productos (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    nombre TEXT NOT NULL,\n    precio REAL NOT NULL,\n    stock INTEGER NOT NULL DEFAULT 0\n)\");\nif ($_SERVER[\"REQUEST_METHOD\"] === \"POST\") {\n    $accion = $_POST[\"accion\"] ?? \"\";\n    if ($accion === \"crear\") {\n        $st = $pdo->prepare(\"INSERT INTO productos (nombre, precio, stock) VALUES (?, ?, ?)\");\n        $st->execute([trim($_POST[\"nombre\"] ?? \"\"), (float) ($_POST[\"precio\"] ?? 0), (int) ($_POST[\"stock\"] ?? 0)]);\n    } elseif ($accion === \"borrar\") {\n        $st = $pdo->prepare(\"DELETE FROM productos WHERE id = ?\");\n        $st->execute([(int) ($_POST[\"id\"] ?? 0)]);\n    }\n    header(\"Location: productos.php\", true, 303);\n    exit;\n}\n$productos = $pdo->query(\"SELECT id, nombre, precio, stock FROM productos ORDER BY id\")->fetchAll();\n?>\n<ul>\n<?php foreach ($productos as $p): ?>\n  <li><?= htmlspecialchars($p[\"nombre\"]) ?> — <?= number_format($p[\"precio\"], 2) ?> (<?= (int) $p[\"stock\"] ?>)</li>\n<?php endforeach; ?>\n</ul>\n```\n\nProbado con el servidor real: la primera visita muestra la lista vacía. Al enviar `crear` con el nombre `Té <b>verde</b>` (precio 3.5, stock 7) y luego `Pan` (1.25, 20), cada envío responde `303` y redirige a `productos.php` (patrón Post/Redirect/Get de la lección 35); la lista muestra entonces `<li>Té &lt;b&gt;verde&lt;/b&gt; — 3.50 (7)</li>` y `<li>Pan — 1.25 (20)</li>`; y tras enviar `borrar` con el id 1, solo queda el Pan.\n\nFíjate cómo se juntan todas las defensas aprendidas: `trim` y conversión con `(int)` y `(float)` (lección 32), consultas preparadas para guardar (lección 53), `htmlspecialchars` para mostrar (lección 34, el nombre con etiquetas HTML se ve como texto), redirección después de cada POST para que recargar no repita la acción (lección 35). A este ejemplo todavía le falta saber **quién** puede hacerlo: cualquiera puede crear y borrar. De eso se ocupan el inicio de sesión (lección 59) y los permisos del proyecto final.\n\nErrores comunes:\nOlvidar el `WHERE` en un `UPDATE` o un `DELETE`.\nBorrar con un enlace `GET` (`borrar.php?id=3`): un buscador o una extensión del navegador podrían «visitar» el enlace y borrar datos. Las acciones que cambian datos se envían por POST.\nDar por hecho que un id existe: `obtener` debe poder devolver `null` y quien la usa debe comprobarlo.\nUsar el nombre de columna del usuario en el `ORDER BY` sin lista de permitidos.\nCargar todos los registros de una tabla grande en una sola página: usa `LIMIT` y `OFFSET`.\n\nIdea clave: CRUD es `INSERT`, `SELECT`, `UPDATE` y `DELETE` con consultas preparadas, cada uno en una función que dice qué pasó (`lastInsertId`, `rowCount`, `null`); los nombres de columnas dinámicos se validan con una lista, y las acciones se envían por POST con redirección.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "$pdo = new PDO(\"sqlite::memory:\", options: [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);\n$pdo->exec(\"CREATE TABLE productos (id INTEGER PRIMARY KEY AUTOINCREMENT, nombre TEXT NOT NULL, categoria TEXT NOT NULL, precio REAL NOT NULL, stock INTEGER NOT NULL DEFAULT 0)\");\n$pdo->exec(\"INSERT INTO productos (nombre, categoria, precio, stock) VALUES ('Teclado', 'Periféricos', 25.5, 40), ('Ratón', 'Periféricos', 12, 100), ('Monitor', 'Pantallas', 150, 15), ('Cable HDMI', 'Accesorios', 5.25, 200)\");\n$st = $pdo->prepare(\"UPDATE productos SET stock = stock - ? WHERE id = ?\");\n$st->execute([10, 1]);\necho $st->rowCount(), \" \", $pdo->query(\"SELECT stock FROM productos WHERE id = 1\")->fetchColumn();",
+      "options": [
+        "0 30",
+        "1 40",
+        "1 30"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "fill_blank",
+      "question": "Borra un producto por su id con una consulta preparada y di si se borró algo.",
+      "template": "$pdo = new PDO(\"sqlite::memory:\", options: [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);\n$pdo->exec(\"CREATE TABLE productos (id INTEGER PRIMARY KEY AUTOINCREMENT, nombre TEXT NOT NULL, categoria TEXT NOT NULL, precio REAL NOT NULL, stock INTEGER NOT NULL DEFAULT 0)\");\n$pdo->exec(\"INSERT INTO productos (nombre, categoria, precio, stock) VALUES ('Teclado', 'Periféricos', 25.5, 40), ('Ratón', 'Periféricos', 12, 100), ('Monitor', 'Pantallas', 150, 15), ('Cable HDMI', 'Accesorios', 5.25, 200)\");\n$st = $pdo->prepare(\"___ FROM productos WHERE id = ?\");\n$st->execute([2]);\necho $st->___();",
+      "tokens": [
+        "DELETE",
+        "lastInsertId",
+        "rowCount",
+        "SELECT",
+        "UPDATE"
+      ],
+      "answers": [
+        "DELETE",
+        "rowCount"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena el programa: inserta un producto, recupera su id y muestra su nombre leyéndolo de la base con la función nombreDe.",
+      "lines": [
+        "$st = $pdo->prepare(\"INSERT INTO productos (nombre, categoria, precio, stock) VALUES (?, ?, ?, ?)\");",
+        "$st->execute([\"Webcam\", \"Periféricos\", 40, 5]);",
+        "$id = (int) $pdo->lastInsertId();",
+        "echo nombreDe($pdo, $id);"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Este programa debería poner en 0 el stock solo del producto con id 3, pero deja en 0 todo el inventario. Arréglalo.",
+      "language": "php",
+      "starter": "$pdo = new PDO(\"sqlite::memory:\", options: [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);\n$pdo->exec(\"CREATE TABLE productos (id INTEGER PRIMARY KEY AUTOINCREMENT, nombre TEXT NOT NULL, categoria TEXT NOT NULL, precio REAL NOT NULL, stock INTEGER NOT NULL DEFAULT 0)\");\n$pdo->exec(\"INSERT INTO productos (nombre, categoria, precio, stock) VALUES ('Teclado', 'Periféricos', 25.5, 40), ('Ratón', 'Periféricos', 12, 100), ('Monitor', 'Pantallas', 150, 15), ('Cable HDMI', 'Accesorios', 5.25, 200)\");\n$pdo->exec(\"UPDATE productos SET stock = 0\");\necho implode(\",\", $pdo->query(\"SELECT stock FROM productos ORDER BY id\")->fetchAll(PDO::FETCH_COLUMN));",
+      "tests": [
+        {
+          "input": [],
+          "output": "40,100,0,200"
+        }
+      ],
+      "solutions": [
+        "$pdo = new PDO(\"sqlite::memory:\", options: [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);\n$pdo->exec(\"CREATE TABLE productos (id INTEGER PRIMARY KEY AUTOINCREMENT, nombre TEXT NOT NULL, categoria TEXT NOT NULL, precio REAL NOT NULL, stock INTEGER NOT NULL DEFAULT 0)\");\n$pdo->exec(\"INSERT INTO productos (nombre, categoria, precio, stock) VALUES ('Teclado', 'Periféricos', 25.5, 40), ('Ratón', 'Periféricos', 12, 100), ('Monitor', 'Pantallas', 150, 15), ('Cable HDMI', 'Accesorios', 5.25, 200)\");\n$st = $pdo->prepare(\"UPDATE productos SET stock = 0 WHERE id = ?\");\n$st->execute([3]);\necho implode(\",\", $pdo->query(\"SELECT stock FROM productos ORDER BY id\")->fetchAll(PDO::FETCH_COLUMN));"
+      ],
+      "hint": "Falta decir a cuál fila se refiere el cambio."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: administrador de productos. Con la tabla productos del inicio, lee comandos hasta el final de la entrada: «crear nombre precio stock» (sin espacios en el nombre) muestra Creado id N; «stock id cantidad» muestra Actualizado o No existe; «borrar id» muestra Borrado o No existe; y «listar» muestra una línea por producto con el formato id nombre stock. Usa consultas preparadas.",
+      "language": "php",
+      "tests": [
+        {
+          "input": [
+            "crear Webcam 40 5",
+            "stock 1 10",
+            "stock 99 1",
+            "borrar 2",
+            "borrar 2",
+            "listar"
+          ],
+          "output": "Creado id 5\nActualizado\nNo existe\nBorrado\nNo existe\n1 Teclado 10\n3 Monitor 15\n4 Cable HDMI 200\n5 Webcam 5"
+        },
+        {
+          "input": [
+            "listar"
+          ],
+          "output": "1 Teclado 40\n2 Ratón 100\n3 Monitor 15\n4 Cable HDMI 200"
+        }
+      ],
+      "solutions": [
+        "$pdo = new PDO(\"sqlite::memory:\", options: [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);\n$pdo->exec(\"CREATE TABLE productos (id INTEGER PRIMARY KEY AUTOINCREMENT, nombre TEXT NOT NULL, categoria TEXT NOT NULL, precio REAL NOT NULL, stock INTEGER NOT NULL DEFAULT 0)\");\n$pdo->exec(\"INSERT INTO productos (nombre, categoria, precio, stock) VALUES ('Teclado', 'Periféricos', 25.5, 40), ('Ratón', 'Periféricos', 12, 100), ('Monitor', 'Pantallas', 150, 15), ('Cable HDMI', 'Accesorios', 5.25, 200)\");\nwhile (($linea = fgets(STDIN)) !== false) {\n    $partes = explode(\" \", trim($linea));\n    switch ($partes[0]) {\n        case \"crear\":\n            $st = $pdo->prepare(\"INSERT INTO productos (nombre, categoria, precio, stock) VALUES (?, 'General', ?, ?)\");\n            $st->execute([$partes[1], (float) $partes[2], (int) $partes[3]]);\n            echo \"Creado id \", $pdo->lastInsertId(), \"\\n\";\n            break;\n        case \"stock\":\n            $st = $pdo->prepare(\"UPDATE productos SET stock = ? WHERE id = ?\");\n            $st->execute([(int) $partes[2], (int) $partes[1]]);\n            echo $st->rowCount() > 0 ? \"Actualizado\" : \"No existe\", \"\\n\";\n            break;\n        case \"borrar\":\n            $st = $pdo->prepare(\"DELETE FROM productos WHERE id = ?\");\n            $st->execute([(int) $partes[1]]);\n            echo $st->rowCount() > 0 ? \"Borrado\" : \"No existe\", \"\\n\";\n            break;\n        case \"listar\":\n            foreach ($pdo->query(\"SELECT id, nombre, stock FROM productos ORDER BY id\") as $p) {\n                echo $p[\"id\"], \" \", $p[\"nombre\"], \" \", $p[\"stock\"], \"\\n\";\n            }\n            break;\n    }\n}"
+      ],
+      "hint": "Cada comando es una consulta preparada; rowCount() dice si hubo algo que actualizar o borrar."
+    }
+  ]
+}

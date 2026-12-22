@@ -1,0 +1,95 @@
+{
+  "id": "php-55",
+  "title": "Relaciones y JOIN desde PHP",
+  "theory": "Una base de datos relacional no guarda todo en una sola tabla enorme. Separa la información en tablas pequeñas que se **relacionan**: los productos están en una tabla, las categorías en otra, y cada producto indica a qué categoría pertenece con el número (`categoria_id`) de la fila de la otra tabla. Así el nombre «Periféricos» se escribe una sola vez, y si cambia, cambia en un solo lugar. Ese número se llama clave foránea (foreign key): apunta a la clave primaria de otra tabla.\n\nPara trabajar con la tienda completa del curso de SQL, usaremos cinco tablas:\n`categorias` (id, nombre)\n`productos` (id, nombre, categoria_id, precio)\n`clientes` (id, nombre, ciudad)\n`pedidos` (id, cliente_id, fecha, estado): cada pedido es de un cliente\n`detalle_pedido` (pedido_id, producto_id, cantidad): qué productos incluye cada pedido y en qué cantidad\n\nCon datos de ejemplo: cuatro productos (Teclado y Ratón en Periféricos, Monitor en Pantallas, Cable HDMI en Accesorios), una categoría «Sin uso» sin productos, tres clientes (Ana, Luis y María) y tres pedidos (dos de Ana y uno de Luis). Para leer información repartida en varias tablas se usa `JOIN` (que ya conoces del curso de SQL): une las filas de dos tablas que coinciden en la condición del `ON`. Desde PHP se escribe exactamente igual, dentro de `query` o `prepare`:\n\n```\nforeach ($pdo->query(\"SELECT p.nombre AS producto, c.nombre AS categoria\n                      FROM productos p\n                      JOIN categorias c ON c.id = p.categoria_id\n                      ORDER BY p.id\") as $f) {\n    echo $f[\"producto\"], \" -> \", $f[\"categoria\"], \"\\n\";\n}\n```\n\nSalida:\n\n```\nTeclado -> Periféricos\nRatón -> Periféricos\nMonitor -> Pantallas\nCable HDMI -> Accesorios\n```\n\n`p` y `c` son apodos (alias) de las tablas para escribir menos, y `AS producto` y `AS categoria` renombran las columnas del resultado (si dos tablas tienen una columna `nombre`, sin alias la segunda taparía a la primera en el arreglo). El `JOIN` simple (que es un `INNER JOIN`) devuelve solo las filas que tienen pareja en ambas tablas: la categoría «Sin uso» no aparece porque ningún producto la usa.\n\nCuando también quieres las filas sin pareja, se usa `LEFT JOIN`: conserva **todas** las filas de la tabla de la izquierda, y rellena con `NULL` lo que no tiene pareja. Contando los productos por categoría:\n\n```\nforeach ($pdo->query(\"SELECT c.nombre, COUNT(p.id) AS n\n                      FROM categorias c\n                      LEFT JOIN productos p ON p.categoria_id = c.id\n                      GROUP BY c.id\n                      ORDER BY c.id\") as $f) {\n    echo $f[\"nombre\"], \": \", $f[\"n\"], \"\\n\";\n}\n```\n\nSalida:\n\n```\nPeriféricos: 2\nPantallas: 1\nAccesorios: 1\nSin uso: 0\n```\n\n«Sin uso» aparece con 0. Detalle importante: se cuenta `COUNT(p.id)` (la columna de la tabla derecha), no `COUNT(*)`, porque `COUNT(*)` contaría la fila de «Sin uso» como 1, mientras que `COUNT(p.id)` ignora los `NULL`.\n\nCon varios `JOIN` encadenados se recorre toda la cadena de relaciones. El total de cada pedido sale de unir pedidos, clientes, detalles y productos:\n\n```\n$sql = \"SELECT pe.id, cl.nombre AS cliente, SUM(d.cantidad * pr.precio) AS total\n        FROM pedidos pe\n        JOIN clientes cl ON cl.id = pe.cliente_id\n        JOIN detalle_pedido d ON d.pedido_id = pe.id\n        JOIN productos pr ON pr.id = d.producto_id\n        GROUP BY pe.id\n        ORDER BY pe.id\";\nforeach ($pdo->query($sql) as $f) {\n    echo \"Pedido \", $f[\"id\"], \" de \", $f[\"cliente\"], \": \", $f[\"total\"], \"\\n\";\n}\n```\n\nSalida:\n\n```\nPedido 1 de Ana: 49.5\nPedido 2 de Ana: 150\nPedido 3 de Luis: 27.75\n```\n\n(El pedido 1 es 1 Teclado de 25.5 más 2 Ratones de 12.)\n\nDar forma al resultado. Una consulta con `JOIN` devuelve una fila plana por cada combinación, pero en el programa muchas veces quieres agrupar: las categorías con la lista de sus productos, o los pedidos con sus artículos. PDO puede agrupar con `FETCH_GROUP`: usa la **primera columna** como clave del grupo. También se puede hacer a mano con un `foreach`:\n\n```\n$grupos = $pdo->query(\"SELECT c.nombre AS categoria, p.nombre\n                       FROM productos p JOIN categorias c ON c.id = p.categoria_id\n                       ORDER BY p.id\")->fetchAll(PDO::FETCH_GROUP | PDO::FETCH_COLUMN);\necho json_encode($grupos, JSON_UNESCAPED_UNICODE), \"\\n\";\n```\n\nMuestra `{\"Periféricos\":[\"Teclado\",\"Ratón\"],\"Pantallas\":[\"Monitor\"],\"Accesorios\":[\"Cable HDMI\"]}`. Y a mano, con un arreglo de arreglos:\n\n```\n$porPedido = [];\nforeach ($st as $f) {\n    $porPedido[$f[\"id\"]][] = $f[\"nombre\"];\n}\n```\n\nCada vez que aparece una fila de un pedido, se agrega su producto a la lista de ese pedido (el arreglo anidado se crea solo): `{\"1\":[\"Teclado\",\"Ratón\"],\"2\":[\"Monitor\"],\"3\":[\"Ratón\",\"Cable HDMI\"]}`.\n\nEl problema N+1. Un error muy común es hacer una consulta para la lista y luego una consulta más por **cada** fila (por ejemplo, pedir los pedidos y, dentro del `foreach`, preguntar a la base el nombre del cliente de cada pedido). Con 3 pedidos son 4 consultas, con 1000 pedidos son 1001. La solución es casi siempre un `JOIN` que traiga todo en una sola consulta.\n\nIntegridad referencial. Las claves foráneas también **protegen** los datos: la base puede impedir que un producto apunte a una categoría que no existe, o que se borre una categoría que está en uso. Eso se declara con `REFERENCES` al crear la tabla, y en SQLite hay que activarlo en cada conexión con `PRAGMA foreign_keys = ON` (en MySQL con InnoDB y en PostgreSQL ya está activo). Entonces:\n\n```\n$pdo->exec(\"INSERT INTO productos VALUES (9, 'Fantasma', 99, 1)\");\n```\n\nlanza `PDOException: SQLSTATE[23000]: Integrity constraint violation: 19 FOREIGN KEY constraint failed` (la categoría 99 no existe), y también falla `DELETE FROM categorias WHERE id = 1` mientras haya productos que la usen. El motor evita datos huérfanos aunque tu programa tenga un error.\n\nErrores comunes:\nUsar `JOIN` cuando necesitas conservar las filas sin pareja (usa `LEFT JOIN`).\nContar con `COUNT(*)` sobre un `LEFT JOIN`: cuenta las filas vacías como 1.\nOlvidar el `ON` o escribir mal la condición: el resultado se llena de combinaciones sin sentido.\nNo dar alias a columnas con el mismo nombre en tablas distintas.\nHacer una consulta por fila dentro de un ciclo (N+1).\nOlvidar activar las claves foráneas en SQLite.\n\nIdea clave: las tablas se relacionan con claves foráneas y se leen juntas con `JOIN` (`LEFT JOIN` para conservar las filas sin pareja); evita las consultas dentro de ciclos, agrupa con `FETCH_GROUP` o con arreglos, y deja que la base de datos garantice la integridad.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "$pdo = new PDO(\"sqlite::memory:\", options: [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);\n$pdo->exec(\"PRAGMA foreign_keys = ON\");\n$pdo->exec(\"CREATE TABLE categorias (id INTEGER PRIMARY KEY, nombre TEXT NOT NULL)\");\n$pdo->exec(\"CREATE TABLE productos (id INTEGER PRIMARY KEY, nombre TEXT NOT NULL, categoria_id INTEGER NOT NULL REFERENCES categorias(id), precio REAL NOT NULL)\");\n$pdo->exec(\"CREATE TABLE clientes (id INTEGER PRIMARY KEY, nombre TEXT NOT NULL, ciudad TEXT NOT NULL)\");\n$pdo->exec(\"CREATE TABLE pedidos (id INTEGER PRIMARY KEY, cliente_id INTEGER NOT NULL REFERENCES clientes(id), fecha TEXT NOT NULL, estado TEXT NOT NULL)\");\n$pdo->exec(\"CREATE TABLE detalle_pedido (pedido_id INTEGER NOT NULL REFERENCES pedidos(id), producto_id INTEGER NOT NULL REFERENCES productos(id), cantidad INTEGER NOT NULL, PRIMARY KEY (pedido_id, producto_id))\");\n$pdo->exec(\"INSERT INTO categorias VALUES (1, 'Periféricos'), (2, 'Pantallas'), (3, 'Accesorios'), (4, 'Sin uso')\");\n$pdo->exec(\"INSERT INTO productos VALUES (1, 'Teclado', 1, 25.5), (2, 'Ratón', 1, 12), (3, 'Monitor', 2, 150), (4, 'Cable HDMI', 3, 5.25)\");\n$pdo->exec(\"INSERT INTO clientes VALUES (1, 'Ana', 'Bogotá'), (2, 'Luis', 'Medellín'), (3, 'María', 'Bogotá')\");\n$pdo->exec(\"INSERT INTO pedidos VALUES (1, 1, '2026-01-10', 'pagado'), (2, 1, '2026-02-05', 'pendiente'), (3, 2, '2026-02-07', 'pagado')\");\n$pdo->exec(\"INSERT INTO detalle_pedido VALUES (1, 1, 1), (1, 2, 2), (2, 3, 1), (3, 4, 3), (3, 2, 1)\");\n$st = $pdo->query(\"SELECT p.nombre FROM productos p JOIN categorias c ON c.id = p.categoria_id WHERE c.nombre = 'Periféricos' ORDER BY p.id\");\necho implode(\",\", $st->fetchAll(PDO::FETCH_COLUMN));",
+      "options": [
+        "Teclado",
+        "Teclado,Ratón,Monitor,Cable HDMI",
+        "Teclado,Ratón"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "fill_blank",
+      "question": "Une pedidos con clientes para mostrar de quién es cada pedido.",
+      "template": "$pdo = new PDO(\"sqlite::memory:\", options: [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);\n$pdo->exec(\"PRAGMA foreign_keys = ON\");\n$pdo->exec(\"CREATE TABLE categorias (id INTEGER PRIMARY KEY, nombre TEXT NOT NULL)\");\n$pdo->exec(\"CREATE TABLE productos (id INTEGER PRIMARY KEY, nombre TEXT NOT NULL, categoria_id INTEGER NOT NULL REFERENCES categorias(id), precio REAL NOT NULL)\");\n$pdo->exec(\"CREATE TABLE clientes (id INTEGER PRIMARY KEY, nombre TEXT NOT NULL, ciudad TEXT NOT NULL)\");\n$pdo->exec(\"CREATE TABLE pedidos (id INTEGER PRIMARY KEY, cliente_id INTEGER NOT NULL REFERENCES clientes(id), fecha TEXT NOT NULL, estado TEXT NOT NULL)\");\n$pdo->exec(\"CREATE TABLE detalle_pedido (pedido_id INTEGER NOT NULL REFERENCES pedidos(id), producto_id INTEGER NOT NULL REFERENCES productos(id), cantidad INTEGER NOT NULL, PRIMARY KEY (pedido_id, producto_id))\");\n$pdo->exec(\"INSERT INTO categorias VALUES (1, 'Periféricos'), (2, 'Pantallas'), (3, 'Accesorios'), (4, 'Sin uso')\");\n$pdo->exec(\"INSERT INTO productos VALUES (1, 'Teclado', 1, 25.5), (2, 'Ratón', 1, 12), (3, 'Monitor', 2, 150), (4, 'Cable HDMI', 3, 5.25)\");\n$pdo->exec(\"INSERT INTO clientes VALUES (1, 'Ana', 'Bogotá'), (2, 'Luis', 'Medellín'), (3, 'María', 'Bogotá')\");\n$pdo->exec(\"INSERT INTO pedidos VALUES (1, 1, '2026-01-10', 'pagado'), (2, 1, '2026-02-05', 'pendiente'), (3, 2, '2026-02-07', 'pagado')\");\n$pdo->exec(\"INSERT INTO detalle_pedido VALUES (1, 1, 1), (1, 2, 2), (2, 3, 1), (3, 4, 3), (3, 2, 1)\");\n$st = $pdo->query(\"SELECT pe.id, cl.nombre FROM pedidos pe ___ clientes cl ___ cl.id = pe.cliente_id ORDER BY pe.id\");\nforeach ($st as $f) {\n    echo $f[\"id\"], \":\", $f[\"nombre\"], \" \";\n}",
+      "tokens": [
+        "HAVING",
+        "FROM",
+        "JOIN",
+        "WHERE",
+        "ON"
+      ],
+      "answers": [
+        "JOIN",
+        "ON"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena el programa: prepara la consulta de los productos que compró un cliente, ejecútala con «Luis», recoge los nombres y muéstralos.",
+      "lines": [
+        "$st = $pdo->prepare(\"SELECT DISTINCT pr.nombre FROM clientes cl JOIN pedidos pe ON pe.cliente_id = cl.id JOIN detalle_pedido d ON d.pedido_id = pe.id JOIN productos pr ON pr.id = d.producto_id WHERE cl.nombre = ? ORDER BY pr.id\");",
+        "$st->execute([\"Luis\"]);",
+        "$nombres = $st->fetchAll(PDO::FETCH_COLUMN);",
+        "echo implode(\",\", $nombres);"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Este programa debería mostrar todas las categorías con su cantidad de productos, incluida «Sin uso» con 0, pero esa categoría no aparece. Arréglalo.",
+      "language": "php",
+      "starter": "$pdo = new PDO(\"sqlite::memory:\", options: [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);\n$pdo->exec(\"PRAGMA foreign_keys = ON\");\n$pdo->exec(\"CREATE TABLE categorias (id INTEGER PRIMARY KEY, nombre TEXT NOT NULL)\");\n$pdo->exec(\"CREATE TABLE productos (id INTEGER PRIMARY KEY, nombre TEXT NOT NULL, categoria_id INTEGER NOT NULL REFERENCES categorias(id), precio REAL NOT NULL)\");\n$pdo->exec(\"CREATE TABLE clientes (id INTEGER PRIMARY KEY, nombre TEXT NOT NULL, ciudad TEXT NOT NULL)\");\n$pdo->exec(\"CREATE TABLE pedidos (id INTEGER PRIMARY KEY, cliente_id INTEGER NOT NULL REFERENCES clientes(id), fecha TEXT NOT NULL, estado TEXT NOT NULL)\");\n$pdo->exec(\"CREATE TABLE detalle_pedido (pedido_id INTEGER NOT NULL REFERENCES pedidos(id), producto_id INTEGER NOT NULL REFERENCES productos(id), cantidad INTEGER NOT NULL, PRIMARY KEY (pedido_id, producto_id))\");\n$pdo->exec(\"INSERT INTO categorias VALUES (1, 'Periféricos'), (2, 'Pantallas'), (3, 'Accesorios'), (4, 'Sin uso')\");\n$pdo->exec(\"INSERT INTO productos VALUES (1, 'Teclado', 1, 25.5), (2, 'Ratón', 1, 12), (3, 'Monitor', 2, 150), (4, 'Cable HDMI', 3, 5.25)\");\n$pdo->exec(\"INSERT INTO clientes VALUES (1, 'Ana', 'Bogotá'), (2, 'Luis', 'Medellín'), (3, 'María', 'Bogotá')\");\n$pdo->exec(\"INSERT INTO pedidos VALUES (1, 1, '2026-01-10', 'pagado'), (2, 1, '2026-02-05', 'pendiente'), (3, 2, '2026-02-07', 'pagado')\");\n$pdo->exec(\"INSERT INTO detalle_pedido VALUES (1, 1, 1), (1, 2, 2), (2, 3, 1), (3, 4, 3), (3, 2, 1)\");\n$sql = \"SELECT c.nombre, COUNT(p.id) AS n FROM categorias c JOIN productos p ON p.categoria_id = c.id GROUP BY c.id ORDER BY c.id\";\nforeach ($pdo->query($sql) as $f) {\n    echo $f[\"nombre\"], \":\", $f[\"n\"], \" \";\n}",
+      "tests": [
+        {
+          "input": [],
+          "output": "Periféricos:2 Pantallas:1 Accesorios:1 Sin uso:0"
+        }
+      ],
+      "solutions": [
+        "$pdo = new PDO(\"sqlite::memory:\", options: [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);\n$pdo->exec(\"PRAGMA foreign_keys = ON\");\n$pdo->exec(\"CREATE TABLE categorias (id INTEGER PRIMARY KEY, nombre TEXT NOT NULL)\");\n$pdo->exec(\"CREATE TABLE productos (id INTEGER PRIMARY KEY, nombre TEXT NOT NULL, categoria_id INTEGER NOT NULL REFERENCES categorias(id), precio REAL NOT NULL)\");\n$pdo->exec(\"CREATE TABLE clientes (id INTEGER PRIMARY KEY, nombre TEXT NOT NULL, ciudad TEXT NOT NULL)\");\n$pdo->exec(\"CREATE TABLE pedidos (id INTEGER PRIMARY KEY, cliente_id INTEGER NOT NULL REFERENCES clientes(id), fecha TEXT NOT NULL, estado TEXT NOT NULL)\");\n$pdo->exec(\"CREATE TABLE detalle_pedido (pedido_id INTEGER NOT NULL REFERENCES pedidos(id), producto_id INTEGER NOT NULL REFERENCES productos(id), cantidad INTEGER NOT NULL, PRIMARY KEY (pedido_id, producto_id))\");\n$pdo->exec(\"INSERT INTO categorias VALUES (1, 'Periféricos'), (2, 'Pantallas'), (3, 'Accesorios'), (4, 'Sin uso')\");\n$pdo->exec(\"INSERT INTO productos VALUES (1, 'Teclado', 1, 25.5), (2, 'Ratón', 1, 12), (3, 'Monitor', 2, 150), (4, 'Cable HDMI', 3, 5.25)\");\n$pdo->exec(\"INSERT INTO clientes VALUES (1, 'Ana', 'Bogotá'), (2, 'Luis', 'Medellín'), (3, 'María', 'Bogotá')\");\n$pdo->exec(\"INSERT INTO pedidos VALUES (1, 1, '2026-01-10', 'pagado'), (2, 1, '2026-02-05', 'pendiente'), (3, 2, '2026-02-07', 'pagado')\");\n$pdo->exec(\"INSERT INTO detalle_pedido VALUES (1, 1, 1), (1, 2, 2), (2, 3, 1), (3, 4, 3), (3, 2, 1)\");\n$sql = \"SELECT c.nombre, COUNT(p.id) AS n FROM categorias c LEFT JOIN productos p ON p.categoria_id = c.id GROUP BY c.id ORDER BY c.id\";\nforeach ($pdo->query($sql) as $f) {\n    echo $f[\"nombre\"], \":\", $f[\"n\"], \" \";\n}"
+      ],
+      "hint": "Hay que conservar las categorías que no tienen pareja."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: pedidos de un cliente. Con la tienda de la lección, lee el nombre de un cliente. Si no existe, muestra: cliente no existe. Si existe pero no tiene pedidos, muestra: sin pedidos. Si tiene, muestra una línea por pedido con el formato id: total (el total del pedido, calculado con los detalles y los precios), ordenadas por id.",
+      "language": "php",
+      "tests": [
+        {
+          "input": [
+            "Ana"
+          ],
+          "output": "1: 49.5\n2: 150"
+        },
+        {
+          "input": [
+            "Luis"
+          ],
+          "output": "3: 27.75"
+        },
+        {
+          "input": [
+            "María"
+          ],
+          "output": "sin pedidos"
+        },
+        {
+          "input": [
+            "Zoe"
+          ],
+          "output": "cliente no existe"
+        }
+      ],
+      "solutions": [
+        "$pdo = new PDO(\"sqlite::memory:\", options: [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);\n$pdo->exec(\"PRAGMA foreign_keys = ON\");\n$pdo->exec(\"CREATE TABLE categorias (id INTEGER PRIMARY KEY, nombre TEXT NOT NULL)\");\n$pdo->exec(\"CREATE TABLE productos (id INTEGER PRIMARY KEY, nombre TEXT NOT NULL, categoria_id INTEGER NOT NULL REFERENCES categorias(id), precio REAL NOT NULL)\");\n$pdo->exec(\"CREATE TABLE clientes (id INTEGER PRIMARY KEY, nombre TEXT NOT NULL, ciudad TEXT NOT NULL)\");\n$pdo->exec(\"CREATE TABLE pedidos (id INTEGER PRIMARY KEY, cliente_id INTEGER NOT NULL REFERENCES clientes(id), fecha TEXT NOT NULL, estado TEXT NOT NULL)\");\n$pdo->exec(\"CREATE TABLE detalle_pedido (pedido_id INTEGER NOT NULL REFERENCES pedidos(id), producto_id INTEGER NOT NULL REFERENCES productos(id), cantidad INTEGER NOT NULL, PRIMARY KEY (pedido_id, producto_id))\");\n$pdo->exec(\"INSERT INTO categorias VALUES (1, 'Periféricos'), (2, 'Pantallas'), (3, 'Accesorios'), (4, 'Sin uso')\");\n$pdo->exec(\"INSERT INTO productos VALUES (1, 'Teclado', 1, 25.5), (2, 'Ratón', 1, 12), (3, 'Monitor', 2, 150), (4, 'Cable HDMI', 3, 5.25)\");\n$pdo->exec(\"INSERT INTO clientes VALUES (1, 'Ana', 'Bogotá'), (2, 'Luis', 'Medellín'), (3, 'María', 'Bogotá')\");\n$pdo->exec(\"INSERT INTO pedidos VALUES (1, 1, '2026-01-10', 'pagado'), (2, 1, '2026-02-05', 'pendiente'), (3, 2, '2026-02-07', 'pagado')\");\n$pdo->exec(\"INSERT INTO detalle_pedido VALUES (1, 1, 1), (1, 2, 2), (2, 3, 1), (3, 4, 3), (3, 2, 1)\");\n$nombre = trim(fgets(STDIN));\n$st = $pdo->prepare(\"SELECT id FROM clientes WHERE nombre = ?\");\n$st->execute([$nombre]);\n$clienteId = $st->fetchColumn();\nif ($clienteId === false) {\n    echo \"cliente no existe\";\n} else {\n    $st = $pdo->prepare(\"SELECT pe.id, SUM(d.cantidad * pr.precio) AS total\n                         FROM pedidos pe\n                         JOIN detalle_pedido d ON d.pedido_id = pe.id\n                         JOIN productos pr ON pr.id = d.producto_id\n                         WHERE pe.cliente_id = ?\n                         GROUP BY pe.id\n                         ORDER BY pe.id\");\n    $st->execute([$clienteId]);\n    $filas = $st->fetchAll();\n    if (!$filas) {\n        echo \"sin pedidos\";\n    }\n    foreach ($filas as $f) {\n        echo $f[\"id\"], \": \", $f[\"total\"], \"\\n\";\n    }\n}"
+      ],
+      "hint": "Primero busca el id del cliente; después suma cantidad × precio por cada pedido con JOIN."
+    }
+  ]
+}

@@ -13,7 +13,7 @@ Documento de referencia para el contenido de la app. Cualquier lección nueva de
 - La dificultad sube de forma gradual. Cada curso sigue la ruta estándar del lenguaje, desde "hola mundo" hasta proyectos grandes.
 - Cada curso cierra con un mini-proyecto y trae una **referencia rápida** que se puede consultar sin internet.
 - La teoría puede incluir videos descargados para uso personal.
-- **Estado actual:** PHP lleva 51 de 67 lecciones (bloques «Primeros pasos», «Control del flujo» y «Arreglos»; rama `php-curso-completo`). Python está completo (lecciones 1–69); Lógica está completa (lecciones 1–21: 19 temas más 2 mini-proyectos); Git, GitHub y consola está completo (lecciones 1–40: consola, Git local, GitHub, GitHub Desktop y el mini-proyecto). Las redactadas se marcan con ✅ en las listas de abajo. Se redactaron con 5 ejercicios cada una (el formato admite de 3 a 5); si se prefiere seguir al pie de la letra la regla de arriba (3 en teoría, 4 en práctica), se pueden recortar. El detalle de cada lección redactada (temas, estructura y descripción de sus ejercicios) está en la sección «Lecciones ya redactadas» al final de este documento.
+- **Estado actual:** PHP lleva 57 de 67 lecciones (bloques «Primeros pasos», «Control del flujo» y «Arreglos»; rama `php-curso-completo`). Python está completo (lecciones 1–69); Lógica está completa (lecciones 1–21: 19 temas más 2 mini-proyectos); Git, GitHub y consola está completo (lecciones 1–40: consola, Git local, GitHub, GitHub Desktop y el mini-proyecto). Las redactadas se marcan con ✅ en las listas de abajo. Se redactaron con 5 ejercicios cada una (el formato admite de 3 a 5); si se prefiere seguir al pie de la letra la regla de arriba (3 en teoría, 4 en práctica), se pueden recortar. El detalle de cada lección redactada (temas, estructura y descripción de sus ejercicios) está en la sección «Lecciones ya redactadas» al final de este documento.
 - Orden de cursos: Lógica y estructuras de datos → Git, GitHub y consola → Python → PHP → SQL → HTML y CSS → JavaScript → Laravel → Java → COBOL → Fortran.
 
 ---
@@ -308,12 +308,12 @@ Convenciones del curso (detalle en `docs/FORMATO-LECCIONES.md`): los ejercicios 
 51. Estilo (PSR-12) y pruebas con PHPUnit ✅
 
 **Base de datos con PDO** (SQLite para practicar sin instalar nada; MySQL como motor de producción, enlazado con el curso de SQL)
-52. PDO: conectarse a la base de datos
-53. ★ Consultas preparadas
-54. CRUD completo
-55. Relaciones y `JOIN` desde PHP
-56. Transacciones
-57. Patrón repositorio
+52. PDO: conectarse a la base de datos ✅
+53. ★ Consultas preparadas ✅
+54. CRUD completo ✅
+55. Relaciones y `JOIN` desde PHP ✅
+56. Transacciones ✅
+57. Patrón repositorio ✅
 
 **Seguridad**
 58. XSS e inyección SQL
@@ -543,7 +543,7 @@ El lenguaje de bancos, seguros y gobierno: sigue moviendo millones de transaccio
 Estructura de cada lección redactada: teoría corta con ejemplos y 5 ejercicios. En los cursos de lenguajes el orden habitual es: 1) predecir la salida (opción múltiple), 2) completar con fichas, 3) ordenar líneas, 4) escribir código sencillo, 5) escribir código que mezcla lo anterior. El curso de Lógica usa opción múltiple, completar y ordenar (sin escribir código, porque el pseudocódigo no se puede comprobar). El detalle de cada tipo está en `docs/FORMATO-LECCIONES.md`.
 
 <!-- DETALLE-LECCIONES:INICIO -->
-**Resumen:** Lógica y estructuras de datos: 21 lecciones, Git, GitHub y consola: 40 lecciones, Python: 69 lecciones, PHP: 51 lecciones, SQL: 28 lecciones (total 209).
+**Resumen:** Lógica y estructuras de datos: 21 lecciones, Git, GitHub y consola: 40 lecciones, Python: 69 lecciones, PHP: 57 lecciones, SQL: 28 lecciones (total 215).
 
 
 Generado con `python3 tools/resumen_lecciones.py` a partir de los JSON de `assets/content/`. Las líneas «Qué enseña» y «Retoma» salen de las notas escritas a mano en ese script.
@@ -2908,6 +2908,84 @@ Generado con `python3 tools/resumen_lecciones.py` a partir de los JSON de `asset
   3. **Ordenar líneas** (4 líneas): Ordena el programa que convierte «obtener_nombre_usuario» a camelCase paso a paso.
   4. **Escribir código** (1 soluciones aceptadas, 1 ejemplos): Este probador debería mostrar «FALLÓ suma: esperaba 3» cuando una prueba falla, pero no muestra nada. Arréglalo.
   5. **Escribir código** (1 soluciones aceptadas, 3 ejemplos): Reto: probador de juguete. Lee N y después N líneas con el formato nombre esperado actual (números enteros). Por cada una, ejecuta una prueba que compare con === (convierte a entero) y muestra OK nombre o FALLÓ nombre: esperaba X y fue Y. Al final muestra N pruebas, F fallos.
+
+#### PHP · lección 52: PDO: conectarse a la base de datos
+
+- Identificador y archivo: `php-52` · `assets/content/php/leccion-52.json`
+- Qué enseña: PDO y su DSN, SQLite en memoria y en archivo, opciones (`ATTR_ERRMODE`, `ATTR_DEFAULT_FETCH_MODE`), `exec`, `query`, `lastInsertId`, `fetch`, `fetchAll`, los modos `FETCH_ASSOC`/`NUM`/`OBJ`/`COLUMN`/`KEY_PAIR`, `fetchColumn`, `PDOException` y por qué no mostrar errores técnicos ni guardar credenciales en el código.
+- Retoma de antes: `SELECT`, `INSERT`, `UPDATE` y `DELETE` del curso de SQL, arreglos asociativos (lección 13), excepciones (lección 47) y JSON (lección 29).
+- Teoría: 958 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (2 huecos, 5 fichas): Conéctate a una base SQLite en memoria y muestra los nombres como lista.
+  3. **Ordenar líneas** (4 líneas): Ordena el programa: conecta, crea la tabla, inserta un valor y muéstralo con una consulta.
+  4. **Escribir código** (1 soluciones aceptadas, 1 ejemplos): Este programa lee las filas como arreglos asociativos pero las usa como objetos y da un error. Arréglalo usando la sintaxis de arreglo.
+  5. **Escribir código** (1 soluciones aceptadas, 4 ejemplos): Reto: crea en memoria la tabla productos (id, nombre, categoria, precio, stock) con los cuatro productos de la lección. Lee un número entero (stock mínimo) y muestra, uno por línea y ordenados por id, el nombre y el stock de los productos con stock mayor o igual a ese número, así: Teclado 40. Si no hay ninguno, muestra: ninguno. (Convierte el número con (int) antes de armar la consulta.)
+
+#### PHP · lección 53: Consultas preparadas
+
+- Identificador y archivo: `php-53` · `assets/content/php/leccion-53.json`
+- Qué enseña: Qué es la inyección SQL, `prepare` y `execute`, marcadores `?` y `:nombre`, reutilizar una consulta preparada, `bindValue` con `PDO::PARAM_INT`, `LIKE` con `%` en el valor, listas `IN` con marcadores generados, que no se pueden usar marcadores para nombres de columnas, `rowCount` y la triple defensa validar, preparar y escapar.
+- Retoma de antes: PDO y `fetch` (lección 52), validar y escapar (lección 34), arreglos y `implode` (lecciones 11 y 15) y excepciones (lección 47).
+- Teoría: 942 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (2 huecos, 5 fichas): Busca los productos de una categoría con un marcador con nombre.
+  3. **Ordenar líneas** (4 líneas): Ordena el programa: prepara la consulta del precio de un producto, ejecútala con el nombre, lee el valor y muéstralo.
+  4. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Este programa busca un producto por el nombre escrito, pero con «x' OR '1'='1» devuelve productos que no deberían salir (es una inyección SQL). Arréglalo con una consulta preparada.
+  5. **Escribir código** (1 soluciones aceptadas, 5 ejemplos): Reto: buscador con filtros. Con la tabla productos, lee tres líneas: un texto a buscar dentro del nombre (puede estar vacío), una categoría (puede estar vacía) y un precio máximo (puede estar vacío). Muestra los nombres que cumplan todos los filtros indicados, ordenados por id y separados por coma, o ninguno. Arma el WHERE solo con los filtros no vacíos y usa marcadores.
+
+#### PHP · lección 54: CRUD completo
+
+- Identificador y archivo: `php-54` · `assets/content/php/leccion-54.json`
+- Qué enseña: El CRUD con `INSERT`, `SELECT`, `UPDATE` y `DELETE` preparados, funciones que devuelven `lastInsertId`, `null` o si algo cambió con `rowCount`, el riesgo de olvidar el `WHERE`, `ORDER BY` dinámico con una lista de columnas permitidas, paginación con `LIMIT` y `OFFSET`, y un CRUD web completo con POST, redirección y escape.
+- Retoma de antes: Consultas preparadas (lección 53), formularios y Post/Redirect/Get (lecciones 33 y 35), `htmlspecialchars` (lección 34) y funciones con tipos (lecciones 17 y 18).
+- Teoría: 1050 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (2 huecos, 5 fichas): Borra un producto por su id con una consulta preparada y di si se borró algo.
+  3. **Ordenar líneas** (4 líneas): Ordena el programa: inserta un producto, recupera su id y muestra su nombre leyéndolo de la base con la función nombreDe.
+  4. **Escribir código** (1 soluciones aceptadas, 1 ejemplos): Este programa debería poner en 0 el stock solo del producto con id 3, pero deja en 0 todo el inventario. Arréglalo.
+  5. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Reto: administrador de productos. Con la tabla productos del inicio, lee comandos hasta el final de la entrada: «crear nombre precio stock» (sin espacios en el nombre) muestra Creado id N; «stock id cantidad» muestra Actualizado o No existe; «borrar id» muestra Borrado o No existe; y «listar» muestra una línea por producto con el formato id nombre stock. Usa consultas preparadas.
+
+#### PHP · lección 55: Relaciones y JOIN desde PHP
+
+- Identificador y archivo: `php-55` · `assets/content/php/leccion-55.json`
+- Qué enseña: Claves foráneas, `JOIN` y `LEFT JOIN` desde PDO, alias de tablas y columnas, `COUNT(columna)` frente a `COUNT(*)` en un `LEFT JOIN`, varios `JOIN` encadenados, `FETCH_GROUP`, agrupar a mano en arreglos anidados, el problema N+1 y la integridad referencial con `PRAGMA foreign_keys`.
+- Retoma de antes: CRUD con PDO (lección 54), consultas preparadas (lección 53), arreglos de arreglos (lección 14) y los `JOIN` del curso de SQL.
+- Teoría: 1010 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (2 huecos, 5 fichas): Une pedidos con clientes para mostrar de quién es cada pedido.
+  3. **Ordenar líneas** (4 líneas): Ordena el programa: prepara la consulta de los productos que compró un cliente, ejecútala con «Luis», recoge los nombres y muéstralos.
+  4. **Escribir código** (1 soluciones aceptadas, 1 ejemplos): Este programa debería mostrar todas las categorías con su cantidad de productos, incluida «Sin uso» con 0, pero esa categoría no aparece. Arréglalo.
+  5. **Escribir código** (1 soluciones aceptadas, 4 ejemplos): Reto: pedidos de un cliente. Con la tienda de la lección, lee el nombre de un cliente. Si no existe, muestra: cliente no existe. Si existe pero no tiene pedidos, muestra: sin pedidos. Si tiene, muestra una línea por pedido con el formato id: total (el total del pedido, calculado con los detalles y los precios), ordenadas por id.
+
+#### PHP · lección 56: Transacciones
+
+- Identificador y archivo: `php-56` · `assets/content/php/leccion-56.json`
+- Qué enseña: Transacciones con `beginTransaction`, `commit` y `rollBack`, el problema de dos operaciones separadas, el patrón `try`/`catch` con `throw $e`, una función de utilidad con un callable, la sigla ACID, la restricción `CHECK` y los errores de transacciones inexistentes o anidadas.
+- Retoma de antes: Excepciones (lección 47), funciones callable (lección 21), CRUD y `UPDATE` preparados (lección 54) y restricciones del curso de SQL.
+- Teoría: 872 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (2 huecos, 5 fichas): Confirma la transacción cuando todo salió bien.
+  3. **Ordenar líneas** (6 líneas): Ordena la función transaccion: abre la transacción, ejecuta el trabajo (que debe correr dentro de ella), confirma y devuelve el resultado. Se prueba con un trabajo que dice si está dentro de una transacción y después se comprueba que la transacción quedó cerrada.
+  4. **Escribir código** (1 soluciones aceptadas, 1 ejemplos): Este programa debería dejar los saldos intactos cuando falla algo a mitad de la transferencia, pero Ana pierde 30. Arréglalo usando una transacción (con rollBack en el catch).
+  5. **Escribir código** (1 soluciones aceptadas, 3 ejemplos): Reto: transferencias. Con la tabla cuentas (Ana 100, Luis 50), lee comandos hasta el final de la entrada con el formato «de a monto» (los nombres de los titulares). Cada transferencia es una transacción: si el titular de origen no tiene saldo suficiente (la base lo rechaza con el CHECK) o algún nombre no existe, se deshace y se muestra Rechazada; si sale bien, se muestra Hecha. Al final muestra los saldos con el formato Ana=X Luis=Y.
+
+#### PHP · lección 57: El patrón repositorio
+
+- Identificador y archivo: `php-57` · `assets/content/php/leccion-57.json`
+- Qué enseña: El patrón repositorio: un objeto de datos inmutable (`readonly`), una interfaz con vocabulario del negocio, implementaciones en memoria y en SQLite, un servicio que depende de la interfaz e inyección de dependencias, probar la misma lógica con ambas implementaciones y cuándo conviene el patrón.
+- Retoma de antes: Interfaces y polimorfismo (lecciones 43 y 46), `readonly` (lección 41), CRUD con PDO (lección 54) y pruebas (lección 51).
+- Teoría: 1064 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (2 huecos, 5 fichas): Haz que el servicio dependa de la interfaz, no de una clase concreta.
+  3. **Ordenar líneas** (3 líneas): Ordena el programa: crea el repositorio, guarda un producto de 10 unidades y muestra su stock después de reponer 5 con el servicio Inventario.
+  4. **Escribir código** (1 soluciones aceptadas, 1 ejemplos): Este programa debería mostrar el mensaje de error cuando se repone un producto que no existe, pero el programa termina con una excepción sin atrapar. Arréglalo.
+  5. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Reto: inventario con repositorio. Con las clases de la lección (Producto, Inventario y MemoriaProductoRepositorio), lee comandos hasta el final de la entrada: «nuevo nombre precio stock» guarda un producto y muestra Guardado id N; «reponer id cantidad» muestra el producto con el formato nombre=stock, o el mensaje de error si no existe; «borrar id» muestra Borrado o No existe; y «valor» muestra el valor total del inventario.
 
 ### SQL
 

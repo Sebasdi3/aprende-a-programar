@@ -202,5 +202,29 @@
  "php-51": [
   "El estilo PSR-12 (sangría, nombres, llaves de clases y métodos, orden del archivo), `php -l`, qué son las pruebas automáticas, PHPUnit (`TestCase`, métodos `test...`, `assertSame`, `assertEqualsWithDelta`, `expectException`, `@dataProvider`, `--testdox`), cómo leer un fallo y un probador de juguete con callables y excepciones.",
   "Excepciones (lección 47), callables y funciones flecha (lección 21), Composer y `require-dev` (lección 50) y clases con dependencias inyectadas (lección 46)."
+ ],
+ "php-52": [
+  "PDO y su DSN, SQLite en memoria y en archivo, opciones (`ATTR_ERRMODE`, `ATTR_DEFAULT_FETCH_MODE`), `exec`, `query`, `lastInsertId`, `fetch`, `fetchAll`, los modos `FETCH_ASSOC`/`NUM`/`OBJ`/`COLUMN`/`KEY_PAIR`, `fetchColumn`, `PDOException` y por qué no mostrar errores técnicos ni guardar credenciales en el código.",
+  "`SELECT`, `INSERT`, `UPDATE` y `DELETE` del curso de SQL, arreglos asociativos (lección 13), excepciones (lección 47) y JSON (lección 29)."
+ ],
+ "php-53": [
+  "Qué es la inyección SQL, `prepare` y `execute`, marcadores `?` y `:nombre`, reutilizar una consulta preparada, `bindValue` con `PDO::PARAM_INT`, `LIKE` con `%` en el valor, listas `IN` con marcadores generados, que no se pueden usar marcadores para nombres de columnas, `rowCount` y la triple defensa validar, preparar y escapar.",
+  "PDO y `fetch` (lección 52), validar y escapar (lección 34), arreglos y `implode` (lecciones 11 y 15) y excepciones (lección 47)."
+ ],
+ "php-54": [
+  "El CRUD con `INSERT`, `SELECT`, `UPDATE` y `DELETE` preparados, funciones que devuelven `lastInsertId`, `null` o si algo cambió con `rowCount`, el riesgo de olvidar el `WHERE`, `ORDER BY` dinámico con una lista de columnas permitidas, paginación con `LIMIT` y `OFFSET`, y un CRUD web completo con POST, redirección y escape.",
+  "Consultas preparadas (lección 53), formularios y Post/Redirect/Get (lecciones 33 y 35), `htmlspecialchars` (lección 34) y funciones con tipos (lecciones 17 y 18)."
+ ],
+ "php-55": [
+  "Claves foráneas, `JOIN` y `LEFT JOIN` desde PDO, alias de tablas y columnas, `COUNT(columna)` frente a `COUNT(*)` en un `LEFT JOIN`, varios `JOIN` encadenados, `FETCH_GROUP`, agrupar a mano en arreglos anidados, el problema N+1 y la integridad referencial con `PRAGMA foreign_keys`.",
+  "CRUD con PDO (lección 54), consultas preparadas (lección 53), arreglos de arreglos (lección 14) y los `JOIN` del curso de SQL."
+ ],
+ "php-56": [
+  "Transacciones con `beginTransaction`, `commit` y `rollBack`, el problema de dos operaciones separadas, el patrón `try`/`catch` con `throw $e`, una función de utilidad con un callable, la sigla ACID, la restricción `CHECK` y los errores de transacciones inexistentes o anidadas.",
+  "Excepciones (lección 47), funciones callable (lección 21), CRUD y `UPDATE` preparados (lección 54) y restricciones del curso de SQL."
+ ],
+ "php-57": [
+  "El patrón repositorio: un objeto de datos inmutable (`readonly`), una interfaz con vocabulario del negocio, implementaciones en memoria y en SQLite, un servicio que depende de la interfaz e inyección de dependencias, probar la misma lógica con ambas implementaciones y cuándo conviene el patrón.",
+  "Interfaces y polimorfismo (lecciones 43 y 46), `readonly` (lección 41), CRUD con PDO (lección 54) y pruebas (lección 51)."
  ]
 }

@@ -1,0 +1,95 @@
+{
+  "id": "php-52",
+  "title": "PDO: conectarse a la base de datos",
+  "theory": "Casi toda aplicación web guarda datos que deben sobrevivir: usuarios, productos, pedidos. En el curso de SQL aprendiste a pedirle cosas a una base de datos con `SELECT`, `INSERT`, `UPDATE` y `DELETE`. Ahora toca que PHP hable con ella. Se usa PDO (PHP Data Objects), una pieza que viene con PHP y ofrece **una sola forma** de trabajar con distintas bases de datos: SQLite, MySQL, PostgreSQL y otras. Cambias una línea (la conexión) y el resto del programa sigue igual.\n\nPara practicar sin instalar nada usaremos SQLite: una base de datos completa que vive en un solo archivo (o en la memoria, mientras corre el programa). Es perfecta para aprender, para proyectos pequeños y para pruebas. Todo lo que aprendas se traslada igual a MySQL o PostgreSQL. Y trabajaremos con la misma tienda del curso de SQL: una tabla `productos` con `id`, `nombre`, `categoria`, `precio` y `stock`.\n\n```\n<?php\n$pdo = new PDO(\"sqlite::memory:\", options: [\n    PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,\n    PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,\n]);\n$pdo->exec(\"CREATE TABLE productos (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    nombre TEXT NOT NULL,\n    categoria TEXT NOT NULL,\n    precio REAL NOT NULL,\n    stock INTEGER NOT NULL DEFAULT 0\n)\");\n$filas = $pdo->exec(\"INSERT INTO productos (nombre, categoria, precio, stock) VALUES\n    ('Teclado', 'Periféricos', 25.5, 40),\n    ('Ratón', 'Periféricos', 12, 100),\n    ('Monitor', 'Pantallas', 150, 15),\n    ('Cable HDMI', 'Accesorios', 5.25, 200)\");\necho \"Insertadas: $filas, último id: \", $pdo->lastInsertId(), \"\\n\";\nforeach ($pdo->query(\"SELECT id, nombre, precio FROM productos ORDER BY precio DESC\") as $fila) {\n    echo $fila[\"id\"], \" \", $fila[\"nombre\"], \" \", $fila[\"precio\"], \"\\n\";\n}\n```\n\nSalida:\n\n```\nInsertadas: 4, último id: 4\n3 Monitor 150\n1 Teclado 25.5\n2 Ratón 12\n4 Cable HDMI 5.25\n```\n\nPaso a paso:\n`new PDO(\"sqlite::memory:\")` crea la conexión. El primer texto se llama DSN (nombre de origen de datos): dice qué motor y dónde. `sqlite::memory:` es una base temporal en memoria; `sqlite:/ruta/tienda.db` usaría un archivo (se crea si no existe)\nLas opciones (tercer argumento) importan mucho. `PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION` hace que un error de SQL lance una excepción (en PHP 8 ya es el valor por defecto, pero se escribe para dejarlo claro). `PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC` hace que cada fila llegue como un arreglo asociativo\n`$pdo->exec(\"...\")` ejecuta una instrucción que **no devuelve filas** (`CREATE`, `INSERT`, `UPDATE`, `DELETE`) y devuelve cuántas filas afectó\n`$pdo->lastInsertId()` da el `id` que la base asignó a la última fila insertada\n`$pdo->query(\"SELECT ...\")` ejecuta una consulta que devuelve filas, y se puede recorrer directamente con `foreach`; cada `$fila` es un arreglo asociativo\n\nCon SQLite, desde PHP 8.1 los números llegan como números de PHP (`int` o `float`) y no como textos; en otros motores y versiones, conviene convertir con `(int)` o `(float)`.\n\nPara conectarse a otros motores solo cambia el DSN y se agregan usuario y clave. Estos ejemplos no se pueden ejecutar sin un servidor de base de datos instalado, pero así se escriben:\n\n```\n$pdo = new PDO(\"mysql:host=localhost;dbname=tienda;charset=utf8mb4\", $usuario, $clave, $opciones);\n$pdo = new PDO(\"pgsql:host=localhost;dbname=tienda\", $usuario, $clave, $opciones);\n```\n\nHay que indicar `charset=utf8mb4` en MySQL para que las tildes, la ñ y los emojis se guarden bien. Y las credenciales (usuario y clave) **nunca** se escriben en el código ni se suben a Git: se leen de un archivo de configuración fuera de la carpeta pública, o de variables de entorno (`getenv(\"DB_CLAVE\")`).\n\nFormas de leer los resultados. Una consulta devuelve un objeto «resultado» (`PDOStatement`) del que se van sacando filas:\n\n```\n$st = $pdo->query(\"SELECT nombre, precio FROM productos WHERE categoria = 'Periféricos' ORDER BY id\");\necho json_encode($st->fetch()), \"\\n\";\necho json_encode($st->fetch(PDO::FETCH_NUM)), \"\\n\";\nvar_dump($st->fetch());\n```\n\nSalida:\n\n```\n{\"nombre\":\"Teclado\",\"precio\":25.5}\n[\"Ratón\",12]\nbool(false)\n```\n\n`fetch()` entrega la siguiente fila (cada llamada avanza una) y devuelve `false` cuando no quedan. Según el «modo»: `PDO::FETCH_ASSOC` (arreglo con nombres de columna), `PDO::FETCH_NUM` (arreglo por posición), `PDO::FETCH_OBJ` (objeto: `$fila->nombre`). Las otras formas de leer:\n`fetchAll()` trae todas las filas de una vez en un arreglo (cuidado con tablas enormes)\n`fetchAll(PDO::FETCH_COLUMN)` trae solo la primera columna, como lista: `Teclado,Ratón,Monitor,Cable HDMI`\n`fetchAll(PDO::FETCH_KEY_PAIR)` con dos columnas arma un arreglo `columna1 => columna2`: `{\"Teclado\":40,\"Ratón\":100,...}`\n`fetchColumn()` trae un solo valor: ideal para `SELECT COUNT(*)` o `SUM(...)`; aquí `4` productos y `355` unidades en total\n\nPara `UPDATE` y `DELETE`, `exec()` devuelve las filas afectadas: subir en 1 el stock de los periféricos devolvió `2`, y borrar el id 99 (que no existe) devolvió `0`. Esa cifra sirve para saber si «algo cambió».\n\nCuando algo sale mal. Un error de SQL, como pedir una tabla que no existe, lanza una `PDOException` (la lección 47 te enseñó qué hacer con ella):\n\n```\n$pdo->query(\"SELECT * FROM clientes\");\n```\n\nMuestra `Fatal error: Uncaught PDOException: SQLSTATE[HY000]: General error: 1 no such table: clientes`. Con `try`/`catch` la puedes atrapar y mostrar un mensaje en vez de dejar caer el programa. **Un detalle de seguridad:** en un sitio real, el mensaje técnico de la base de datos nunca se le muestra al visitante (revela nombres de tablas y columnas); se guarda en un registro y se muestra un aviso genérico.\n\nUna advertencia que verás en cuanto leas código de otros: nunca pegues datos del visitante dentro del texto SQL. Es el error de seguridad más grave que existe y tiene solución sencilla, que es el tema de la próxima lección.\n\nErrores comunes:\nConfundir `exec` (instrucciones sin resultado) con `query` (consultas con filas).\nEsperar que `fetch()` devuelva todo: devuelve una fila por llamada; para todas, `fetchAll()` o un `foreach`.\nOlvidar el modo de lectura y acabar con filas duplicadas (un arreglo por nombre y otro por posición): se fija con `ATTR_DEFAULT_FETCH_MODE`.\nDejar las credenciales dentro del código.\nMostrar `$e->getMessage()` de la base de datos al visitante.\n\nIdea clave: PDO conecta PHP con la base de datos con un DSN y opciones; `exec` ejecuta instrucciones y cuenta filas, `query` devuelve resultados que se leen con `fetch`, `fetchAll` o `fetchColumn`, y los errores llegan como `PDOException`.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "$pdo = new PDO(\"sqlite::memory:\", options: [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);\n$pdo->exec(\"CREATE TABLE productos (id INTEGER PRIMARY KEY AUTOINCREMENT, nombre TEXT NOT NULL, categoria TEXT NOT NULL, precio REAL NOT NULL, stock INTEGER NOT NULL DEFAULT 0)\");\n$pdo->exec(\"INSERT INTO productos (nombre, categoria, precio, stock) VALUES ('Teclado', 'Periféricos', 25.5, 40), ('Ratón', 'Periféricos', 12, 100), ('Monitor', 'Pantallas', 150, 15), ('Cable HDMI', 'Accesorios', 5.25, 200)\");\n$pdo->exec(\"DELETE FROM productos WHERE categoria = 'Periféricos'\");\necho $pdo->query(\"SELECT COUNT(*) FROM productos\")->fetchColumn();",
+      "options": [
+        "0",
+        "2",
+        "4"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "fill_blank",
+      "question": "Conéctate a una base SQLite en memoria y muestra los nombres como lista.",
+      "template": "$pdo = new PDO(\"___::memory:\");\n$pdo->exec(\"CREATE TABLE t (nombre TEXT)\");\n$pdo->exec(\"INSERT INTO t VALUES ('Ana'), ('Luis')\");\necho implode(\",\", $pdo->query(\"SELECT nombre FROM t\")->fetchAll(PDO::___));",
+      "tokens": [
+        "sqlite",
+        "mysql",
+        "FETCH_COLUMN",
+        "FETCH_ASSOC",
+        "FETCH_OBJ"
+      ],
+      "answers": [
+        "sqlite",
+        "FETCH_COLUMN"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena el programa: conecta, crea la tabla, inserta un valor y muéstralo con una consulta.",
+      "lines": [
+        "$pdo = new PDO(\"sqlite::memory:\");",
+        "$pdo->exec(\"CREATE TABLE t (n INTEGER)\");",
+        "$pdo->exec(\"INSERT INTO t VALUES (7)\");",
+        "echo $pdo->query(\"SELECT n FROM t\")->fetchColumn();"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Este programa lee las filas como arreglos asociativos pero las usa como objetos y da un error. Arréglalo usando la sintaxis de arreglo.",
+      "language": "php",
+      "starter": "$pdo = new PDO(\"sqlite::memory:\", options: [PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);\n$pdo->exec(\"CREATE TABLE t (nombre TEXT)\");\n$pdo->exec(\"INSERT INTO t VALUES ('Ana')\");\nforeach ($pdo->query(\"SELECT nombre FROM t\") as $fila) {\n    echo $fila->nombre;\n}",
+      "tests": [
+        {
+          "input": [],
+          "output": "Ana"
+        }
+      ],
+      "solutions": [
+        "$pdo = new PDO(\"sqlite::memory:\", options: [PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);\n$pdo->exec(\"CREATE TABLE t (nombre TEXT)\");\n$pdo->exec(\"INSERT INTO t VALUES ('Ana')\");\nforeach ($pdo->query(\"SELECT nombre FROM t\") as $fila) {\n    echo $fila[\"nombre\"];\n}"
+      ],
+      "hint": "Con FETCH_ASSOC cada fila es un arreglo."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: crea en memoria la tabla productos (id, nombre, categoria, precio, stock) con los cuatro productos de la lección. Lee un número entero (stock mínimo) y muestra, uno por línea y ordenados por id, el nombre y el stock de los productos con stock mayor o igual a ese número, así: Teclado 40. Si no hay ninguno, muestra: ninguno. (Convierte el número con (int) antes de armar la consulta.)",
+      "language": "php",
+      "tests": [
+        {
+          "input": [
+            "100"
+          ],
+          "output": "Ratón 100\nCable HDMI 200"
+        },
+        {
+          "input": [
+            "0"
+          ],
+          "output": "Teclado 40\nRatón 100\nMonitor 15\nCable HDMI 200"
+        },
+        {
+          "input": [
+            "500"
+          ],
+          "output": "ninguno"
+        },
+        {
+          "input": [
+            "40"
+          ],
+          "output": "Teclado 40\nRatón 100\nCable HDMI 200"
+        }
+      ],
+      "solutions": [
+        "$pdo = new PDO(\"sqlite::memory:\", options: [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);\n$pdo->exec(\"CREATE TABLE productos (id INTEGER PRIMARY KEY AUTOINCREMENT, nombre TEXT NOT NULL, categoria TEXT NOT NULL, precio REAL NOT NULL, stock INTEGER NOT NULL DEFAULT 0)\");\n$pdo->exec(\"INSERT INTO productos (nombre, categoria, precio, stock) VALUES ('Teclado', 'Periféricos', 25.5, 40), ('Ratón', 'Periféricos', 12, 100), ('Monitor', 'Pantallas', 150, 15), ('Cable HDMI', 'Accesorios', 5.25, 200)\");\n$minimo = (int) trim(fgets(STDIN));\n$hay = false;\nforeach ($pdo->query(\"SELECT nombre, stock FROM productos WHERE stock >= \" . $minimo . \" ORDER BY id\") as $fila) {\n    echo $fila[\"nombre\"], \" \", $fila[\"stock\"], \"\\n\";\n    $hay = true;\n}\nif (!$hay) {\n    echo \"ninguno\";\n}"
+      ],
+      "hint": "Arma el WHERE con el número ya convertido; en la próxima lección verás la forma correcta de pasar datos."
+    }
+  ]
+}

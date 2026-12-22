@@ -1,0 +1,92 @@
+{
+  "id": "php-56",
+  "title": "Transacciones",
+  "theory": "Imagina que transfieres 30 pesos de tu cuenta a la de un amigo. El banco hace dos cosas: resta 30 de tu cuenta y suma 30 a la de tu amigo. ¿Qué pasa si el sistema se cae justo entre las dos? Tu cuenta perdió 30 y la de tu amigo no recibió nada: el dinero desapareció. Una transacción es un grupo de operaciones que se ejecutan como una sola: o se hacen **todas**, o no se hace **ninguna**. Es todo o nada.\n\nSe usa en la base de datos con tres instrucciones, y PDO las ofrece como métodos: `beginTransaction()` empieza el grupo, `commit()` lo confirma (todo se guarda de forma definitiva) y `rollBack()` lo deshace (todo vuelve a como estaba antes de empezar).\n\nVeamos primero el problema, sin transacción, con una tabla `cuentas` (Ana con 100, Luis con 50, y una regla `CHECK (saldo >= 0)` que prohíbe saldos negativos). Esta función resta y, antes de sumar, algo falla:\n\n```\nfunction transferirMal(PDO $pdo, int $de, int $a, float $monto): void {\n    $st = $pdo->prepare(\"UPDATE cuentas SET saldo = saldo - ? WHERE id = ?\");\n    $st->execute([$monto, $de]);\n    throw new RuntimeException(\"se cayó la conexión\");\n    $st = $pdo->prepare(\"UPDATE cuentas SET saldo = saldo + ? WHERE id = ?\");\n    $st->execute([$monto, $a]);\n}\n```\n\nAl llamarla con 30, queda `Ana=70 Luis=50`: Ana perdió 30 y Luis no recibió nada. Los 30 pesos se esfumaron. Ahora la versión correcta, con una transacción:\n\n```\nfunction transferir(PDO $pdo, int $de, int $a, float $monto): void {\n    $pdo->beginTransaction();\n    try {\n        $st = $pdo->prepare(\"UPDATE cuentas SET saldo = saldo - ? WHERE id = ?\");\n        $st->execute([$monto, $de]);\n        $st = $pdo->prepare(\"UPDATE cuentas SET saldo = saldo + ? WHERE id = ?\");\n        $st->execute([$monto, $a]);\n        $pdo->commit();\n    } catch (Throwable $e) {\n        $pdo->rollBack();\n        throw $e;\n    }\n}\n```\n\nPaso a paso:\n`beginTransaction()` abre el grupo: de aquí en adelante los cambios son provisionales\nSe hacen las dos actualizaciones\nSi llegan a `commit()`, los cambios se vuelven definitivos\nSi **cualquier** cosa lanza una excepción, el `catch` ejecuta `rollBack()` (todo vuelve atrás) y vuelve a lanzar la excepción con `throw $e;`, para que quien llamó se entere de que falló. Se atrapa `Throwable` y no solo `PDOException` porque cualquier error, incluso uno que no sea de la base de datos, debe deshacer todo\n\nEl resultado: una transferencia de 10 deja `Ana=60 Luis=60`. Si falla a medias (en el ejemplo, una excepción después de restar), los saldos siguen en `Ana=60 Luis=60`: la resta provisional se deshizo. Y una transferencia de 500, que dejaría a Ana en negativo, hace que la base de datos rechace el primer `UPDATE` con `PDOException: SQLSTATE[23000]: Integrity constraint violation: 19 CHECK constraint failed: saldo >= 0`, se hace `rollBack` y nada cambia.\n\nLas propiedades de una transacción se resumen con la sigla ACID:\nAtomicidad: todo o nada\nConsistencia: la base pasa de un estado válido a otro válido (las reglas como `CHECK` y las claves foráneas se cumplen)\nAislamiento: lo que hace una transacción no se ve a medias desde las demás\nDurabilidad: lo confirmado con `commit` no se pierde, aunque se apague el equipo\n\nPara no repetir el `try`/`catch` en cada función, se escribe una función de utilidad que reciba el trabajo como un callable (lección 21):\n\n```\nfunction transaccion(PDO $pdo, callable $trabajo): mixed {\n    $pdo->beginTransaction();\n    try {\n        $resultado = $trabajo($pdo);\n        $pdo->commit();\n        return $resultado;\n    } catch (Throwable $e) {\n        $pdo->rollBack();\n        throw $e;\n    }\n}\n$nuevoSaldo = transaccion($pdo, function (PDO $pdo): float {\n    $pdo->exec(\"UPDATE cuentas SET saldo = saldo - 20 WHERE id = 1\");\n    $pdo->exec(\"UPDATE cuentas SET saldo = saldo + 20 WHERE id = 2\");\n    return (float) $pdo->query(\"SELECT saldo FROM cuentas WHERE id = 2\")->fetchColumn();\n});\n```\n\nSi el trabajo termina, se confirma y devuelve su resultado (`70`, el nuevo saldo de Luis, con los saldos `Ana=80 Luis=70`). Si lanza una excepción, se deshace todo y la excepción sigue su camino: un trabajo que resta 20 y después falla deja los saldos intactos.\n\nCuándo usarlas: siempre que varias instrucciones deban cumplirse juntas. Ejemplos: crear un pedido (la fila del pedido, sus detalles y el descenso del stock de cada producto), transferir dinero, crear un usuario con su perfil y sus permisos. Una instrucción sola (un `INSERT`) ya es atómica por sí misma y no necesita transacción.\n\nErrores comunes:\nEscribir `commit()` o `rollBack()` sin una transacción abierta: `PDOException: There is no active transaction`.\nAbrir una transacción dentro de otra: `PDOException: There is already an active transaction` (PDO no admite transacciones anidadas; abre una en el nivel más alto y usa las funciones dentro de ella, o comprueba antes con `$pdo->inTransaction()`).\nAtrapar la excepción, hacer `rollBack()` y **no** volver a lanzarla: el resto del programa cree que todo salió bien.\nDejar la transacción abierta (olvidar `commit`): los cambios se pierden al terminar el programa, y se bloquean tablas.\nHacer dentro de la transacción cosas lentas (llamar a una API externa, enviar un correo): mientras tanto, las tablas quedan bloqueadas para otros usuarios.\nCreer que `rollBack` deshace también cosas que no son de la base de datos (un correo ya enviado, un archivo ya escrito).\n\nIdea clave: una transacción (`beginTransaction`, `commit`, `rollBack`) hace que varias operaciones se cumplan todas o ninguna; se atrapa cualquier error, se deshace y se vuelve a lanzar.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "$pdo = new PDO(\"sqlite::memory:\", options: [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);\n$pdo->exec(\"CREATE TABLE cuentas (id INTEGER PRIMARY KEY, titular TEXT NOT NULL, saldo REAL NOT NULL CHECK (saldo >= 0))\");\n$pdo->exec(\"INSERT INTO cuentas VALUES (1, 'Ana', 100), (2, 'Luis', 50)\");\nfunction saldos(PDO $pdo): string {\n    $partes = [];\n    foreach ($pdo->query(\"SELECT titular, saldo FROM cuentas ORDER BY id\") as $f) {\n        $partes[] = $f[\"titular\"] . \"=\" . $f[\"saldo\"];\n    }\n    return implode(\" \", $partes);\n}\n$pdo->beginTransaction();\n$pdo->exec(\"UPDATE cuentas SET saldo = 0 WHERE id = 1\");\n$pdo->rollBack();\necho saldos($pdo);",
+      "options": [
+        "Ana=0 Luis=50",
+        "Ana=100 Luis=50",
+        "Ana=0 Luis=0"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "fill_blank",
+      "question": "Confirma la transacción cuando todo salió bien.",
+      "template": "$pdo = new PDO(\"sqlite::memory:\", options: [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);\n$pdo->exec(\"CREATE TABLE cuentas (id INTEGER PRIMARY KEY, titular TEXT NOT NULL, saldo REAL NOT NULL CHECK (saldo >= 0))\");\n$pdo->exec(\"INSERT INTO cuentas VALUES (1, 'Ana', 100), (2, 'Luis', 50)\");\nfunction saldos(PDO $pdo): string {\n    $partes = [];\n    foreach ($pdo->query(\"SELECT titular, saldo FROM cuentas ORDER BY id\") as $f) {\n        $partes[] = $f[\"titular\"] . \"=\" . $f[\"saldo\"];\n    }\n    return implode(\" \", $partes);\n}\n$pdo->___();\n$pdo->exec(\"UPDATE cuentas SET saldo = saldo - 10 WHERE id = 1\");\n$pdo->exec(\"UPDATE cuentas SET saldo = saldo + 10 WHERE id = 2\");\n$pdo->___();\necho saldos($pdo);",
+      "tokens": [
+        "beginTransaction",
+        "commit",
+        "prepare",
+        "rollBack",
+        "exec"
+      ],
+      "answers": [
+        "beginTransaction",
+        "commit"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena la función transaccion: abre la transacción, ejecuta el trabajo (que debe correr dentro de ella), confirma y devuelve el resultado. Se prueba con un trabajo que dice si está dentro de una transacción y después se comprueba que la transacción quedó cerrada.",
+      "lines": [
+        "function transaccion(PDO $conexion, callable $trabajo): mixed {",
+        "    $conexion->beginTransaction();",
+        "    $resultado = $trabajo($conexion);",
+        "    $conexion->commit();",
+        "    return $resultado;",
+        "}"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Este programa debería dejar los saldos intactos cuando falla algo a mitad de la transferencia, pero Ana pierde 30. Arréglalo usando una transacción (con rollBack en el catch).",
+      "language": "php",
+      "starter": "$pdo = new PDO(\"sqlite::memory:\", options: [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);\n$pdo->exec(\"CREATE TABLE cuentas (id INTEGER PRIMARY KEY, titular TEXT NOT NULL, saldo REAL NOT NULL CHECK (saldo >= 0))\");\n$pdo->exec(\"INSERT INTO cuentas VALUES (1, 'Ana', 100), (2, 'Luis', 50)\");\nfunction saldos(PDO $pdo): string {\n    $partes = [];\n    foreach ($pdo->query(\"SELECT titular, saldo FROM cuentas ORDER BY id\") as $f) {\n        $partes[] = $f[\"titular\"] . \"=\" . $f[\"saldo\"];\n    }\n    return implode(\" \", $partes);\n}\ntry {\n    $pdo->exec(\"UPDATE cuentas SET saldo = saldo - 30 WHERE id = 1\");\n    throw new RuntimeException(\"falló\");\n    $pdo->exec(\"UPDATE cuentas SET saldo = saldo + 30 WHERE id = 2\");\n} catch (RuntimeException $e) {\n    echo saldos($pdo);\n}",
+      "tests": [
+        {
+          "input": [],
+          "output": "Ana=100 Luis=50"
+        }
+      ],
+      "solutions": [
+        "$pdo = new PDO(\"sqlite::memory:\", options: [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);\n$pdo->exec(\"CREATE TABLE cuentas (id INTEGER PRIMARY KEY, titular TEXT NOT NULL, saldo REAL NOT NULL CHECK (saldo >= 0))\");\n$pdo->exec(\"INSERT INTO cuentas VALUES (1, 'Ana', 100), (2, 'Luis', 50)\");\nfunction saldos(PDO $pdo): string {\n    $partes = [];\n    foreach ($pdo->query(\"SELECT titular, saldo FROM cuentas ORDER BY id\") as $f) {\n        $partes[] = $f[\"titular\"] . \"=\" . $f[\"saldo\"];\n    }\n    return implode(\" \", $partes);\n}\ntry {\n    $pdo->beginTransaction();\n    $pdo->exec(\"UPDATE cuentas SET saldo = saldo - 30 WHERE id = 1\");\n    throw new RuntimeException(\"falló\");\n    $pdo->exec(\"UPDATE cuentas SET saldo = saldo + 30 WHERE id = 2\");\n    $pdo->commit();\n} catch (RuntimeException $e) {\n    $pdo->rollBack();\n    echo saldos($pdo);\n}"
+      ],
+      "hint": "Los cambios deben ser provisionales hasta que todo termine bien."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: transferencias. Con la tabla cuentas (Ana 100, Luis 50), lee comandos hasta el final de la entrada con el formato «de a monto» (los nombres de los titulares). Cada transferencia es una transacción: si el titular de origen no tiene saldo suficiente (la base lo rechaza con el CHECK) o algún nombre no existe, se deshace y se muestra Rechazada; si sale bien, se muestra Hecha. Al final muestra los saldos con el formato Ana=X Luis=Y.",
+      "language": "php",
+      "tests": [
+        {
+          "input": [
+            "Ana Luis 30",
+            "Luis Ana 500",
+            "Ana Zoe 10",
+            "Luis Ana 80"
+          ],
+          "output": "Hecha\nRechazada\nRechazada\nHecha\nAna=150 Luis=0"
+        },
+        {
+          "input": [
+            "Ana Luis 100"
+          ],
+          "output": "Hecha\nAna=0 Luis=150"
+        },
+        {
+          "input": [],
+          "output": "Ana=100 Luis=50"
+        }
+      ],
+      "solutions": [
+        "$pdo = new PDO(\"sqlite::memory:\", options: [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);\n$pdo->exec(\"CREATE TABLE cuentas (id INTEGER PRIMARY KEY, titular TEXT NOT NULL, saldo REAL NOT NULL CHECK (saldo >= 0))\");\n$pdo->exec(\"INSERT INTO cuentas VALUES (1, 'Ana', 100), (2, 'Luis', 50)\");\nfunction saldos(PDO $pdo): string {\n    $partes = [];\n    foreach ($pdo->query(\"SELECT titular, saldo FROM cuentas ORDER BY id\") as $f) {\n        $partes[] = $f[\"titular\"] . \"=\" . $f[\"saldo\"];\n    }\n    return implode(\" \", $partes);\n}\nfunction idDe(PDO $pdo, string $titular): ?int {\n    $st = $pdo->prepare(\"SELECT id FROM cuentas WHERE titular = ?\");\n    $st->execute([$titular]);\n    $id = $st->fetchColumn();\n    return $id === false ? null : (int) $id;\n}\nfunction transferir(PDO $pdo, string $de, string $a, float $monto): void {\n    $idDe = idDe($pdo, $de);\n    $idA = idDe($pdo, $a);\n    if ($idDe === null || $idA === null) {\n        throw new InvalidArgumentException(\"titular desconocido\");\n    }\n    $pdo->beginTransaction();\n    try {\n        $st = $pdo->prepare(\"UPDATE cuentas SET saldo = saldo - ? WHERE id = ?\");\n        $st->execute([$monto, $idDe]);\n        $st = $pdo->prepare(\"UPDATE cuentas SET saldo = saldo + ? WHERE id = ?\");\n        $st->execute([$monto, $idA]);\n        $pdo->commit();\n    } catch (Throwable $e) {\n        $pdo->rollBack();\n        throw $e;\n    }\n}\nwhile (($linea = fgets(STDIN)) !== false) {\n    [$de, $a, $monto] = explode(\" \", trim($linea));\n    try {\n        transferir($pdo, $de, $a, (float) $monto);\n        echo \"Hecha\\n\";\n    } catch (PDOException | InvalidArgumentException $e) {\n        echo \"Rechazada\\n\";\n    }\n}\necho saldos($pdo);"
+      ],
+      "hint": "Cada transferencia abre su propia transacción y deshace todo si algo falla."
+    }
+  ]
+}

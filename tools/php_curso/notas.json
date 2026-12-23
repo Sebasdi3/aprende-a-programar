@@ -238,5 +238,17 @@
  "php-60": [
   "El ataque CSRF, tokens CSRF con `random_bytes` y `hash_equals`, la cookie `SameSite`, el modo estricto de sesiones, `session_set_cookie_params` (`httponly`, `samesite`, `secure`), cabeceras de seguridad (`X-Frame-Options`, `nosniff`, `Referrer-Policy`, `Content-Security-Policy`), caducidad por inactividad y una checklist de producción.",
   "Sesiones y cabeceras (lecciones 35 a 37), inicio de sesión y `hash_equals` (lección 59) y XSS (lección 58)."
+ ],
+ "php-61": [
+  "Qué es una API web, los métodos `GET`, `POST`, `PUT`, `DELETE` y los códigos `200`, `201`, `204`, `400`, `401`, `403`, `404`, `405` (con `Allow`), `422`, `429` y `500`, leer el cuerpo con `php://input`, `JSON_THROW_ON_ERROR`, una función única `responder`, validación con errores por campo, paginación acotada, la cabecera `Location` y buenas prácticas (formato de errores, versiones, CORS, tokens).",
+  "JSON (lección 29), cabeceras y códigos de estado (lección 35), PDO y CRUD (lecciones 52 a 54) y excepciones (lección 47)."
+ ],
+ "php-62": [
+  "cURL (`curl_init`, `curl_setopt_array`, `curl_exec`, `curl_getinfo`), una función de llamada con tiempo máximo, la diferencia entre fallos de red y códigos de estado, autenticación con `Authorization: Bearer`, tiempos agotados y conexiones rechazadas, reintentos con espera creciente, `file_get_contents` con un contexto y `$http_response_header`, y las reglas de oro para consumir APIs.",
+  "API JSON (lección 61), excepciones (lección 47), funciones callable e inyección de dependencias (lecciones 21 y 46) y JSON (lección 29)."
+ ],
+ "php-63": [
+  "Rutas REST (recursos en plural, método como acción, versiones), el front controller con `php -S localhost:8000 index.php`, `$_SERVER[\"REQUEST_URI\"]` y `parse_url`, convertir patrones `/productos/{id:\\d+}` en expresiones regulares con grupos con nombre, un `Router` que devuelve `404` o `405` con `Allow`, el orden de las rutas y qué agregan los frameworks.",
+  "API JSON y códigos de estado (lección 61), expresiones regulares (lección 26), clases y callables (lecciones 39 y 21) y PDO (lección 54)."
  ]
 }

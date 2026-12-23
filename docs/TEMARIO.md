@@ -13,7 +13,7 @@ Documento de referencia para el contenido de la app. Cualquier lección nueva de
 - La dificultad sube de forma gradual. Cada curso sigue la ruta estándar del lenguaje, desde "hola mundo" hasta proyectos grandes.
 - Cada curso cierra con un mini-proyecto y trae una **referencia rápida** que se puede consultar sin internet.
 - La teoría puede incluir videos descargados para uso personal.
-- **Estado actual:** PHP lleva 60 de 67 lecciones (bloques «Primeros pasos», «Control del flujo» y «Arreglos»; rama `php-curso-completo`). Python está completo (lecciones 1–69); Lógica está completa (lecciones 1–21: 19 temas más 2 mini-proyectos); Git, GitHub y consola está completo (lecciones 1–40: consola, Git local, GitHub, GitHub Desktop y el mini-proyecto). Las redactadas se marcan con ✅ en las listas de abajo. Se redactaron con 5 ejercicios cada una (el formato admite de 3 a 5); si se prefiere seguir al pie de la letra la regla de arriba (3 en teoría, 4 en práctica), se pueden recortar. El detalle de cada lección redactada (temas, estructura y descripción de sus ejercicios) está en la sección «Lecciones ya redactadas» al final de este documento.
+- **Estado actual:** PHP lleva 63 de 67 lecciones (bloques «Primeros pasos», «Control del flujo» y «Arreglos»; rama `php-curso-completo`). Python está completo (lecciones 1–69); Lógica está completa (lecciones 1–21: 19 temas más 2 mini-proyectos); Git, GitHub y consola está completo (lecciones 1–40: consola, Git local, GitHub, GitHub Desktop y el mini-proyecto). Las redactadas se marcan con ✅ en las listas de abajo. Se redactaron con 5 ejercicios cada una (el formato admite de 3 a 5); si se prefiere seguir al pie de la letra la regla de arriba (3 en teoría, 4 en práctica), se pueden recortar. El detalle de cada lección redactada (temas, estructura y descripción de sus ejercicios) está en la sección «Lecciones ya redactadas» al final de este documento.
 - Orden de cursos: Lógica y estructuras de datos → Git, GitHub y consola → Python → PHP → SQL → HTML y CSS → JavaScript → Laravel → Java → COBOL → Fortran.
 
 ---
@@ -321,9 +321,9 @@ Convenciones del curso (detalle en `docs/FORMATO-LECCIONES.md`): los ejercicios 
 60. CSRF y sesiones seguras ✅
 
 **APIs**
-61. Una API con JSON
-62. Consumir APIs con cURL
-63. Un router y una API REST mínima
+61. Una API con JSON ✅
+62. Consumir APIs con cURL ✅
+63. Un router y una API REST mínima ✅
 
 **Proyectos**
 64. Inventario web: diseño y base de datos
@@ -543,7 +543,7 @@ El lenguaje de bancos, seguros y gobierno: sigue moviendo millones de transaccio
 Estructura de cada lección redactada: teoría corta con ejemplos y 5 ejercicios. En los cursos de lenguajes el orden habitual es: 1) predecir la salida (opción múltiple), 2) completar con fichas, 3) ordenar líneas, 4) escribir código sencillo, 5) escribir código que mezcla lo anterior. El curso de Lógica usa opción múltiple, completar y ordenar (sin escribir código, porque el pseudocódigo no se puede comprobar). El detalle de cada tipo está en `docs/FORMATO-LECCIONES.md`.
 
 <!-- DETALLE-LECCIONES:INICIO -->
-**Resumen:** Lógica y estructuras de datos: 21 lecciones, Git, GitHub y consola: 40 lecciones, Python: 69 lecciones, PHP: 60 lecciones, SQL: 28 lecciones (total 218).
+**Resumen:** Lógica y estructuras de datos: 21 lecciones, Git, GitHub y consola: 40 lecciones, Python: 69 lecciones, PHP: 63 lecciones, SQL: 28 lecciones (total 221).
 
 
 Generado con `python3 tools/resumen_lecciones.py` a partir de los JSON de `assets/content/`. Las líneas «Qué enseña» y «Retoma» salen de las notas escritas a mano en ese script.
@@ -3025,6 +3025,45 @@ Generado con `python3 tools/resumen_lecciones.py` a partir de los JSON de `asset
   3. **Ordenar líneas** (5 líneas): Ordena la función que valida el token: debe existir en la sesión, ser un texto no vacío y coincidir.
   4. **Escribir código** (1 soluciones aceptadas, 1 ejemplos): Este programa debería rechazar la petición cuando no hay ningún token (ni en la sesión ni en el formulario), pero la acepta porque compara dos textos vacíos. Arréglalo.
   5. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Reto: formulario con token de un solo uso. Lee comandos hasta el final de la entrada: «formulario» genera un token nuevo (muestra token generado); «enviar bueno» usa el token actual; «enviar viejo» usa el último token ya aceptado (si no hay, uno vacío); «enviar malo» usa un valor falso. Cada envío muestra aceptado o rechazado. Un token aceptado se consume: después hay que pedir otro formulario y el consumido queda como «viejo». Un envío sin haber pedido formulario antes se rechaza.
+
+#### PHP · lección 61: Una API con JSON
+
+- Identificador y archivo: `php-61` · `assets/content/php/leccion-61.json`
+- Qué enseña: Qué es una API web, los métodos `GET`, `POST`, `PUT`, `DELETE` y los códigos `200`, `201`, `204`, `400`, `401`, `403`, `404`, `405` (con `Allow`), `422`, `429` y `500`, leer el cuerpo con `php://input`, `JSON_THROW_ON_ERROR`, una función única `responder`, validación con errores por campo, paginación acotada, la cabecera `Location` y buenas prácticas (formato de errores, versiones, CORS, tokens).
+- Retoma de antes: JSON (lección 29), cabeceras y códigos de estado (lección 35), PDO y CRUD (lecciones 52 a 54) y excepciones (lección 47).
+- Teoría: 1444 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (3 huecos, 6 fichas): Devuelve el código HTTP que corresponde a cada resultado.
+  3. **Ordenar líneas** (4 líneas): Ordena el programa: decodifica el JSON de un producto, ponle stock 0 si no lo trae y vuelve a convertirlo a JSON.
+  4. **Escribir código** (1 soluciones aceptadas, 1 ejemplos): Esta función debería devolver el código y el producto cuando se crea algo, pero responde 200 (que significa «bien», no «creado»). Arréglala.
+  5. **Escribir código** (1 soluciones aceptadas, 6 ejemplos): Reto: validación de una API. Lee una línea con un JSON de producto (por ejemplo {"nombre":"Pan","precio":2}). Si el JSON está roto muestra: 400 JSON inválido. Si no es un objeto: 400 Se esperaba un objeto JSON. Si faltan o fallan campos, muestra 422 seguido del JSON de errores por campo (nombre: Obligatorio si falta o está vacío; precio: Debe ser un número mayor o igual a 0; stock: Debe ser un entero mayor o igual a 0, solo si viene). Si todo está bien muestra 200 ok.
+
+#### PHP · lección 62: Consumir APIs con cURL
+
+- Identificador y archivo: `php-62` · `assets/content/php/leccion-62.json`
+- Qué enseña: cURL (`curl_init`, `curl_setopt_array`, `curl_exec`, `curl_getinfo`), una función de llamada con tiempo máximo, la diferencia entre fallos de red y códigos de estado, autenticación con `Authorization: Bearer`, tiempos agotados y conexiones rechazadas, reintentos con espera creciente, `file_get_contents` con un contexto y `$http_response_header`, y las reglas de oro para consumir APIs.
+- Retoma de antes: API JSON (lección 61), excepciones (lección 47), funciones callable e inyección de dependencias (lecciones 21 y 46) y JSON (lección 29).
+- Teoría: 1100 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (2 huecos, 5 fichas): Arma las opciones de la petición: un tiempo máximo y el token en la cabecera Authorization.
+  3. **Ordenar líneas** (3 líneas): Ordena el programa: pide la respuesta, decodifica el JSON y muestra el campo nombre.
+  4. **Escribir código** (1 soluciones aceptadas, 1 ejemplos): Este cliente trata cualquier respuesta como correcta, pero debería lanzar una excepción con «No existe» cuando el servidor responde 404. Arréglalo.
+  5. **Escribir código** (1 soluciones aceptadas, 4 ejemplos): Reto: cliente con reintentos y transporte simulado. Lee N y después N líneas «código texto» que son las respuestas sucesivas que dará el «servidor» (una por intento). Escribe una función que llame al transporte hasta 3 veces como máximo, reintentando solo con 429 o con códigos 500 o más, y muestra: el último código recibido, su texto y la cantidad de intentos, así: 200 listo (intento 2).
+
+#### PHP · lección 63: Un router y una API REST mínima
+
+- Identificador y archivo: `php-63` · `assets/content/php/leccion-63.json`
+- Qué enseña: Rutas REST (recursos en plural, método como acción, versiones), el front controller con `php -S localhost:8000 index.php`, `$_SERVER["REQUEST_URI"]` y `parse_url`, convertir patrones `/productos/{id:\d+}` en expresiones regulares con grupos con nombre, un `Router` que devuelve `404` o `405` con `Allow`, el orden de las rutas y qué agregan los frameworks.
+- Retoma de antes: API JSON y códigos de estado (lección 61), expresiones regulares (lección 26), clases y callables (lecciones 39 y 21) y PDO (lección 54).
+- Teoría: 1331 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (2 huecos, 5 fichas): Escribe el patrón para que el id solo acepte dígitos y obtén la ruta sin la cadena de consulta.
+  3. **Ordenar líneas** (5 líneas): Ordena la función que decide la respuesta cuando el patrón coincide pero con otro método (405), y la usa para PATCH.
+  4. **Escribir código** (1 soluciones aceptadas, 1 ejemplos): Este enrutador envía «/productos/nuevo» a la ruta general de «/productos/{id}», por lo que «nuevo» se toma como un id. Arréglalo cambiando el orden de las rutas (la específica primero).
+  5. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Reto: mini enrutador. Lee N y después N líneas «MÉTODO patrón nombre» que registran rutas (los patrones pueden tener {parametro} o {parametro:regex}). Después se leen peticiones «MÉTODO ruta» hasta el final de la entrada. Por cada una muestra el nombre de la ruta y los parámetros en JSON (por ejemplo: ver {"id":"7"}), 405 si la ruta existe con otro método, o 404 si no existe.
 
 ### SQL
 

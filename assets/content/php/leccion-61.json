@@ -1,0 +1,109 @@
+{
+  "id": "php-61",
+  "title": "Una API con JSON",
+  "theory": "Hasta ahora, tus páginas generaban HTML para que lo viera una persona en un navegador. Pero hoy casi todo programa «conversa» con otros: la aplicación del teléfono pide datos a un servidor, una página los pide con JavaScript sin recargarse, otro sistema consulta tu inventario. Esos programas no necesitan HTML con colores, necesitan **datos**. Una API (interfaz de programación de aplicaciones) web es un servidor que responde a peticiones HTTP con datos, casi siempre en JSON.\n\nTodo lo que has aprendido se reutiliza: leer el método (`GET`, `POST`, `PUT`, `DELETE`), leer datos de entrada, validar, usar la base de datos con consultas preparadas, y responder con un código de estado y un cuerpo. Las diferencias son tres:\nLa respuesta es JSON, con la cabecera `Content-Type: application/json`, en vez de HTML\nLos datos de entrada también suelen llegar como JSON en el **cuerpo** de la petición (no como un formulario), y se leen con `file_get_contents(\"php://input\")`\nLos códigos de estado HTTP importan mucho más, porque son la forma de decirle al programa que llama qué pasó\n\nLos métodos HTTP y lo que significan en una API de productos:\n`GET` leer (nunca modifica). `GET /productos` lista, `GET /productos/1` uno\n`POST` crear algo nuevo. Responde `201 Created` y, por convención, con la cabecera `Location` hacia lo creado\n`PUT` reemplazar o actualizar algo que ya existe\n`DELETE` borrar. Responde `204 No Content` (éxito sin cuerpo)\nY los códigos que más usarás: `200` bien, `201` creado, `204` bien y sin contenido, `400` petición mal hecha (por ejemplo, JSON roto), `401` falta identificarse, `403` prohibido, `404` no existe, `405` método no permitido (con la cabecera `Allow` diciendo cuáles sí), `422` el JSON es válido pero los datos no cumplen las reglas, `429` demasiadas peticiones y `500` fallo del servidor.\n\nVeamos una API completa y pequeña de productos, en un solo archivo, `api.php`, con SQLite (lecciones 52 a 54). La probamos con un servidor real, y a continuación tienes exactamente el archivo que se ejecutó:\n\n```\n<?php\n\ndeclare(strict_types=1);\n\nheader(\"Content-Type: application/json; charset=utf-8\");\n\nfunction responder(int $codigo, mixed $datos = null): never\n{\n    http_response_code($codigo);\n    if ($datos !== null) {\n        echo json_encode($datos, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);\n    }\n    exit;\n}\n\nfunction pdo(): PDO\n{\n    static $pdo = null;\n    if ($pdo === null) {\n        $pdo = new PDO(\"sqlite:\" . __DIR__ . \"/tienda.db\", options: [\n            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,\n            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,\n        ]);\n        $pdo->exec(\"CREATE TABLE IF NOT EXISTS productos (\n            id INTEGER PRIMARY KEY AUTOINCREMENT,\n            nombre TEXT NOT NULL,\n            precio REAL NOT NULL,\n            stock INTEGER NOT NULL DEFAULT 0\n        )\");\n    }\n    return $pdo;\n}\n\nfunction cuerpoJson(): array\n{\n    try {\n        $datos = json_decode(file_get_contents(\"php://input\"), true, 512, JSON_THROW_ON_ERROR);\n    } catch (JsonException) {\n        responder(400, [\"error\" => \"JSON inválido\"]);\n    }\n    if (!is_array($datos)) {\n        responder(400, [\"error\" => \"Se esperaba un objeto JSON\"]);\n    }\n    return $datos;\n}\n\nfunction validar(array $d): array\n{\n    $errores = [];\n    if (!isset($d[\"nombre\"]) || !is_string($d[\"nombre\"]) || trim($d[\"nombre\"]) === \"\") {\n        $errores[\"nombre\"] = \"Obligatorio\";\n    }\n    if (!isset($d[\"precio\"]) || !is_numeric($d[\"precio\"]) || $d[\"precio\"] < 0) {\n        $errores[\"precio\"] = \"Debe ser un número mayor o igual a 0\";\n    }\n    if (isset($d[\"stock\"]) && (!is_int($d[\"stock\"]) || $d[\"stock\"] < 0)) {\n        $errores[\"stock\"] = \"Debe ser un entero mayor o igual a 0\";\n    }\n    return $errores;\n}\n\nfunction buscar(int $id): ?array\n{\n    $st = pdo()->prepare(\"SELECT id, nombre, precio, stock FROM productos WHERE id = ?\");\n    $st->execute([$id]);\n    return $st->fetch() ?: null;\n}\n\n$metodo = $_SERVER[\"REQUEST_METHOD\"];\n$id = isset($_GET[\"id\"]) ? (int) $_GET[\"id\"] : null;\n\nif ($id === null) {\n    if ($metodo === \"GET\") {\n        $pagina = max(1, (int) ($_GET[\"pagina\"] ?? 1));\n        $porPagina = min(50, max(1, (int) ($_GET[\"por_pagina\"] ?? 10)));\n        $st = pdo()->prepare(\"SELECT id, nombre, precio, stock FROM productos ORDER BY id LIMIT :n OFFSET :o\");\n        $st->bindValue(\":n\", $porPagina, PDO::PARAM_INT);\n        $st->bindValue(\":o\", ($pagina - 1) * $porPagina, PDO::PARAM_INT);\n        $st->execute();\n        $total = (int) pdo()->query(\"SELECT COUNT(*) FROM productos\")->fetchColumn();\n        responder(200, [\"datos\" => $st->fetchAll(), \"total\" => $total, \"pagina\" => $pagina]);\n    }\n    if ($metodo === \"POST\") {\n        $d = cuerpoJson();\n        $errores = validar($d);\n        if ($errores) {\n            responder(422, [\"error\" => \"Datos inválidos\", \"campos\" => $errores]);\n        }\n        $st = pdo()->prepare(\"INSERT INTO productos (nombre, precio, stock) VALUES (?, ?, ?)\");\n        $st->execute([trim($d[\"nombre\"]), (float) $d[\"precio\"], $d[\"stock\"] ?? 0]);\n        $nuevo = buscar((int) pdo()->lastInsertId());\n        header(\"Location: api.php?id=\" . $nuevo[\"id\"]);\n        responder(201, $nuevo);\n    }\n    header(\"Allow: GET, POST\");\n    responder(405, [\"error\" => \"Método no permitido\"]);\n}\n\n$producto = buscar($id);\nif ($producto === null) {\n    responder(404, [\"error\" => \"No existe\"]);\n}\nswitch ($metodo) {\n    case \"GET\":\n        responder(200, $producto);\n    case \"PUT\":\n        $d = cuerpoJson();\n        $errores = validar($d);\n        if ($errores) {\n            responder(422, [\"error\" => \"Datos inválidos\", \"campos\" => $errores]);\n        }\n        $st = pdo()->prepare(\"UPDATE productos SET nombre = ?, precio = ?, stock = ? WHERE id = ?\");\n        $st->execute([trim($d[\"nombre\"]), (float) $d[\"precio\"], $d[\"stock\"] ?? 0, $id]);\n        responder(200, buscar($id));\n    case \"DELETE\":\n        pdo()->prepare(\"DELETE FROM productos WHERE id = ?\")->execute([$id]);\n        responder(204);\n    default:\n        header(\"Allow: GET, PUT, DELETE\");\n        responder(405, [\"error\" => \"Método no permitido\"]);\n}\n```\n\nLos puntos importantes del código:\n`responder($codigo, $datos)` es la única salida: pone el código, escribe el JSON y termina el programa (`never` indica que la función nunca regresa). Así ninguna rama «se olvida» de terminar\n`cuerpoJson()` lee el cuerpo y lo decodifica con `JSON_THROW_ON_ERROR`; si el JSON está roto responde `400`, y si no es un objeto (por ejemplo, el número `5`), también `400`. Fíjate en `catch (JsonException)` sin variable (se permite desde PHP 8.0 cuando no la necesitas)\n`validar()` devuelve un arreglo de errores por campo, y si hay alguno, la respuesta es `422` con la lista de campos, para que quien llama sepa qué corregir\nPaginación en la lista: `pagina` y `por_pagina` se limitan (mínimo 1, máximo 50) para que nadie pida un millón de filas\nRutas: con `?id=` se trabaja con un producto, sin `id` con la colección. Un método no soportado responde `405` con `Allow`. Una API más ordenada usa direcciones como `/productos/1` (lección 63)\n\nProbado contra el servidor real, en este orden:\n`GET api.php` → `200` con `{\"datos\":[],\"total\":0,\"pagina\":1}`\n`POST` con `{\"nombre\":\"Teclado\",\"precio\":25.5,\"stock\":40}` → `201`, cabecera `Location: api.php?id=1` y el producto creado con su `id`\n`POST` con `{\"nombre\":\"Ratón\",\"precio\":12}` → `201` (el stock queda en 0)\n`POST` con `{mal` → `400 {\"error\":\"JSON inválido\"}`; con `5` → `400 {\"error\":\"Se esperaba un objeto JSON\"}`\n`POST` con `{\"nombre\":\"\",\"precio\":-1}` → `422` con `{\"error\":\"Datos inválidos\",\"campos\":{\"nombre\":\"Obligatorio\",\"precio\":\"Debe ser un número mayor o igual a 0\"}}`\n`GET ?id=1` → `200`; `GET ?id=99` → `404 {\"error\":\"No existe\"}`\n`PUT ?id=1` con el producto actualizado → `200` con el producto nuevo; `PUT` con un precio `\"abc\"` → `422`\n`GET ?pagina=2&por_pagina=1` → solo el segundo producto, con `\"total\":2`\n`DELETE ?id=2` → `204` y cuerpo vacío; repetirlo → `404`\n`PATCH ?id=1` → `405` con `Allow: GET, PUT, DELETE`\n\nBuenas prácticas de diseño de una API:\nUsa siempre los mismos nombres y la misma forma para los errores (`{\"error\": \"...\"}`), y mensajes que ayuden a quien programa del otro lado\nNo inventes códigos: usa los estándar. `200` con un `{\"error\": ...}` dentro es de las peores confusiones\nValida **todo** (la API recibe lo que cualquiera quiera enviar), consulta la base con consultas preparadas y no muestres errores internos\nSi la API la usan páginas de otros sitios desde el navegador, hay que permitirlo con cabeceras CORS (`Access-Control-Allow-Origin`, y responder a las peticiones `OPTIONS`). Es un tema aparte; no actives `*` si la API usa cookies o datos privados\nUna API que guarda datos privados necesita saber quién llama: normalmente con una clave o token en la cabecera `Authorization: Bearer ...`, que se revisa en cada petición, o con sesiones. Los tokens se tratan como contraseñas\nPon un número de versión en las direcciones (`/api/v1/...`) para poder cambiar la API sin romper a quienes ya la usan\n\nDetalles de JSON con PHP: `json_encode(30.0)` escribe `30` (el `.0` se pierde; con la bandera `JSON_PRESERVE_ZERO_FRACTION` escribe `30.0`; para quien lee el JSON son el mismo número), y `null` y «ausente» son cosas distintas; `is_numeric` acepta números en texto (`\"12.5\"`) y rechaza el texto vacío, mientras que `is_int(\"5\")` es falso (un texto no es un entero, aunque parezca): por eso `stock` se valida con `is_int`, para exigir un número y no un texto.\n\nErrores comunes:\nResponder `200` siempre, con el error en el cuerpo.\nOlvidar `exit` después de responder, y que el programa siga escribiendo más cosas al JSON (y lo rompa).\nMezclar HTML, avisos de PHP o espacios sobrantes con el JSON: un solo carácter extra deja la respuesta inválida. Por eso los archivos de una API no tienen etiqueta de cierre `?>` y no escriben nada antes del JSON.\nAceptar `POST` sin comprobar que el cuerpo sea JSON válido.\nDejar al cliente adivinar: devuelve en el `POST` el recurso creado, con su `id`.\nConfiar en que el campo llegue con el tipo correcto (`\"stock\": \"5\"` en vez de `5`).\n\nIdea clave: una API responde con datos (JSON) y con el código de estado correcto; lee el cuerpo con `php://input`, valida todo, usa consultas preparadas y devuelve errores claros y uniformes.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "echo json_encode([\"datos\" => [], \"total\" => 0]);",
+      "options": [
+        "[\"datos\",\"total\"]",
+        "{\"datos\":[],\"total\":0}",
+        "{\"datos\":{},\"total\":0}"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "fill_blank",
+      "question": "Devuelve el código HTTP que corresponde a cada resultado.",
+      "template": "function codigoPara(string $resultado): int {\n    return match ($resultado) {\n        \"creado\" => ___,\n        \"borrado\" => ___,\n        \"no existe\" => ___,\n        default => 200,\n    };\n}\necho codigoPara(\"creado\"), codigoPara(\"borrado\"), codigoPara(\"no existe\");",
+      "tokens": [
+        "201",
+        "200",
+        "500",
+        "404",
+        "204",
+        "400"
+      ],
+      "answers": [
+        "201",
+        "204",
+        "404"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena el programa: decodifica el JSON de un producto, ponle stock 0 si no lo trae y vuelve a convertirlo a JSON.",
+      "lines": [
+        "$texto = '{\"nombre\":\"Pan\",\"precio\":2}';",
+        "$d = json_decode($texto, true);",
+        "$d[\"stock\"] ??= 0;",
+        "echo json_encode($d);"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Esta función debería devolver el código y el producto cuando se crea algo, pero responde 200 (que significa «bien», no «creado»). Arréglala.",
+      "language": "php",
+      "starter": "function respuestaCrear(array $nuevo): array {\n    return [200, $nuevo];\n}\n[$codigo, $cuerpo] = respuestaCrear([\"id\" => 1]);\necho $codigo, \" \", json_encode($cuerpo);",
+      "tests": [
+        {
+          "input": [],
+          "output": "201 {\"id\":1}"
+        }
+      ],
+      "solutions": [
+        "function respuestaCrear(array $nuevo): array {\n    return [201, $nuevo];\n}\n[$codigo, $cuerpo] = respuestaCrear([\"id\" => 1]);\necho $codigo, \" \", json_encode($cuerpo);"
+      ],
+      "hint": "El código de «recurso creado» es otro."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: validación de una API. Lee una línea con un JSON de producto (por ejemplo {\"nombre\":\"Pan\",\"precio\":2}). Si el JSON está roto muestra: 400 JSON inválido. Si no es un objeto: 400 Se esperaba un objeto JSON. Si faltan o fallan campos, muestra 422 seguido del JSON de errores por campo (nombre: Obligatorio si falta o está vacío; precio: Debe ser un número mayor o igual a 0; stock: Debe ser un entero mayor o igual a 0, solo si viene). Si todo está bien muestra 200 ok.",
+      "language": "php",
+      "tests": [
+        {
+          "input": [
+            "{\"nombre\":\"Pan\",\"precio\":2}"
+          ],
+          "output": "200 ok"
+        },
+        {
+          "input": [
+            "{mal"
+          ],
+          "output": "400 JSON inválido"
+        },
+        {
+          "input": [
+            "5"
+          ],
+          "output": "400 Se esperaba un objeto JSON"
+        },
+        {
+          "input": [
+            "{\"nombre\":\" \",\"precio\":-1}"
+          ],
+          "output": "422 {\"nombre\":\"Obligatorio\",\"precio\":\"Debe ser un número mayor o igual a 0\"}"
+        },
+        {
+          "input": [
+            "{\"nombre\":\"Té\",\"precio\":\"3.5\",\"stock\":\"5\"}"
+          ],
+          "output": "422 {\"stock\":\"Debe ser un entero mayor o igual a 0\"}"
+        },
+        {
+          "input": [
+            "[1,2]"
+          ],
+          "output": "400 Se esperaba un objeto JSON"
+        }
+      ],
+      "solutions": [
+        "$linea = trim(fgets(STDIN));\ntry {\n    $d = json_decode($linea, true, 512, JSON_THROW_ON_ERROR);\n} catch (JsonException) {\n    exit(\"400 JSON inválido\");\n}\nif (!is_array($d) || array_is_list($d) && $d !== []) {\n    exit(\"400 Se esperaba un objeto JSON\");\n}\n$errores = [];\nif (!isset($d[\"nombre\"]) || !is_string($d[\"nombre\"]) || trim($d[\"nombre\"]) === \"\") {\n    $errores[\"nombre\"] = \"Obligatorio\";\n}\nif (!isset($d[\"precio\"]) || !is_numeric($d[\"precio\"]) || $d[\"precio\"] < 0) {\n    $errores[\"precio\"] = \"Debe ser un número mayor o igual a 0\";\n}\nif (isset($d[\"stock\"]) && (!is_int($d[\"stock\"]) || $d[\"stock\"] < 0)) {\n    $errores[\"stock\"] = \"Debe ser un entero mayor o igual a 0\";\n}\necho $errores ? \"422 \" . json_encode($errores, JSON_UNESCAPED_UNICODE) : \"200 ok\";"
+      ],
+      "hint": "Decodifica con JSON_THROW_ON_ERROR, junta los errores en un arreglo y decide al final."
+    }
+  ]
+}

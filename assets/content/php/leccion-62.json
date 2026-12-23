@@ -1,0 +1,104 @@
+{
+  "id": "php-62",
+  "title": "Consumir APIs con cURL",
+  "theory": "En la lección anterior fuiste el **servidor**: recibiste peticiones y respondiste. Ahora eres el **cliente**: tu programa PHP llama a la API de otro (un servicio de pagos, el clima, otro sistema de tu empresa) y usa lo que responde. La herramienta clásica de PHP para eso es cURL, una extensión que habla HTTP.\n\nEl esqueleto de una petición con cURL tiene cuatro pasos: `curl_init($url)` crea la petición, `curl_setopt_array` configura (método, cuerpo, cabeceras, tiempo máximo), `curl_exec` la ejecuta y devuelve el cuerpo (o `false` si falló), y `curl_getinfo` da datos como el código de estado. Como se repite siempre, se guarda en **una** función propia, que es donde se cuida lo importante:\n\n```\nfunction llamar(string $metodo, string $url, ?array $cuerpo = null, array $cabeceras = [], int $timeout = 5): array\n{\n    $ch = curl_init($url);\n    $opciones = [\n        CURLOPT_RETURNTRANSFER => true,\n        CURLOPT_CUSTOMREQUEST => $metodo,\n        CURLOPT_TIMEOUT => $timeout,\n    ];\n    if ($cuerpo !== null) {\n        $opciones[CURLOPT_POSTFIELDS] = json_encode($cuerpo);\n        $cabeceras[] = \"Content-Type: application/json\";\n    }\n    $opciones[CURLOPT_HTTPHEADER] = $cabeceras;\n    curl_setopt_array($ch, $opciones);\n    $respuesta = curl_exec($ch);\n    if ($respuesta === false) {\n        $error = curl_error($ch);\n        curl_close($ch);\n        throw new RuntimeException(\"Error de red: \" . $error);\n    }\n    $codigo = curl_getinfo($ch, CURLINFO_HTTP_CODE);\n    curl_close($ch);\n    return [$codigo, $respuesta === \"\" ? null : json_decode($respuesta, true)];\n}\n```\n\nLo que debe tener siempre una llamada a una API de otros:\n`CURLOPT_RETURNTRANSFER => true`: devolver el cuerpo como texto en vez de imprimirlo\n`CURLOPT_TIMEOUT`: un **tiempo máximo**. Sin él, si el otro servidor se cuelga, tu programa se queda esperando para siempre (y con él, la persona que visita tu página)\n`json_encode` para el cuerpo y la cabecera `Content-Type: application/json`\nLa distinción entre dos tipos de fallo: **de red** (no se pudo conectar, se agotó el tiempo: `curl_exec` devuelve `false`) y **de aplicación** (el servidor respondió, pero con un `404` o `500`: `curl_exec` funciona y el error está en el código de estado). Esta función convierte los primeros en una excepción y deja los segundos como un código para que quien la llama decida\n\nCon la API de la lección anterior (corriendo en `http://localhost:8000`), así se usa. Estos son los resultados reales:\n\n```\n$base = \"http://localhost:8000\";\n[$codigo, $datos] = llamar(\"POST\", $base . \"/api.php\", [\"nombre\" => \"Té\", \"precio\" => 3.5, \"stock\" => 7]);\necho $codigo, \" \", $datos[\"id\"], \" \", $datos[\"nombre\"], \"\\n\";\n[$codigo, $datos] = llamar(\"GET\", $base . \"/api.php?id=99\");\necho $codigo, \" \", $datos[\"error\"], \"\\n\";\n[$codigo, $datos] = llamar(\"DELETE\", $base . \"/api.php?id=1\");\necho $codigo, \" \", var_export($datos, true), \"\\n\";\n```\n\nSalida:\n\n```\n201 1 Té\n404 No existe\n204 NULL\n```\n\nLas llamadas continuaron así: `GET ?id=1` dio `200` con el precio `3.5`; un `POST` con datos inválidos dio `422` y los campos con error (`nombre,precio`); un servicio privado respondió `401 No autorizado` sin credenciales; y un `500` dio `{\"error\":\"boom\"}`, que la función entrega sin lanzar nada, porque llegó una respuesta válida.\n\nAutenticación. Las APIs que no son públicas piden identificarte, casi siempre con una clave (token) en la cabecera `Authorization: Bearer ...`. Se pasa en el arreglo de cabeceras: `llamar(\"GET\", $base . \"/privado.php\", null, [\"Authorization: Bearer secreto\"])` respondió `200` con `{\"ok\":true}`, mientras que sin la cabecera respondió `401`. Las claves de APIs son contraseñas: nunca las escribas en el código ni en Git, y léelas de variables de entorno (`getenv(\"API_CLAVE\")`) o de un archivo de configuración fuera del repositorio.\n\nLos fallos de red existen, y hay que planearlos:\n\n```\ntry {\n    llamar(\"GET\", \"http://localhost:8000/lento.php\", timeout: 1);\n} catch (RuntimeException $e) {\n    // «Operation timed out after ... milliseconds»: se agotó el tiempo\n}\ntry {\n    llamar(\"GET\", \"http://127.0.0.1:1/nada\");\n} catch (RuntimeException $e) {\n    // «Failed to connect to 127.0.0.1 port 1 ...»: no se pudo conectar\n}\n```\n\nEl primero esperaba una página que tarda 2 segundos con un máximo de 1, y falló por tiempo; el segundo apuntaba a un puerto donde no hay servidor, y falló al conectar. Tu programa debe poder seguir adelante (mostrar un mensaje, usar datos guardados) cuando el servicio de otros falla.\n\nReintentos. Algunos fallos son pasajeros: `429` (demasiadas peticiones), `500`, `503` o un corte de red. Reintentar unas pocas veces, **esperando un poco más cada vez**, suele funcionar. Pero solo para esos casos: un `404` o un `422` fallarán igual todas las veces.\n\n```\nfunction conReintentos(callable $f, int $maximo = 4): array\n{\n    for ($intento = 1; ; $intento++) {\n        [$codigo, $datos] = $f();\n        $esperable = $codigo === 429 || $codigo >= 500;\n        if (!$esperable || $intento >= $maximo) {\n            return [$codigo, $datos, $intento];\n        }\n        usleep(10000 * $intento);\n    }\n}\n```\n\nCon un servicio que responde `429` las dos primeras veces y `200` la tercera, esta función devolvió `200` con el intento `3`, «tras 3 intentos». Fíjate en los dos topes: un máximo de intentos (si no, sería un ciclo infinito) y una espera creciente (si miles de clientes reintentaran todos de inmediato, empeorarían el problema).\n\nUna alternativa sin cURL: para peticiones simples, `file_get_contents` con un contexto también habla HTTP, y deja el estado en la variable especial `$http_response_header`:\n\n```\n$ctx = stream_context_create([\"http\" => [\"method\" => \"GET\", \"timeout\" => 5, \"ignore_errors\" => true]]);\n$texto = file_get_contents(\"http://localhost:8000/api.php?id=99\", false, $ctx);\necho $http_response_header[0], \" \", $texto;\n```\n\nMuestra `HTTP/1.1 404 Not Found {\"error\":\"No existe\"}`. `ignore_errors` hace que los códigos de error no devuelvan `false`. Es práctico para casos mínimos; para el resto, cURL (o una biblioteca como Guzzle, que se instala con Composer y encapsula todo esto) ofrece mucho más control.\n\nReglas de oro al consumir APIs:\nSiempre un tiempo máximo.\nNunca desactives la verificación de certificados (`CURLOPT_SSL_VERIFYPEER => false`) para «arreglar» un error: deja la conexión abierta a espías. Si falla, el problema está en el certificado o en la configuración del servidor\nNo confíes en la respuesta: valida lo que recibes (puede faltar un campo, venir como `null` o cambiar de formato) igual que lo que recibe tu propio servidor\nRespeta los límites del servicio (cuántas peticiones por minuto)\nNo guardes ni muestres claves en los mensajes de error\nAísla las llamadas en una clase y recibe la «forma de llamar» desde afuera (inyección, lección 46): así se prueba el resto sin internet\n\nErrores comunes:\nNo comprobar el valor `false` de `curl_exec` (y seguir con un cuerpo que no existe).\nTratar un `404` o un `500` como si fueran éxito, o tratar un fallo de red como si fuera un código.\nReintentar sin tope ni espera.\nOlvidar `Content-Type: application/json` al enviar JSON: muchas APIs no leen el cuerpo.\nDejar claves de acceso dentro del código.\n\nIdea clave: separa los fallos de red (excepción) de los códigos de estado (datos); pon siempre un tiempo máximo, autentica con la cabecera `Authorization`, reintenta solo lo pasajero con espera creciente y valida lo que recibes.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "function llamar(callable $transporte, string $ruta): string {\n    [$codigo, $datos] = $transporte($ruta);\n    return $codigo === 200 ? \"ok:\" . $datos[\"n\"] : \"error \" . $codigo;\n}\necho llamar(fn($r) => [200, [\"n\" => 5]], \"/x\"), \" \", llamar(fn($r) => [404, null], \"/y\");",
+      "options": [
+        "ok:5 ok:",
+        "ok:5 error 404",
+        "error 200 error 404"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "fill_blank",
+      "question": "Arma las opciones de la petición: un tiempo máximo y el token en la cabecera Authorization.",
+      "template": "$opciones = [\n    CURLOPT_RETURNTRANSFER => true,\n    ___ => 5,\n    CURLOPT_HTTPHEADER => [\"___: Bearer secreto\"],\n];\necho $opciones[CURLOPT_TIMEOUT], \" \", $opciones[CURLOPT_HTTPHEADER][0];",
+      "tokens": [
+        "Cookie",
+        "CURLOPT_URL",
+        "Content-Length",
+        "Authorization",
+        "CURLOPT_TIMEOUT"
+      ],
+      "answers": [
+        "CURLOPT_TIMEOUT",
+        "Authorization"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena el programa: pide la respuesta, decodifica el JSON y muestra el campo nombre.",
+      "lines": [
+        "$respuesta = '{\"nombre\":\"Té\",\"precio\":3.5}';",
+        "$producto = json_decode($respuesta, true);",
+        "echo $producto[\"nombre\"];"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Este cliente trata cualquier respuesta como correcta, pero debería lanzar una excepción con «No existe» cuando el servidor responde 404. Arréglalo.",
+      "language": "php",
+      "starter": "function obtener(callable $transporte, int $id): array {\n    [$codigo, $datos] = $transporte($id);\n    return $datos;\n}\ntry {\n    obtener(fn($id) => [404, [\"error\" => \"No existe\"]], 99);\n    echo \"bien\";\n} catch (RuntimeException $e) {\n    echo $e->getMessage();\n}",
+      "tests": [
+        {
+          "input": [],
+          "output": "No existe"
+        }
+      ],
+      "solutions": [
+        "function obtener(callable $transporte, int $id): array {\n    [$codigo, $datos] = $transporte($id);\n    if ($codigo === 404) {\n        throw new RuntimeException($datos[\"error\"]);\n    }\n    return $datos;\n}\ntry {\n    obtener(fn($id) => [404, [\"error\" => \"No existe\"]], 99);\n    echo \"bien\";\n} catch (RuntimeException $e) {\n    echo $e->getMessage();\n}"
+      ],
+      "hint": "Hay que mirar el código de estado antes de devolver los datos."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: cliente con reintentos y transporte simulado. Lee N y después N líneas «código texto» que son las respuestas sucesivas que dará el «servidor» (una por intento). Escribe una función que llame al transporte hasta 3 veces como máximo, reintentando solo con 429 o con códigos 500 o más, y muestra: el último código recibido, su texto y la cantidad de intentos, así: 200 listo (intento 2).",
+      "language": "php",
+      "tests": [
+        {
+          "input": [
+            "2",
+            "429 espera",
+            "200 listo"
+          ],
+          "output": "200 listo (intento 2)"
+        },
+        {
+          "input": [
+            "1",
+            "404 no existe"
+          ],
+          "output": "404 no existe (intento 1)"
+        },
+        {
+          "input": [
+            "3",
+            "500 a",
+            "503 b",
+            "500 c"
+          ],
+          "output": "500 c (intento 3)"
+        },
+        {
+          "input": [
+            "4",
+            "500 a",
+            "500 b",
+            "200 listo",
+            "200 otro"
+          ],
+          "output": "200 listo (intento 3)"
+        }
+      ],
+      "solutions": [
+        "$n = (int) trim(fgets(STDIN));\n$respuestas = [];\nfor ($i = 0; $i < $n; $i++) {\n    [$codigo, $texto] = explode(\" \", trim(fgets(STDIN)), 2);\n    $respuestas[] = [(int) $codigo, $texto];\n}\n$posicion = 0;\n$transporte = function () use (&$posicion, $respuestas): array {\n    return $respuestas[min($posicion++, count($respuestas) - 1)];\n};\nfunction conReintentos(callable $transporte, int $maximo = 3): array\n{\n    for ($intento = 1; ; $intento++) {\n        [$codigo, $texto] = $transporte();\n        $esperable = $codigo === 429 || $codigo >= 500;\n        if (!$esperable || $intento >= $maximo) {\n            return [$codigo, $texto, $intento];\n        }\n    }\n}\n[$codigo, $texto, $intentos] = conReintentos($transporte);\necho \"$codigo $texto (intento $intentos)\";"
+      ],
+      "hint": "Con un máximo de intentos, reintenta solo los códigos pasajeros."
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+{
+  "id": "php-63",
+  "title": "Un router y una API REST mínima",
+  "theory": "En la lección 61 la API usaba `api.php?id=3`, que funciona, pero las APIs profesionales usan direcciones que se leen como frases: `GET /api/v1/productos/3` («dame el producto 3»), `DELETE /api/v1/productos/3` («borra el producto 3»). Cada dirección representa un **recurso** (productos, usuarios, pedidos) y el método HTTP indica la acción. Ese estilo se llama REST. Para lograrlo necesitas un enrutador (router): una pieza que mira el método y la dirección de la petición, y decide qué código ejecutar.\n\nLos frameworks traen uno, pero escribir uno pequeño es una de las mejores formas de entender cómo funcionan por dentro. Las convenciones REST para una colección `productos`:\n\n```\nGET    /api/v1/productos        lista\nPOST   /api/v1/productos        crea            → 201 + Location\nGET    /api/v1/productos/3      uno             → 200 o 404\nPUT    /api/v1/productos/3      reemplaza       → 200\nDELETE /api/v1/productos/3      borra           → 204 o 404\n```\n\nLos nombres van en plural y sin verbos (`/productos`, no `/obtenerProductos`), porque el verbo es el método. El `v1` permite lanzar una `v2` sin romper a quienes usan la primera.\n\nUn front controller. Para que **todas** las direcciones lleguen a un mismo archivo, `index.php`, se le dice al servidor integrado que lo use como enrutador: `php -S localhost:8000 index.php`. (En Apache o Nginx se configura una regla equivalente que envía todo a `index.php`.) Dentro, `$_SERVER[\"REQUEST_URI\"]` trae la dirección completa y `parse_url(..., PHP_URL_PATH)` se queda con la ruta sin los parámetros (`/api/v1/productos/3?x=1#y` queda `/api/v1/productos/3`).\n\nCómo funciona el enrutador. Cada ruta se registra con un método, un **patrón** y una función. Los patrones llevan partes variables entre llaves: `/productos/{id}` o, con una condición, `/productos/{id:\\d+}` (el `id` debe ser solo dígitos). Para comparar, cada patrón se convierte en una expresión regular (lección 26), con grupos con nombre:\n\n```\nfunction patronARegex(string $patron): string {\n    return \"#^\" . preg_replace_callback('#\\{(\\w+)(?::([^}]+))?\\}#', fn($m) => \"(?P<\" . $m[1] . \">\" . ($m[2] ?? \"[^/]+\") . \")\", $patron) . \"$#\";\n}\necho patronARegex(\"/productos/{id:\\d+}\");\n```\n\nSalida: `#^/productos/(?P<id>\\d+)$#`. `{id:\\d+}` se volvió el grupo `(?P<id>\\d+)`, y `{id}` sin condición queda como `[^/]+` (cualquier cosa menos una barra). Al comparar `/usuarios/ana/pedidos/15` con `/usuarios/{id}/pedidos/{pedido:\\d+}`, los grupos con nombre llegan como `{\"id\":\"ana\",\"pedido\":\"15\"}` (`array_filter` con `is_string` sobre las claves se queda solo con los nombres y descarta los índices numéricos). Y `/productos/abc` **no** coincide con `/productos/{id:\\d+}`, así que esa dirección responde `404` sin que el código del producto la vea.\n\nLa clase completa, con todas las rutas de la API de productos, es la que se probó con un servidor real, y es esta:\n\n```\n<?php\n\ndeclare(strict_types=1);\n\nheader(\"Content-Type: application/json; charset=utf-8\");\n\nfinal class Router\n{\n    private array $rutas = [];\n\n    public function agregar(string $metodo, string $patron, callable $manejador): void\n    {\n        $regex = preg_replace_callback(\n            '#\\{(\\w+)(?::([^}]+))?\\}#',\n            fn(array $m) => \"(?P<\" . $m[1] . \">\" . ($m[2] ?? \"[^/]+\") . \")\",\n            $patron\n        );\n        $this->rutas[] = [$metodo, \"#^\" . $regex . \"$#\", $manejador];\n    }\n\n    public function despachar(string $metodo, string $ruta): array\n    {\n        $ruta = \"/\" . trim($ruta, \"/\");\n        $permitidos = [];\n        foreach ($this->rutas as [$m, $regex, $manejador]) {\n            if (preg_match($regex, $ruta, $coincidencias)) {\n                if ($m === $metodo) {\n                    $parametros = array_filter($coincidencias, \"is_string\", ARRAY_FILTER_USE_KEY);\n                    return $manejador($parametros);\n                }\n                $permitidos[] = $m;\n            }\n        }\n        if ($permitidos) {\n            return [405, [\"error\" => \"Método no permitido\"], [\"Allow: \" . implode(\", \", $permitidos)]];\n        }\n        return [404, [\"error\" => \"Ruta no encontrada\"], []];\n    }\n}\n\n$pdo = new PDO(\"sqlite:\" . __DIR__ . \"/tienda.db\", options: [\n    PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,\n    PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,\n]);\n$pdo->exec(\"CREATE TABLE IF NOT EXISTS productos (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    nombre TEXT NOT NULL,\n    precio REAL NOT NULL,\n    stock INTEGER NOT NULL DEFAULT 0\n)\");\n\n$cuerpo = function (): array {\n    $d = json_decode(file_get_contents(\"php://input\"), true);\n    return is_array($d) ? $d : [];\n};\n\n$router = new Router();\n$router->agregar(\"GET\", \"/api/v1/productos\", function () use ($pdo): array {\n    return [200, $pdo->query(\"SELECT id, nombre, precio, stock FROM productos ORDER BY id\")->fetchAll(), []];\n});\n$router->agregar(\"GET\", \"/api/v1/productos/buscar/{texto}\", function (array $p) use ($pdo): array {\n    $st = $pdo->prepare(\"SELECT id, nombre FROM productos WHERE nombre LIKE ? ORDER BY id\");\n    $st->execute([\"%\" . $p[\"texto\"] . \"%\"]);\n    return [200, $st->fetchAll(), []];\n});\n$router->agregar(\"GET\", \"/api/v1/productos/{id:\\d+}\", function (array $p) use ($pdo): array {\n    $st = $pdo->prepare(\"SELECT id, nombre, precio, stock FROM productos WHERE id = ?\");\n    $st->execute([(int) $p[\"id\"]]);\n    $fila = $st->fetch();\n    return $fila ? [200, $fila, []] : [404, [\"error\" => \"No existe\"], []];\n});\n$router->agregar(\"POST\", \"/api/v1/productos\", function () use ($pdo, $cuerpo): array {\n    $d = $cuerpo();\n    if (!is_string($d[\"nombre\"] ?? null) || trim($d[\"nombre\"]) === \"\" || !is_numeric($d[\"precio\"] ?? null)) {\n        return [422, [\"error\" => \"Datos inválidos\"], []];\n    }\n    $st = $pdo->prepare(\"INSERT INTO productos (nombre, precio, stock) VALUES (?, ?, ?)\");\n    $st->execute([trim($d[\"nombre\"]), (float) $d[\"precio\"], (int) ($d[\"stock\"] ?? 0)]);\n    $id = (int) $pdo->lastInsertId();\n    return [201, [\"id\" => $id], [\"Location: /api/v1/productos/\" . $id]];\n});\n$router->agregar(\"DELETE\", \"/api/v1/productos/{id:\\d+}\", function (array $p) use ($pdo): array {\n    $st = $pdo->prepare(\"DELETE FROM productos WHERE id = ?\");\n    $st->execute([(int) $p[\"id\"]]);\n    return $st->rowCount() > 0 ? [204, null, []] : [404, [\"error\" => \"No existe\"], []];\n});\n\n$ruta = parse_url($_SERVER[\"REQUEST_URI\"], PHP_URL_PATH);\n[$codigo, $datos, $cabeceras] = $router->despachar($_SERVER[\"REQUEST_METHOD\"], $ruta);\nhttp_response_code($codigo);\nforeach ($cabeceras as $cabecera) {\n    header($cabecera);\n}\nif ($datos !== null) {\n    echo json_encode($datos, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);\n}\n```\n\nCómo se recorre `despachar`:\nSe limpia la ruta (una barra al principio, sin barra al final): `/api/v1/productos/` es lo mismo que `/api/v1/productos`\nSe prueba cada ruta registrada, en orden. Si el patrón coincide **y** el método también, se llama a su función con los parámetros y se devuelve su respuesta\nSi el patrón coincidió pero con un método distinto, se recuerda ese método. Si al final hubo alguno, la respuesta es `405 Método no permitido` con la cabecera `Allow` listando los que sí existen. Si ningún patrón coincidió, `404 Ruta no encontrada`\nCada función devuelve `[código, datos, cabeceras]`, y un único lugar (al final del archivo) se encarga de escribirlos. Así las funciones no tocan `header()` ni `echo`: son fáciles de leer y de probar\n\nProbado contra el servidor, en este orden:\n`GET /api/v1/productos` → `200` y `[]`\n`POST` con el teclado → `201`, `Location: /api/v1/productos/1` y `{\"id\":1}`; otro `POST` con el ratón → `{\"id\":2}`; un `POST` con el nombre vacío → `422`\n`GET /api/v1/productos/1` → `200` con el producto; `/productos/99` → `404 {\"error\":\"No existe\"}`; `/productos/abc` → `404 {\"error\":\"Ruta no encontrada\"}` (el patrón con `\\d+` no coincide)\n`GET /api/v1/productos/buscar/tec` → solo el teclado\n`GET /api/v1/productos/` (con barra final) → `200`, la lista de 2\n`PATCH /api/v1/productos/1` → `405` con `Allow: GET, DELETE`\n`DELETE /api/v1/productos/2` → `204` sin cuerpo; repetirlo → `404`\n`GET /otra/cosa` → `404 {\"error\":\"Ruta no encontrada\"}`\n\nUna trampa del orden: fíjate en que la ruta `/productos/buscar/{texto}` se registró **antes** que `/productos/{id:\\d+}`. Si hubiera una ruta general como `/productos/{id}` (sin la condición de dígitos) antes de una específica (como `/productos/nuevo`), la general se «comería» las direcciones de la específica: `nuevo` se tomaría por un `id`. Regla: las rutas más específicas primero, o patrones con condiciones que las distingan.\n\nPara ir más allá, los frameworks agregan sobre esta misma idea: rutas agrupadas con prefijo (`/api/v1`), «middleware» (código que se ejecuta antes de la ruta, para revisar la autenticación, el CSRF o el formato), inyección automática de dependencias y generación de direcciones a partir de nombres. Pero la estructura es la que acabas de ver. Y para un proyecto en producción, es mejor usar un enrutador ya hecho y probado (de un framework o un paquete de Composer) que mantener el tuyo; aquí lo escribiste para entenderlo.\n\nErrores comunes:\nRegistrar una ruta general antes que una específica.\nOlvidar normalizar la barra final: `/productos` y `/productos/` serían rutas distintas.\nDevolver `404` cuando la ruta existe pero con otro método (corresponde `405` con `Allow`).\nUsar el valor del parámetro de la ruta directamente en una consulta SQL: llega como texto del visitante; hay que usar consultas preparadas, igual que siempre.\nPoner verbos en las rutas (`/api/borrarProducto?id=3`) en vez de usar el método HTTP.\nOlvidar que `php -S` necesita el archivo enrutador como argumento (`php -S localhost:8000 index.php`); sin él, solo sirve archivos que existan.\n\nIdea clave: un enrutador convierte la dirección y el método en una función a ejecutar, con patrones como `/productos/{id:\\d+}` que se transforman en expresiones regulares; REST usa recursos en plural y deja la acción al método HTTP.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "function patronARegex(string $patron): string {\n    return \"#^\" . preg_replace_callback('#\\{(\\w+)\\}#', fn($m) => \"(?P<\" . $m[1] . \">[^/]+)\", $patron) . \"$#\";\n}\npreg_match(patronARegex(\"/usuarios/{id}\"), \"/usuarios/ana\", $m);\necho $m[\"id\"];",
+      "options": [
+        "ana",
+        "/usuarios/ana",
+        "usuarios"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "fill_blank",
+      "question": "Escribe el patrón para que el id solo acepte dígitos y obtén la ruta sin la cadena de consulta.",
+      "template": "$regex = \"#^/productos/(?P<id>___)$#\";\necho preg_match($regex, \"/productos/42\"), preg_match($regex, \"/productos/abc\"), \" \";\necho ___(\"/productos/42?x=1\", PHP_URL_PATH);",
+      "tokens": [
+        "parse_str",
+        "\\d+",
+        "parse_url",
+        "[^/]+",
+        "\\w+"
+      ],
+      "answers": [
+        "\\d+",
+        "parse_url"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena la función que decide la respuesta cuando el patrón coincide pero con otro método (405), y la usa para PATCH.",
+      "lines": [
+        "function respuestaMetodo(string $metodo, array $permitidos): int {",
+        "    if (in_array($metodo, $permitidos, true)) {",
+        "        return 200;",
+        "    }",
+        "    return 405;"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Este enrutador envía «/productos/nuevo» a la ruta general de «/productos/{id}», por lo que «nuevo» se toma como un id. Arréglalo cambiando el orden de las rutas (la específica primero).",
+      "language": "php",
+      "starter": "$rutas = [\n    [\"/productos/{id}\", \"ver producto\"],\n    [\"/productos/nuevo\", \"formulario nuevo\"],\n];\n$pedido = \"/productos/nuevo\";\nforeach ($rutas as [$patron, $nombre]) {\n    $regex = \"#^\" . preg_replace('#\\{\\w+\\}#', \"[^/]+\", $patron) . \"$#\";\n    if (preg_match($regex, $pedido)) {\n        echo $nombre;\n        break;\n    }\n}",
+      "tests": [
+        {
+          "input": [],
+          "output": "formulario nuevo"
+        }
+      ],
+      "solutions": [
+        "$rutas = [\n    [\"/productos/nuevo\", \"formulario nuevo\"],\n    [\"/productos/{id}\", \"ver producto\"],\n];\n$pedido = \"/productos/nuevo\";\nforeach ($rutas as [$patron, $nombre]) {\n    $regex = \"#^\" . preg_replace('#\\{\\w+\\}#', \"[^/]+\", $patron) . \"$#\";\n    if (preg_match($regex, $pedido)) {\n        echo $nombre;\n        break;\n    }\n}"
+      ],
+      "hint": "Se usa la primera ruta que coincida: pon la más específica primero."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: mini enrutador. Lee N y después N líneas «MÉTODO patrón nombre» que registran rutas (los patrones pueden tener {parametro} o {parametro:regex}). Después se leen peticiones «MÉTODO ruta» hasta el final de la entrada. Por cada una muestra el nombre de la ruta y los parámetros en JSON (por ejemplo: ver {\"id\":\"7\"}), 405 si la ruta existe con otro método, o 404 si no existe.",
+      "language": "php",
+      "tests": [
+        {
+          "input": [
+            "3",
+            "GET /productos lista",
+            "GET /productos/{id:\\d+} ver",
+            "DELETE /productos/{id:\\d+} borrar",
+            "GET /productos/7",
+            "DELETE /productos/7/",
+            "PATCH /productos/7",
+            "GET /productos/abc",
+            "GET /nada"
+          ],
+          "output": "ver {\"id\":\"7\"}\nborrar {\"id\":\"7\"}\n405\n404\n404"
+        },
+        {
+          "input": [
+            "1",
+            "GET /a/{x}/{y} dos",
+            "GET /a/1/2"
+          ],
+          "output": "dos {\"x\":\"1\",\"y\":\"2\"}"
+        }
+      ],
+      "solutions": [
+        "function patronARegex(string $patron): string {\n    return \"#^\" . preg_replace_callback('#\\{(\\w+)(?::([^}]+))?\\}#', fn($m) => \"(?P<\" . $m[1] . \">\" . ($m[2] ?? \"[^/]+\") . \")\", $patron) . \"$#\";\n}\n$n = (int) trim(fgets(STDIN));\n$rutas = [];\nfor ($i = 0; $i < $n; $i++) {\n    [$metodo, $patron, $nombre] = explode(\" \", trim(fgets(STDIN)));\n    $rutas[] = [$metodo, patronARegex($patron), $nombre];\n}\nwhile (($linea = fgets(STDIN)) !== false) {\n    [$metodo, $ruta] = explode(\" \", trim($linea));\n    $ruta = \"/\" . trim($ruta, \"/\");\n    $respuesta = \"404\";\n    foreach ($rutas as [$m, $regex, $nombre]) {\n        if (preg_match($regex, $ruta, $c)) {\n            if ($m === $metodo) {\n                $respuesta = $nombre . \" \" . json_encode(array_filter($c, \"is_string\", ARRAY_FILTER_USE_KEY));\n                break;\n            }\n            $respuesta = \"405\";\n        }\n    }\n    echo $respuesta, \"\\n\";\n}"
+      ],
+      "hint": "Convierte cada patrón a regex con grupos con nombre y recuerda si hubo coincidencia con otro método."
+    }
+  ]
+}

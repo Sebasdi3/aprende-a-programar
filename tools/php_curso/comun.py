@@ -229,7 +229,7 @@ def web(archivos, peticiones, cookies=True, router=None, docroot=None):
                     cab["Cookie"] = "; ".join(f"{k}={v}" for k, v in jar.items())
                 cuerpo = None
                 if isinstance(datos, (str, bytes)):
-                    cuerpo = datos
+                    cuerpo = datos.encode("utf-8") if isinstance(datos, str) else datos
                 elif datos is not None:
                     cuerpo = urllib.parse.urlencode(datos)
                     cab.setdefault("Content-Type", "application/x-www-form-urlencoded")

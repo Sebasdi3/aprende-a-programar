@@ -1,0 +1,93 @@
+{
+  "id": "php-60",
+  "title": "CSRF y sesiones seguras",
+  "theory": "Tu banco tiene una página que transfiere dinero con un formulario enviado por POST. Tú iniciaste sesión, y tu navegador guarda la cookie de sesión. Ahora visitas otra página, de otra persona, que contiene en secreto un formulario hacia el banco con el destino y el monto escogidos por el atacante, y que se envía solo al cargar. Tu navegador, obediente, envía la petición **con tu cookie de sesión**, porque va dirigida al banco. El banco ve una sesión válida y ejecuta la transferencia. Ese ataque se llama CSRF (cross-site request forgery, «falsificación de petición entre sitios»), y funciona porque el servidor no puede distinguir una petición que **tú quisiste** hacer de una que el navegador hizo **por ti** sin que lo supieras.\n\nLa defensa clásica es un token CSRF: un valor aleatorio, secreto e impredecible, que el servidor entrega **dentro del formulario legítimo** y que exige de vuelta al recibirlo. Una página maliciosa de otro sitio no puede leerlo (el navegador no se lo permite) y por lo tanto no puede incluirlo.\n\n```\n<?php\nsession_start();\nif (empty($_SESSION[\"csrf\"])) {\n    $_SESSION[\"csrf\"] = bin2hex(random_bytes(32));\n}\nif ($_SERVER[\"REQUEST_METHOD\"] === \"POST\") {\n    $enviado = $_POST[\"csrf\"] ?? \"\";\n    if (!is_string($enviado) || !hash_equals($_SESSION[\"csrf\"], $enviado)) {\n        http_response_code(403);\n        exit(\"Petición no válida\");\n    }\n    exit(\"Transferido: \" . (int) ($_POST[\"monto\"] ?? 0));\n}\n?>\n<form method=\"post\">\n  <input type=\"hidden\" name=\"csrf\" value=\"<?= htmlspecialchars($_SESSION[\"csrf\"]) ?>\">\n  <input name=\"monto\">\n  <button>Transferir</button>\n</form>\n```\n\nCómo funciona:\nLa primera vez que se pide la página, se crea el token en la sesión: `bin2hex(random_bytes(32))`, que son 64 caracteres hexadecimales impredecibles\nEl token viaja en un campo oculto del formulario (`<input type=\"hidden\" name=\"csrf\" ...>`), escapado con `htmlspecialchars` por costumbre\nAl llegar un POST, se compara el token enviado con el de la sesión usando `hash_equals` (comparación de tiempo constante). Si no coinciden, se responde `403 Petición no válida` y no se hace nada\nTambién se comprueba que el valor sea un texto (`is_string`): si alguien enviara `csrf[]=x`, llegaría un arreglo y `hash_equals` daría un error\n\nProbado con un servidor real: la primera visita muestra el formulario con un campo oculto de 64 caracteres hexadecimales; enviarlo con ese token responde `Transferido: 50`; enviar el mismo POST **sin** token, con un token falso o con un arreglo en vez de texto responde `403`.\n\nDetalles que importan:\nEl token debe ser distinto para cada sesión, y se verifica en **todo** formulario que cambie algo (POST, y también `PUT`, `DELETE`, `PATCH` si los usas). Por eso nunca se cambia nada con un `GET` (si un enlace borra cosas, una imagen en otra página puede dispararlo)\nUn error típico es aceptar la petición cuando **no hay** token en ninguno de los dos lados: si comparas `$_POST[\"csrf\"] ?? \"\"` con `$_SESSION[\"csrf\"] ?? \"\"`, dos textos vacíos son iguales y se acepta. Un token ausente o vacío debe rechazarse\nMuchos frameworks lo hacen automáticamente (Laravel agrega y revisa el token por ti), pero ahora sabes qué hay detrás\nLas páginas con **API y JSON** protegidas por `Authorization: Bearer ...` (en vez de cookies) no sufren CSRF, porque el navegador no envía esa cabecera solo\n\nUna segunda defensa, aportada por el propio navegador, es la cookie `SameSite`. Con `SameSite=Lax` el navegador no envía la cookie de sesión en peticiones POST que se originan desde otro sitio, lo que corta la mayoría de estos ataques. Se combinan las dos: no dependas de una sola defensa.\n\nEndurecer las sesiones. El resto de buenas prácticas, juntas en un archivo `seguridad.php` que cada página incluiría antes de usar la sesión:\n\n```\n<?php\nini_set(\"session.use_strict_mode\", \"1\");\nsession_set_cookie_params([\n    \"lifetime\" => 0,\n    \"path\" => \"/\",\n    \"httponly\" => true,\n    \"samesite\" => \"Lax\",\n]);\nsession_start();\nheader(\"X-Frame-Options: DENY\");\nheader(\"X-Content-Type-Options: nosniff\");\nheader(\"Referrer-Policy: same-origin\");\nheader(\"Content-Security-Policy: default-src 'self'\");\n\nconst INACTIVIDAD_MAXIMA = 1800;\n$ahora = time();\nif (isset($_SESSION[\"ultimo\"]) && $ahora - $_SESSION[\"ultimo\"] > INACTIVIDAD_MAXIMA) {\n    $_SESSION = [];\n    session_regenerate_id(true);\n}\n$_SESSION[\"ultimo\"] = $ahora;\necho \"ok\";\n```\n\nQué hace cada cosa, comprobado con el servidor real:\n`session.use_strict_mode` hace que PHP **ignore** un identificador de sesión que el visitante invente. Si alguien envía `PHPSESSID=abcdefghijklmnopqrstuvwxyz123456`, PHP no lo adopta: crea otro y lo entrega en `Set-Cookie`. Esto evita la fijación de sesión (lección 37)\n`session_set_cookie_params` fija la cookie: `httponly` (JavaScript no puede leerla, así un XSS no la roba), `samesite => Lax` y, en un sitio con HTTPS, `\"secure\" => true` (solo viaja cifrada; no se activa en estos ejemplos porque se probaron sin HTTPS). `lifetime => 0` es una cookie que desaparece al cerrar el navegador\nLas cabeceras de seguridad: `X-Frame-Options: DENY` (impide que otro sitio te muestre dentro de un marco para engañar con clics, el clickjacking), `X-Content-Type-Options: nosniff` (el navegador no adivina el tipo de los archivos), `Referrer-Policy: same-origin` (no filtra tus direcciones a otros sitios) y `Content-Security-Policy` (le dice al navegador de dónde puede cargar scripts, estilos e imágenes; con `default-src 'self'` solo de tu propio sitio, lo que reduce mucho el daño de un XSS)\nLa caducidad por inactividad: se guarda la hora de la última visita en la sesión y, si pasó más de media hora, se vacía la sesión y se cambia su id. Una sesión con el usuario `ana` marcada como vieja (`ultimo` 5000 segundos atrás), al abrirse con `seguridad.php`, ya **no** tiene al usuario: se descartó; una sesión reciente sí lo conserva. Las sesiones abandonadas no deben vivir para siempre\nAl cerrar sesión (lección 59): vacía `$_SESSION`, `session_destroy()` y redirige. Al iniciar sesión o subir de privilegios: `session_regenerate_id(true)`\n\nUna checklist de producción para cerrar el tema de seguridad:\nHTTPS en todo el sitio, con la cookie `secure` y la cabecera `Strict-Transport-Security`\n`display_errors` apagado y los errores a un archivo de registro; `expose_php` apagado\nPHP y los paquetes actualizados (`composer update` periódicamente; Composer avisa de paquetes con fallos conocidos)\nCredenciales fuera del código y fuera del repositorio\nCopias de seguridad probadas\nPermisos mínimos: el usuario de la base de datos de la aplicación no debería poder borrar tablas\n\nTodo esto es una base, no un final: la seguridad es un trabajo continuo, y conviene que alguien más revise tu código. Los 10 riesgos más frecuentes están reunidos en la lista pública de OWASP, que puedes consultar para seguir aprendiendo.\n\nErrores comunes:\nUn token CSRF fijo para todos o que se puede predecir (`md5(time())`).\nNo exigir el token cuando viene vacío o falta.\nCambiar datos con peticiones GET.\nGuardar el token en una cookie legible por el atacante en vez de en la sesión del servidor.\nActivar `secure` en la cookie y probar sin HTTPS: la cookie nunca se envía y «no funciona el login».\nPensar que con una sola defensa (solo `SameSite`, solo el token) basta.\n\nIdea clave: un token CSRF secreto en la sesión y en cada formulario (comparado con `hash_equals`) impide que otro sitio actúe en tu nombre; endurece las sesiones con modo estricto, cookies `HttpOnly` y `SameSite`, cabeceras de seguridad y caducidad por inactividad.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "$t = bin2hex(random_bytes(32));\necho strlen($t), \" \", var_export($t === bin2hex(random_bytes(32)), true);",
+      "options": [
+        "64 false",
+        "64 true",
+        "32 false"
+      ],
+      "answer": 0
+    },
+    {
+      "type": "fill_blank",
+      "question": "Compara el token recibido con el de la sesión de forma segura.",
+      "template": "$sesion = [\"csrf\" => \"abc123\"];\n$recibido = \"abc123\";\necho ___($sesion[\"csrf\"], ___) ? \"aceptado\" : \"rechazado\";",
+      "tokens": [
+        "md5",
+        "hash_equals",
+        "$sesion",
+        "$recibido",
+        "strcmp"
+      ],
+      "answers": [
+        "hash_equals",
+        "$recibido"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena la función que valida el token: debe existir en la sesión, ser un texto no vacío y coincidir.",
+      "lines": [
+        "function tokenValido(array $sesion, mixed $recibido): bool {",
+        "    if (!isset($sesion[\"csrf\"]) || !is_string($recibido)) {",
+        "        return false;",
+        "    }",
+        "    return $recibido !== \"\" && hash_equals($sesion[\"csrf\"], $recibido);"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Este programa debería rechazar la petición cuando no hay ningún token (ni en la sesión ni en el formulario), pero la acepta porque compara dos textos vacíos. Arréglalo.",
+      "language": "php",
+      "starter": "$_SESSION = [];\n$_POST = [];\n$esperado = $_SESSION[\"csrf\"] ?? \"\";\n$recibido = $_POST[\"csrf\"] ?? \"\";\necho $esperado === $recibido ? \"aceptado\" : \"rechazado\";",
+      "tests": [
+        {
+          "input": [],
+          "output": "rechazado"
+        }
+      ],
+      "solutions": [
+        "$_SESSION = [];\n$_POST = [];\n$esperado = $_SESSION[\"csrf\"] ?? \"\";\n$recibido = $_POST[\"csrf\"] ?? \"\";\necho $esperado !== \"\" && hash_equals($esperado, $recibido) ? \"aceptado\" : \"rechazado\";"
+      ],
+      "hint": "Un token ausente o vacío nunca debe contar como válido."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: formulario con token de un solo uso. Lee comandos hasta el final de la entrada: «formulario» genera un token nuevo (muestra token generado); «enviar bueno» usa el token actual; «enviar viejo» usa el último token ya aceptado (si no hay, uno vacío); «enviar malo» usa un valor falso. Cada envío muestra aceptado o rechazado. Un token aceptado se consume: después hay que pedir otro formulario y el consumido queda como «viejo». Un envío sin haber pedido formulario antes se rechaza.",
+      "language": "php",
+      "tests": [
+        {
+          "input": [
+            "enviar bueno",
+            "formulario",
+            "enviar malo",
+            "enviar bueno",
+            "enviar bueno",
+            "enviar viejo",
+            "formulario",
+            "enviar viejo",
+            "enviar bueno"
+          ],
+          "output": "rechazado\ntoken generado\nrechazado\naceptado\nrechazado\nrechazado\ntoken generado\nrechazado\naceptado"
+        },
+        {
+          "input": [
+            "formulario",
+            "enviar viejo"
+          ],
+          "output": "token generado\nrechazado"
+        }
+      ],
+      "solutions": [
+        "$actual = null;\n$ultimoUsado = \"\";\nwhile (($linea = fgets(STDIN)) !== false) {\n    $partes = explode(\" \", trim($linea));\n    if ($partes[0] === \"formulario\") {\n        $actual = bin2hex(random_bytes(16));\n        echo \"token generado\\n\";\n        continue;\n    }\n    $recibido = match ($partes[1]) {\n        \"bueno\" => $actual ?? \"\",\n        \"viejo\" => $ultimoUsado,\n        default => \"falso\",\n    };\n    if ($actual !== null && $recibido !== \"\" && hash_equals($actual, $recibido)) {\n        $ultimoUsado = $actual;\n        $actual = null;\n        echo \"aceptado\\n\";\n    } else {\n        echo \"rechazado\\n\";\n    }\n}"
+      ],
+      "hint": "Guarda el token actual y el último consumido; compara con hash_equals y exige que no esté vacío."
+    }
+  ]
+}

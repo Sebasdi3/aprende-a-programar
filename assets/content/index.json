@@ -274,7 +274,10 @@
         "php/leccion-54.json",
         "php/leccion-55.json",
         "php/leccion-56.json",
-        "php/leccion-57.json"
+        "php/leccion-57.json",
+        "php/leccion-58.json",
+        "php/leccion-59.json",
+        "php/leccion-60.json"
       ],
       "sections": [
         {
@@ -316,6 +319,10 @@
         {
           "from": 52,
           "title": "Base de datos con PDO"
+        },
+        {
+          "from": 58,
+          "title": "Seguridad"
         }
       ]
     },

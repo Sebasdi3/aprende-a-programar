@@ -226,5 +226,17 @@
  "php-57": [
   "El patrón repositorio: un objeto de datos inmutable (`readonly`), una interfaz con vocabulario del negocio, implementaciones en memoria y en SQLite, un servicio que depende de la interfaz e inyección de dependencias, probar la misma lógica con ambas implementaciones y cuándo conviene el patrón.",
   "Interfaces y polimorfismo (lecciones 43 y 46), `readonly` (lección 41), CRUD con PDO (lección 54) y pruebas (lección 51)."
+ ],
+ "php-58": [
+  "XSS y la defensa según el contexto (HTML, atributo, JavaScript, enlace), inyección SQL en un inicio de sesión, recorrido de rutas con `realpath`, inyección de comandos y `escapeshellarg`, subida de archivos con `finfo`, redirecciones abiertas, otros descuidos y el método «¿dónde termina este dato?».",
+  "Validar y escapar (lección 34), consultas preparadas (lección 53), archivos y rutas (lección 30), `include` (lección 38) y redirecciones (lección 35)."
+ ],
+ "php-59": [
+  "Por qué no se guardan contraseñas en texto ni con `md5`/`sha1`, `password_hash` (sal automática y `$2y$`), `password_verify`, `password_needs_rehash`, `hash_equals`, `random_bytes`, el límite de 72 bytes de bcrypt, y el flujo completo de registro, inicio de sesión (mensaje único, tiempo parecido, límite de intentos, `session_regenerate_id`), panel y cierre.",
+  "Sesiones y cabeceras (lecciones 35 a 37), validación (lección 34), consultas preparadas y PDO (lecciones 52 y 53) y seguridad general (lección 58)."
+ ],
+ "php-60": [
+  "El ataque CSRF, tokens CSRF con `random_bytes` y `hash_equals`, la cookie `SameSite`, el modo estricto de sesiones, `session_set_cookie_params` (`httponly`, `samesite`, `secure`), cabeceras de seguridad (`X-Frame-Options`, `nosniff`, `Referrer-Policy`, `Content-Security-Policy`), caducidad por inactividad y una checklist de producción.",
+  "Sesiones y cabeceras (lecciones 35 a 37), inicio de sesión y `hash_equals` (lección 59) y XSS (lección 58)."
  ]
 }

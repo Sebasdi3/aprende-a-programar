@@ -1,0 +1,100 @@
+{
+  "id": "php-59",
+  "title": "Contraseñas con hash y inicio de sesión",
+  "theory": "Guardar las contraseñas de los usuarios es una responsabilidad enorme. Si tu base de datos se filtra (y le ha pasado a empresas muy grandes), cada contraseña guardada en texto normal queda a la vista, y como la gente repite las claves en muchos sitios, el daño se extiende a otras cuentas. La regla es simple: **nunca guardes una contraseña, guarda su huella (hash)**.\n\nUn hash es el resultado de pasar el texto por una función matemática de un solo sentido: es fácil calcular el hash de una contraseña, pero prácticamente imposible volver del hash a la contraseña. Para comprobar una clave, no «desencriptas» nada: calculas el hash de lo que escribió la persona y lo comparas con el guardado.\n\nPero no sirve cualquier función de hash. `md5` y `sha1` son muy rápidas (una tarjeta gráfica prueba miles de millones por segundo) y siempre dan el mismo resultado para el mismo texto, así que los atacantes tienen tablas enormes ya calculadas. Para contraseñas se usan funciones diseñadas para ser **lentas** y que agregan un valor aleatorio propio de cada contraseña (la sal, salt). PHP lo resuelve con dos funciones:\n\n```\n$h1 = password_hash(\"secreta\", PASSWORD_DEFAULT);\n$h2 = password_hash(\"secreta\", PASSWORD_DEFAULT);\necho substr($h1, 0, 4), \" \", strlen($h1), \" \", var_export($h1 === $h2, true), \"\\n\";\nvar_dump(password_verify(\"secreta\", $h1), password_verify(\"secreta\", $h2), password_verify(\"Secreta\", $h1));\n```\n\nSalida:\n\n```\n$2y$ 60 false\nbool(true)\nbool(true)\nbool(false)\n```\n\nPaso a paso:\n`password_hash($clave, PASSWORD_DEFAULT)` devuelve un texto de 60 caracteres que empieza con `$2y$` (el algoritmo bcrypt). El texto contiene todo lo que hace falta: el algoritmo, el costo y la sal, además del hash\nLa misma contraseña dio **dos hashes distintos** (`$h1 === $h2` es falso) porque cada vez se usa una sal aleatoria distinta. Eso impide las tablas precalculadas\n`password_verify($clave, $hash)` lee la sal del propio hash y comprueba si esa contraseña lo produce. Por eso las dos huellas distintas validan la misma clave, y `Secreta` con mayúscula no\n`PASSWORD_DEFAULT` elige el mejor algoritmo disponible en esa versión de PHP: úsalo siempre y deja que PHP lo actualice con el tiempo. La columna de la base de datos debe poder guardar más de 60 caracteres (el valor por defecto puede crecer: se recomienda un campo de 255)\n\nPara que un hash viejo se actualice cuando las recomendaciones cambian, existe `password_needs_rehash`. La idea: cada vez que alguien inicia sesión con éxito, si el hash guardado ya no cumple lo que hoy se recomienda, se vuelve a calcular y se guarda:\n\n```\necho password_get_info($h1)[\"algoName\"], \" \", var_export(password_needs_rehash($h1, PASSWORD_DEFAULT), true), \" \", var_export(password_needs_rehash($h1, PASSWORD_BCRYPT, [\"cost\" => 14]), true);\n```\n\nMuestra `bcrypt false true`: el hash es bcrypt y está al día con lo predeterminado, pero sería «viejo» si pidieras un costo mayor.\n\nPara comparaciones de valores secretos que no son contraseñas (tokens, claves de API), se usa `hash_equals($conocido, $recibido)`, que tarda lo mismo aunque la diferencia esté al principio o al final (así no filtra información por el tiempo de respuesta). Y para generar valores aleatorios seguros (tokens, claves), `random_bytes()`; `bin2hex(random_bytes(16))` da 32 caracteres. Nunca uses `rand()` ni `mt_rand()` para algo de seguridad: son predecibles.\n\nDos detalles de bcrypt para saber: solo considera los primeros 72 bytes de la contraseña (una clave de 72 letras seguida de otras da el mismo hash que sin ellas), así que no tiene sentido pedir contraseñas larguísimas en este algoritmo; y no se debe limitar los caracteres permitidos: acepta espacios, tildes y símbolos.\n\nUn sistema de inicio de sesión completo. Se junta todo lo aprendido: validar (lección 34), consultas preparadas (53), hash, sesiones (37) y cabeceras (35). Cinco archivos, probados con el servidor real:\n\n`db.php` abre la conexión (una sola vez) y crea la tabla:\n\n```\n<?php\nfunction db(): PDO\n{\n    static $pdo = null;\n    if ($pdo === null) {\n        $pdo = new PDO(\"sqlite:\" . __DIR__ . \"/usuarios.db\", options: [\n            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,\n            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,\n        ]);\n        $pdo->exec(\"CREATE TABLE IF NOT EXISTS usuarios (\n            id INTEGER PRIMARY KEY AUTOINCREMENT,\n            correo TEXT NOT NULL UNIQUE,\n            clave_hash TEXT NOT NULL,\n            intentos INTEGER NOT NULL DEFAULT 0\n        )\");\n    }\n    return $pdo;\n}\n```\n\n`registro.php` valida los datos, guarda el hash y responde con el código HTTP adecuado: 201 si se creó, 409 si el correo ya existía (la columna es `UNIQUE`), 422 si los datos no cumplen:\n\n```\n<?php\nrequire __DIR__ . \"/db.php\";\n\n$correo = trim($_POST[\"correo\"] ?? \"\");\n$clave = $_POST[\"clave\"] ?? \"\";\n\nif (!filter_var($correo, FILTER_VALIDATE_EMAIL) || strlen($clave) < 8) {\n    http_response_code(422);\n    exit(\"Correo inválido o contraseña de menos de 8 caracteres\");\n}\ntry {\n    $st = db()->prepare(\"INSERT INTO usuarios (correo, clave_hash) VALUES (?, ?)\");\n    $st->execute([$correo, password_hash($clave, PASSWORD_DEFAULT)]);\n} catch (PDOException $e) {\n    http_response_code(409);\n    exit(\"Ese correo ya está registrado\");\n}\nhttp_response_code(201);\necho \"Registrado\";\n```\n\n`login.php` es el corazón:\n\n```\n<?php\nrequire __DIR__ . \"/db.php\";\nsession_start();\n\nconst MAX_INTENTOS = 3;\n$correo = trim($_POST[\"correo\"] ?? \"\");\n$clave = $_POST[\"clave\"] ?? \"\";\n\n$st = db()->prepare(\"SELECT id, clave_hash, intentos FROM usuarios WHERE correo = ?\");\n$st->execute([$correo]);\n$usuario = $st->fetch();\n\nif ($usuario !== false && $usuario[\"intentos\"] >= MAX_INTENTOS) {\n    http_response_code(429);\n    exit(\"Cuenta bloqueada temporalmente\");\n}\n$hash = $usuario[\"clave_hash\"] ?? password_hash(\"relleno\", PASSWORD_DEFAULT);\n$correcta = password_verify($clave, $hash) && $usuario !== false;\n\nif (!$correcta) {\n    if ($usuario !== false) {\n        db()->prepare(\"UPDATE usuarios SET intentos = intentos + 1 WHERE id = ?\")->execute([$usuario[\"id\"]]);\n    }\n    http_response_code(401);\n    exit(\"Credenciales inválidas\");\n}\ndb()->prepare(\"UPDATE usuarios SET intentos = 0 WHERE id = ?\")->execute([$usuario[\"id\"]]);\nsession_regenerate_id(true);\n$_SESSION[\"usuario_id\"] = $usuario[\"id\"];\n$_SESSION[\"correo\"] = $correo;\nheader(\"Location: panel.php\", true, 303);\nexit;\n```\n\n`panel.php` (página privada) y `logout.php`:\n\n```\n<?php\nsession_start();\nif (!isset($_SESSION[\"usuario_id\"])) {\n    header(\"Location: login.php\");\n    exit;\n}\necho \"Hola, \", htmlspecialchars($_SESSION[\"correo\"]);\n```\n\n```\n<?php\nsession_start();\n$_SESSION = [];\nsession_destroy();\nheader(\"Location: login.php\", true, 303);\nexit;\n```\n\nProbado en el siguiente orden contra un servidor real: registrar `ana@correo.com` responde `201`; volver a registrarlo, `409`; un correo con contraseña de 5 letras, `422`; entrar con la clave equivocada, `401 Credenciales inválidas`; entrar a `panel.php` sin sesión, `302` al login; entrar con la clave correcta, `303` al panel; el panel muestra `Hola, ana@correo.com`; y al cerrar sesión, el panel vuelve a pedir el login. Revisando directamente la base de datos, lo que se guardó empieza con `$2y$`, mide 60 caracteres y **no** contiene la contraseña.\n\nLas decisiones de seguridad de `login.php`, una por una:\nMensaje único: tanto si el correo no existe como si la clave es incorrecta, se responde lo mismo, `Credenciales inválidas`. Si dijeras «ese correo no existe», un atacante podría descubrir qué correos tienen cuenta (enumeración de usuarios)\nTiempo parecido: cuando el usuario no existe, se hace igualmente un `password_verify` contra un hash de relleno, para que responder tarde lo mismo y no delate si existe\nLímite de intentos: cada fallo suma al contador del usuario, y al tercero la cuenta responde `429 Cuenta bloqueada temporalmente` incluso si la siguiente clave fuera correcta (en el ejemplo, tras tres claves malas, un intento con la clave correcta recibe `429`). Un bloqueo real suele durar unos minutos y se combina con un límite por dirección IP; si no, este diseño permitiría bloquear la cuenta de otra persona a propósito. Aquí queda simple para entender la idea\nUn inicio de sesión correcto pone el contador en cero, **cambia el identificador de la sesión** (`session_regenerate_id(true)`, lección 37) y guarda solo el id y el correo (nunca el hash)\nRedirige con `303` después de iniciar sesión, y cada página privada empieza revisando la sesión y termina con `exit` (lección 35)\n\nOtras prácticas importantes: usa HTTPS siempre (sin él, la contraseña viaja a la vista de cualquiera en la red); no pongas reglas absurdas de contraseñas (la longitud importa más que exigir símbolos); ofrece restablecer la contraseña con un enlace de un solo uso y que caduca (`random_bytes`, guardando su hash), nunca enviando la contraseña por correo; y avisa por correo cuando cambie.\n\nErrores comunes:\nGuardar la contraseña en texto normal, con `md5`, `sha1` o con un hash «casero».\nComparar contraseñas con `===` o con `==`: usa `password_verify`.\nDistinguir en el mensaje entre «usuario no existe» y «clave incorrecta».\nNo cambiar el id de sesión al iniciar sesión.\nPoner un campo de 60 caracteres para el hash (se cortará si el algoritmo cambia).\nMandar la contraseña en la dirección (GET) o escribirla en un registro de errores.\n\nIdea clave: guarda siempre `password_hash(...)` y comprueba con `password_verify(...)`; el inicio de sesión responde con un mensaje único, limita los intentos, regenera la sesión y protege cada página privada.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "$h = password_hash(\"clave123\", PASSWORD_DEFAULT);\nvar_dump(password_verify(\"clave123\", $h), password_verify(\"clave124\", $h), $h === \"clave123\");",
+      "options": [
+        "bool(true)\nbool(true)\nbool(false)",
+        "bool(false)\nbool(false)\nbool(false)",
+        "bool(true)\nbool(false)\nbool(false)"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "fill_blank",
+      "question": "Guarda la huella de la contraseña y comprueba un intento.",
+      "template": "$hash = ___(\"miClave99\", PASSWORD_DEFAULT);\necho ___(\"miClave99\", $hash) ? \"entra\" : \"no entra\";",
+      "tokens": [
+        "md5",
+        "password_verify",
+        "hash_equals",
+        "password_hash",
+        "sha1"
+      ],
+      "answers": [
+        "password_hash",
+        "password_verify"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena la función que comprueba un inicio de sesión: obtiene el hash guardado del usuario (o vacío) y verifica la clave solo si hay hash.",
+      "lines": [
+        "function entrar(array $usuarios, string $correo, string $clave): bool {",
+        "    $hash = $usuarios[$correo] ?? \"\";",
+        "    return $hash !== \"\" && password_verify($clave, $hash);",
+        "}"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Este programa tiene guardado el hash de la contraseña «secreta», pero compara la clave escrita con el hash directamente y nunca deja entrar. Arréglalo.",
+      "language": "php",
+      "starter": "$hash = '$2y$10$b1BdMXBuF96A8dGEUIZbyOPfqsSuhkeo/eEK78EYysHov/ii8qvDu';\n$clave = trim(fgets(STDIN));\necho $clave === $hash ? \"entra\" : \"no entra\";",
+      "tests": [
+        {
+          "input": [
+            "secreta"
+          ],
+          "output": "entra"
+        },
+        {
+          "input": [
+            "otra"
+          ],
+          "output": "no entra"
+        }
+      ],
+      "solutions": [
+        "$hash = '$2y$10$gFcLCNjtUKSVimCJNeGJqumRnXgkOdOeFNRO7yxwsMnij1HfKgi8K';\n$clave = trim(fgets(STDIN));\necho password_verify($clave, $hash) ? \"entra\" : \"no entra\";"
+      ],
+      "hint": "Para comprobar un hash hay una función hecha a propósito."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: simulador de cuentas. Lee comandos hasta el final de la entrada: «registrar correo clave» (si la clave tiene menos de 8 caracteres muestra contraseña débil; si el correo ya existe, ya existe; si no, registrado) y «entrar correo clave» (muestra ok si es correcta; credenciales inválidas si el correo no existe o la clave es mala; y después de 3 fallos seguidos de ese correo, bloqueada para ese y los siguientes intentos, aunque la clave sea correcta). Guarda solo hashes y reinicia los fallos tras un ok.",
+      "language": "php",
+      "tests": [
+        {
+          "input": [
+            "registrar ana@x.com corta",
+            "registrar ana@x.com clave-larga",
+            "registrar ana@x.com otra-larga-1",
+            "entrar ana@x.com mala",
+            "entrar ana@x.com clave-larga",
+            "entrar ana@x.com m1",
+            "entrar ana@x.com m2",
+            "entrar ana@x.com m3",
+            "entrar ana@x.com clave-larga",
+            "entrar zoe@x.com lo-que-sea"
+          ],
+          "output": "contraseña débil\nregistrado\nya existe\ncredenciales inválidas\nok\ncredenciales inválidas\ncredenciales inválidas\ncredenciales inválidas\nbloqueada\ncredenciales inválidas"
+        },
+        {
+          "input": [
+            "entrar a@x.com x"
+          ],
+          "output": "credenciales inválidas"
+        }
+      ],
+      "solutions": [
+        "$usuarios = [];\n$fallos = [];\nwhile (($linea = fgets(STDIN)) !== false) {\n    [$orden, $correo, $clave] = explode(\" \", trim($linea));\n    if ($orden === \"registrar\") {\n        if (strlen($clave) < 8) {\n            echo \"contraseña débil\\n\";\n        } elseif (isset($usuarios[$correo])) {\n            echo \"ya existe\\n\";\n        } else {\n            $usuarios[$correo] = password_hash($clave, PASSWORD_DEFAULT);\n            $fallos[$correo] = 0;\n            echo \"registrado\\n\";\n        }\n        continue;\n    }\n    if (isset($fallos[$correo]) && $fallos[$correo] >= 3) {\n        echo \"bloqueada\\n\";\n        continue;\n    }\n    if (isset($usuarios[$correo]) && password_verify($clave, $usuarios[$correo])) {\n        $fallos[$correo] = 0;\n        echo \"ok\\n\";\n    } else {\n        if (isset($fallos[$correo])) {\n            $fallos[$correo]++;\n        }\n        echo \"credenciales inválidas\\n\";\n    }\n}"
+      ],
+      "hint": "Guarda password_hash en un arreglo por correo y cuenta los fallos por correo."
+    }
+  ]
+}

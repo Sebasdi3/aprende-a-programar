@@ -13,7 +13,7 @@ Documento de referencia para el contenido de la app. Cualquier lección nueva de
 - La dificultad sube de forma gradual. Cada curso sigue la ruta estándar del lenguaje, desde "hola mundo" hasta proyectos grandes.
 - Cada curso cierra con un mini-proyecto y trae una **referencia rápida** que se puede consultar sin internet.
 - La teoría puede incluir videos descargados para uso personal.
-- **Estado actual:** PHP lleva 57 de 67 lecciones (bloques «Primeros pasos», «Control del flujo» y «Arreglos»; rama `php-curso-completo`). Python está completo (lecciones 1–69); Lógica está completa (lecciones 1–21: 19 temas más 2 mini-proyectos); Git, GitHub y consola está completo (lecciones 1–40: consola, Git local, GitHub, GitHub Desktop y el mini-proyecto). Las redactadas se marcan con ✅ en las listas de abajo. Se redactaron con 5 ejercicios cada una (el formato admite de 3 a 5); si se prefiere seguir al pie de la letra la regla de arriba (3 en teoría, 4 en práctica), se pueden recortar. El detalle de cada lección redactada (temas, estructura y descripción de sus ejercicios) está en la sección «Lecciones ya redactadas» al final de este documento.
+- **Estado actual:** PHP lleva 60 de 67 lecciones (bloques «Primeros pasos», «Control del flujo» y «Arreglos»; rama `php-curso-completo`). Python está completo (lecciones 1–69); Lógica está completa (lecciones 1–21: 19 temas más 2 mini-proyectos); Git, GitHub y consola está completo (lecciones 1–40: consola, Git local, GitHub, GitHub Desktop y el mini-proyecto). Las redactadas se marcan con ✅ en las listas de abajo. Se redactaron con 5 ejercicios cada una (el formato admite de 3 a 5); si se prefiere seguir al pie de la letra la regla de arriba (3 en teoría, 4 en práctica), se pueden recortar. El detalle de cada lección redactada (temas, estructura y descripción de sus ejercicios) está en la sección «Lecciones ya redactadas» al final de este documento.
 - Orden de cursos: Lógica y estructuras de datos → Git, GitHub y consola → Python → PHP → SQL → HTML y CSS → JavaScript → Laravel → Java → COBOL → Fortran.
 
 ---
@@ -316,9 +316,9 @@ Convenciones del curso (detalle en `docs/FORMATO-LECCIONES.md`): los ejercicios 
 57. Patrón repositorio ✅
 
 **Seguridad**
-58. XSS e inyección SQL
-59. ★ Contraseñas con hash y inicio de sesión
-60. CSRF y sesiones seguras
+58. XSS e inyección SQL ✅
+59. ★ Contraseñas con hash y inicio de sesión ✅
+60. CSRF y sesiones seguras ✅
 
 **APIs**
 61. Una API con JSON
@@ -543,7 +543,7 @@ El lenguaje de bancos, seguros y gobierno: sigue moviendo millones de transaccio
 Estructura de cada lección redactada: teoría corta con ejemplos y 5 ejercicios. En los cursos de lenguajes el orden habitual es: 1) predecir la salida (opción múltiple), 2) completar con fichas, 3) ordenar líneas, 4) escribir código sencillo, 5) escribir código que mezcla lo anterior. El curso de Lógica usa opción múltiple, completar y ordenar (sin escribir código, porque el pseudocódigo no se puede comprobar). El detalle de cada tipo está en `docs/FORMATO-LECCIONES.md`.
 
 <!-- DETALLE-LECCIONES:INICIO -->
-**Resumen:** Lógica y estructuras de datos: 21 lecciones, Git, GitHub y consola: 40 lecciones, Python: 69 lecciones, PHP: 57 lecciones, SQL: 28 lecciones (total 215).
+**Resumen:** Lógica y estructuras de datos: 21 lecciones, Git, GitHub y consola: 40 lecciones, Python: 69 lecciones, PHP: 60 lecciones, SQL: 28 lecciones (total 218).
 
 
 Generado con `python3 tools/resumen_lecciones.py` a partir de los JSON de `assets/content/`. Las líneas «Qué enseña» y «Retoma» salen de las notas escritas a mano en ese script.
@@ -2986,6 +2986,45 @@ Generado con `python3 tools/resumen_lecciones.py` a partir de los JSON de `asset
   3. **Ordenar líneas** (3 líneas): Ordena el programa: crea el repositorio, guarda un producto de 10 unidades y muestra su stock después de reponer 5 con el servicio Inventario.
   4. **Escribir código** (1 soluciones aceptadas, 1 ejemplos): Este programa debería mostrar el mensaje de error cuando se repone un producto que no existe, pero el programa termina con una excepción sin atrapar. Arréglalo.
   5. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Reto: inventario con repositorio. Con las clases de la lección (Producto, Inventario y MemoriaProductoRepositorio), lee comandos hasta el final de la entrada: «nuevo nombre precio stock» guarda un producto y muestra Guardado id N; «reponer id cantidad» muestra el producto con el formato nombre=stock, o el mensaje de error si no existe; «borrar id» muestra Borrado o No existe; y «valor» muestra el valor total del inventario.
+
+#### PHP · lección 58: XSS, inyección SQL y otros ataques comunes
+
+- Identificador y archivo: `php-58` · `assets/content/php/leccion-58.json`
+- Qué enseña: XSS y la defensa según el contexto (HTML, atributo, JavaScript, enlace), inyección SQL en un inicio de sesión, recorrido de rutas con `realpath`, inyección de comandos y `escapeshellarg`, subida de archivos con `finfo`, redirecciones abiertas, otros descuidos y el método «¿dónde termina este dato?».
+- Retoma de antes: Validar y escapar (lección 34), consultas preparadas (lección 53), archivos y rutas (lección 30), `include` (lección 38) y redirecciones (lección 35).
+- Teoría: 1076 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (2 huecos, 5 fichas): Pasa el nombre de archivo por una función que quita cualquier ruta y úsalo dentro de la carpeta permitida.
+  3. **Ordenar líneas** (4 líneas): Ordena la función que decide si una redirección es segura (solo rutas locales).
+  4. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Este programa debería leer solo archivos de la carpeta docs, pero con «../secreto.txt» entrega el secreto. Arréglalo con basename (así «../secreto.txt» busca docs/secreto.txt, que no existe, y se responde «no encontrado»).
+  5. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Reto: resolutor de rutas seguras, sin usar el sistema de archivos. La primera línea es la carpeta base (por ejemplo docs); después, rutas pedidas hasta el final de la entrada. Resuelve cada ruta contra la base interpretando «.» y «..» (que «..» retroceda un nivel) y muestra la ruta resultante, o rechazada si es absoluta (empieza con /) o si sale de la carpeta base.
+
+#### PHP · lección 59: Contraseñas con hash y inicio de sesión
+
+- Identificador y archivo: `php-59` · `assets/content/php/leccion-59.json`
+- Qué enseña: Por qué no se guardan contraseñas en texto ni con `md5`/`sha1`, `password_hash` (sal automática y `$2y$`), `password_verify`, `password_needs_rehash`, `hash_equals`, `random_bytes`, el límite de 72 bytes de bcrypt, y el flujo completo de registro, inicio de sesión (mensaje único, tiempo parecido, límite de intentos, `session_regenerate_id`), panel y cierre.
+- Retoma de antes: Sesiones y cabeceras (lecciones 35 a 37), validación (lección 34), consultas preparadas y PDO (lecciones 52 y 53) y seguridad general (lección 58).
+- Teoría: 1378 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (2 huecos, 5 fichas): Guarda la huella de la contraseña y comprueba un intento.
+  3. **Ordenar líneas** (4 líneas): Ordena la función que comprueba un inicio de sesión: obtiene el hash guardado del usuario (o vacío) y verifica la clave solo si hay hash.
+  4. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Este programa tiene guardado el hash de la contraseña «secreta», pero compara la clave escrita con el hash directamente y nunca deja entrar. Arréglalo.
+  5. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Reto: simulador de cuentas. Lee comandos hasta el final de la entrada: «registrar correo clave» (si la clave tiene menos de 8 caracteres muestra contraseña débil; si el correo ya existe, ya existe; si no, registrado) y «entrar correo clave» (muestra ok si es correcta; credenciales inválidas si el correo no existe o la clave es mala; y después de 3 fallos seguidos de ese correo, bloqueada para ese y los siguientes intentos, aunque la clave sea correcta). Guarda solo hashes y reinicia los fallos tras un ok.
+
+#### PHP · lección 60: CSRF y sesiones seguras
+
+- Identificador y archivo: `php-60` · `assets/content/php/leccion-60.json`
+- Qué enseña: El ataque CSRF, tokens CSRF con `random_bytes` y `hash_equals`, la cookie `SameSite`, el modo estricto de sesiones, `session_set_cookie_params` (`httponly`, `samesite`, `secure`), cabeceras de seguridad (`X-Frame-Options`, `nosniff`, `Referrer-Policy`, `Content-Security-Policy`), caducidad por inactividad y una checklist de producción.
+- Retoma de antes: Sesiones y cabeceras (lecciones 35 a 37), inicio de sesión y `hash_equals` (lección 59) y XSS (lección 58).
+- Teoría: 1128 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (2 huecos, 5 fichas): Compara el token recibido con el de la sesión de forma segura.
+  3. **Ordenar líneas** (5 líneas): Ordena la función que valida el token: debe existir en la sesión, ser un texto no vacío y coincidir.
+  4. **Escribir código** (1 soluciones aceptadas, 1 ejemplos): Este programa debería rechazar la petición cuando no hay ningún token (ni en la sesión ni en el formulario), pero la acepta porque compara dos textos vacíos. Arréglalo.
+  5. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Reto: formulario con token de un solo uso. Lee comandos hasta el final de la entrada: «formulario» genera un token nuevo (muestra token generado); «enviar bueno» usa el token actual; «enviar viejo» usa el último token ya aceptado (si no hay, uno vacío); «enviar malo» usa un valor falso. Cada envío muestra aceptado o rechazado. Un token aceptado se consume: después hay que pedir otro formulario y el consumido queda como «viejo». Un envío sin haber pedido formulario antes se rechaza.
 
 ### SQL
 

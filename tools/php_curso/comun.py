@@ -194,7 +194,7 @@ class Resp:
         return f"Resp({self.estado}, {self.cabeceras}, {self.cuerpo!r})"
 
 
-def web(archivos, peticiones, cookies=True, router=None):
+def web(archivos, peticiones, cookies=True, router=None, docroot=None):
     """Levanta `php -S` con `archivos` {ruta: contenido}, hace las `peticiones` en orden y
     devuelve una lista de Resp. Cada petición: (metodo, ruta) o (metodo, ruta, datos_dict).
     No sigue redirecciones (para poder verlas) y guarda las cookies entre peticiones."""
@@ -208,7 +208,7 @@ def web(archivos, peticiones, cookies=True, router=None):
         with socket.socket() as sk:
             sk.bind(("127.0.0.1", 0))
             puerto = sk.getsockname()[1]
-        proc = subprocess.Popen([PHP, *OPCIONES, "-d", "output_buffering=0", "-S", f"127.0.0.1:{puerto}", "-t", tmp,
+        proc = subprocess.Popen([PHP, *OPCIONES, "-d", "output_buffering=0", "-S", f"127.0.0.1:{puerto}", "-t", os.path.join(tmp, docroot) if docroot else tmp,
                                 *([router] if router else [])],
                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, cwd=tmp)
         try:
@@ -222,6 +222,8 @@ def web(archivos, peticiones, cookies=True, router=None):
             for p in peticiones:
                 metodo, ruta = p[0], p[1]
                 datos = p[2] if len(p) > 2 else None
+                if callable(datos):
+                    datos = datos(salida)
                 cab = dict(p[3]) if len(p) > 3 else {}
                 if cookies and jar:
                     cab["Cookie"] = "; ".join(f"{k}={v}" for k, v in jar.items())
@@ -253,9 +255,9 @@ def web(archivos, peticiones, cookies=True, router=None):
             proc.wait()
 
 
-def ej_web(archivos, peticiones, esperado, cookies=True, router=None):
+def ej_web(archivos, peticiones, esperado, cookies=True, router=None, docroot=None):
     """`esperado`: lista con, por petición, el cuerpo exacto (str) o una función(Resp)->bool."""
-    rs = web(archivos, peticiones, cookies, router)
+    rs = web(archivos, peticiones, cookies, router, docroot)
     assert len(rs) == len(esperado)
     for r, e in zip(rs, esperado):
         if callable(e):

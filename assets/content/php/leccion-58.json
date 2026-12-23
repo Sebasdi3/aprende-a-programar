@@ -1,0 +1,98 @@
+{
+  "id": "php-58",
+  "title": "XSS, inyección SQL y otros ataques comunes",
+  "theory": "Una página web es un programa que cualquier persona del mundo puede probar con datos hechos a propósito para romperlo. La seguridad no es un tema aparte que se agrega al final: es una forma de escribir cada línea que recibe algo de afuera. En las lecciones anteriores aprendiste las defensas básicas; aquí las juntas, ves los ataques funcionando contra un servidor real y conoces los que todavía no habías visto.\n\nLa regla que lo explica casi todo: **los datos del visitante no son confiables y nunca deben ser interpretados como código**. Casi cada ataque es una forma de lograr que tu programa interprete como código (HTML, JavaScript, SQL, un comando, una ruta) algo que debía ser solo un dato.\n\n1. XSS (cross-site scripting). Si pegas lo que escribió el visitante dentro de una página, puede incluir etiquetas y JavaScript que se ejecutan en el navegador de **cualquiera que vea esa página** (robar sesiones, cambiar la página, redirigir). Dos páginas de búsqueda, una sin proteger (`mal.php`) y otra con `htmlspecialchars` (`bien.php`):\n\n```\n// mal.php\n$q = $_GET[\"q\"] ?? \"\";\necho \"<p>Resultados para: \" . $q . \"</p>\\n\";\necho '<input value=\"' . $q . '\">';\n```\n\nCon `?q=<script>alert(1)</script>`, `mal.php` devuelve `<p>Resultados para: <script>alert(1)</script></p>` y el navegador ejecutaría ese script. `bien.php`, que escapa con `htmlspecialchars`, devuelve `<p>Resultados para: &lt;script&gt;alert(1)&lt;/script&gt;</p>`, que solo se **ve** como texto. Con `?q=x\" onfocus=\"alert(1)`, la versión mala produce `<input value=\"x\" onfocus=\"alert(1)\">` (el visitante cerró la comilla y agregó un atributo que ejecuta código) y la buena `<input value=\"x&quot; onfocus=&quot;alert(1)\">`.\n\nLa defensa cambia según **dónde** va el dato:\nEn HTML y en atributos: `htmlspecialchars($dato)` (desde PHP 8.1 también escapa las comillas simples)\nDentro de JavaScript: `json_encode($dato, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT)`. Con el texto `</script><script>alert(1)` el `json_encode` simple da `\"<\\/script><script>alert(1)\"` y con las banderas `HEX` da `\"\\u003C\\/script\\u003E\\u003Cscript\\u003Ealert(1)\"`, que ya no puede cerrar la etiqueta\nEn enlaces (`href`, `src`): el problema es el esquema (`javascript:alert(1)`), no las comillas. Se acepta solo `http`, `https` o una ruta relativa:\n\n```\nfunction urlSegura(string $u): bool {\n    $partes = parse_url($u);\n    if ($partes === false) {\n        return false;\n    }\n    return !isset($partes[\"scheme\"]) || in_array(strtolower($partes[\"scheme\"]), [\"http\", \"https\"], true);\n}\n```\n\nEsta función acepta `https://php.net` y `/ruta/pagina`, y rechaza `javascript:alert(1)`, `JaVaScRiPt:alert(1)` (mayúsculas mezcladas para esquivar filtros ingenuos) y `data:text/html,x`.\n\n2. Inyección SQL (lección 53). Se ve de forma muy clara en un inicio de sesión. Con una consulta armada por concatenación, el «usuario» `admin' --` convierte el resto de la línea en un comentario SQL y **elimina la comprobación de la clave**:\n\n```\nfunction entrarMal(PDO $pdo, string $u, string $c): bool {\n    return (bool) $pdo->query(\"SELECT 1 FROM usuarios WHERE usuario = '$u' AND clave = '$c'\")->fetch();\n}\n```\n\n`entrarMal($pdo, \"admin\", \"mala\")` da `false` (bien), pero `entrarMal($pdo, \"admin' --\", \"lo que sea\")` da `true`: entró como administrador sin saber la clave. Con una consulta preparada (`entrarBien`), el mismo texto es solo un nombre de usuario raro, y da `false`.\n\n3. Recorrido de rutas (path traversal). Una página que lee archivos según un parámetro (`?f=ayuda.txt`) puede ser engañada con `../` para salir de la carpeta y leer cualquier archivo del servidor (claves, configuración, código fuente):\n\n```\n// mal.php\necho file_get_contents(__DIR__ . \"/docs/\" . ($_GET[\"f\"] ?? \"\"));\n```\n\nCon `?f=ayuda.txt` devuelve el texto público, pero con `?f=../secreto.txt` devuelve `CLAVE-SECRETA`. La versión segura resuelve la ruta real con `realpath` y comprueba que **siga dentro** de la carpeta permitida:\n\n```\n// bien.php\n$base = realpath(__DIR__ . \"/docs\");\n$ruta = realpath($base . \"/\" . ($_GET[\"f\"] ?? \"\"));\nif ($ruta === false || !str_starts_with($ruta, $base . DIRECTORY_SEPARATOR)) {\n    http_response_code(404);\n    exit(\"No encontrado\");\n}\necho file_get_contents($ruta);\n```\n\n`ayuda.txt` se sirve; `../secreto.txt` y `nada.txt` dan `404`. Aun mejor: no aceptar nombres, sino identificadores de una lista conocida (`?doc=ayuda`).\n\n4. Inyección de comandos. Ejecutar comandos del sistema con datos del visitante es peligrosísimo. Con `shell_exec(\"echo \" . $texto)` y `$texto = \"hola; echo INYECTADO\"`, el `;` separa un segundo comando, y la salida es `hola` seguido de `INYECTADO`. Con `escapeshellarg($texto)` se trata como un único argumento y se muestra literal: `hola; echo INYECTADO`. (`escapeshellarg(\"it's\")` produce `'it'\\''s'`.) La mejor defensa es **no usar el shell**: casi todo lo que querías hacer tiene una función de PHP.\n\n5. Subida de archivos. Nunca confíes en el nombre ni en la extensión que declara el visitante (`foto.png.php` tiene extensión `php`). Comprueba el contenido real con `finfo`: un PNG verdadero da `image/png`, un script PHP disfrazado da `text/x-php` y un texto da `text/plain`. Además: guarda con un nombre generado por ti (`bin2hex(random_bytes(8)) . \".png\"`, que son 16 letras y números), limita el tamaño y guarda **fuera** de la carpeta pública del servidor, o sin permiso de ejecución. `basename(\"../../etc/passwd\")` solo deja `passwd`: sirve para quitar las rutas de un nombre.\n\n6. Redirecciones abiertas. Una página que redirige a donde diga un parámetro (`?volver=...`) sirve para disfrazar enlaces de estafa. Solo se aceptan rutas locales: empiezan con una sola `/` (no `//`, que significa «otro sitio») y sin barras invertidas:\n\n```\nfunction destinoSeguro(string $url): string {\n    $esLocal = str_starts_with($url, \"/\") && !str_starts_with($url, \"//\") && !str_contains($url, \"\\\\\");\n    return $esLocal ? $url : \"/\";\n}\n```\n\n`/panel` se acepta; `https://malo.com`, `//malo.com`, `/\\malo.com` y `javascript:x` vuelven a `/`.\n\n7. Otros descuidos frecuentes: `include` de una ruta que viene del visitante (lección 38); `extract($_POST)` (crea variables con nombre elegido por el atacante); `unserialize` de datos de fuera (usa JSON); `eval` (nunca); y `display_errors` activado en un sitio real (muestra rutas y consultas a los atacantes: en producción, los errores van a un registro, no a la pantalla).\n\nEl método de trabajo: por cada dato que entra, pregúntate «¿dónde termina?» y aplica la defensa de ese destino. HTML: escapar. SQL: preparar. Archivo: ruta real dentro de una carpeta permitida. Comando: no usarlo. URL: lista de esquemas. Contraseña: hash. Además: ten el PHP y los paquetes actualizados, usa HTTPS, da a cada pieza solo los permisos que necesita y no guardes lo que no necesitas.\n\nErrores comunes:\nDefender solo con el navegador (`required`, `maxlength`): se salta con una petición a mano.\nEscapar con la función equivocada para el lugar (HTML en JavaScript, o `addslashes` para SQL).\nFiltrar con una lista de cosas prohibidas (quitar `<script>`): siempre hay otra forma. Mejor listas de lo permitido y escapar al final.\nGuardar archivos subidos con el nombre original.\nMostrar mensajes de error internos al visitante.\n\nIdea clave: cada ataque convierte un dato en código; la defensa depende del destino (HTML, SQL, ruta, comando, URL): escapar, preparar, resolver la ruta real, no usar el shell y aceptar solo lo permitido.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "$q = 'x\" onfocus=\"alert(1)';\necho '<input value=\"' . htmlspecialchars($q) . '\">';",
+      "options": [
+        "<input value=\"x\" onfocus=\"alert(1)\">",
+        "<input value=\"x&quot; onfocus=&quot;alert(1)\">",
+        "<input value=\"\">"
+      ],
+      "answer": 1
+    },
+    {
+      "type": "fill_blank",
+      "question": "Pasa el nombre de archivo por una función que quita cualquier ruta y úsalo dentro de la carpeta permitida.",
+      "template": "$pedido = \"../../etc/passwd\";\n$nombre = ___($pedido);\necho \"docs/\" . ___;",
+      "tokens": [
+        "realpath",
+        "dirname",
+        "basename",
+        "$pedido",
+        "$nombre"
+      ],
+      "answers": [
+        "basename",
+        "$nombre"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena la función que decide si una redirección es segura (solo rutas locales).",
+      "lines": [
+        "function destinoSeguro(string $url): string {",
+        "    $esLocal = str_starts_with($url, \"/\") && !str_starts_with($url, \"//\");",
+        "    return $esLocal ? $url : \"/\";",
+        "}"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Este programa debería leer solo archivos de la carpeta docs, pero con «../secreto.txt» entrega el secreto. Arréglalo con basename (así «../secreto.txt» busca docs/secreto.txt, que no existe, y se responde «no encontrado»).",
+      "language": "php",
+      "starter": "mkdir(\"docs\");\nfile_put_contents(\"docs/ayuda.txt\", \"ayuda\");\nfile_put_contents(\"secreto.txt\", \"CLAVE\");\n$f = trim(fgets(STDIN));\n$ruta = \"docs/\" . $f;\necho file_exists($ruta) ? file_get_contents($ruta) : \"no encontrado\";",
+      "tests": [
+        {
+          "input": [
+            "ayuda.txt"
+          ],
+          "output": "ayuda"
+        },
+        {
+          "input": [
+            "../secreto.txt"
+          ],
+          "output": "no encontrado"
+        }
+      ],
+      "solutions": [
+        "mkdir(\"docs\");\nfile_put_contents(\"docs/ayuda.txt\", \"ayuda\");\nfile_put_contents(\"secreto.txt\", \"CLAVE\");\n$f = basename(trim(fgets(STDIN)));\n$ruta = \"docs/\" . $f;\necho file_exists($ruta) ? file_get_contents($ruta) : \"no encontrado\";"
+      ],
+      "hint": "Quédate solo con el nombre del archivo, sin ninguna ruta."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: resolutor de rutas seguras, sin usar el sistema de archivos. La primera línea es la carpeta base (por ejemplo docs); después, rutas pedidas hasta el final de la entrada. Resuelve cada ruta contra la base interpretando «.» y «..» (que «..» retroceda un nivel) y muestra la ruta resultante, o rechazada si es absoluta (empieza con /) o si sale de la carpeta base.",
+      "language": "php",
+      "tests": [
+        {
+          "input": [
+            "docs",
+            "ayuda.txt",
+            "../secreto.txt",
+            "a/../b.txt",
+            "/etc/passwd",
+            "a/./b",
+            "a/../../x"
+          ],
+          "output": "docs/ayuda.txt\nrechazada\ndocs/b.txt\nrechazada\ndocs/a/b\nrechazada"
+        },
+        {
+          "input": [
+            "web",
+            "x"
+          ],
+          "output": "web/x"
+        }
+      ],
+      "solutions": [
+        "$base = trim(fgets(STDIN));\nfunction resolver(string $base, string $pedida): ?string {\n    if ($pedida === \"\" || $pedida[0] === \"/\") {\n        return null;\n    }\n    $partes = [];\n    foreach (explode(\"/\", $pedida) as $parte) {\n        if ($parte === \"\" || $parte === \".\") {\n            continue;\n        }\n        if ($parte === \"..\") {\n            if ($partes === []) {\n                return null;\n            }\n            array_pop($partes);\n            continue;\n        }\n        $partes[] = $parte;\n    }\n    return $base . \"/\" . implode(\"/\", $partes);\n}\nwhile (($linea = fgets(STDIN)) !== false) {\n    $pedida = trim($linea);\n    echo resolver($base, $pedida) ?? \"rechazada\", \"\\n\";\n}"
+      ],
+      "hint": "Recorre los tramos; con «..» saca el último tramo, y si no hay ninguno, la ruta intenta salir."
+    }
+  ]
+}

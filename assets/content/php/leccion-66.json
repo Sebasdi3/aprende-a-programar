@@ -1,0 +1,114 @@
+{
+  "id": "php-66",
+  "title": "Inventario: inicio de sesión, roles y seguridad",
+  "theory": "Ahora cerramos el hueco más grande: la aplicación funciona, pero cualquier persona puede entrar y borrar todo. Esta lección agrega la identidad (quién eres), la autorización (qué puedes hacer) y las defensas de las lecciones 58 a 60, **sin cambiar** los controladores de productos de la lección anterior. Eso es posible por cómo los armamos: las rutas se registran con `$proteger(\"accion\", ...)`, que hasta ahora no hacía nada, y la vista recibe la función `$puede` y el campo del token CSRF. Solo hay que darles vida desde el punto de entrada, y agregar cuatro archivos nuevos.\n\nLos tres roles y sus permisos (la matriz de autorización) están en `Auth`:\n\n```\nAcción     lector   operador   admin\nver          sí        sí        sí\ncrear        no        sí        sí\neditar       no        sí        sí\najustar      no        sí        sí\nborrar       no        no        sí\napi          sí        sí        sí\n```\n\nLa clase `Auth` guarda esa matriz y ofrece lo necesario: `puede($rol, $accion)` (una función estática, fácil de probar sola), `intentar` (comprueba correo y clave con `password_verify`, devolviendo el usuario o `null`), `iniciar` (cambia el id de la sesión y guarda los datos mínimos del usuario) y `cerrar`. Fíjate en las decisiones que aprendiste en la lección 59: un solo mensaje para cualquier fallo, un hash de relleno cuando el correo no existe (para que tarde parecido), y que en la sesión solo se guardan el id, el nombre, el correo y el rol, **nunca** el hash:\n\n```\n<?php\n\ndeclare(strict_types=1);\n\nnamespace App;\n\nuse PDO;\n\nfinal class Auth\n{\n    private const PERMISOS = [\n        \"admin\" => [\"ver\", \"crear\", \"editar\", \"ajustar\", \"borrar\", \"api\"],\n        \"operador\" => [\"ver\", \"crear\", \"editar\", \"ajustar\", \"api\"],\n        \"lector\" => [\"ver\", \"api\"],\n    ];\n\n    public function __construct(private PDO $pdo)\n    {\n    }\n\n    public static function puede(?string $rol, string $accion): bool\n    {\n        return $rol !== null && in_array($accion, self::PERMISOS[$rol] ?? [], true);\n    }\n\n    /** @return array{id: int, nombre: string, correo: string, rol: string}|null */\n    public function intentar(string $correo, string $clave): ?array\n    {\n        $st = $this->pdo->prepare(\"SELECT id, nombre, correo, rol, clave_hash FROM usuarios WHERE correo = ?\");\n        $st->execute([$correo]);\n        $usuario = $st->fetch();\n        $hash = $usuario[\"clave_hash\"] ?? password_hash(\"relleno\", PASSWORD_DEFAULT);\n        $correcta = password_verify($clave, $hash) && $usuario !== false;\n        if (!$correcta) {\n            return null;\n        }\n        return [\"id\" => (int) $usuario[\"id\"], \"nombre\" => $usuario[\"nombre\"], \"correo\" => $usuario[\"correo\"], \"rol\" => $usuario[\"rol\"]];\n    }\n\n    public function iniciar(array $usuario): void\n    {\n        session_regenerate_id(true);\n        $_SESSION[\"usuario\"] = $usuario;\n    }\n\n    public function usuario(): ?array\n    {\n        return $_SESSION[\"usuario\"] ?? null;\n    }\n\n    public function rol(): ?string\n    {\n        return $this->usuario()[\"rol\"] ?? null;\n    }\n\n    public function cerrar(): void\n    {\n        $_SESSION = [];\n        session_regenerate_id(true);\n    }\n}\n```\n\n`Csrf` genera el token (en la sesión), lo entrega como un campo oculto ya armado y lo verifica con `hash_equals`, rechazando un token vacío o ausente (el error típico de la lección 60):\n\n```\n<?php\n\ndeclare(strict_types=1);\n\nnamespace App;\n\nfinal class Csrf\n{\n    public function token(): string\n    {\n        if (empty($_SESSION[\"csrf\"])) {\n            $_SESSION[\"csrf\"] = bin2hex(random_bytes(32));\n        }\n        return $_SESSION[\"csrf\"];\n    }\n\n    public function campo(): string\n    {\n        return '<input type=\"hidden\" name=\"csrf\" value=\"' . htmlspecialchars($this->token()) . '\">';\n    }\n\n    public function verificar(mixed $recibido): bool\n    {\n        $esperado = $_SESSION[\"csrf\"] ?? \"\";\n        return is_string($recibido) && $esperado !== \"\" && hash_equals($esperado, $recibido);\n    }\n}\n```\n\n`AuthControlador` y la plantilla de entrada. Para entrar, el formulario trae su propio token. Un fallo da `401` con el mismo mensaje siempre, y conserva el correo escrito:\n\n```\n<?php\n\ndeclare(strict_types=1);\n\nnamespace App\\Controlador;\n\nuse App\\Auth;\nuse App\\Vista;\n\nfinal class AuthControlador\n{\n    public function __construct(private Auth $auth, private Vista $vista)\n    {\n    }\n\n    public function formulario(array $p): array\n    {\n        return [200, $this->vista->pagina(\"login\", [\"titulo\" => \"Entrar\"]), []];\n    }\n\n    public function entrar(array $p): array\n    {\n        $correo = trim((string) ($_POST[\"correo\"] ?? \"\"));\n        $usuario = $this->auth->intentar($correo, (string) ($_POST[\"clave\"] ?? \"\"));\n        if ($usuario === null) {\n            return [401, $this->vista->pagina(\"login\", [\"titulo\" => \"Entrar\", \"correo\" => $correo, \"error\" => \"Credenciales inválidas\"]), []];\n        }\n        $this->auth->iniciar($usuario);\n        return [303, \"\", [\"Location: /productos\"]];\n    }\n\n    public function salir(array $p): array\n    {\n        $this->auth->cerrar();\n        $_SESSION[\"flash\"] = [\"ok\", \"Sesión cerrada\"];\n        return [303, \"\", [\"Location: /login\"]];\n    }\n}\n```\n\n```\n<h2>Iniciar sesión</h2>\n<form method=\"post\" action=\"/login\">\n  <?= $campoCsrf ?>\n  <p><label>Correo <input name=\"correo\" type=\"email\" value=\"<?= $e($correo ?? \"\") ?>\"></label></p>\n  <p><label>Contraseña <input name=\"clave\" type=\"password\"></label></p>\n  <button>Entrar</button>\n</form>\n<?php if (!empty($error)): ?>\n<p class=\"error\"><?= $e($error) ?></p>\n<?php endif; ?>\n```\n\nY el punto de entrada, que ahora arma todo: sesión endurecida (modo estricto, cookie `HttpOnly` y `SameSite`), cabeceras de seguridad, las funciones compartidas con las plantillas y el protector de rutas. Lo importante, por orden:\n`$proteger(\"accion\", $manejador)` devuelve un manejador que primero pregunta `Auth::puede($auth->rol(), $accion)` y, si no, responde `403` en vez de ejecutar el controlador\nLa **guardia** que se aplica a toda petición, en este orden: primero, si es un `POST` sin un token CSRF válido, `403`; después, si no hay sesión (y no se pide `/login`), redirige al login; y solo si pasa las dos, se despacha la ruta\nLas plantillas muestran solo los botones que el rol permite (`$puede(\"borrar\")`), pero **eso es comodidad, no seguridad**: la seguridad real está en el protector de cada ruta. Un botón escondido no impide que alguien envíe la petición a mano\n\n```\n<?php\n\ndeclare(strict_types=1);\n\nrequire __DIR__ . \"/../vendor/autoload.php\";\n\nuse App\\Auth;\nuse App\\Basedatos;\nuse App\\Controlador\\AuthControlador;\nuse App\\Controlador\\ProductoControlador;\nuse App\\Csrf;\nuse App\\ProductoRepositorio;\nuse App\\Router;\nuse App\\Vista;\n\nini_set(\"session.use_strict_mode\", \"1\");\nsession_set_cookie_params([\"httponly\" => true, \"samesite\" => \"Lax\"]);\nsession_start();\nheader(\"X-Frame-Options: DENY\");\nheader(\"X-Content-Type-Options: nosniff\");\nheader(\"Content-Security-Policy: default-src 'self'\");\n\n$pdo = Basedatos::conectar(__DIR__ . \"/../datos/inventario.db\");\nBasedatos::sembrar($pdo);\n$vista = new Vista(__DIR__ . \"/../plantillas\");\n$auth = new Auth($pdo);\n$csrf = new Csrf();\n\nVista::compartir(\"usuario\", $auth->usuario());\nVista::compartir(\"puede\", fn(string $accion): bool => Auth::puede($auth->rol(), $accion));\nVista::compartir(\"campoCsrf\", $csrf->campo());\n\n$productos = new ProductoControlador(new ProductoRepositorio($pdo), $vista, fn(): ?int => $auth->usuario()[\"id\"] ?? null);\n$sesion = new AuthControlador($auth, $vista);\n\n$proteger = function (string $accion, callable $manejador) use ($auth, $vista): callable {\n    return function (array $p) use ($accion, $manejador, $auth, $vista): array {\n        if (!Auth::puede($auth->rol(), $accion)) {\n            return [403, $vista->pagina(\"mensaje\", [\"titulo\" => \"Sin permiso\", \"mensaje\" => \"Tu rol no puede hacer esto\"]), []];\n        }\n        return $manejador($p);\n    };\n};\n\n$router = new Router();\n$router->agregar(\"GET\", \"/\", fn(): array => [303, \"\", [\"Location: /productos\"]]);\n$router->agregar(\"GET\", \"/productos\", $proteger(\"ver\", [$productos, \"listar\"]));\n$router->agregar(\"GET\", \"/productos/nuevo\", $proteger(\"crear\", [$productos, \"nuevo\"]));\n$router->agregar(\"POST\", \"/productos\", $proteger(\"crear\", [$productos, \"crear\"]));\n$router->agregar(\"GET\", \"/productos/{id:\\d+}/editar\", $proteger(\"editar\", [$productos, \"editar\"]));\n$router->agregar(\"POST\", \"/productos/{id:\\d+}\", $proteger(\"editar\", [$productos, \"actualizar\"]));\n$router->agregar(\"POST\", \"/productos/{id:\\d+}/stock\", $proteger(\"ajustar\", [$productos, \"ajustar\"]));\n$router->agregar(\"POST\", \"/productos/{id:\\d+}/borrar\", $proteger(\"borrar\", [$productos, \"borrar\"]));\n$router->agregar(\"GET\", \"/login\", [$sesion, \"formulario\"]);\n$router->agregar(\"POST\", \"/login\", [$sesion, \"entrar\"]);\n$router->agregar(\"POST\", \"/logout\", [$sesion, \"salir\"]);\n\n$ruta = parse_url($_SERVER[\"REQUEST_URI\"], PHP_URL_PATH);\n$metodo = $_SERVER[\"REQUEST_METHOD\"];\n\nif ($metodo === \"POST\" && !$csrf->verificar($_POST[\"csrf\"] ?? null)) {\n    [$codigo, $cuerpo, $cabeceras] = [403, $vista->pagina(\"mensaje\", [\"titulo\" => \"Petición no válida\", \"mensaje\" => \"Falta o no coincide el token de seguridad\"]), []];\n} elseif ($auth->usuario() === null && $ruta !== \"/login\") {\n    [$codigo, $cuerpo, $cabeceras] = [303, \"\", [\"Location: /login\"]];\n} else {\n    [$codigo, $cuerpo, $cabeceras] = $router->despachar($metodo, $ruta);\n}\n\nhttp_response_code($codigo);\nforeach ($cabeceras as $cabecera) {\n    header($cabecera);\n}\nif (is_array($cuerpo)) {\n    if (str_starts_with($ruta, \"/api/\")) {\n        header(\"Content-Type: application/json; charset=utf-8\");\n        echo json_encode($cuerpo, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);\n    } else {\n        echo $vista->pagina(\"mensaje\", [\"titulo\" => \"Error \" . $codigo, \"mensaje\" => $cuerpo[\"error\"] ?? \"Error\"]);\n    }\n} elseif ($cuerpo !== null) {\n    echo $cuerpo;\n}\n```\n\nProbado con un servidor real y una sola persona iniciando sesión con distintos roles, en este orden:\nSin sesión, `/productos` redirige al login (303). El formulario de entrada trae un token CSRF\nUn `POST /login` **sin** token responde `403 Falta o no coincide el token de seguridad`\nCon token pero clave equivocada responde `401 Credenciales inválidas` y conserva el correo escrito\nEva (lector) entra con su clave y es redirigida; ve la lista con `Sesión: Eva (lector)` pero **sin** los enlaces de nuevo, editar, ajustar ni borrar\n`/productos/nuevo` y un `POST /productos` con token válido responden `403 Tu rol no puede hacer esto`; el mismo `POST` sin token responde `403` por el CSRF\nEva cierra sesión (`POST /logout` con token) y la página de entrada muestra `Sesión cerrada`\nLuis (operador) entra y ve nuevo, editar y ajustar pero no borrar; crea el producto `P010 Auriculares` (303) y aparece en la búsqueda; pero intentar borrar el producto 1 da `403`\nAna (admin) entra, ve el botón de borrar, elimina el producto 6 (los Auriculares) y después pedir su edición da `404`\nLa respuesta de una página lleva las cabeceras `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff` y `Content-Security-Policy: default-src 'self'`\n\nCon eso, esta es la lista de lo que la aplicación **ya** hace bien: las contraseñas se guardan con hash; todas las consultas son preparadas; todo lo que se muestra se escapa; cada formulario lleva token CSRF; la sesión cambia de id al entrar y se destruye al salir; y cada acción comprueba el permiso del rol en el servidor.\n\nY esto es lo que **todavía** le falta para un sitio de verdad, para que lo tengas presente:\nLímite de intentos de acceso por cuenta y por dirección IP (lección 59)\nRestablecer la contraseña con un enlace de un solo uso\nHTTPS y la cookie `secure` (en desarrollo local no se usan)\nUn registro de auditoría más completo (quién hizo qué en cada pantalla, no solo en el stock)\nExpiración de la sesión por inactividad (lección 60)\nUn mecanismo para crear el primer administrador sin contraseñas escritas en el código\n\nErrores comunes:\nEsconder botones y creer que eso protege: se debe comprobar el permiso en el servidor, en cada acción.\nOlvidar el protector en una ruta nueva: por eso conviene que registrar una ruta sin él sea la excepción visible. En este diseño, todo pasa por `$proteger(\"accion\", ...)`.\nComprobar el rol leyendo algo que el visitante puede cambiar (una cookie o un campo del formulario) en lugar de la sesión del servidor.\nVerificar el CSRF solo en algunos formularios.\nGuardar en la sesión datos de más (el hash de la contraseña) o fiarse de datos viejos: el rol de la sesión es el que tenía la persona al entrar.\nConfundir `401` (no sabemos quién eres) con `403` (sé quién eres, pero no puedes hacer esto).\n\nIdea clave: la seguridad se agrega por capas sin tocar la lógica: un protector por ruta que comprueba el permiso del rol, una guardia que revisa el token CSRF y la sesión antes de despachar, y sesiones y cabeceras endurecidas; los botones escondidos son comodidad, la comprobación del servidor es la defensa.",
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "question": "¿Qué se imprime?",
+      "code": "function puede(?string $rol, string $accion): bool {\n    $permisos = [\"admin\" => [\"ver\", \"borrar\"], \"lector\" => [\"ver\"]];\n    return $rol !== null && in_array($accion, $permisos[$rol] ?? [], true);\n}\nvar_dump(puede(\"lector\", \"borrar\"), puede(\"admin\", \"borrar\"), puede(null, \"ver\"), puede(\"jefe\", \"ver\"));",
+      "options": [
+        "bool(false)\nbool(true)\nbool(true)\nbool(true)",
+        "bool(true)\nbool(true)\nbool(false)\nbool(false)",
+        "bool(false)\nbool(true)\nbool(false)\nbool(false)"
+      ],
+      "answer": 2
+    },
+    {
+      "type": "fill_blank",
+      "question": "Comprueba el token CSRF recibido contra el de la sesión, rechazando un token vacío.",
+      "template": "$esperado = \"a1b2c3\";\n$recibido = \"a1b2c3\";\necho $esperado !== \"\" && ___($esperado, ___) ? \"aceptado\" : \"rechazado\";",
+      "tokens": [
+        "hash_equals",
+        "md5",
+        "$esperado",
+        "$recibido",
+        "strcmp"
+      ],
+      "answers": [
+        "hash_equals",
+        "$recibido"
+      ]
+    },
+    {
+      "type": "order_lines",
+      "question": "Ordena la guardia de la aplicación: primero el token CSRF de los POST, después la sesión, y al final se despacha la ruta.",
+      "lines": [
+        "    if ($metodo === \"POST\" && !$csrfOk) { return \"403\"; }",
+        "    if (!$logueado) { return \"303 /login\"; }",
+        "    return \"200\";"
+      ]
+    },
+    {
+      "type": "write_code",
+      "question": "Esta función debería permitir borrar solo al administrador, pero deja borrar a cualquiera que haya iniciado sesión. Arréglala comprobando el rol.",
+      "language": "php",
+      "starter": "function borrar(?string $rol): string {\n    if ($rol === null) {\n        return \"al login\";\n    }\n    return \"borrado\";\n}\n$rol = trim(fgets(STDIN));\necho borrar($rol === \"\" ? null : $rol);",
+      "tests": [
+        {
+          "input": [
+            "admin"
+          ],
+          "output": "borrado"
+        },
+        {
+          "input": [
+            "operador"
+          ],
+          "output": "prohibido"
+        },
+        {
+          "input": [
+            ""
+          ],
+          "output": "al login"
+        },
+        {
+          "input": [
+            "lector"
+          ],
+          "output": "prohibido"
+        }
+      ],
+      "solutions": [
+        "function borrar(?string $rol): string {\n    if ($rol === null) {\n        return \"al login\";\n    }\n    if ($rol !== \"admin\") {\n        return \"prohibido\";\n    }\n    return \"borrado\";\n}\n$rol = trim(fgets(STDIN));\necho borrar($rol === \"\" ? null : $rol);"
+      ],
+      "hint": "Estar identificado no basta: hay que comprobar qué rol tiene."
+    },
+    {
+      "type": "write_code",
+      "question": "Reto: matriz de permisos. La primera línea es N; después N líneas con el formato «rol:accion1,accion2,…»; después, consultas «rol accion» hasta el final de la entrada. Por cada consulta muestra permitido o prohibido (un rol que no existe siempre es prohibido; la palabra «ninguno» como rol significa que no hay sesión y siempre es prohibido).",
+      "language": "php",
+      "tests": [
+        {
+          "input": [
+            "3",
+            "lector:ver",
+            "operador:ver,crear,ajustar",
+            "admin:ver,crear,ajustar,borrar",
+            "lector ver",
+            "lector borrar",
+            "operador ajustar",
+            "operador borrar",
+            "admin borrar",
+            "jefe ver",
+            "ninguno ver"
+          ],
+          "output": "permitido\nprohibido\npermitido\nprohibido\npermitido\nprohibido\nprohibido"
+        },
+        {
+          "input": [
+            "1",
+            "ayudante:",
+            "ayudante ver"
+          ],
+          "output": "prohibido"
+        }
+      ],
+      "solutions": [
+        "$n = (int) trim(fgets(STDIN));\n$permisos = [];\nfor ($i = 0; $i < $n; $i++) {\n    [$rol, $acciones] = explode(\":\", trim(fgets(STDIN)), 2);\n    $permisos[$rol] = $acciones === \"\" ? [] : explode(\",\", $acciones);\n}\nwhile (($linea = fgets(STDIN)) !== false) {\n    [$rol, $accion] = explode(\" \", trim($linea));\n    echo $rol !== \"ninguno\" && in_array($accion, $permisos[$rol] ?? [], true) ? \"permitido\" : \"prohibido\", \"\\n\";\n}"
+      ],
+      "hint": "Guarda un arreglo de acciones por rol y consulta con in_array y ?? para los roles que no existan."
+    }
+  ]
+}

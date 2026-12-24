@@ -224,7 +224,7 @@ def web(archivos, peticiones, cookies=True, router=None, docroot=None):
                 datos = p[2] if len(p) > 2 else None
                 if callable(datos):
                     datos = datos(salida)
-                cab = dict(p[3]) if len(p) > 3 else {}
+                cab = (p[3](salida) if callable(p[3]) else dict(p[3])) if len(p) > 3 else {}
                 if cookies and jar:
                     cab["Cookie"] = "; ".join(f"{k}={v}" for k, v in jar.items())
                 cuerpo = None

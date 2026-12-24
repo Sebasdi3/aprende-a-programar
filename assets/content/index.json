@@ -280,7 +280,11 @@
         "php/leccion-60.json",
         "php/leccion-61.json",
         "php/leccion-62.json",
-        "php/leccion-63.json"
+        "php/leccion-63.json",
+        "php/leccion-64.json",
+        "php/leccion-65.json",
+        "php/leccion-66.json",
+        "php/leccion-67.json"
       ],
       "sections": [
         {
@@ -330,6 +334,10 @@
         {
           "from": 61,
           "title": "APIs"
+        },
+        {
+          "from": 64,
+          "title": "Proyectos"
         }
       ]
     },

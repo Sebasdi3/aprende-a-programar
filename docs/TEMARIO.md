@@ -13,7 +13,7 @@ Documento de referencia para el contenido de la app. Cualquier lección nueva de
 - La dificultad sube de forma gradual. Cada curso sigue la ruta estándar del lenguaje, desde "hola mundo" hasta proyectos grandes.
 - Cada curso cierra con un mini-proyecto y trae una **referencia rápida** que se puede consultar sin internet.
 - La teoría puede incluir videos descargados para uso personal.
-- **Estado actual:** PHP lleva 63 de 67 lecciones (bloques «Primeros pasos», «Control del flujo» y «Arreglos»; rama `php-curso-completo`). Python está completo (lecciones 1–69); Lógica está completa (lecciones 1–21: 19 temas más 2 mini-proyectos); Git, GitHub y consola está completo (lecciones 1–40: consola, Git local, GitHub, GitHub Desktop y el mini-proyecto). Las redactadas se marcan con ✅ en las listas de abajo. Se redactaron con 5 ejercicios cada una (el formato admite de 3 a 5); si se prefiere seguir al pie de la letra la regla de arriba (3 en teoría, 4 en práctica), se pueden recortar. El detalle de cada lección redactada (temas, estructura y descripción de sus ejercicios) está en la sección «Lecciones ya redactadas» al final de este documento.
+- **Estado actual:** PHP está completo: 67 lecciones (rama `php-curso-completo`). Python está completo (lecciones 1–69); Lógica está completa (lecciones 1–21: 19 temas más 2 mini-proyectos); Git, GitHub y consola está completo (lecciones 1–40: consola, Git local, GitHub, GitHub Desktop y el mini-proyecto). Las redactadas se marcan con ✅ en las listas de abajo. Se redactaron con 5 ejercicios cada una (el formato admite de 3 a 5); si se prefiere seguir al pie de la letra la regla de arriba (3 en teoría, 4 en práctica), se pueden recortar. El detalle de cada lección redactada (temas, estructura y descripción de sus ejercicios) está en la sección «Lecciones ya redactadas» al final de este documento.
 - Orden de cursos: Lógica y estructuras de datos → Git, GitHub y consola → Python → PHP → SQL → HTML y CSS → JavaScript → Laravel → Java → COBOL → Fortran.
 
 ---
@@ -326,10 +326,10 @@ Convenciones del curso (detalle en `docs/FORMATO-LECCIONES.md`): los ejercicios 
 63. Un router y una API REST mínima ✅
 
 **Proyectos**
-64. Inventario web: diseño y base de datos
-65. Inventario: CRUD y búsqueda
-66. Inventario: inicio de sesión y permisos
-67. Inventario: API y cierre
+64. Inventario web: diseño y base de datos ✅
+65. Inventario: CRUD y búsqueda ✅
+66. Inventario: inicio de sesión y permisos ✅
+67. Inventario: API y cierre ✅
 
 **Mini-proyecto final:** inventario web con inicio de sesión (lecciones 64 a 67).
 
@@ -543,7 +543,7 @@ El lenguaje de bancos, seguros y gobierno: sigue moviendo millones de transaccio
 Estructura de cada lección redactada: teoría corta con ejemplos y 5 ejercicios. En los cursos de lenguajes el orden habitual es: 1) predecir la salida (opción múltiple), 2) completar con fichas, 3) ordenar líneas, 4) escribir código sencillo, 5) escribir código que mezcla lo anterior. El curso de Lógica usa opción múltiple, completar y ordenar (sin escribir código, porque el pseudocódigo no se puede comprobar). El detalle de cada tipo está en `docs/FORMATO-LECCIONES.md`.
 
 <!-- DETALLE-LECCIONES:INICIO -->
-**Resumen:** Lógica y estructuras de datos: 21 lecciones, Git, GitHub y consola: 40 lecciones, Python: 69 lecciones, PHP: 63 lecciones, SQL: 28 lecciones (total 221).
+**Resumen:** Lógica y estructuras de datos: 21 lecciones, Git, GitHub y consola: 40 lecciones, Python: 69 lecciones, PHP: 67 lecciones, SQL: 28 lecciones (total 225).
 
 
 Generado con `python3 tools/resumen_lecciones.py` a partir de los JSON de `assets/content/`. Las líneas «Qué enseña» y «Retoma» salen de las notas escritas a mano en ese script.
@@ -3064,6 +3064,58 @@ Generado con `python3 tools/resumen_lecciones.py` a partir de los JSON de `asset
   3. **Ordenar líneas** (5 líneas): Ordena la función que decide la respuesta cuando el patrón coincide pero con otro método (405), y la usa para PATCH.
   4. **Escribir código** (1 soluciones aceptadas, 1 ejemplos): Este enrutador envía «/productos/nuevo» a la ruta general de «/productos/{id}», por lo que «nuevo» se toma como un id. Arréglalo cambiando el orden de las rutas (la específica primero).
   5. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Reto: mini enrutador. Lee N y después N líneas «MÉTODO patrón nombre» que registran rutas (los patrones pueden tener {parametro} o {parametro:regex}). Después se leen peticiones «MÉTODO ruta» hasta el final de la entrada. Por cada una muestra el nombre de la ruta y los parámetros en JSON (por ejemplo: ver {"id":"7"}), 405 si la ruta existe con otro método, o 404 si no existe.
+
+#### PHP · lección 64: Inventario web: diseño y base de datos
+
+- Identificador y archivo: `php-64` · `assets/content/php/leccion-64.json`
+- Qué enseña: Cómo se empieza un proyecto: requisitos, diseño de tablas (con `CHECK`, `UNIQUE` y claves foráneas), estructura de carpetas con solo `public/` visible, `composer.json` con autoload PSR-4, una clase `Basedatos`, un objeto `Producto` inmutable, un repositorio con búsqueda, paginación y `ajustarStock` dentro de una transacción, excepciones propias y pruebas del núcleo antes de construir la web.
+- Retoma de antes: PDO, repositorio y transacciones (lecciones 52 a 57), Composer y pruebas (lecciones 50 y 51), excepciones (lección 47) y objetos inmutables (lección 41).
+- Teoría: 2520 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (2 huecos, 5 fichas): Haz que la base de datos rechace por sí misma un stock negativo.
+  3. **Ordenar líneas** (6 líneas): Ordena la función que ajusta el stock en memoria: calcula el nuevo valor, rechaza si fuera negativo y solo entonces lo guarda. (Se prueba restando 50 a un stock de 10, y luego 4.)
+  4. **Escribir código** (1 soluciones aceptadas, 1 ejemplos): Este producto es inmutable (readonly), pero el programa intenta cambiarle el stock directamente y da un error. Arréglalo creando uno nuevo con conStock.
+  5. **Escribir código** (1 soluciones aceptadas, 3 ejemplos): Reto: movimientos de stock en memoria. La primera línea es N; después N líneas «id stock» con los productos iniciales; después, comandos hasta el final de la entrada con el formato «ajustar id cantidad motivo». Por cada comando muestra OK id stock-nuevo, o ERROR No existe el producto ID, o ERROR Stock insuficiente: hay S y se piden C (C en positivo). Un comando fallido no cambia nada ni cuenta. Al final muestra Movimientos: K (los que sí se hicieron).
+
+#### PHP · lección 65: Inventario: páginas, búsqueda y paginación
+
+- Identificador y archivo: `php-65` · `assets/content/php/leccion-65.json`
+- Qué enseña: La capa web del proyecto: front controller, `Router` que devuelve `[código, cuerpo, cabeceras]`, `Vista` con plantillas y mensajes flash, `Validador` con errores por campo, un controlador que usa el repositorio, respuestas `422` que conservan lo escrito, Post/Redirect/Get, búsqueda y paginación con `http_build_query`, y cómo ejecutar el proyecto con `php -S`.
+- Retoma de antes: El núcleo del proyecto (lección 64), router y REST (lección 63), plantillas (lección 38), validación y escape (lección 34) y Post/Redirect/Get (lección 35).
+- Teoría: 2468 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (2 huecos, 5 fichas): Lee el mensaje flash de la sesión y bórralo para que se muestre una sola vez.
+  3. **Ordenar líneas** (4 líneas): Ordena el programa que valida la cantidad de un ajuste de stock: limpia el texto, lo convierte a entero, decide si hay error y muestra el resultado.
+  4. **Escribir código** (1 soluciones aceptadas, 4 ejemplos): Este programa debería aceptar el precio «7,9» (con coma decimal) y mostrar 7.9, pero lo rechaza como inválido. Arréglalo.
+  5. **Escribir código** (1 soluciones aceptadas, 1 ejemplos): Reto: la ventana de páginas de una paginación. Lee líneas «actual total» hasta el final de la entrada. Muestra, separados por un espacio, la primera y la última página, la actual y las dos vecinas, con la actual entre corchetes. Si entre dos números mostrados faltan varias páginas, escribe … ; si falta una sola, muestra esa página. Ejemplos: 5 de 10 → 1 … 4 [5] 6 … 10; 1 de 5 → [1] 2 … 5.
+
+#### PHP · lección 66: Inventario: inicio de sesión, roles y seguridad
+
+- Identificador y archivo: `php-66` · `assets/content/php/leccion-66.json`
+- Qué enseña: Autenticación y autorización en el proyecto: la matriz de permisos por rol, una clase `Auth` (`intentar`, `iniciar`, `cerrar`, `puede`), `Csrf`, el protector por ruta `$proteger`, la guardia que revisa CSRF y sesión antes de despachar, sesiones y cabeceras endurecidas, botones según el permiso (comodidad, no seguridad), y la lista de lo que aún falta para producción.
+- Retoma de antes: Contraseñas con hash y login (lección 59), CSRF y sesiones seguras (lección 60), roles y permisos con funciones (lecciones 17 y 21) y el proyecto de las lecciones 64 y 65.
+- Teoría: 1649 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (2 huecos, 5 fichas): Comprueba el token CSRF recibido contra el de la sesión, rechazando un token vacío.
+  3. **Ordenar líneas** (3 líneas): Ordena la guardia de la aplicación: primero el token CSRF de los POST, después la sesión, y al final se despacha la ruta.
+  4. **Escribir código** (1 soluciones aceptadas, 4 ejemplos): Esta función debería permitir borrar solo al administrador, pero deja borrar a cualquiera que haya iniciado sesión. Arréglala comprobando el rol.
+  5. **Escribir código** (1 soluciones aceptadas, 2 ejemplos): Reto: matriz de permisos. La primera línea es N; después N líneas con el formato «rol:accion1,accion2,…»; después, consultas «rol accion» hasta el final de la entrada. Por cada consulta muestra permitido o prohibido (un rol que no existe siempre es prohibido; la palabra «ninguno» como rol significa que no hay sesión y siempre es prohibido).
+
+#### PHP · lección 67: Inventario: la API, pruebas y puesta en producción
+
+- Identificador y archivo: `php-67` · `assets/content/php/leccion-67.json`
+- Qué enseña: La API del proyecto: tokens aleatorios de los que solo se guarda la huella SHA-256, `Authorization: Bearer`, un envoltorio de rutas para la API, códigos `400`, `401`, `403`, `404`, `409`, `422` y `405` con `Allow`, reutilizar repositorio, validador, router y permisos, las pruebas, la lista de comprobación para producción, qué estudiar después y el mapa de todo el curso.
+- Retoma de antes: Todo el curso: PDO y repositorio (lecciones 52 a 57), seguridad (lecciones 58 a 60), API y router (lecciones 61 a 63) y las tres lecciones anteriores del proyecto.
+- Teoría: 2242 palabras, con ejemplos en bloques de código.
+- Ejercicios (5), de menor a mayor dificultad:
+  1. **Opción múltiple (predecir la salida / seguir el programa)** (3 opciones): ¿Qué se imprime?
+  2. **Completar** (2 huecos, 5 fichas): Extrae el token de la cabecera Authorization si empieza con «Bearer ».
+  3. **Ordenar líneas** (4 líneas): Ordena el programa: quita «Bearer » de la cabecera, calcula la huella del token y muestra sus primeros 6 caracteres.
+  4. **Escribir código** (1 soluciones aceptadas, 4 ejemplos): Esta función debería responder 403 cuando el rol no tiene permiso para crear (401 significa «no sé quién eres»), pero responde 401. Arréglala.
+  5. **Escribir código** (1 soluciones aceptadas, 1 ejemplos): Reto: simulador de la API del inventario. La primera línea es N; después N líneas «token rol» con los tokens válidos; después, peticiones «MÉTODO ruta token» (el token puede ser «-» si no se envía) hasta el final de la entrada. Muestra el código de estado: 404 si la ruta no existe; 405 si existe con otro método; 401 si el token falta o no es válido; 403 si el rol no tiene permiso; y si todo va bien, 200 (o 201 al crear). Rutas: GET /productos (permiso ver: todos los roles); POST /productos (crear: operador y admin; responde 201); GET /productos/{id numérico} (ver); POST /productos/{id numérico}/stock (ajustar: operador y admin).
 
 ### SQL
 

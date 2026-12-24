@@ -250,5 +250,21 @@
  "php-63": [
   "Rutas REST (recursos en plural, método como acción, versiones), el front controller con `php -S localhost:8000 index.php`, `$_SERVER[\"REQUEST_URI\"]` y `parse_url`, convertir patrones `/productos/{id:\\d+}` en expresiones regulares con grupos con nombre, un `Router` que devuelve `404` o `405` con `Allow`, el orden de las rutas y qué agregan los frameworks.",
   "API JSON y códigos de estado (lección 61), expresiones regulares (lección 26), clases y callables (lecciones 39 y 21) y PDO (lección 54)."
+ ],
+ "php-64": [
+  "Cómo se empieza un proyecto: requisitos, diseño de tablas (con `CHECK`, `UNIQUE` y claves foráneas), estructura de carpetas con solo `public/` visible, `composer.json` con autoload PSR-4, una clase `Basedatos`, un objeto `Producto` inmutable, un repositorio con búsqueda, paginación y `ajustarStock` dentro de una transacción, excepciones propias y pruebas del núcleo antes de construir la web.",
+  "PDO, repositorio y transacciones (lecciones 52 a 57), Composer y pruebas (lecciones 50 y 51), excepciones (lección 47) y objetos inmutables (lección 41)."
+ ],
+ "php-65": [
+  "La capa web del proyecto: front controller, `Router` que devuelve `[código, cuerpo, cabeceras]`, `Vista` con plantillas y mensajes flash, `Validador` con errores por campo, un controlador que usa el repositorio, respuestas `422` que conservan lo escrito, Post/Redirect/Get, búsqueda y paginación con `http_build_query`, y cómo ejecutar el proyecto con `php -S`.",
+  "El núcleo del proyecto (lección 64), router y REST (lección 63), plantillas (lección 38), validación y escape (lección 34) y Post/Redirect/Get (lección 35)."
+ ],
+ "php-66": [
+  "Autenticación y autorización en el proyecto: la matriz de permisos por rol, una clase `Auth` (`intentar`, `iniciar`, `cerrar`, `puede`), `Csrf`, el protector por ruta `$proteger`, la guardia que revisa CSRF y sesión antes de despachar, sesiones y cabeceras endurecidas, botones según el permiso (comodidad, no seguridad), y la lista de lo que aún falta para producción.",
+  "Contraseñas con hash y login (lección 59), CSRF y sesiones seguras (lección 60), roles y permisos con funciones (lecciones 17 y 21) y el proyecto de las lecciones 64 y 65."
+ ],
+ "php-67": [
+  "La API del proyecto: tokens aleatorios de los que solo se guarda la huella SHA-256, `Authorization: Bearer`, un envoltorio de rutas para la API, códigos `400`, `401`, `403`, `404`, `409`, `422` y `405` con `Allow`, reutilizar repositorio, validador, router y permisos, las pruebas, la lista de comprobación para producción, qué estudiar después y el mapa de todo el curso.",
+  "Todo el curso: PDO y repositorio (lecciones 52 a 57), seguridad (lecciones 58 a 60), API y router (lecciones 61 a 63) y las tres lecciones anteriores del proyecto."
  ]
 }
